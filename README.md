@@ -96,9 +96,7 @@ Allocations are planning instructions. They do not execute bank transfers or mar
 
 1. **Open [Releases](https://github.com/artcc/personal-finance/releases/latest).** In a new installation directory, download the release assets `docker-compose.yaml` and `env.example`. Save `env.example` as `.env`. Git, Node.js and the source tree are not required.
 
-   **Installing the existing `v0.0.1`?** That release predates these assets and `latest`. Download its [Compose file](https://raw.githubusercontent.com/artcc/personal-finance/v0.0.1/docker-compose.yaml) and [environment template](https://raw.githubusercontent.com/artcc/personal-finance/v0.0.1/.env.example) from the release tag. Set `IMAGE_TAG=v0.0.1`, configure both the database credentials and matching `DATABASE_URL`, and set your HTTPS `APP_ORIGIN`. Use the Compose file from that version.
-
-2. **For releases with deployment assets, set two values in `.env`:** `POSTGRES_PASSWORD` to a unique password and `APP_ORIGIN` to your exact public HTTPS origin (for example `https://finance.example.com`, without a trailing slash). The release template pins both images to its version. Set `IMAGE_TAG=latest` if you want to follow stable releases. If GHCR denies the pull, sign in with package read access; package visibility is separate from the public repository.
+2. **Set two values in `.env`:** `POSTGRES_PASSWORD` to a unique password and `APP_ORIGIN` to your exact public HTTPS origin (for example `https://finance.example.com`, without a trailing slash). The release template pins both images to its version. Set `IMAGE_TAG=latest` if you want to follow stable releases. If GHCR denies the pull, sign in with package read access; package visibility is separate from the public repository.
 
 3. **Start in that directory:**
 
@@ -118,7 +116,7 @@ See the [Docker Compose and image delivery guide](specs/release-images.md) for r
 | API | `ghcr.io/artcc/personal-finance-api` |
 | Web | `ghcr.io/artcc/personal-finance-web` |
 
-The release workflow builds images for **`linux/amd64`** and **`linux/arm64`**. Version and commit SHA tags identify a release; `latest` follows the current stable release after both images have been built. Pulling new images and recreating containers remains an operator action.
+When a new project version passes CI on `main`, GitHub Actions creates its Git tag and publishes the release with deployment files and images for **`linux/amd64`** and **`linux/arm64`**. Images are tagged by version and commit SHA; `latest` follows the current stable release. Pulling new images and recreating containers remains an operator action.
 
 ## Technologies
 

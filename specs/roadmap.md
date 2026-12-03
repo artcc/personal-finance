@@ -32,7 +32,7 @@ Exit gate: foundational documents are reviewed; relevant financial decisions are
 
 Build the web/API applications, generated API client, development PostgreSQL, Prisma migration baseline, strict TypeScript configuration, quality tooling, test harnesses, i18n, typed environment configuration, and development Compose setup.
 
-Add GitHub Actions checks for lint, code/configuration format, types, contract generation, tests, application builds, and container startup. Include multi-stage API/web Docker targets and a stable-release workflow (`release: published`) that runs the checks against the exact release commit and then publishes private versioned GHCR images for `linux/amd64` and `linux/arm64`. Provide initial Compose consumption instructions. Publication does not automatically deploy the host.
+Add GitHub Actions checks for lint, code/configuration format, types, contract generation, tests, application builds, and container startup. Include multi-stage API/web Docker targets and a stable-release workflow that tags new project versions after checks pass on `main` and publishes versioned GHCR images for `linux/amd64` and `linux/arm64`. Provide initial Compose consumption instructions. Publication does not automatically deploy the host.
 
 The original development-only Compose setup was retired on 2026-12-03. See the [development](development.md) and [release-image](release-images.md) guides for the current workflows.
 

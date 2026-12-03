@@ -164,7 +164,7 @@ Do not emit credentials, session tokens, full financial payloads, or data export
 
 - Pin compatible tool versions and maintain one committed lockfile after dependency approval.
 - Build immutable, non-root web/API images with separate build and runtime stages.
-- GitHub Actions checks the application and its Compose deployment on pushes to `main` and pull requests. Stable GitHub releases reuse CI at the release commit before publishing both GHCR images, deployment assets and the `latest` alias.
+- GitHub Actions checks the application and its Compose deployment on pushes to `main` and pull requests. After a successful `main` run, a new project version is tagged on the tested commit and published with both GHCR images, deployment assets and the `latest` alias.
 - Phase 2 provides version and full-commit image tags, OCI source/revision metadata, amd64/arm64 publication, and digest summaries. It does not automatically update Portainer or create releases. See [release image delivery](release-images.md).
 - Compose defines readiness, durable database storage, and configuration without committed secrets.
 - Each operator manages their own backup and server-recovery infrastructure outside this task.

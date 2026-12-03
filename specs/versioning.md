@@ -6,7 +6,9 @@ Personal Finance uses one `MAJOR.MINOR.PATCH` version for the whole application.
 
 1. Set `version` to the same value in `package.json`, `apps/api/package.json`, `apps/web/package.json`, and `packages/api-client/package.json`.
 2. Record the changes in `CHANGELOG.md` under `## [MAJOR.MINOR.PATCH] - YYYY-MM-DD`. For example, `## [0.0.2] - 2026-12-03`.
-3. When publishing, use the same version with a `v` prefix for the GitHub release tag (for example, `v0.0.2`). The [release workflow](release-images.md#ci-and-release-publication) derives both Docker image tags and the release template's `IMAGE_TAG` from that tag. `latest` is a moving alias.
+3. Merge or push those changes to `main`. After CI passes, the [release workflow](release-images.md#ci-and-release-publication) creates the Git tag (for example, `v0.0.2`) on the tested commit, builds the images, and publishes the GitHub release with the changelog notes and deployment files. The template pins `IMAGE_TAG` to the release tag; `latest` is a moving image alias.
+
+Publishing requires no manual tag or release. A subsequent commit with the same version runs CI without replacing the release. If publication fails after the tag is created, rerun the original CI run for that commit.
 
 OpenAPI `info.version` is read from `apps/api/package.json`; there is no separate value to edit.
 

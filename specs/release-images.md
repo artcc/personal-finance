@@ -37,9 +37,9 @@ If startup fails, use `docker compose ps --all` and `docker compose logs --tail=
 
 - Follow the [project versioning checklist](versioning.md#preparing-a-release) before publishing.
 - Pushes to `main` and pull requests run lint, formatting, build, types, contract generation, migrations, unit, PostgreSQL and browser tests. A separate amd64 job builds both images, starts the actual release Compose in an isolated directory, checks database readiness and import transport through Nginx, and registers a user who must still be able to sign in after the API is recreated.
-- Publishing a **stable GitHub release** named `vMAJOR.MINOR.PATCH` invokes the same CI at the event commit. A bare tag push or a prerelease does not publish images.
+- After the Compose check succeeds on a push to `main`, CI calls the release workflow for that same commit. It verifies the four package versions and the changelog heading, then creates `vMAJOR.MINOR.PATCH` for a new stable version. Pull requests cannot publish. Release runs are serialized and never move an existing Git tag.
 - API and web build natively on amd64 and arm64. After all four builds succeed, the workflow creates the multi-platform version and `sha-<full commit>` tags. Workflow summaries include digests.
-- After both manifests exist, the workflow attaches `docker-compose.yaml` and the version-pinned `env.example` to the release. The release must allow asset uploads after publication. Only the asset job receives `contents: write`.
+- After both manifests exist, the workflow attaches `docker-compose.yaml` and the version-pinned `env.example` to a draft, then publishes it with notes from the matching changelog section. Only tag creation and release publication need `contents: write`.
 - A serialized promotion checks GitHub's current latest release before assigning both `latest` tags. Retrying an older release will not intentionally promote it. GHCR updates tags per image, not atomically across two packages; wait for the full release workflow before updating, or use the release's version pin. A failed promotion can be retried.
 - The package-writing jobs authenticate with `GITHUB_TOKEN`. Public repository visibility does not grant anonymous GHCR pulls: configure package visibility separately or use a read-only registry credential on the deployment host.
 
