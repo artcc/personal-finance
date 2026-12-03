@@ -4,6 +4,7 @@ export const TOKEN_CODEC = Symbol('TOKEN_CODEC');
 export const IDENTITY_CLOCK = Symbol('IDENTITY_CLOCK');
 
 export interface UserIdentity {
+  currency: 'EUR' | 'USD';
   id: string;
   email: string;
   displayName: string;

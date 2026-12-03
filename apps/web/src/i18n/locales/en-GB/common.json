@@ -1,0 +1,11 @@
+{
+  "appName": "Personal Finance",
+  "documentTitle": "Personal Finance · Monthly planning",
+  "skipToContent": "Skip to content",
+  "retry": "Try again",
+  "retrying": "Checking…",
+  "backHome": "Back to home",
+  "footer": "Your personal space for monthly planning.",
+  "loading": "Preparing your workspace…",
+  "connectionError": "Could not connect to the server. Please try again."
+}

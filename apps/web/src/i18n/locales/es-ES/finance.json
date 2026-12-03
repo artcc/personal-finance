@@ -27,8 +27,8 @@
   "refineSearch": "Hay más cuentas. Escribe un nombre o una referencia para encontrar la que necesitas.",
   "validation": {
     "required": "Completa este campo.",
-    "invalidMoney": "Introduce un importe positivo o cero, con coma decimal y hasta dos decimales.",
-    "invalidDecimal": "Revisa el valor: usa coma decimal, hasta ocho decimales o seis en porcentajes.",
+    "invalidMoney": "Introduce un importe positivo o cero, con el formato elegido y hasta dos decimales.",
+    "invalidDecimal": "Revisa el valor: usa el formato elegido, hasta ocho decimales o seis en porcentajes.",
     "invalidMonth": "Introduce un mes válido.",
     "invalidDate": "Revisa la fecha y su orden dentro de la vigencia.",
     "invalidDay": "Introduce un día entre 1 y 31.",
@@ -68,6 +68,8 @@
     "incompatibleDataFile": "Este JSON no corresponde a una versión compatible del formato de la aplicación.",
     "dataFileTooLarge": "El archivo supera el límite de tamaño o de registros admitidos. No se ha importado nada.",
     "importNotEmpty": "La cuenta ya contiene datos financieros. La importación no los mezcla ni los sobrescribe.",
-    "importChanged": "El archivo ha cambiado después de revisarlo. Repite la revisión antes de importar."
+    "importChanged": "El archivo ha cambiado después de revisarlo. Repite la revisión antes de importar.",
+    "currencyLocked": "La moneda no se puede cambiar porque el espacio ya contiene datos.",
+    "dataCurrencyMismatch": "La moneda del archivo no coincide con la de este espacio. Antes de importar, elige la moneda del archivo en Idioma y formato de un espacio vacío."
   }
 }

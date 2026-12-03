@@ -1,3 +1,4 @@
+import { storedCurrency } from '../../../shared/domain/currency.js';
 import { Inject, Injectable } from '@nestjs/common';
 import { DatabaseService } from '../../../shared/database.service.js';
 import type { Credential, Session } from '../../../generated/prisma/client.js';
@@ -9,16 +10,19 @@ import type {
 } from '../application/identity.ports.js';
 import { IdentityError } from '../domain/identity-error.js';
 
-function identity(credential: Credential): UserIdentity {
+type WorkspaceCredential = Credential & { user: { currency: string } };
+const withWorkspace = { user: { select: { currency: true } } } as const;
+function identity(credential: WorkspaceCredential): UserIdentity {
   return {
     id: credential.userId,
+    currency: storedCurrency(credential.user.currency),
     email: credential.email,
     displayName: credential.displayName,
     credentialVersion: credential.version,
   };
 }
 
-function sessionRecord(session: Session & { credential: Credential }): SessionRecord {
+function sessionRecord(session: Session & { credential: WorkspaceCredential }): SessionRecord {
   return {
     id: session.id,
     user: identity(session.credential),
@@ -45,7 +49,7 @@ export class PrismaIdentityStore implements IdentityStore {
     try {
       const user = await this.database.client.user.create({
         data: { credential: { create: input } },
-        include: { credential: true },
+        include: { credential: { include: withWorkspace } },
       });
       if (!user.credential) throw new Error('Missing newly created credential');
       return identity(user.credential);
@@ -63,14 +67,17 @@ export class PrismaIdentityStore implements IdentityStore {
   }
 
   async findCredential(email: string) {
-    const credential = await this.database.client.credential.findUnique({ where: { email } });
+    const credential = await this.database.client.credential.findUnique({
+      where: { email },
+      include: withWorkspace,
+    });
     return credential ? { ...identity(credential), passwordHash: credential.passwordHash } : null;
   }
 
   async createSession(input: SessionInput): Promise<SessionRecord> {
     const session = await this.database.client.session.create({
       data: input,
-      include: { credential: true },
+      include: { credential: { include: withWorkspace } },
     });
     return sessionRecord(session);
   }
@@ -78,7 +85,7 @@ export class PrismaIdentityStore implements IdentityStore {
   async findSession(tokenHash: string): Promise<SessionRecord | null> {
     const session = await this.database.client.session.findUnique({
       where: { tokenHash },
-      include: { credential: true },
+      include: { credential: { include: withWorkspace } },
     });
     return session ? sessionRecord(session) : null;
   }
@@ -113,7 +120,7 @@ export class PrismaIdentityStore implements IdentityStore {
       },
       orderBy: { createdAt: 'desc' },
       take: 50,
-      include: { credential: true },
+      include: { credential: { include: withWorkspace } },
     });
     return sessions.map(sessionRecord);
   }

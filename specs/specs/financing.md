@@ -33,4 +33,4 @@ One financing list with direct create/edit and debt-report dialogs. Show the con
 - `GET/POST /api/v1/financings/{id}/balances` for paginated reports and append-only updates.
 - `/financing` is the list and direct entry screen; `/financing/:id` shows reported-debt history.
 - Payment creation/linking and metadata use one financial transaction. A unique source association and same-user foreign key protect the link; linked commitments expose `managedKind` and reject incompatible category/frequency edits.
-- Names/lenders use the existing 120-character convention. Currency remains EUR. Balance reports carry a monotonic sequence; no balance is inferred when none is reported.
+- Names/lenders use the existing 120-character convention. Amounts use the workspace currency. Balance reports carry a monotonic sequence; no balance is inferred when none is reported.

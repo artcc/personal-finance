@@ -5,7 +5,7 @@ export class AccountInputDto {
   @ApiProperty({ type: String, maxLength: 120 }) name!: string;
   @ApiProperty({ type: String, nullable: true, maxLength: 120 }) institution!: string | null;
   @ApiProperty({ type: String, nullable: true, maxLength: 120 }) reference!: string | null;
-  @ApiProperty({ type: String, enum: ['EUR'] }) currency!: 'EUR';
+  @ApiProperty({ type: String, enum: ['EUR', 'USD'] }) currency!: 'EUR' | 'USD';
 }
 export class AccountUpdateDto extends AccountInputDto {
   @ApiProperty({ type: Number, minimum: 1 }) expectedVersion!: number;

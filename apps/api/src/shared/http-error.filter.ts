@@ -45,6 +45,7 @@ export class HttpErrorFilter implements ExceptionFilter {
                 ? 404
                 : [
                       'VERSION_CONFLICT',
+                      'CURRENCY_LOCKED',
                       'ARCHIVE_PREVIEW_CONFLICT',
                       'DESTINATION_IN_USE',
                       'RESOURCE_ARCHIVED',

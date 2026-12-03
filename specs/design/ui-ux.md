@@ -111,7 +111,7 @@ Presentation rules:
 
 - Keep planned availability as the main answer. Use one trend and one compact breakdown in the overview; avoid adding a chart to every metric card.
 - Use a restrained slate/ochre/lilac/teal palette with explicit legends. Status meaning also uses text and signs, not color alone.
-- Label the period, EUR units, income basis, and draft/closed state. Plot straight segments through saved observations; do not smooth sparse data into invented intermediate values.
+- Label the period, the workspace currency, income basis, and draft/closed state. Plot straight segments through saved observations; do not smooth sparse data into invented intermediate values.
 - Use a dashed segment and explicit label for the current draft. A closed month uses a solid segment. Do not mix multiple revisions as separate historical months.
 - Missing history stays missing. Do not fabricate a sparkline, bridge missing months as if values were known, or substitute zero for unavailable data. The prototype's `No history` state keeps the current budget visible while replacing only the historical chart with guidance. A zero-income month should show its actual amounts without a composition ring or division by zero.
 - Compare bars on the same zero-based scale. When availability is negative, display the funding comparison and shortfall, not a pie with misleading proportions.
@@ -184,7 +184,7 @@ Use shadcn/ui primitives where appropriate, customizing tokens and variants once
 
 ## Localization and copy
 
-Design documentation and the static review prototype use English meanings and illustrative labels. Implemented frontend copy belongs only in Spanish i18n resources, including registration, login, account/session management, navigation, and empty/error states.
+Design documentation and the static review prototype use English meanings and illustrative labels. Implemented frontend copy belongs in the English and Spanish i18n resources, including registration, login, account/session management, navigation, and empty/error states.
 
 Examples of intended keys: `planning.availableBalance`, `planning.cashToAllocate`, `planning.status.closed`, `planning.shortfall`, `commitments.monthlyProvision`, `accounts.directAllocation`, and `errors.planVersionConflict`.
 

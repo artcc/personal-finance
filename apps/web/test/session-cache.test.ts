@@ -6,7 +6,12 @@ import type { Session } from '../src/features/auth/session';
 import { api } from '../src/lib/api';
 
 const session: Session = {
-  user: { id: 'user-a', email: 'user-a@example.test', displayName: 'Example user' },
+  user: {
+    currency: 'EUR',
+    id: 'user-a',
+    email: 'user-a@example.test',
+    displayName: 'Example user',
+  },
   sessionId: 'session-a',
   csrfToken: 'example-csrf-token',
   expiresAt: '2026-09-21T12:00:00.000Z',

@@ -30,7 +30,12 @@ import { clearSessionCookie, writeSessionCookie } from './session-cookie.js';
 
 function currentSessionDto(session: SessionRecord): CurrentSessionDto {
   return {
-    user: { id: session.user.id, email: session.user.email, displayName: session.user.displayName },
+    user: {
+      currency: session.user.currency,
+      id: session.user.id,
+      email: session.user.email,
+      displayName: session.user.displayName,
+    },
     sessionId: session.id,
     csrfToken: session.csrfToken,
     expiresAt: session.expiresAt.toISOString(),

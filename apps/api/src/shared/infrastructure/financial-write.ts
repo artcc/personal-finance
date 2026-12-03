@@ -1,3 +1,4 @@
+import { workspaceCurrency } from '../domain/currency.js';
 import type { Prisma } from '../../generated/prisma/client.js';
 import type { DatabaseService } from '../database.service.js';
 import { FinancialError } from '../domain/financial-error.js';
@@ -20,9 +21,10 @@ export async function financialWrite<T>(
   return database.client.$transaction(
     async (transaction) => {
       const users = await transaction.$queryRaw<
-        Array<{ id: string }>
-      >`SELECT "id" FROM "users" WHERE "id" = ${userId}::uuid FOR UPDATE`;
+        Array<{ id: string; currency: string }>
+      >`SELECT "id", "currency" FROM "users" WHERE "id" = ${userId}::uuid FOR UPDATE`;
       if (users.length !== 1) throw new FinancialError('DESTINATION_NOT_FOUND');
+      if (users[0]?.currency !== workspaceCurrency()) throw new FinancialError('VERSION_CONFLICT');
       return operation(transaction);
     },
     { maxWait: 10_000, timeout },
@@ -138,4 +140,20 @@ export async function destinationUsage(
     if (revision) result.push({ id: source.id, kind: 'commitment', name: revision.name });
   }
   return result;
+}
+
+export async function workspaceIsEmpty(
+  transaction: FinancialTransaction,
+  userId: string,
+): Promise<boolean> {
+  const counts = await Promise.all([
+    transaction.account.count({ where: { userId } }),
+    transaction.incomeSource.count({ where: { userId } }),
+    transaction.commitmentSource.count({ where: { userId } }),
+    transaction.monthlyPlan.count({ where: { userId } }),
+    transaction.financing.count({ where: { userId } }),
+    transaction.investment.count({ where: { userId } }),
+    transaction.financialEvent.count({ where: { userId } }),
+  ]);
+  return counts.every((count) => count === 0);
 }

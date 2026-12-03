@@ -11,6 +11,7 @@ import { validateDocument } from '../src/modules/data-portability/application/va
 import { remapData } from '../src/modules/data-portability/application/remap-document.js';
 import { calculatePlan, makeSnapshot } from '../src/modules/planning/domain/plan.js';
 import { money } from '../src/shared/domain/money.js';
+import { currencyScope } from '../src/shared/domain/currency.js';
 
 function emptyDocument(): FinancialDocument {
   return {
@@ -40,6 +41,26 @@ function emptyDocument(): FinancialDocument {
 }
 
 describe('Financial JSON file contract', () => {
+  it('checks the file denomination and account currency against the destination workspace', () => {
+    const document = emptyDocument();
+    document.currency = 'USD';
+    expect(() => parseDocument(document)).toThrow('DATA_CURRENCY_MISMATCH');
+    currencyScope.run('USD', () => {
+      expect(parseDocument(document).currency).toBe('USD');
+      document.data.accounts.push({
+        id: randomUUID(),
+        name: 'Mismatch',
+        currency: 'EUR',
+        institution: null,
+        reference: null,
+        version: 1,
+        archivedFromMonth: null,
+        createdAt: document.exportedAt,
+        updatedAt: document.exportedAt,
+      });
+      expect(() => parseDocument(document)).toThrow('INVALID_DATA_FILE');
+    });
+  });
   it('requires the exact supported file version and every collection', () => {
     expect(parseDocument(emptyDocument()).formatVersion).toBe(1);
     expect(() => parseDocument({ ...emptyDocument(), formatVersion: 2 })).toThrow(

@@ -1,0 +1,19 @@
+{
+  "eyebrow": "Your financial workspace",
+  "welcome": "Hello, {{name}}.",
+  "description": "Get a clear picture of what you want to organise.",
+  "privateBadge": "Your account is ready",
+  "emptyTitle": "Prepare for your next month.",
+  "emptyDescription": "Organise the accounts, income and commitments for your monthly plan.",
+  "accountAction": "Review my account",
+  "nextTitle": "Your financial setup",
+  "nextDescription": "Enter your details and review amounts, dates and destinations.",
+  "upcoming": "Available",
+  "openModule": "Open module",
+  "accountsTitle": "Your accounts",
+  "accountsDescription": "Set up accounts and spaces for your money.",
+  "incomeTitle": "Expected income",
+  "incomeDescription": "Organise the salary and professional income you expect each month.",
+  "commitmentsTitle": "Planned commitments",
+  "commitmentsDescription": "Bring recurring bills and annual provisions together."
+}

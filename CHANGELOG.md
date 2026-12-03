@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.0.4] - 2026-12-03
+
+### Added
+
+- English and Spanish throughout the application, browser language detection with English fallback, and browser-local language and number format preferences.
+- A workspace currency setting for EUR or USD before entering financial data. Existing workspaces retain EUR; imports and financial operations must use the workspace currency.
+
 ## [0.0.3] - 2026-12-03
 
 ### Changed

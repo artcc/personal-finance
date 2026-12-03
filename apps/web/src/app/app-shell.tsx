@@ -50,6 +50,10 @@ export function AppShell() {
           </NavLink>
         ))}
         <p className="nav-section-label nav-section-label--secondary">{t('account')}</p>
+        <NavLink to="/settings/preferences" onClick={() => drawer.current?.close()}>
+          <span aria-hidden="true">◎</span>
+          {t('preferences:title')}
+        </NavLink>
         <NavLink to="/settings/security" onClick={() => drawer.current?.close()}>
           <span aria-hidden="true">◇</span>
           {t('security')}
@@ -103,7 +107,9 @@ export function AppShell() {
             >
               ☰
             </Button>
-            <span className="workspace-breadcrumb">{t('workspace')}</span>
+            <span className="workspace-breadcrumb">
+              {t('workspace')} · {session.data.user.currency}
+            </span>
             <NavLink
               to="/settings/security"
               className="profile-link"
@@ -122,7 +128,10 @@ export function AppShell() {
               {t('logoutError')}
             </p>
           )}
-          <Outlet key={session.data.user.id} context={session.data} />
+          <Outlet
+            key={`${session.data.user.id}:${session.data.user.currency}`}
+            context={session.data}
+          />
         </main>
       </div>
     </div>

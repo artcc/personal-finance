@@ -13,6 +13,7 @@ export class RegisterDto extends LoginDto {
 }
 
 export class UserIdentityDto {
+  @ApiProperty({ type: String, enum: ['EUR', 'USD'] }) currency!: 'EUR' | 'USD';
   @ApiProperty({ type: String, format: 'uuid' })
   id!: string;
   @ApiProperty({ type: String, format: 'email' })

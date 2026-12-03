@@ -43,6 +43,26 @@ async function closeAllSessions(page: Page) {
   await expect(page).toHaveURL('/login');
 }
 
+test('browser-local preferences survive reload independently of the workspace currency', async ({
+  page,
+}) => {
+  await registerUser(page);
+  await page.goto('/settings/preferences');
+  await page.locator('#language').selectOption('en-GB');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en-GB');
+  await expect(page.getByRole('heading', { name: 'Language and format' })).toBeVisible();
+  await page.locator('#numbers').selectOption('es-ES');
+  await expect(page.getByText('Example: 12.345,67')).toBeVisible();
+  await page.locator('#currency').selectOption('USD');
+  await expect(page.locator('.workspace-breadcrumb')).toContainText('USD');
+  await page.reload();
+  await expect(page.locator('#language')).toHaveValue('en-GB');
+  await expect(page.locator('#numbers')).toHaveValue('es-ES');
+  await expect(page.locator('#currency')).toHaveValue('USD');
+  await page.locator('#language').selectOption('auto');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'es-ES');
+});
+
 test('registration, session persistence, mobile navigation, and logout protect the workspace', async ({
   page,
   isMobile,

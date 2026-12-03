@@ -13,7 +13,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-0f766e?style=flat-square" alt="License: MIT" /></a>
   <img src="https://img.shields.io/badge/TypeScript-Strict-3178c6?style=flat-square&amp;logo=typescript&amp;logoColor=white" alt="Strict TypeScript" />
   <img src="https://img.shields.io/badge/Deploy-Docker_Compose-2496ed?style=flat-square&amp;logo=docker&amp;logoColor=white" alt="Deploy with Docker Compose" />
-  <img src="https://img.shields.io/badge/Interface-Spanish-0f766e?style=flat-square" alt="Interface: Spanish" />
+  <img src="https://img.shields.io/badge/Interface-English_%26_Spanish-0f766e?style=flat-square" alt="Interface: English and Spanish" />
 </p>
 
 <p align="center">
@@ -71,8 +71,8 @@ Run it on your own server with Docker Compose. Each registered user has an indep
 - Keep each user's accounts, plans, and financial records private to that user.
 - Manage active sessions.
 - Export financial records as application JSON.
-- Preview and import a compatible file into an empty workspace, with relationship validation and atomic insertion.
-- Use a responsive Spanish interface with locale-aware EUR formatting.
+- Preview and import a compatible file into an empty workspace with the same currency. The import validates relationships and saves all records together.
+- Use English or Spanish with browser detection and English fallback. Under **Language and format**, override the language or numeric separators for this browser, and choose EUR or USD before entering financial data.
 
 Personal Finance focuses on monthly planning. Financial records are entered manually or imported from a compatible application export; it does not synchronize bank accounts or track individual everyday purchases. Investment movements and valuations are recorded explicitly, without automatic market prices or realized-profit calculations.
 
@@ -89,14 +89,14 @@ Allocations are planning instructions. They do not execute bank transfers or mar
 
 ### Requirements
 
-- A server with Docker Engine and Docker Compose.
+- A server with Docker Engine and Docker Compose v2 with support for `--wait`.
 - An HTTPS origin and a reverse proxy forwarding to the web container.
 
 ### Deploy with Docker Compose
 
 1. **Open [Releases](https://github.com/artcc/personal-finance/releases/latest).** In a new installation directory, download the release assets `docker-compose.yaml` and `env.example`. Save `env.example` as `.env`. Git, Node.js and the source tree are not required.
 
-2. **Set two values in `.env`:** `POSTGRES_PASSWORD` to a unique password and `APP_ORIGIN` to your exact public HTTPS origin (for example `https://finance.example.com`, without a trailing slash). The release template pins both images to its version. Set `IMAGE_TAG=latest` if you want to follow stable releases. If GHCR denies the pull, sign in with package read access; package visibility is separate from the public repository.
+2. **Set two values in `.env`:** `POSTGRES_PASSWORD` to a unique password and `APP_ORIGIN` to your exact public HTTPS origin (for example `https://finance.example.com`, without a trailing slash). The release template sets `IMAGE_TAG` to the release tag for both the API and web. Keep it to run that version, or set `IMAGE_TAG=latest` to follow stable releases. Compose also uses `latest` if `IMAGE_TAG` is unset or empty. PostgreSQL uses a separate, fixed image tag.
 
 3. **Start in that directory:**
 
@@ -105,9 +105,11 @@ Allocations are planning instructions. They do not execute bank transfers or mar
    docker compose up -d --wait
    ```
 
-4. **Connect your reverse proxy and register.** A proxy on the same host forwards HTTPS traffic to `127.0.0.1:8080`. A containerized proxy needs a shared network with `web` and uses `web:8080` there. Open your HTTPS URL and register. PostgreSQL uses a persistent volume and has no published port.
+4. **Connect your reverse proxy and register.** Terminate HTTPS at the proxy and forward requests to `http://127.0.0.1:8080` from the host, or `http://web:8080` from a container on a shared network with `web`. Open your public HTTPS URL and register. PostgreSQL stores data in a persistent volume; the API applies pending migrations at startup.
 
-See the [Docker Compose and image delivery guide](specs/release-images.md) for registry access, image tags, migrations, and Portainer usage.
+**To update:** download the new release’s Compose file and compare its environment template with your existing `.env`. Keep your credentials and database volume. If you pin versions, set `IMAGE_TAG` to the new release tag; if you use `latest`, leave it unchanged. Run the two commands in step 3 again to pull the images and recreate the containers. Publishing a release does not update a running installation.
+
+See the [Docker Compose and image delivery guide](specs/release-images.md) for registry access, migrations, and Portainer usage.
 
 ### Container images
 
@@ -116,7 +118,7 @@ See the [Docker Compose and image delivery guide](specs/release-images.md) for r
 | API | `ghcr.io/artcc/personal-finance-api` |
 | Web | `ghcr.io/artcc/personal-finance-web` |
 
-When a new project version passes CI on `main`, GitHub Actions creates its Git tag and publishes the release with deployment files and images for **`linux/amd64`** and **`linux/arm64`**. Images are tagged by version and commit SHA; `latest` follows the current stable release. Pulling new images and recreating containers remains an operator action.
+When a new project version passes CI on `main`, GitHub Actions creates its Git tag and publishes the release with deployment files and images for **`linux/amd64`** and **`linux/arm64`**. Both images receive version and commit SHA tags. The final workflow step promotes them to `latest` if GitHub marks that release as latest.
 
 ## Technologies
 
@@ -130,7 +132,7 @@ When a new project version passes CI on `main`, GitHub Actions creates its Git t
 | NestJS, Fastify | Modular REST API |
 | PostgreSQL, Prisma | Persistence and versioned database migrations |
 | OpenAPI | API contract and generated TypeScript client |
-| i18next, Intl | Spanish translations and locale-aware presentation |
+| i18next, Intl | English and Spanish translations and locale-aware presentation |
 | Vitest, Playwright | Unit, integration, and browser testing |
 | Docker Compose, GitHub Actions | Self-hosted deployment and delivery workflows |
 
@@ -142,7 +144,7 @@ Money uses exact integer cents and decimal arithmetic. The web consumes a genera
 
 ```text
 apps/api/             API, domain rules, persistence, and migrations
-apps/web/             React application and Spanish translations
+apps/web/             React application with English and Spanish translations
 packages/api-client/  Generated API client package
 infra/docker/         Container build and web-server configuration
 specs/                Engineering documentation and feature specifications
@@ -153,7 +155,7 @@ See the [architecture guide](specs/architecture.md) for module boundaries, data 
 
 ## Development
 
-The workspace uses **Node.js 26.8.2** and **pnpm 12.4.1**. Dependencies are pinned in the manifests and lockfile.
+The workspace requires **Node.js 26.8.2 or newer within 26.x** and **pnpm 12.4.1**. Dependencies are pinned in the manifests and lockfile.
 
 Deployment uses one Compose file and one environment template. Editing and linting the source need no database. Developers running the full application from source supply a separate PostgreSQL database as described in the development guide.
 
@@ -166,7 +168,7 @@ node scripts/pnpm-local.mjs lint
 
 This installs dependencies without running lifecycle scripts. Prisma and API-client artifacts are generated by the build pipeline. See the [development guide](specs/development.md) for the database setup, generation order, development server, and available build/test commands.
 
-Code and documentation are written in English. Application text lives in Spanish i18n resources with English semantic keys; user-entered names retain their original language.
+Code and documentation are written in English. Application text lives in English and Spanish i18n resources with English semantic keys; user-entered names retain their original language.
 
 ## Documentation
 

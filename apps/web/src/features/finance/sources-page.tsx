@@ -30,7 +30,7 @@ const filterKindSchema = z.enum([
 ]);
 
 export function SourcesPage({ kind }: { kind: SourceKind }) {
-  const { t, i18n } = useTranslation(['sources', 'finance']);
+  const { t } = useTranslation(['sources', 'finance']);
   const session = useOutletContext<Session>();
   const context = useFinancialContext(session.user.id);
   const [month, setMonth] = useState('');
@@ -267,7 +267,7 @@ export function SourcesPage({ kind }: { kind: SourceKind }) {
                   </div>
                 </div>
                 <div className="source-card-value">
-                  <strong>{formatMoney(amount, i18n.resolvedLanguage)}</strong>
+                  <strong>{formatMoney(amount)}</strong>
                   <span>{t(income ? 'calculation.spendableIncome' : 'monthlyImpact')}</span>
                 </div>
                 <div className="record-actions">

@@ -1,14 +1,15 @@
 import { FinancialError } from './financial-error.js';
+import { workspaceCurrency, type Currency } from './currency.js';
 
 export interface Money {
-  currency: 'EUR';
+  currency: Currency;
   minorUnits: string;
 }
 export const MAX_MINOR_UNITS = 999_999_999_999_999n;
 
 export function cents(value: Money, nonnegative = true): bigint {
   if (
-    value.currency !== 'EUR' ||
+    value.currency !== workspaceCurrency() ||
     !/^-?(0|[1-9]\d*)$/.test(value.minorUnits) ||
     value.minorUnits === '-0'
   )
@@ -20,7 +21,7 @@ export function cents(value: Money, nonnegative = true): bigint {
 }
 
 export function money(amount: bigint): Money {
-  const value: Money = { currency: 'EUR', minorUnits: amount.toString() };
+  const value: Money = { currency: workspaceCurrency(), minorUnits: amount.toString() };
   cents(value, false);
   return value;
 }

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import {
+  workspaceCurrencySchema,
   destinationSchema,
   moneySchema,
   versionSchema,
@@ -8,7 +9,10 @@ import type { PlanSnapshot, PlanSummary } from '../domain/plan.js';
 import { PlanError } from '../domain/plan.js';
 
 const outputMoney = z
-  .object({ currency: z.literal('EUR'), minorUnits: z.string().regex(/^-?(0|[1-9]\d{0,14})$/) })
+  .object({
+    currency: workspaceCurrencySchema,
+    minorUnits: z.string().regex(/^-?(0|[1-9]\d{0,14})$/),
+  })
   .strict();
 export const planDestinationSchema = destinationSchema.extend({
   accountName: z.string(),

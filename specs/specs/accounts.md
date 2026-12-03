@@ -4,9 +4,11 @@ Status: phase-4 destinations implemented; CI/runtime verification pending. Month
 
 ## Implemented contract details
 
+- `GET /financial-context/currency` returns the authenticated workspace's currency and whether it is editable. `PUT /financial-context/currency` requires CSRF and both `expectedCurrency` and `currency`; it returns 204 on success, or 409 if the denomination changed concurrently or the workspace is no longer empty. No exchange rate is applied.
+
 - `/accounts` supports page/pageSize (default 25, maximum 100), name/institution/reference search, selected month, and inclusion of archived accounts.
 - `/accounts/{id}/spaces` lists spaces with bounded pagination. An account supports up to 100 spaces; creating/editing/archiving a space increments the parent account version so archive reviews cannot silently omit concurrent child changes.
-- Names, institution labels, and display references are limited to 120 characters. EUR is the initial supported currency. No observed bank balance is entered or inferred.
+- Names, institution labels, and display references are limited to 120 characters. Accounts use the workspace currency (EUR or USD). No observed bank balance is entered or inferred.
 - Space relationships use composite database foreign keys including account and user identifiers. Responses contain explicit account/space DTOs rather than raw Prisma objects.
 - Both account and space archive previews exist. They return affected spaces, a current version, up to 20 future source references, and the full reference count. The final archive request includes the reviewed space IDs and rechecks references in a transaction.
 - Financial writes serialize on the authenticated user's row. Ownership, versions, future references, child archiving, and audit events are checked/applied within that transaction; no database connection is acquired outside the transaction while holding its lock.
@@ -28,7 +30,7 @@ Accounts owns destination configuration. Planning owns monthly allocation amount
 | Destination reference | `kind` (`account` or `space`), `id` |
 | Monthly allocation | Owned by planning: destination snapshot, exact amount, purpose, linked source/plan-line references, version |
 
-Account references are optional display metadata; no banking credentials or full account number is required. Names retain the owner's language. EUR is the only initial allocation currency.
+Account references are optional display metadata; no banking credentials or full account number is required. Names retain the owner's language. All allocations share the workspace currency.
 
 ## Rules
 

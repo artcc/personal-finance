@@ -43,7 +43,7 @@ let incomeInput: IncomeDefinition;
 let commitmentInput: CommitmentDefinition;
 
 async function request(
-  method: 'GET' | 'POST' | 'PATCH',
+  method: 'GET' | 'POST' | 'PATCH' | 'PUT',
   path: string,
   payload: object | null = null,
   actor = first,
@@ -136,6 +136,30 @@ afterAll(async () => {
 });
 
 describe('User-scoped financial configuration and transactions', () => {
+  it('locks currency after financial setup and rejects mismatched account input', async () => {
+    expect(
+      (
+        await request('PUT', 'financial-context/currency', {
+          expectedCurrency: 'EUR',
+          currency: 'USD',
+        })
+      ).statusCode,
+    ).toBe(409);
+    expect(
+      (
+        await request('POST', 'accounts', {
+          name: 'Wrong denomination',
+          currency: 'USD',
+          institution: null,
+          reference: null,
+        })
+      ).statusCode,
+    ).toBe(422);
+    expect((await request('GET', 'financial-context/currency')).json()).toEqual({
+      editable: false,
+      currency: 'EUR',
+    });
+  });
   it('keeps account and space access private to their owner', async () => {
     const list = await request('GET', 'accounts?includeArchived=true', null, second);
     expect(list.json<AccountsPageDto>().items.map((item) => item.id)).toEqual([foreign.id]);

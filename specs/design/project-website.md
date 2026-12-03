@@ -4,7 +4,7 @@ Status: implemented; authorized, scoped local format/lint checks passed for the 
 
 ## Scope and content
 
-The owner requested a simple English website for the open-source project. `docs/index.html` contains the hero, top navigation, monthly-planning illustration, feature summary, self-hosting section, and repository/license links. The illustration describes the planning flow; it contains no invented financial results or user data. The page states that the application interface is initially Spanish.
+The owner requested a simple English website for the open-source project. `docs/index.html` contains the hero, top navigation, monthly-planning illustration, feature summary, self-hosting section, and repository/license links. The illustration describes the planning flow; it contains no invented financial results or user data. The page states that the application interface supports English and Spanish.
 
 Content covers implemented monthly planning, accounts/spaces, commitments/provisions, financing, investment movements/manual valuations, and compatible JSON portability. JSON runtime verification remains pending in CI. Do not add testimonials, usage statistics, automatic bank/market feeds, or unimplemented capabilities.
 

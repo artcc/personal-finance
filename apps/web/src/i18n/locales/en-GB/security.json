@@ -1,0 +1,23 @@
+{
+  "eyebrow": "My account",
+  "title": "Access and sessions",
+  "description": "Review your account and manage access to your private workspace.",
+  "identityTitle": "Your account",
+  "name": "Name",
+  "email": "Email address",
+  "emailNotice": "Your email address is used to sign in. Email verification and recovery emails are not available.",
+  "sessionsTitle": "Active sessions",
+  "sessionsDescription": "Your 50 most recent active sessions are shown.",
+  "currentSession": "This session",
+  "otherSession": "Another session",
+  "created": "Started {{date}}",
+  "lastSeen": "Last active: {{date}}",
+  "revoke": "Sign out",
+  "revokeLabel": "End session started {{date}}",
+  "logoutAll": "Sign out everywhere",
+  "actionError": "Could not complete the action. Check your connection and try again.",
+  "confirmTitle": "Sign out of all sessions?",
+  "confirmDescription": "You will need to sign in again on every device, including this one. Other users are unaffected.",
+  "cancel": "Cancel",
+  "confirmAction": "Sign out everywhere"
+}

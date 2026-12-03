@@ -1,0 +1,18 @@
+{
+  "title": "Language and format",
+  "browserHint": "Language and number format are saved in this browser, including for sign-in.",
+  "language": "Language",
+  "browser": "Automatic (browser)",
+  "english": "English",
+  "spanish": "Español",
+  "numbers": "Number format",
+  "followLanguage": "Match language",
+  "point": "1,234.56 (decimal point)",
+  "comma": "1.234,56 (decimal comma)",
+  "example": "Example: {{value}}",
+  "currency": "Workspace currency",
+  "eur": "Euro (EUR)",
+  "usd": "US dollar (USD)",
+  "currencyHint": "Choose the currency before entering or importing financial data. It applies on all your devices.",
+  "currencyLocked": "This workspace already contains data. Its currency is fixed across all your devices; amounts are never converted."
+}

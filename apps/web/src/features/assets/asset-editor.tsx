@@ -118,7 +118,7 @@ export function AssetEditor({
       mode: existing && 'mode' in existing ? existing.mode : 'contributions',
       planMode: kind === 'financing' ? 'create' : 'none',
       sourceId: '',
-      monthlyAmount: '0,00',
+      monthlyAmount: '0',
       startsOn: context.today,
       endsOn: '',
       dueDay: '',

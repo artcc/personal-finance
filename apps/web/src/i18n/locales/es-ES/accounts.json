@@ -8,7 +8,7 @@
   "institution": "Entidad o banco",
   "reference": "Referencia opcional",
   "referenceHint": "Una etiqueta que te ayude a distinguirla. No necesitas introducir credenciales bancarias.",
-  "currencyHint": "La moneda inicial de planificación es el euro (EUR).",
+  "currencyHint": "Todas las cuentas utilizan la moneda del espacio financiero: {{currency}}.",
   "noReference": "Cuenta personal",
   "emptyTitle": "Dale un lugar a tu planificación.",
   "emptyDescription": "Añade tu primera cuenta y, si lo necesitas, crea espacios para recibos, impuestos u otros destinos. Si estás filtrando resultados, prueba otra búsqueda.",

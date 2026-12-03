@@ -11,8 +11,8 @@ Keep engineering specifications, ADRs, and design references under `specs/`. Res
 ## Language
 
 - Author code, identifiers, comments, filenames, documentation, test names, API codes, and commit messages in English.
-- Put initial frontend-facing copy in Spanish i18n resources with English semantic keys. Use `es-ES` initially.
-- The standalone project website under `docs/` uses English HTML copy, as requested by the owner; application components retain the Spanish i18n rule.
+- Keep frontend copy and interpolation keys in sync in `en-GB` and `es-ES` resources. Use English semantic keys and English as the fallback language.
+- The standalone project website under `docs/` uses English HTML copy, as requested by the owner.
 - Do not hardcode visible copy, accessibility labels, validation messages, or toast text in components.
 - Preserve user-entered names and original reference labels in their original language.
 - Project language rules govern repository content; follow the owner's preferred language for conversation.
@@ -40,7 +40,7 @@ Keep engineering specifications, ADRs, and design references under `specs/`. Res
 
 ## Financial integrity
 
-- Use exact cents for EUR money and exact decimal arithmetic for quantities, rates, and cost calculations.
+- Use exact cents in the workspace currency (EUR or USD) and exact decimal arithmetic for quantities, rates, and cost calculations.
 - Serialize money and decimals according to ADR 003; never rely on binary floating-point arithmetic for financial results.
 - Keep calendar dates, planning months, and UTC audit timestamps distinct.
 - Separate expected cash, spendable income, provisions, payments, and allocations.
@@ -67,7 +67,7 @@ Keep engineering specifications, ADRs, and design references under `specs/`. Res
 - Do not run full test suites automatically. Broaden approved checks only when new failures or changes justify it and permission covers the scope.
 - Write meaningful tests for financial rules, persistence invariants, and important journeys. Avoid tests that merely mirror implementation.
 - Document commands only after they exist. See `package.json` and [the development guide](specs/development.md) for the implemented scripts.
-- The owner currently runs only approved lint/format checks locally using the existing Node installation. Do not install another Node version or run local builds, type checks, code generation, tests, or containers without new authorization. Builds and tests are configured in CI.
+- Local checks may use the existing Node installation with the owner's approval. Never start Docker, OrbStack, containers, PostgreSQL, or other services for local validation. Never install Chromium, Playwright browsers, or similar tools for local checks. Database, container and browser journeys run in CI.
 - Use `node scripts/pnpm-local.mjs` for local pnpm operations so caches/state remain inside the project. Local dependency installation uses `install --ignore-scripts`.
 - CI will run the agreed checks automatically once implemented; do not claim CI success without actual evidence.
 

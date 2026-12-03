@@ -35,31 +35,31 @@ async function request(
     ...(payload === null ? {} : { payload }),
   });
 }
+async function register(): Promise<Actor> {
+  const response = await running.app.inject({
+    method: 'POST',
+    url: '/api/v1/auth/register',
+    headers: { origin },
+    payload: {
+      email: `${randomUUID()}@example.test`,
+      displayName: 'Data file user',
+      password: 'A data file fixture password 42',
+    },
+  });
+  expect(response.statusCode).toBe(201);
+  const user = response.json<CurrentSessionDto>();
+  const raw = response.headers['set-cookie'];
+  const cookie = Array.isArray(raw) ? raw[0] : raw;
+  if (!cookie) throw new Error('Missing cookie');
+  return {
+    id: user.user.id,
+    headers: { origin, cookie: cookie.split(';')[0] ?? '', 'x-csrf-token': user.csrfToken },
+  };
+}
 beforeAll(async () => {
   running = await createApplication(
     readEnvironment({ NODE_ENV: 'test', APP_ORIGIN: origin, DATABASE_URL: databaseUrl }),
   );
-  const register = async (): Promise<Actor> => {
-    const response = await running.app.inject({
-      method: 'POST',
-      url: '/api/v1/auth/register',
-      headers: { origin },
-      payload: {
-        email: `${randomUUID()}@example.test`,
-        displayName: 'Data file user',
-        password: 'A data file fixture password 42',
-      },
-    });
-    expect(response.statusCode).toBe(201);
-    const user = response.json<CurrentSessionDto>();
-    const raw = response.headers['set-cookie'];
-    const cookie = Array.isArray(raw) ? raw[0] : raw;
-    if (!cookie) throw new Error('Missing cookie');
-    return {
-      id: user.user.id,
-      headers: { origin, cookie: cookie.split(';')[0] ?? '', 'x-csrf-token': user.csrfToken },
-    };
-  };
   source = await register();
   target = await register();
   isolated = await register();
@@ -181,6 +181,64 @@ afterAll(async () => {
 });
 
 describe('Private JSON export and atomic import', () => {
+  it('round-trips a dollar workspace without relabelling cents in a euro workspace', async () => {
+    const dollars = await register();
+    const recipient = await register();
+    const changeCurrency = (actor: Actor) =>
+      request(actor, 'PUT', 'financial-context/currency', {
+        expectedCurrency: 'EUR',
+        currency: 'USD',
+      });
+    expect((await changeCurrency(dollars)).statusCode).toBe(204);
+    const created = await request(dollars, 'POST', 'accounts', {
+      name: 'Dollar account',
+      institution: null,
+      reference: null,
+      currency: 'USD',
+    });
+    expect(created.statusCode).toBe(201);
+    const salary = await request(dollars, 'POST', 'income-sources', {
+      input: {
+        name: 'Net salary',
+        effectiveFromMonth: '2026-01',
+        startsOn: '2026-01-01',
+        endsOn: null,
+        destination: { accountId: created.json<AccountDto>().id, spaceId: null },
+        kind: 'salary',
+        netSalary: { currency: 'USD', minorUnits: '123456' },
+        base: null,
+        hours: null,
+        hourlyRate: null,
+        vatRate: '0',
+        withholdingRate: '0',
+        commissionRate: '0',
+      },
+    });
+    expect(salary.statusCode).toBe(201);
+    const saved = await request(dollars, 'POST', 'monthly-plans', { month: '2026-02' });
+    expect(saved.json<MonthlyPlanDto>().summary.expectedCash).toEqual({
+      currency: 'USD',
+      minorUnits: '123456',
+    });
+    const exported = (await request(dollars, 'GET', 'data/export')).json<FinancialDocument>();
+    expect(exported.currency).toBe('USD');
+    expect(
+      (await request(recipient, 'POST', 'data/import-preview', exported)).json().error.code,
+    ).toBe('DATA_CURRENCY_MISMATCH');
+    expect((await changeCurrency(recipient)).statusCode).toBe(204);
+    const preview = await request(recipient, 'POST', 'data/import-preview', exported);
+    expect(preview.statusCode).toBe(200);
+    expect(
+      (
+        await request(recipient, 'POST', 'data/import', {
+          document: exported,
+          fingerprint: preview.json<ImportPreviewDto>().fingerprint,
+        })
+      ).statusCode,
+    ).toBe(200);
+    const restored = await request(recipient, 'GET', 'monthly-plans?month=2026-02');
+    expect(restored.json<MonthlyPlanDto>().summary).toEqual(saved.json<MonthlyPlanDto>().summary);
+  });
   it('exports only the current user financial data and omits authentication state', async () => {
     const response = await request(source, 'GET', 'data/export');
     expect(response.statusCode).toBe(200);

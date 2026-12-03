@@ -78,7 +78,7 @@ function allocationValues(plan: MonthlyPlan): z.input<typeof schema> {
 }
 
 export function AllocationEditor({ plan, userId }: { plan: MonthlyPlan; userId: string }) {
-  const { t, i18n } = useTranslation(['planning', 'finance']);
+  const { t } = useTranslation(['planning', 'finance']);
   const [reset, setReset] = useState(false);
   const [destinationRow, setDestinationRow] = useState<number | null>(null);
   const client = useQueryClient();
@@ -153,11 +153,11 @@ export function AllocationEditor({ plan, userId }: { plan: MonthlyPlan; userId: 
         <div className="allocation-cash-summary">
           <span>
             {t('expectedCash')}
-            <strong>{formatMoney(plan.summary.expectedCash, i18n.resolvedLanguage)}</strong>
+            <strong>{formatMoney(plan.summary.expectedCash)}</strong>
           </span>
           <span>
             {t('unallocated')}
-            <strong>{formatMoney(plan.summary.unallocatedCash, i18n.resolvedLanguage)}</strong>
+            <strong>{formatMoney(plan.summary.unallocatedCash)}</strong>
           </span>
         </div>
         <form onSubmit={form.handleSubmit((values) => save.mutate(values))} noValidate>
@@ -259,7 +259,7 @@ export function AllocationEditor({ plan, userId }: { plan: MonthlyPlan; userId: 
                     : '',
                   purpose: 'everyday',
                   sourceLineId: '',
-                  amount: '0,00',
+                  amount: '0',
                   remainder: false,
                 })
               }
@@ -372,7 +372,7 @@ function AllocationDestination({
 }
 
 export function AllocationGroups({ plan }: { plan: MonthlyPlan }) {
-  const { t, i18n } = useTranslation('planning');
+  const { t } = useTranslation('planning');
   return (
     <section className="planning-panel">
       <h2>{t('accountDistribution')}</h2>
@@ -382,10 +382,10 @@ export function AllocationGroups({ plan }: { plan: MonthlyPlan }) {
         <section className="allocation-group" key={group.accountId}>
           <div className="section-heading">
             <h3>{group.accountName}</h3>
-            <strong>{formatMoney(group.total, i18n.resolvedLanguage)}</strong>
+            <strong>{formatMoney(group.total)}</strong>
           </div>
           <p className="field-hint">
-            {t('directAmount', { amount: formatMoney(group.directAmount, i18n.resolvedLanguage) })}
+            {t('directAmount', { amount: formatMoney(group.directAmount) })}
           </p>
           <ul>
             {group.allocations.map((row) => (
@@ -397,7 +397,7 @@ export function AllocationGroups({ plan }: { plan: MonthlyPlan }) {
                     {row.remainder ? ` · ${t('automaticRemainder')}` : ''}
                   </small>
                 </div>
-                <strong>{formatMoney(row.amount, i18n.resolvedLanguage)}</strong>
+                <strong>{formatMoney(row.amount)}</strong>
               </li>
             ))}
           </ul>

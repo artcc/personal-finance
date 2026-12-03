@@ -4,7 +4,7 @@ Status: phase-4 implementation complete in source; CI/runtime verification pendi
 
 ## Implemented contract details
 
-- Requests use an `input` object matching `CommitmentDefinitionDto`. It carries effective dates, a user-owned account/optional space, exact EUR amount, frequency, and explicit payment schedule.
+- Requests use an `input` object matching `CommitmentDefinitionDto`. It carries effective dates, a user-owned account/optional space, exact workspace-currency amount, frequency, and explicit payment schedule.
 - A monthly due day is optional; an unknown day creates no invented due payment. Annual installments are explicit month/day/amount entries, up to 24 per revision. A positive annual amount requires a schedule whose amounts sum exactly to the annual total; zero remains a valid configured amount.
 - Previews take an explicit planning month. Full-month planning applicability and exact due-date applicability remain separate: a scheduled payment outside the source's active calendar dates is not shown, even when the month has a full planning charge.
 - Same-month corrections append immutable revisions. Monthly reads select effective month and then highest revision version. Future revisions and archived-source boundaries determine whether an old destination is still needed.
@@ -31,7 +31,7 @@ Initial frequency is monthly or annual. Annual payment installments do not chang
 
 ## Rules
 
-1. An amount is nonnegative exact EUR cents. A zero amount is valid, for example a temporarily zero professional fee; it is not automatically archived.
+1. An amount is a nonnegative integer number of cents in the workspace currency. A zero amount is valid, for example a temporarily zero professional fee; it is not automatically archived.
 2. Require `startsOn`; if present, `endsOn` is inclusive and cannot precede it.
 3. Select the unique latest revision whose `effectiveFromMonth` is not later than the requested month. Do not select two revisions for the same source/month.
 4. Under D-03, include the selected revision when its active interval overlaps the month, applying a full monthly charge without daily proration.

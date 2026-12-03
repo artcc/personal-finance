@@ -1,4 +1,5 @@
 export type FinancialErrorCode =
+  | 'CURRENCY_LOCKED'
   | 'INVALID_FINANCIAL_INPUT'
   | 'INVALID_AMOUNT'
   | 'INVALID_DECIMAL'

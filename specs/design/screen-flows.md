@@ -230,6 +230,7 @@ Use a single-column form on mobile. Inline errors appear adjacent to amount, dat
 | Allocation | Account-group editor | Stacked inputs | Unallocated, overallocated, invalid destination, stale version |
 | Commitment editor | Focused form + preview | Single-column form | Monthly, annual installments, preview failure, future revision |
 | Authentication | Focused card | Full-width accessible form | Invalid login, expired session, loading |
+| Language and format | Account navigation | Same settings via navigation drawer | Browser default, manual language and punctuation, example amount, workspace currency locked after the first financial data |
 | History | Revision list + detail | Stacked revisions | Original closed snapshot versus reopened draft |
 
 ## Handoff evidence

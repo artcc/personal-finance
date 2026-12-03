@@ -86,14 +86,12 @@ export function AssetsPage({ kind }: { kind: AssetKind }) {
                 <dl className="asset-values">
                   <div>
                     <dt>{t('plannedMonthly')}</dt>
-                    <dd>{formatMoney(record.planning.monthlyCharge, i18n.resolvedLanguage)}</dd>
+                    <dd>{formatMoney(record.planning.monthlyCharge)}</dd>
                   </div>
                   <div>
                     <dt>{t('reportedDebt')}</dt>
                     <dd>
-                      {record.latestDebt
-                        ? formatMoney(record.latestDebt.amount, i18n.resolvedLanguage)
-                        : t('unknown')}
+                      {record.latestDebt ? formatMoney(record.latestDebt.amount) : t('unknown')}
                     </dd>
                   </div>
                   {record.latestDebt && (
@@ -106,7 +104,7 @@ export function AssetsPage({ kind }: { kind: AssetKind }) {
                     <dt>{t('originalPrincipal')}</dt>
                     <dd>
                       {record.originalPrincipal
-                        ? formatMoney(record.originalPrincipal, i18n.resolvedLanguage)
+                        ? formatMoney(record.originalPrincipal)
                         : t('unknown')}
                     </dd>
                   </div>
@@ -116,11 +114,11 @@ export function AssetsPage({ kind }: { kind: AssetKind }) {
                   <dl className="asset-values">
                     <div>
                       <dt>{t('recordedIn')}</dt>
-                      <dd>{formatMoney(record.summary.moneyIn, i18n.resolvedLanguage)}</dd>
+                      <dd>{formatMoney(record.summary.moneyIn)}</dd>
                     </div>
                     <div>
                       <dt>{t('recordedOut')}</dt>
-                      <dd>{formatMoney(record.summary.moneyOut, i18n.resolvedLanguage)}</dd>
+                      <dd>{formatMoney(record.summary.moneyOut)}</dd>
                     </div>
                     {record.summary.units !== null && (
                       <div>
@@ -132,7 +130,7 @@ export function AssetsPage({ kind }: { kind: AssetKind }) {
                       <dt>{t('manualValuation')}</dt>
                       <dd>
                         {record.latestValuation
-                          ? formatMoney(record.latestValuation.amount, i18n.resolvedLanguage)
+                          ? formatMoney(record.latestValuation.amount)
                           : t('unknown')}
                       </dd>
                     </div>

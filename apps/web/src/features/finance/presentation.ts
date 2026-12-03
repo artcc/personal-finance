@@ -1,22 +1,45 @@
 import type { components } from '@personal-finance/api-client';
+import { queryClient, sessionKey } from '../../app/query-client';
+import { numberLocale } from '../../i18n/preferences';
 export type Money = components['schemas']['MoneyDto'];
 
+export function workspaceCurrency(): Money['currency'] {
+  const currency = queryClient.getQueryData<components['schemas']['CurrentSessionDto'] | null>(
+    sessionKey,
+  )?.user.currency;
+  if (!currency) throw new Error('Missing workspace currency');
+  return currency;
+}
+
+// Validate grouping before removing separators. Never guess whether 1,234 means a fraction.
+function numericParts(value: string, digits: number, error: string) {
+  const english = numberLocale() === 'en-GB';
+  const [whole = '', fraction, ...extra] = value.trim().split(english ? '.' : ',');
+  const grouped = english ? /^[1-9]\d{0,2}(,\d{3})+$/ : /^[1-9]\d{0,2}(\.\d{3})+$/;
+  if (
+    (!/^\d+$/.test(whole) && !grouped.test(whole)) ||
+    extra.length ||
+    (fraction !== undefined && (!/^\d+$/.test(fraction) || fraction.length > digits))
+  )
+    throw new Error(error);
+  return { whole: whole.replaceAll(english ? ',' : '.', ''), fraction: fraction ?? '' };
+}
+const decimalMark = () => (numberLocale() === 'es-ES' ? ',' : '.');
 export function parseMoneyInput(value: string): Money {
-  const text = value.trim();
-  if (!/^(\d+|[1-9]\d{0,2}(\.\d{3})+)(,\d{1,2})?$/.test(text)) throw new Error('invalidMoney');
-  const [whole = '0', fraction = ''] = text.replaceAll('.', '').split(',');
+  const { whole, fraction } = numericParts(value, 2, 'invalidMoney');
   const minorUnits = (BigInt(whole) * 100n + BigInt(fraction.padEnd(2, '0'))).toString();
   if (minorUnits.length > 15) throw new Error('invalidMoney');
-  return { currency: 'EUR', minorUnits };
+  return { currency: workspaceCurrency(), minorUnits };
 }
 
 export function moneyInput(value: Money | null): string {
   if (value === null) return '';
   const cents = BigInt(value.minorUnits);
-  return `${cents / 100n},${(cents % 100n).toString().padStart(2, '0')}`;
+  const absolute = cents < 0n ? -cents : cents;
+  return `${cents < 0n ? '-' : ''}${absolute / 100n}${decimalMark()}${(absolute % 100n).toString().padStart(2, '0')}`;
 }
 
-export function formatMoney(value: Money, locale = 'es-ES'): string {
+export function formatMoney(value: Money, locale = numberLocale()): string {
   const cents = BigInt(value.minorUnits);
   const absolute = cents < 0n ? -cents : cents;
   const whole = absolute / 100n;
@@ -24,6 +47,7 @@ export function formatMoney(value: Money, locale = 'es-ES'): string {
   return new Intl.NumberFormat(locale, {
     style: 'currency',
     currency: value.currency,
+    currencyDisplay: value.currency === 'USD' ? 'code' : 'symbol',
     useGrouping: 'always',
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
@@ -36,9 +60,7 @@ export function formatMoney(value: Money, locale = 'es-ES'): string {
 }
 
 export function parseDecimalInput(value: string, percent = false): string {
-  const text = value.trim();
-  if (!/^(\d+|[1-9]\d{0,2}(\.\d{3})+)(,\d{1,8})?$/.test(text)) throw new Error('invalidDecimal');
-  const [whole = '0', fraction = ''] = text.replaceAll('.', '').split(',');
+  const { whole, fraction } = numericParts(value, 8, 'invalidDecimal');
   const scale = fraction.length + (percent ? 2 : 0);
   if (
     scale > 8 ||
@@ -55,10 +77,10 @@ export function parseDecimalInput(value: string, percent = false): string {
 export function decimalInput(value: string | null, percent = false): string {
   if (value === null) return '';
   const [whole = '0', fraction = ''] = value.split('.');
-  if (!percent) return value.replace('.', ',');
+  if (!percent) return value.replace('.', decimalMark());
   const digits = (BigInt(whole + fraction) * 100n).toString().padStart(fraction.length + 1, '0');
   if (fraction.length === 0) return digits;
   const fractional = digits.slice(-fraction.length).replace(/0+$/, '');
   const integer = digits.slice(0, -fraction.length);
-  return fractional ? `${integer},${fractional}` : integer;
+  return fractional ? `${integer}${decimalMark()}${fractional}` : integer;
 }

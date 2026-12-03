@@ -1,8 +1,15 @@
 import { z } from 'zod';
+import { currencies, workspaceCurrency } from '../domain/currency.js';
 import { FinancialError } from '../domain/financial-error.js';
 
+export const workspaceCurrencySchema = z
+  .enum(currencies)
+  .refine((value) => value === workspaceCurrency());
 export const moneySchema = z
-  .object({ currency: z.literal('EUR'), minorUnits: z.string().regex(/^(0|[1-9]\d{0,14})$/) })
+  .object({
+    currency: workspaceCurrencySchema,
+    minorUnits: z.string().regex(/^(0|[1-9]\d{0,14})$/),
+  })
   .strict();
 export const destinationSchema = z
   .object({ accountId: z.uuid(), spaceId: z.uuid().nullable() })
@@ -53,7 +60,7 @@ export const accountInputSchema = z
     name: z.string().trim().min(1).max(120),
     institution: z.string().trim().max(120).nullable(),
     reference: z.string().trim().max(120).nullable(),
-    currency: z.literal('EUR'),
+    currency: workspaceCurrencySchema,
   })
   .strict();
 export const versionSchema = z.number().int().min(1).max(2_147_483_646);

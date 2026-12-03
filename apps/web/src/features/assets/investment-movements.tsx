@@ -76,15 +76,15 @@ export function InvestmentMovementsPage() {
       <div className="asset-summary-strip">
         <span>
           {t('recordedIn')}
-          <strong>{formatMoney(record.summary.moneyIn, i18n.resolvedLanguage)}</strong>
+          <strong>{formatMoney(record.summary.moneyIn)}</strong>
         </span>
         <span>
           {t('recordedOut')}
-          <strong>{formatMoney(record.summary.moneyOut, i18n.resolvedLanguage)}</strong>
+          <strong>{formatMoney(record.summary.moneyOut)}</strong>
         </span>
         <span>
           {t('netCashFlow')}
-          <strong>{formatMoney(record.summary.netCashFlow, i18n.resolvedLanguage)}</strong>
+          <strong>{formatMoney(record.summary.netCashFlow)}</strong>
         </span>
         {record.summary.units !== null && (
           <span>
@@ -136,9 +136,7 @@ export function InvestmentMovementsPage() {
                       </td>
                     )}
                     <td data-label={t('amount')}>
-                      {entry.amount === null
-                        ? t('unknown')
-                        : formatMoney(entry.amount, i18n.resolvedLanguage)}
+                      {entry.amount === null ? t('unknown') : formatMoney(entry.amount)}
                     </td>
                     <td data-label={t('status')}>
                       {t(entry.voidedAt ? 'voided' : entry.replacesId ? 'corrected' : 'recorded')}
@@ -502,7 +500,7 @@ export function AmountReports({
           {reports.data.items.map((item) => (
             <tr key={item.id}>
               <td>{formatReportedDate(item.asOf, i18n.resolvedLanguage)}</td>
-              <td>{formatMoney(item.amount, i18n.resolvedLanguage)}</td>
+              <td>{formatMoney(item.amount)}</td>
             </tr>
           ))}
         </tbody>

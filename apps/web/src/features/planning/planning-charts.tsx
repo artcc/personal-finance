@@ -87,7 +87,7 @@ function AvailabilityTrend({ points }: { points: PlanTrend[] }) {
                 />
               )}
               <circle cx={point.x} cy={point.y} r="5" className="chart-dot">
-                <title>{`${monthLabel(point.month, i18n.resolvedLanguage)}: ${formatMoney(point.availability, i18n.resolvedLanguage)}`}</title>
+                <title>{`${monthLabel(point.month, i18n.resolvedLanguage)}: ${formatMoney(point.availability)}`}</title>
               </circle>
             </g>
           );
@@ -112,7 +112,7 @@ function AvailabilityTrend({ points }: { points: PlanTrend[] }) {
               <tr key={point.month}>
                 <th scope="row">{monthLabel(point.month, i18n.resolvedLanguage)}</th>
                 <td>{t(point.state)}</td>
-                <td>{formatMoney(point.availability, i18n.resolvedLanguage)}</td>
+                <td>{formatMoney(point.availability)}</td>
               </tr>
             ))}
           </tbody>
@@ -124,7 +124,7 @@ function AvailabilityTrend({ points }: { points: PlanTrend[] }) {
 }
 
 function BudgetChart({ summary }: { summary: MonthlyPlan['summary'] }) {
-  const { t, i18n } = useTranslation('planning');
+  const { t } = useTranslation('planning');
   const income = BigInt(summary.spendableIncome.minorUnits);
   const available = BigInt(summary.plannedAvailability.minorUnits);
   const values: Array<{ key: string; amount: Money; color: string }> = [
@@ -179,7 +179,7 @@ function BudgetChart({ summary }: { summary: MonthlyPlan['summary'] }) {
               <span style={{ background: value.color }} aria-hidden="true" />
               {t(value.key)}
             </dt>
-            <dd>{formatMoney(value.amount, i18n.resolvedLanguage)}</dd>
+            <dd>{formatMoney(value.amount)}</dd>
           </div>
         ))}
       </dl>

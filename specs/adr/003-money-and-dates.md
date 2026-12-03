@@ -8,7 +8,7 @@ The workbook retains fractional cents when dividing annual totals and uses calen
 
 ## Decision
 
-- Initial planning currency is EUR.
+- Each workspace uses one currency, EUR (the default, including existing users) or USD. Currency may change only in an empty workspace under the same per-user lock as financial writes. Wire amounts, snapshots, JSON export and import all use that denomination; no FX conversion occurs.
 - Represent posted/planned monetary amounts as integer cents in the domain and PostgreSQL `BIGINT` storage.
 - Use `bigint` or an equivalent exact representation in domain calculations. Do not convert wire money to JavaScript `number` for arithmetic.
 - Use an API money object such as `{"currency":"EUR","minorUnits":"316000"}`. Minor units are a canonical signed integer string, avoiding JSON `bigint` and safe-integer limitations.

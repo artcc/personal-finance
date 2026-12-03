@@ -4,6 +4,8 @@ This register separates confirmed requirements from proposals requiring owner ap
 
 ## Confirmed requirements
 
+- English and Spanish UI with browser detection and English fallback. Language and number format overrides belong to the browser. EUR or USD belongs to the financial workspace and is fixed once financial records exist.
+
 - Self-hosted application with web registration/login and multiple independent users. The owner explicitly replaced the single-owner restriction during phase 3; every user's financial data remains isolated.
 - Monthly planning rather than everyday purchase tracking.
 - Manual entry plus compatible application JSON export/import. Spreadsheet import remains excluded. Import validates the models and references and does not overwrite an existing financial workspace. The workbook remains optional historical reference.

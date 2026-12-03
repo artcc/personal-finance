@@ -6,7 +6,7 @@ export interface AccountInput {
   name: string;
   institution: string | null;
   reference: string | null;
-  currency: 'EUR';
+  currency: 'EUR' | 'USD';
 }
 export interface AccountRecord extends AccountInput {
   id: string;

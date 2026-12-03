@@ -1,6 +1,8 @@
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
+import { workspaceCurrency } from '../../../shared/domain/currency.js';
 import {
+  workspaceCurrencySchema,
   incomeDefinitionSchema,
   commitmentDefinitionSchema,
 } from '../../../shared/application/financial-input.js';
@@ -14,6 +16,7 @@ export class DataFileError extends Error {
   constructor(
     readonly code:
       | 'INVALID_DATA_FILE'
+      | 'DATA_CURRENCY_MISMATCH'
       | 'INCOMPATIBLE_DATA_FILE'
       | 'DATA_FILE_TOO_LARGE'
       | 'IMPORT_REQUIRES_EMPTY_WORKSPACE'
@@ -51,7 +54,7 @@ const tables = {
         name,
         institution: z.string().max(120).nullable(),
         reference: z.string().max(120).nullable(),
-        currency: z.literal('EUR'),
+        currency: workspaceCurrencySchema,
         archivedFromMonth: month.nullable(),
         version,
         createdAt: timestamp,
@@ -233,7 +236,7 @@ export const documentSchema = z
     format: z.literal(DATA_FORMAT),
     formatVersion: z.literal(DATA_VERSION),
     exportedAt: timestamp,
-    currency: z.literal('EUR'),
+    currency: workspaceCurrencySchema,
     moneyEncoding: z.literal('integer-cents-as-strings'),
     data: z.object(tables).strict(),
   })
@@ -271,6 +274,12 @@ export function parseDocument(value: unknown): FinancialDocument {
     value.formatVersion !== DATA_VERSION
   )
     throw new DataFileError('INCOMPATIBLE_DATA_FILE');
+  if (
+    'currency' in value &&
+    (value.currency === 'EUR' || value.currency === 'USD') &&
+    value.currency !== workspaceCurrency()
+  )
+    throw new DataFileError('DATA_CURRENCY_MISMATCH');
   const parsed = documentSchema.safeParse(value);
   if (!parsed.success) throw new DataFileError('INVALID_DATA_FILE');
   // Reject unrecognized fields or implicit normalization instead of silently losing data.

@@ -1,3 +1,5 @@
+import { workspaceCurrency } from '../../../shared/domain/currency.js';
+import { FinancialError } from '../../../shared/domain/financial-error.js';
 import { Prisma } from '../../../generated/prisma/client.js';
 import type { FinancialTransaction } from '../../../shared/infrastructure/financial-write.js';
 import { DATA_FORMAT, DATA_VERSION, parseDocument } from '../application/document.js';
@@ -22,6 +24,11 @@ export async function readExport(
   transaction: FinancialTransaction,
   userId: string,
 ): Promise<FinancialDocument> {
+  const owner = await transaction.user.findUniqueOrThrow({
+    where: { id: userId },
+    select: { currency: true },
+  });
+  if (owner.currency !== workspaceCurrency()) throw new FinancialError('VERSION_CONFLICT');
   const accounts = await transaction.account.findMany({
     where: { userId },
     orderBy: { id: 'asc' },
@@ -228,7 +235,7 @@ export async function readExport(
       format: DATA_FORMAT,
       formatVersion: DATA_VERSION,
       exportedAt: new Date().toISOString(),
-      currency: 'EUR',
+      currency: workspaceCurrency(),
       moneyEncoding: 'integer-cents-as-strings',
       data: {
         accounts,

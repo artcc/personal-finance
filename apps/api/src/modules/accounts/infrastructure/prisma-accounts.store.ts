@@ -1,3 +1,4 @@
+import { storedCurrency } from '../../../shared/domain/currency.js';
 import { Inject, Injectable } from '@nestjs/common';
 import type { Account, Space } from '../../../generated/prisma/client.js';
 import { DatabaseService } from '../../../shared/database.service.js';
@@ -23,7 +24,7 @@ function accountRecord(account: Account & { _count: { spaces: number } }): Accou
     name: account.name,
     institution: account.institution,
     reference: account.reference,
-    currency: 'EUR',
+    currency: storedCurrency(account.currency),
     version: account.version,
     archivedFromMonth: account.archivedFromMonth,
     spaceCount: account._count.spaces,

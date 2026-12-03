@@ -1,3 +1,4 @@
+import { workspaceCurrency } from '../finance/presentation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -311,7 +312,7 @@ function AccountEditor({
           name: values.name,
           institution: values.institution || null,
           reference: values.reference || null,
-          currency: 'EUR' as const,
+          currency: workspaceCurrency(),
         };
         return target.account
           ? requireData(
@@ -383,7 +384,7 @@ function AccountEditor({
               >
                 <Input id="reference" maxLength={120} {...form.register('reference')} />
               </Field>
-              <p className="field-hint">{t('currencyHint')}</p>
+              <p className="field-hint">{t('currencyHint', { currency: workspaceCurrency() })}</p>
             </>
           )}
           {save.isError && <FinanceError error={save.error} />}

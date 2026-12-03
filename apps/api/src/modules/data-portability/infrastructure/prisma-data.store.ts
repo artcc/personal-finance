@@ -5,26 +5,13 @@ import {
   financialEvent,
   jsonInput,
   sqlDate,
+  workspaceIsEmpty,
 } from '../../../shared/infrastructure/financial-write.js';
-import type { FinancialTransaction } from '../../../shared/infrastructure/financial-write.js';
 import type { DataStore } from '../application/data.port.js';
 import { DataFileError, documentCounts } from '../application/document.js';
 import type { FinancialDocument } from '../application/document.js';
 import { remapData } from '../application/remap-document.js';
 import { readExport } from './export-data.js';
-
-async function empty(transaction: FinancialTransaction, userId: string): Promise<boolean> {
-  const counts = await Promise.all([
-    transaction.account.count({ where: { userId } }),
-    transaction.incomeSource.count({ where: { userId } }),
-    transaction.commitmentSource.count({ where: { userId } }),
-    transaction.monthlyPlan.count({ where: { userId } }),
-    transaction.financing.count({ where: { userId } }),
-    transaction.investment.count({ where: { userId } }),
-    transaction.financialEvent.count({ where: { userId } }),
-  ]);
-  return counts.every((count) => count === 0);
-}
 
 @Injectable()
 export class PrismaDataStore implements DataStore {
@@ -36,16 +23,19 @@ export class PrismaDataStore implements DataStore {
     });
   }
   isEmpty(userId: string): Promise<boolean> {
-    return this.database.client.$transaction((transaction) => empty(transaction, userId), {
-      isolationLevel: 'RepeatableRead',
-    });
+    return this.database.client.$transaction(
+      (transaction) => workspaceIsEmpty(transaction, userId),
+      {
+        isolationLevel: 'RepeatableRead',
+      },
+    );
   }
   import(userId: string, document: FinancialDocument, fingerprint: string): Promise<void> {
     return financialWrite(
       this.database,
       userId,
       async (transaction) => {
-        if (!(await empty(transaction, userId)))
+        if (!(await workspaceIsEmpty(transaction, userId)))
           throw new DataFileError('IMPORT_REQUIRES_EMPTY_WORKSPACE');
         const data = remapData(document.data);
         await transaction.account.createMany({

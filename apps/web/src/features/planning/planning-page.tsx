@@ -163,17 +163,15 @@ export function PlanningPage({
                   <dl className="preview-values">
                     <div>
                       <dt>{t('unallocated')}</dt>
-                      <dd>{formatMoney(plan.summary.unallocatedCash, i18n.resolvedLanguage)}</dd>
+                      <dd>{formatMoney(plan.summary.unallocatedCash)}</dd>
                     </div>
                     <div>
                       <dt>{t('everyday')}</dt>
-                      <dd>{formatMoney(plan.summary.everydayAllocation, i18n.resolvedLanguage)}</dd>
+                      <dd>{formatMoney(plan.summary.everydayAllocation)}</dd>
                     </div>
                     <div>
                       <dt>{t('remainingAvailability')}</dt>
-                      <dd>
-                        {formatMoney(plan.summary.remainingAvailability, i18n.resolvedLanguage)}
-                      </dd>
+                      <dd>{formatMoney(plan.summary.remainingAvailability)}</dd>
                     </div>
                   </dl>
                   <p className="field-hint">{t('everydayHint')}</p>
@@ -210,7 +208,7 @@ export function PlanningPage({
 }
 
 function PlanSummaryView({ plan }: { plan: MonthlyPlan }) {
-  const { t, i18n } = useTranslation('planning');
+  const { t } = useTranslation('planning');
   const negative = BigInt(plan.summary.plannedAvailability.minorUnits) < 0n;
   return (
     <>
@@ -220,9 +218,7 @@ function PlanSummaryView({ plan }: { plan: MonthlyPlan }) {
       >
         <div>
           <h2 id="availability-title">{t(negative ? 'shortfall' : 'availability')}</h2>
-          <p className="plan-hero-amount">
-            {formatMoney(plan.summary.plannedAvailability, i18n.resolvedLanguage)}
-          </p>
+          <p className="plan-hero-amount">{formatMoney(plan.summary.plannedAvailability)}</p>
           <p>{t('availabilityHint')}</p>
         </div>
         <span className="stage-badge">{t('revisionLabel', { revision: plan.revision })}</span>
@@ -236,14 +232,14 @@ function PlanSummaryView({ plan }: { plan: MonthlyPlan }) {
         ].map((item) => (
           <section key={item.label}>
             <h3>{t(item.label)}</h3>
-            <strong>{formatMoney(item.value, i18n.resolvedLanguage)}</strong>
+            <strong>{formatMoney(item.value)}</strong>
           </section>
         ))}
       </div>
       {BigInt(plan.summary.fundingGap.minorUnits) > 0n && (
         <p className="funding-notice">
           {t('fundingGapNotice', {
-            amount: formatMoney(plan.summary.fundingGap, i18n.resolvedLanguage),
+            amount: formatMoney(plan.summary.fundingGap),
           })}
         </p>
       )}
@@ -277,8 +273,8 @@ function PlanLines({
               <p>{t('sourceRevision', { version: line.sourceVersion })}</p>
               <p>
                 {t('receiptAndReserve', {
-                  cash: formatMoney(line.expectedCash, i18n.resolvedLanguage),
-                  reserve: formatMoney(line.taxReserve, i18n.resolvedLanguage),
+                  cash: formatMoney(line.expectedCash),
+                  reserve: formatMoney(line.taxReserve),
                 })}
               </p>
               {line.overrideReason && (
@@ -286,7 +282,7 @@ function PlanLines({
               )}
             </div>
             <div>
-              <strong>{formatMoney(line.spendableIncome, i18n.resolvedLanguage)}</strong>
+              <strong>{formatMoney(line.spendableIncome)}</strong>
               {!readOnly && plan.state === 'draft' && (
                 <Button
                   variant="outline"
@@ -316,7 +312,7 @@ function PlanLines({
               )}
             </div>
             <div>
-              <strong>{formatMoney(line.amount, i18n.resolvedLanguage)}</strong>
+              <strong>{formatMoney(line.amount)}</strong>
               {!readOnly && plan.state === 'draft' && (
                 <Button
                   variant="outline"
@@ -343,7 +339,7 @@ function PlanLines({
                   timeZone: 'UTC',
                 }).format(new Date(`${payment.date}T00:00:00Z`))}
               </span>
-              <strong>{formatMoney(payment.amount, i18n.resolvedLanguage)}</strong>
+              <strong>{formatMoney(payment.amount)}</strong>
             </li>
           ))}
         </ul>
@@ -362,7 +358,7 @@ function PlanLines({
 }
 
 function PlanHistory({ plan, userId }: { plan: MonthlyPlan; userId: string }) {
-  const { t, i18n } = useTranslation('planning');
+  const { t } = useTranslation('planning');
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<number | null>(null);
   const history = useQuery({
@@ -406,7 +402,7 @@ function PlanHistory({ plan, userId }: { plan: MonthlyPlan; userId: string }) {
                     </strong>
                     {item.reopenReason && <p>{item.reopenReason}</p>}
                   </div>
-                  <span>{formatMoney(item.availability, i18n.resolvedLanguage)}</span>
+                  <span>{formatMoney(item.availability)}</span>
                   <Button variant="outline" onClick={() => setSelected(item.revision)}>
                     {t('viewRevision')}
                   </Button>

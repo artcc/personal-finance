@@ -130,8 +130,8 @@ function defaults(
     recurrence: 'monthly',
     incomeKind: 'salary',
     incomeMethod: 'fixed',
-    netSalary: '0,00',
-    base: '0,00',
+    netSalary: '0',
+    base: '0',
     hourlyRate: '',
     hours: '',
     vatRate: '0',
@@ -139,7 +139,7 @@ function defaults(
     commissionRate: '0',
     commitmentKind: 'fixed',
     frequency: 'monthly',
-    amount: '0,00',
+    amount: '0',
     dueDay: '',
     installments: [],
     previewMonth: context.month,
@@ -674,7 +674,7 @@ function SourceForm({
                   <Button
                     variant="outline"
                     disabled={installments.fields.length >= 24}
-                    onClick={() => installments.append({ month: '', day: '', amount: '0,00' })}
+                    onClick={() => installments.append({ month: '', day: '', amount: '0' })}
                   >
                     {t('sources:addInstallment')}
                   </Button>
@@ -754,14 +754,14 @@ function PreviewSummary({ result }: { result: PreviewResult }) {
         ).map((key) => (
           <div key={key}>
             <dt>{t(`calculation.${key}`)}</dt>
-            <dd>{formatMoney(result[key], i18n.resolvedLanguage)}</dd>
+            <dd>{formatMoney(result[key])}</dd>
           </div>
         ))}
       </dl>
     );
   return (
     <>
-      <h3 className="preview-value">{formatMoney(result.monthlyCharge, i18n.resolvedLanguage)}</h3>
+      <h3 className="preview-value">{formatMoney(result.monthlyCharge)}</h3>
       <p className="field-hint">{t(result.active ? 'monthlyImpact' : 'notActive')}</p>
       <h4>{t('duePayments')}</h4>
       <ul className="due-payments">
@@ -773,7 +773,7 @@ function PreviewSummary({ result }: { result: PreviewResult }) {
                 timeZone: 'UTC',
               }).format(new Date(`${payment.date}T00:00:00Z`))}
             </span>
-            <strong>{formatMoney(payment.amount, i18n.resolvedLanguage)}</strong>
+            <strong>{formatMoney(payment.amount)}</strong>
           </li>
         ))}
       </ul>

@@ -53,7 +53,7 @@ apps/
       app/
       features/
       components/ui/
-      i18n/locales/es-ES/
+      i18n/locales/
       lib/
     e2e/
 packages/
@@ -146,7 +146,7 @@ Income and commitment revisions retain validated input provenance and normalized
 - Consume generated API types. Do not import backend domain or Prisma types into the web app.
 - For financial previews, call an API preview endpoint using the same domain calculator as persistence. Avoid a separate client-side financial engine.
 - Use semantic design tokens over Tailwind/shadcn components and follow the [design guide](design/ui-ux.md).
-- Load initial Spanish translation namespaces. Shared errors return stable codes; the frontend supplies localized copy.
+- Load English and Spanish translation namespaces. Shared errors return stable codes; the frontend supplies localized copy.
 
 ## API and security
 

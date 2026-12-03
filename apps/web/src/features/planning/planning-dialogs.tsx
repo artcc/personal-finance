@@ -29,7 +29,7 @@ export function PlanLifecycleDialog({
   onApplied?: (data: MonthlyPlan) => void;
 }) {
   const [plan] = useState(initialPlan);
-  const { t, i18n } = useTranslation(['planning', 'finance']);
+  const { t } = useTranslation(['planning', 'finance']);
   const schema = z
     .object({ reason: z.string(), acknowledge: z.boolean() })
     .superRefine((value, context) => {
@@ -83,15 +83,15 @@ export function PlanLifecycleDialog({
               <dl className="preview-values">
                 <div>
                   <dt>{t('availability')}</dt>
-                  <dd>{formatMoney(plan.summary.plannedAvailability, i18n.resolvedLanguage)}</dd>
+                  <dd>{formatMoney(plan.summary.plannedAvailability)}</dd>
                 </div>
                 <div>
                   <dt>{t('unallocated')}</dt>
-                  <dd>{formatMoney(plan.summary.unallocatedCash, i18n.resolvedLanguage)}</dd>
+                  <dd>{formatMoney(plan.summary.unallocatedCash)}</dd>
                 </div>
                 <div>
                   <dt>{t('fundingGap')}</dt>
-                  <dd>{formatMoney(plan.summary.fundingGap, i18n.resolvedLanguage)}</dd>
+                  <dd>{formatMoney(plan.summary.fundingGap)}</dd>
                 </div>
               </dl>
               {shortfall && (
@@ -166,7 +166,7 @@ export function PlanOverrideDialog({
     resolver: zodResolver(schema),
     defaultValues: {
       amount: moneyInput(income ? line.expectedCash : line.amount),
-      reserve: income ? moneyInput(line.taxReserve) : '0,00',
+      reserve: income ? moneyInput(line.taxReserve) : '0',
       reason: line.overrideReason ?? '',
     },
   });

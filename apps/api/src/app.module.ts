@@ -12,6 +12,7 @@ import { FinancingModule } from './modules/financing/financing.module.js';
 import { InvestmentsModule } from './modules/investments/investments.module.js';
 import { DataPortabilityModule } from './modules/data-portability/data-portability.module.js';
 import { FinancialContextController } from './shared/http/financial-context.controller.js';
+import { WorkspaceSettings } from './shared/infrastructure/workspace-settings.js';
 import type { Environment } from './shared/environment.js';
 
 @Module({})
@@ -31,7 +32,7 @@ export class AppModule {
         DataPortabilityModule,
       ],
       controllers: [HealthController, FinancialContextController],
-      providers: [HealthService],
+      providers: [HealthService, WorkspaceSettings],
     };
   }
 }

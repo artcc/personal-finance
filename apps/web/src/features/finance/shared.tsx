@@ -8,6 +8,7 @@ export function FinanceError({ error }: { error: unknown }) {
   const { t } = useTranslation('finance');
   const codes: Record<string, string> = {
     VERSION_CONFLICT: 'conflict',
+    CURRENCY_LOCKED: 'currencyLocked',
     ARCHIVE_PREVIEW_CONFLICT: 'conflict',
     DESTINATION_IN_USE: 'destinationInUse',
     DESTINATION_UNAVAILABLE: 'destinationUnavailable',
@@ -45,6 +46,7 @@ export function FinanceError({ error }: { error: unknown }) {
     INSUFFICIENT_UNITS: 'insufficientUnits',
     INVALID_OPENING_RECORD: 'invalidOpening',
     INVALID_DATA_FILE: 'invalidDataFile',
+    DATA_CURRENCY_MISMATCH: 'dataCurrencyMismatch',
     INCOMPATIBLE_DATA_FILE: 'incompatibleDataFile',
     DATA_FILE_TOO_LARGE: 'dataFileTooLarge',
     IMPORT_REQUIRES_EMPTY_WORKSPACE: 'importNotEmpty',

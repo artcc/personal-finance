@@ -5,7 +5,7 @@ import type { Environment } from '../environment.js';
 @Injectable()
 export class FinancialClock {
   constructor(@Inject(ENVIRONMENT) private readonly environment: Environment) {}
-  context(): { month: string; today: string; currency: 'EUR' } {
+  context(): { month: string; today: string } {
     const parts = new Intl.DateTimeFormat('en', {
       timeZone: this.environment.PLANNING_TIME_ZONE,
       year: 'numeric',
@@ -14,6 +14,6 @@ export class FinancialClock {
     }).formatToParts(new Date());
     const part = (type: string) => parts.find((item) => item.type === type)?.value ?? '';
     const month = `${part('year')}-${part('month')}`;
-    return { month, today: `${month}-${part('day')}`, currency: 'EUR' };
+    return { month, today: `${month}-${part('day')}` };
   }
 }

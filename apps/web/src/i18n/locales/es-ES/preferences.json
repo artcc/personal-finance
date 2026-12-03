@@ -1,0 +1,18 @@
+{
+  "title": "Idioma y formato",
+  "browserHint": "Estas preferencias de idioma y formato se guardan en este navegador, también para el inicio de sesión.",
+  "language": "Idioma",
+  "browser": "Automático (navegador)",
+  "english": "English",
+  "spanish": "Español",
+  "numbers": "Formato de números",
+  "followLanguage": "Según el idioma",
+  "point": "1,234.56 (punto decimal)",
+  "comma": "1.234,56 (coma decimal)",
+  "example": "Ejemplo: {{value}}",
+  "currency": "Moneda del espacio financiero",
+  "eur": "Euro (EUR)",
+  "usd": "Dólar estadounidense (USD)",
+  "currencyHint": "Elige la moneda antes de introducir o importar datos. Se aplicará en todos tus dispositivos.",
+  "currencyLocked": "El espacio ya contiene datos. Su moneda se conserva en todos tus dispositivos; no se convierten importes."
+}

@@ -85,7 +85,7 @@ The owner subsequently reported phase-6 CI green. The current JSON-portability t
 
 Markdown is reviewed separately and excluded from the source/configuration formatting gate to avoid unrelated document rewrites. Pin supported tool versions and provide required test services. Coverage reports are diagnostic; no arbitrary coverage percentage substitutes for testing financial invariants in later phases.
 
-Local validation requires the owner's approval. For this review the approved scope includes locked dependency installation with scripts disabled, lint, formatting, and selected unit tests on the existing Node installation. Compilation, database, container, and browser checks remain in CI.
+Local validation requires the owner's approval and uses the existing Node installation. Never start Docker, containers or local services, or install browsers, for validation. PostgreSQL integration, container and browser journeys run in CI.
 
 ## Documentation-only validation proposal
 

@@ -30,7 +30,7 @@ The owner already understands everyday spending and transfers a monthly budget t
 | Financing | Monthly payment, dates, payment account, and explicitly reported debt figures |
 | Investments | Products, platforms, planned and actual contributions, cryptocurrency purchases and sales |
 | Data entry and portability | Manual entry and compatible application JSON export/import, with validated models and atomic import into an empty workspace |
-| Experience | Polished responsive UI, clear calculations, accessible interaction, initial Spanish localization |
+| Experience | Polished responsive UI, clear calculations, accessible interaction, English and Spanish localization |
 | Operation | GitHub release files, GHCR images and Docker Compose; each operator performs their own deployment and infrastructure management |
 
 ## Explicit exclusions
@@ -68,7 +68,7 @@ Supporting screens expose source details without turning the overview into a spr
 
 ## Language and presentation
 
-The project is authored in English. Frontend copy is stored in Spanish translation resources, initially `es-ES`. Locale formatting and EUR currency are independent settings. User-entered content is not translated automatically.
+The interface supports English (`en-GB`) and Spanish (`es-ES`). With no manual preference, it uses the first supported browser language and falls back to English. Settings can override language and numeric punctuation independently. These preferences use first-party browser cookies; user-entered content is never translated. The financial workspace has one server-stored currency (EUR or USD), independent of browser preferences. It may change only while empty, before entering or importing financial data. No exchange rate or conversion is applied.
 
 The standalone project website under `docs/` is English and always follows the system's light/dark appearance, without a theme selector. It presents implemented capabilities and links to the repository; it does not connect to the financial API. See [website design and behavior](design/project-website.md).
 

@@ -1,3 +1,4 @@
+import { activeLanguage } from '../../i18n/preferences';
 import { useQuery } from '@tanstack/react-query';
 import type { components } from '@personal-finance/api-client';
 import { api } from '../../lib/api';
@@ -47,7 +48,7 @@ export async function acceptPlan(userId: string, plan: MonthlyPlan): Promise<voi
   ]);
 }
 
-export function monthLabel(month: string, locale = 'es-ES'): string {
+export function monthLabel(month: string, locale: string = activeLanguage()): string {
   return new Intl.DateTimeFormat(locale, {
     month: 'long',
     year: 'numeric',
