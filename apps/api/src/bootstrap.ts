@@ -1,5 +1,6 @@
 import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
+import { createRequire } from 'node:module';
 import cookie from '@fastify/cookie';
 import rateLimit from '@fastify/rate-limit';
 import type { FastifyInstance } from 'fastify';
@@ -13,6 +14,8 @@ import type { Environment } from './shared/environment.js';
 import { HttpErrorFilter } from './shared/http-error.filter.js';
 import { sessionCookieName } from './modules/identity/http/session-cookie.js';
 
+const { version } = createRequire(import.meta.url)('../package.json') as { version: string };
+
 export async function createApplication(
   environment: Environment,
 ): Promise<{ app: NestFastifyApplication; document: OpenAPIObject }> {
@@ -24,6 +27,13 @@ export async function createApplication(
     bodyLimit: 32_768,
   });
   const server = adapter.getInstance<FastifyInstance>();
+  // Nest exposes @RouteConfig as metadata; Fastify reads bodyLimit from the route itself.
+  server.addHook('onRoute', (route) => {
+    const config = route.config;
+    if (config && 'bodyLimit' in config && typeof config.bodyLimit === 'number') {
+      route.bodyLimit = config.bodyLimit;
+    }
+  });
   server.register(cookie);
   server.register(rateLimit, { global: false });
   const limiters = new Map<string, ReturnType<FastifyInstance['createRateLimit']>>();
@@ -63,7 +73,7 @@ export async function createApplication(
     new DocumentBuilder()
       .setTitle('Personal Finance API')
       .setDescription('Private monthly financial planner API')
-      .setVersion('1.0.0')
+      .setVersion(version)
       .addCookieAuth(sessionCookieName(environment), { type: 'apiKey', in: 'cookie' }, 'session')
       .build(),
   );

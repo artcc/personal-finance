@@ -16,16 +16,19 @@ import { acceptPlan } from './planning-api';
 import type { MonthlyPlan, PlanCharge, PlanIncome } from './planning-api';
 
 export function PlanLifecycleDialog({
-  plan,
+  plan: initialPlan,
   userId,
   onClose,
   mode,
+  onApplied,
 }: {
   plan: MonthlyPlan;
   userId: string;
   onClose: () => void;
   mode: 'close' | 'reopen' | 'suggest';
+  onApplied?: (data: MonthlyPlan) => void;
 }) {
+  const [plan] = useState(initialPlan);
   const { t, i18n } = useTranslation(['planning', 'finance']);
   const schema = z
     .object({ reason: z.string(), acknowledge: z.boolean() })
@@ -65,6 +68,7 @@ export function PlanLifecycleDialog({
       );
     },
     onSuccess: async (data) => {
+      onApplied?.(data);
       await acceptPlan(userId, data);
       onClose();
     },
@@ -130,7 +134,7 @@ export function PlanLifecycleDialog({
 }
 
 export function PlanOverrideDialog({
-  plan,
+  plan: initialPlan,
   line,
   userId,
   onClose,
@@ -140,6 +144,7 @@ export function PlanOverrideDialog({
   userId: string;
   onClose: () => void;
 }) {
+  const [plan] = useState(initialPlan);
   const { t } = useTranslation(['planning', 'finance']);
   const income = 'expectedCash' in line;
   const schema = z

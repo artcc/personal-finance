@@ -68,21 +68,20 @@ Changing an API response requires regenerating the schema/client and rebuilding 
 
 ## Environment and database
 
-`.env-dev.example` documents local development values; `.env.example` is the production template for `docker-compose.yaml`. API startup reads typed environment configuration; the database URL must use a PostgreSQL protocol. Startup fails without it, while `/api/v1/health/live` does not query the database. `/api/v1/health/ready` performs a bounded database check and returns 503 with `DATABASE_UNAVAILABLE` on failure.
+`.env.example` is the deployment template for `docker-compose.yaml`. Source-mode API startup requires a PostgreSQL `DATABASE_URL`; `/api/v1/health/live` does not query the database. `/api/v1/health/ready` performs a bounded database check and returns 503 with `DATABASE_UNAVAILABLE` on failure.
 
 The baseline created an empty `owners` table. The phase-3 migration preserves those rows as `users`, removes singleton uniqueness, and adds `credentials` and `sessions`. Web registration creates a user and credential atomically; there are no default credentials. Do not edit or remove the old migration to achieve this change.
 
 `APP_ORIGIN` is required to match the browser's exact origin. Production uses HTTPS and a Secure cookie; test/development allow loopback HTTP. Use `http://127.0.0.1:5173` for Vite and `http://127.0.0.1:4173` for browser tests. `TRUST_PROXY=false` is the default; a known proxy IP/CIDR list is an explicit deployment setting. When the API is behind a proxy, configure that list so per-IP throttling sees real client addresses instead of grouping every request under the proxy address.
 
-For a separately authorized development environment with Docker:
+Lint-only work needs no database or environment file. To run from source in a separately authorized environment, supply a dedicated PostgreSQL database reachable from the host. Set `DATABASE_URL` for that database and `APP_ORIGIN=http://127.0.0.1:5173` in your shell or a private project-root `.env`. Never use deployment credentials for development.
 
 ```sh
-docker compose --env-file .env -f docker-compose.dev.yaml up -d
 pnpm db:migrate
 pnpm dev
 ```
 
-Prepare `.env` from `.env-dev.example` first. Development PostgreSQL is bound only to `127.0.0.1:5432`. PostgreSQL 18 uses a volume mounted at `/var/lib/postgresql`. The CI database is independently provisioned and disposable; do not reuse the development volume for integration tests.
+CI provisions a separate disposable test database. Integration tests require `TEST_DATABASE_URL` pointing to a migrated `_test` database.
 
 ## Foundation endpoints and web
 
@@ -125,7 +124,7 @@ pnpm --filter @personal-finance/api auth:prune-sessions
 
 The password-reset command prompts for a hidden password and confirmation in a terminal. Standard input is supported for controlled non-interactive operation; never pass a password as a command-line argument. It updates one existing account and invalidates that account's sessions, including credentials-version races. Session pruning removes expired/revoked session records only. These are operator actions, not commands to execute on the owner's Mac during development.
 
-The equivalent commands in the API container are `node dist/modules/identity/cli.js reset-password <email>` and `node dist/modules/identity/cli.js prune-sessions`. Registration is performed through the web, not a bootstrap command. Email delivery/verification and self-service email recovery are not implemented.
+For a Compose installation, use `docker compose run --rm --no-deps api node dist/modules/identity/cli.js reset-password <email>` or `docker compose run --rm --no-deps api node dist/modules/identity/cli.js prune-sessions` while the database is running. The image entrypoint prepares the same connection settings as normal startup without rerunning migrations for these commands. Registration is performed through the web; email delivery and self-service email recovery are not implemented.
 
 ## Visual review without a build
 

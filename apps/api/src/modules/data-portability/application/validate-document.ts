@@ -17,6 +17,16 @@ function ensure(condition: unknown): asserts condition {
 function unique<T>(rows: T[], key: (row: T) => string): void {
   ensure(new Set(rows.map(key)).size === rows.length);
 }
+function groupBy<T>(rows: T[], key: (row: T) => string): Map<string, T[]> {
+  const groups = new Map<string, T[]>();
+  for (const row of rows) {
+    const id = key(row);
+    const group = groups.get(id);
+    if (group) group.push(row);
+    else groups.set(id, [row]);
+  }
+  return groups;
+}
 function exactDecimal(left: string, right: string): boolean {
   const a = decimal(left);
   const b = decimal(right);
@@ -41,9 +51,13 @@ export function validateDocument(document: FinancialDocument, today: string): vo
     data.spaces.forEach((row) => {
       ensure(accounts.has(row.accountId));
     });
-    data.accounts.forEach((row) =>
-      ensure(data.spaces.filter((space) => space.accountId === row.id).length <= 100),
-    );
+    for (const group of groupBy(data.spaces, (row) => row.accountId).values())
+      ensure(group.length <= 100);
+    const incomeRevisions = new Map(data.incomeRevisions.map((row) => [row.id, row]));
+    const chargeRevisions = new Map(data.commitmentRevisions.map((row) => [row.id, row]));
+    const revisedIncomeSources = new Set(data.incomeRevisions.map((row) => row.sourceId));
+    const chargesBySource = groupBy(data.commitmentRevisions, (row) => row.sourceId);
+    const installmentsByRevision = groupBy(data.commitmentInstallments, (row) => row.revisionId);
     unique(data.incomeRevisions, (row) => `${row.sourceId}:${row.version}`);
     unique(data.commitmentRevisions, (row) => `${row.sourceId}:${row.version}`);
     unique(data.commitmentInstallments, (row) => `${row.revisionId}:${row.ordinal}`);
@@ -92,7 +106,7 @@ export function validateDocument(document: FinancialDocument, today: string): vo
     }
     for (const source of data.incomeSources) {
       ensure((source.recurrence === 'once') === (source.oneOffMonth !== null));
-      ensure(data.incomeRevisions.some((row) => row.sourceId === source.id));
+      ensure(revisedIncomeSources.has(source.id));
     }
     for (const row of data.commitmentRevisions) {
       const source = commitments.get(row.sourceId);
@@ -110,9 +124,9 @@ export function validateDocument(document: FinancialDocument, today: string): vo
         row.input.destination.accountId === row.accountId &&
           row.input.destination.spaceId === row.spaceId,
       );
-      const installments = data.commitmentInstallments
-        .filter((item) => item.revisionId === row.id)
-        .sort((a, b) => a.ordinal - b.ordinal);
+      const installments = (installmentsByRevision.get(row.id) ?? []).sort(
+        (a, b) => a.ordinal - b.ordinal,
+      );
       ensure(installments.length === row.input.installments.length);
       installments.forEach((item, index) => {
         const original = row.input.installments[index];
@@ -125,11 +139,8 @@ export function validateDocument(document: FinancialDocument, today: string): vo
         );
       });
     }
-    const revisionIds = new Set(data.commitmentRevisions.map((row) => row.id));
-    data.commitmentInstallments.forEach((row) => ensure(revisionIds.has(row.revisionId)));
-    data.commitmentSources.forEach((source) =>
-      ensure(data.commitmentRevisions.some((row) => row.sourceId === source.id)),
-    );
+    for (const id of installmentsByRevision.keys()) ensure(chargeRevisions.has(id));
+    data.commitmentSources.forEach((source) => ensure(chargesBySource.has(source.id)));
     const sourceLinks = [
       ...data.financings.map((row) => row.planningSourceId),
       ...data.investments.flatMap((row) => (row.planningSourceId ? [row.planningSourceId] : [])),
@@ -137,9 +148,7 @@ export function validateDocument(document: FinancialDocument, today: string): vo
     unique(sourceLinks, (id) => id);
     const link = (sourceId: string, kind: 'financing' | 'investment') => {
       ensure(commitments.has(sourceId));
-      const latest = data.commitmentRevisions
-        .filter((row) => row.sourceId === sourceId)
-        .sort((a, b) => b.version - a.version)[0];
+      const latest = chargesBySource.get(sourceId)?.sort((a, b) => b.version - a.version)[0];
       ensure(
         latest &&
           latest.input.kind === kind &&
@@ -190,15 +199,14 @@ export function validateDocument(document: FinancialDocument, today: string): vo
         );
       }
     }
+    const entriesByInvestment = groupBy(data.investmentEntries, (row) => row.investmentId);
     for (const investment of data.investments)
       summarizeMovements(
         investment.mode,
-        data.investmentEntries
-          .filter((row) => row.investmentId === investment.id)
-          .map((row) => ({
-            ...row,
-            amount: row.amountCents === null ? null : money(BigInt(row.amountCents)),
-          })),
+        (entriesByInvestment.get(investment.id) ?? []).map((row) => ({
+          ...row,
+          amount: row.amountCents === null ? null : money(BigInt(row.amountCents)),
+        })),
       );
     unique(data.monthlyPlans, (row) => row.month);
     unique(data.monthlyPlanRevisions, (row) => `${row.planId}:${row.number}`);
@@ -209,6 +217,15 @@ export function validateDocument(document: FinancialDocument, today: string): vo
       ensure((row.state === 'closed') === (row.closedAt !== null));
       for (const line of row.snapshot.incomes) {
         ensure(line.id === `income:${line.sourceId}`);
+        const revision = incomeRevisions.get(line.sourceRevisionId);
+        ensure(
+          revision &&
+            revision.sourceId === line.sourceId &&
+            revision.version === line.sourceVersion,
+        );
+        ensure(canonical(revision.input) === canonical(line.sourceInput));
+        const oneOffMonth = incomeSources.get(revision.sourceId)?.oneOffMonth;
+        ensure(!oneOffMonth || oneOffMonth === plan.month);
         const input = incomeDefinitionSchema.parse(line.sourceInput);
         ensure(activeInMonth(input, plan.month));
         const calculated = calculateIncome(input);
@@ -233,6 +250,13 @@ export function validateDocument(document: FinancialDocument, today: string): vo
       }
       for (const line of row.snapshot.charges) {
         ensure(line.id === `charge:${line.sourceId}`);
+        const revision = chargeRevisions.get(line.sourceRevisionId);
+        ensure(
+          revision &&
+            revision.sourceId === line.sourceId &&
+            revision.version === line.sourceVersion,
+        );
+        ensure(canonical(revision.input) === canonical(line.sourceInput));
         const input = commitmentDefinitionSchema.parse(line.sourceInput);
         const projection = projectCommitment(input, plan.month);
         ensure(
@@ -255,6 +279,8 @@ export function validateDocument(document: FinancialDocument, today: string): vo
             canonical({ accountId: line.destination.accountId, spaceId: line.destination.spaceId }),
         );
       }
+      for (const allocation of row.snapshot.allocations)
+        destination(allocation.destination.accountId, allocation.destination.spaceId);
       ensure(canonical(calculatePlan(row.snapshot).summary) === canonical(row.summary));
       if (row.state === 'closed') assertClosable(row.snapshot, true);
       ensure(
@@ -272,10 +298,9 @@ export function validateDocument(document: FinancialDocument, today: string): vo
         ),
       );
     }
+    const revisionsByPlan = groupBy(data.monthlyPlanRevisions, (row) => row.planId);
     for (const plan of data.monthlyPlans) {
-      const revisions = data.monthlyPlanRevisions
-        .filter((row) => row.planId === plan.id)
-        .sort((a, b) => a.number - b.number);
+      const revisions = (revisionsByPlan.get(plan.id) ?? []).sort((a, b) => a.number - b.number);
       ensure(revisions.length === plan.currentRevision);
       revisions.forEach((row, index) => {
         ensure(

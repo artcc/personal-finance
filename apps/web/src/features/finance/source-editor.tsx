@@ -14,6 +14,7 @@ import { Button } from '../../components/ui/button';
 import { ConnectionError, LoadingState } from '../../components/ui/feedback';
 import { Field, FinanceError, Pagination, ResourceDialog } from './shared';
 import { DestinationPicker } from './destination-picker';
+import { refreshAssets } from '../assets/asset-api';
 import {
   decimalInput,
   formatMoney,
@@ -391,7 +392,8 @@ function SourceForm({
     },
     onSuccess: async () => {
       onClose();
-      await queryClient.invalidateQueries({ queryKey: [kind, userId] });
+      if (kind === 'commitments') await refreshAssets(userId);
+      else await queryClient.invalidateQueries({ queryKey: [kind, userId] });
     },
   });
   const numeric = (

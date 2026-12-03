@@ -1,11 +1,16 @@
 import { useQuery } from '@tanstack/react-query';
 import type { components } from '@personal-finance/api-client';
 import { api } from '../../lib/api';
-import { clearPrivateQueries, notifySessionChanged, queryClient } from '../../app/query-client';
+import {
+  clearPrivateQueries,
+  notifySessionChanged,
+  queryClient,
+  sessionKey,
+} from '../../app/query-client';
 import { requireData } from '../../lib/api-error';
 
 export type Session = components['schemas']['CurrentSessionDto'];
-export const sessionKey = ['auth', 'session'] as const;
+export { sessionKey };
 
 export function useSession() {
   return useQuery({

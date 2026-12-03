@@ -14,6 +14,7 @@ export async function linkedPlan(
   userId: string,
   id: string,
   month: string,
+  latestDefinition = false,
 ): Promise<LinkedPlan> {
   const source = await transaction.commitmentSource.findFirst({
     where: { id, userId },
@@ -21,8 +22,16 @@ export async function linkedPlan(
       revisions: { orderBy: [{ effectiveFromMonth: 'desc' }, { version: 'desc' }], take: 1 },
     },
   });
-  const revision = source?.revisions[0];
-  if (!source || !revision) throw new FinancialError('COMMITMENT_NOT_FOUND');
+  const latest = source?.revisions[0];
+  if (!source || !latest) throw new FinancialError('COMMITMENT_NOT_FOUND');
+  let revision = latest;
+  if (!latestDefinition && latest.effectiveFromMonth > month) {
+    const effective = await transaction.commitmentRevision.findFirst({
+      where: { userId, sourceId: id, effectiveFromMonth: { lte: month } },
+      orderBy: [{ effectiveFromMonth: 'desc' }, { version: 'desc' }],
+    });
+    revision = effective ?? latest;
+  }
   const definition = commitmentDefinitionSchema.parse(revision.input);
   const projection = projectCommitment(definition, month);
   const active =
@@ -48,7 +57,8 @@ export async function createPlanningLink(
   if (input.sourceId) {
     if (input.definition !== null || input.expectedVersion === null)
       throw new FinancialError('INVALID_FINANCIAL_INPUT');
-    const source = await linkedPlan(transaction, userId, input.sourceId, month);
+    // Validate the latest configuration when establishing a new link, including future revisions.
+    const source = await linkedPlan(transaction, userId, input.sourceId, month, true);
     if (source.version !== input.expectedVersion) throw new FinancialError('VERSION_CONFLICT');
     if (
       source.archivedFromMonth ||

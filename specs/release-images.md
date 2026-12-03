@@ -1,87 +1,46 @@
-# Release Image Delivery
+# Release images and deployment
 
-Status: release-image publication uses native AMD64/ARM64 runners. The owner supplied failed API and web logs for `v0.0.1`; the native-build correction has not yet been executed in CI. Full host operations and backup/restore acceptance remain in phase 8.
+## Install
 
-Phase-3 update: the owner reported phase-2 CI green. Access now requires `APP_ORIGIN` to match the public HTTPS origin; configure `TRUST_PROXY` only for known proxy IPs/CIDRs. The database migration adds independent registered users and sessions without discarding existing identity UUIDs. First release publication and host-specific operations still need separate verification.
+Use the [README installation steps](../README.md#getting-started). Deployment needs the two files from the same GitHub release, Docker Engine with Compose v2 supporting `--wait`, and an HTTPS reverse proxy. Portainer can use the same Compose definition as a Docker Standalone stack with the corresponding environment values.
 
-## Trigger and flow
+| Variable | Meaning |
+| --- | --- |
+| `APP_ORIGIN` | Required exact public HTTPS origin. Used for session and origin checks. |
+| `POSTGRES_PASSWORD` | Required database password. Single-quote values containing `$` or `#` in `.env` to keep them literal. |
+| `POSTGRES_USER`, `POSTGRES_DB` | Both default to `personal_finance`. Keep the original values when using an existing volume. |
+| `DATABASE_URL` | Optional existing connection URL; takes precedence. Otherwise the API image encodes the credentials and connects to `database:5432`. |
+| `IMAGE_TAG` | Release assets select their own version. `latest` (the Compose default) follows the GitHub release marked latest after promotion. |
+| `WEB_PORT` | Host loopback port for Nginx, default `8080`. |
+| `TRUST_PROXY` | Defaults to `false`. Configure only the known proxy IPs/CIDRs in the actual forwarding chain so login limits use the client IP. |
+| `PLANNING_TIME_ZONE` | Calendar context, default `Europe/Madrid`. |
 
-`.github/workflows/release-images.yml` runs when a GitHub release is **published**. A bare Git tag push is not the publication trigger. Draft releases do not trigger it; prereleases are skipped. Stable release tags must match `vMAJOR.MINOR.PATCH`, for example `v0.1.0`.
+PostgreSQL starts first. Once it is healthy, the API image runs `prisma migrate deploy` against the existing migration history, then starts Node only on success. Nginx starts after the API passes its database readiness check. Restarts check for pending migrations again. No manual migration command or separate migration service is needed. A custom command in the API container bypasses automatic startup (for example, operator recovery commands).
 
-```text
-Publish a stable GitHub release
-  -> Validate tag shape
-  -> Check out the release event's exact commit SHA
-  -> Reusable CI: lint, format, build, types, contract, migrations, tests
-  -> Container build/startup checks
-  -> Build API and web images on native amd64 and arm64 runners
-  -> Push architecture-specific GHCR version/SHA tags
-  -> After all four builds succeed, create multi-platform version/SHA tags
-  -> Record image digests in workflow summaries
-  -> Owner selects the version for Docker/Portainer deployment
-```
+For an external HTTPS proxy, allow the application's 32 MiB financial import plus its JSON request envelope (33 MiB transport limit). The bundled Nginx proxies `/api/` and serves the single-page web application on port 8080.
 
-All checks and builds use the same event commit, not the moving head of `main`. The release workflow does not create a release, push source commits, call a Portainer webhook, or update a running deployment.
+## Update and diagnose
 
-## Published images
-
-| Component | Version tag example | Commit tag |
-| --- | --- | --- |
-| API | `ghcr.io/artcc/personal-finance-api:v0.1.0` | `sha-` followed by the full commit SHA |
-| Web | `ghcr.io/artcc/personal-finance-web:v0.1.0` | `sha-` followed by the full commit SHA |
-
-Tags are readable identifiers; registry digests identify immutable image content. Workflow summaries include both tag and digest. There is no mutable `latest` tag. OCI metadata records source repository, revision, release version, and license.
-
-Both targets publish `linux/amd64` and `linux/arm64`. Each target is built separately on `ubuntu-24.04` (AMD64) and `ubuntu-24.04-arm` (ARM64), without QEMU. Build caches are scoped by target and architecture. Intermediate tags append `-amd64` or `-arm64` to the release version and full-commit tag. Once all four builds succeed, `docker buildx imagetools create` combines the architecture-specific release tags into the version and commit tags consumed by Compose.
-
-Ordinary CI smoke-checks amd64 containers; release jobs compile both architectures natively. An arm64 build alone is not an arm64 runtime test.
-
-API and web publication is not atomic. If one matrix job fails after the other publishes, do not deploy that version until the entire workflow succeeds. Reruns may rebuild a tag; use recorded digests when exact artifact identity is required.
-
-### ARM64 generation failure
-
-The `v0.0.1` release run `34893325202` at commit `9d56333604daf844907c37f7ff04eaafd7e73400` generated Prisma successfully on AMD64, while both API and web builds failed at ARM64 `prisma generate` under QEMU with `get-dmmf wasm`, `P1012`, and 102 errors. Diagnostics rejected existing identifiers and valid literals such as `true` and `Cascade`, pointing to the emulated validator execution rather than absent model fields. The workflow now builds each architecture natively; the Prisma schema, dependency versions, and Docker runtime targets are unchanged.
-
-A rerun of that existing release uses its original commit and workflow. Publish a new release tag containing the correction after committing and pushing it; a rerun alone will not pick up changes from `main`.
-
-Local evidence (2026-09-14): with owner authorization, `node scripts/pnpm-local.mjs exec prettier --check .github/workflows/release-images.yml` passed. No local container build or runtime test was executed; native ARM64 generation and multi-platform publication require a successful corrected workflow run.
-
-## GitHub/GHCR configuration
-
-- Keep the repository and packages private. Newly created GHCR packages default to private; confirm access settings on first publication and retain that visibility for existing packages.
-- Publishing jobs use `GITHUB_TOKEN` with `contents: read` and `packages: write`; quality jobs require only repository read access.
-- No publishing personal access token is committed or required by this workflow. The repository must have Actions/package publishing enabled, and existing packages must grant the workflow repository write access.
-- Actions are pinned to the commit SHAs of the stable releases consulted during scaffolding. Updating these pins requires the normal reviewed dependency-update process.
-- First publication needs an explicitly authorized release after the scaffold is committed/pushed. This document does not imply a release already exists.
-
-## Images and migrations
-
-`infra/docker/Dockerfile` has a shared multi-stage builder and two final targets:
-
-- `api`: Node 26.8.2, pruned production dependencies, compiled API, Prisma schema/migrations/config, non-root `node` user. Prisma CLI is a production dependency to support the explicit migration service.
-- `web`: unprivileged Nginx 1.30.4, built static assets, internal API forwarding, non-root runtime on port 8080.
-
-The API healthcheck distinguishes process liveness from database readiness. The Compose configuration overrides API health with readiness and waits for PostgreSQL plus the one-shot migration service before starting the app path. Migrations are not executed implicitly by API startup.
-
-## Consuming a release with Docker Compose
-
-On the deployment host, create an untracked `.env` from `.env.example`, set independent database credentials, and select a successfully published release tag. Use `docker-compose.yaml` for production; `.env-dev.example` and `docker-compose.dev.yaml` are for local development. `DATABASE_URL` must use the internal `database` hostname and URL-encoded credentials where necessary; do not copy the local `127.0.0.1` development URL.
-
-Authenticate the deployment host to GHCR using a read-only package credential through Docker's credential handling. Configure the registry in Portainer with equivalent pull access. Never put tokens into Compose files or commit them to Git.
-
-Once host authentication and environment are configured:
+Keep the existing `.env`, Compose project name and `postgres` volume. Take an operator-managed database backup before a schema upgrade. Download the **new release's** Compose file, compare its template with your `.env`, and set the matching `IMAGE_TAG` or opt in to `latest`. Do not replace existing credentials with template defaults.
 
 ```sh
-docker compose --env-file .env -f docker-compose.yaml pull
-docker compose --env-file .env -f docker-compose.yaml up -d
+docker compose pull
+docker compose up -d --wait --remove-orphans
+docker compose ps
 ```
 
-The Compose dependency graph runs `prisma migrate deploy` as a one-shot service before the API. Confirm migration success before accepting an update. The database has no published host port in this configuration. The web port is bound to loopback by default for a reverse proxy on the same host; adapt networking explicitly if the existing reverse proxy runs in another container/network.
+In the dedicated `personal-finance` project, `--remove-orphans` also removes the retired, stopped `migrate` container from `v0.0.1`; it does not remove the database volume. The new image recognizes `DATABASE_URL` from older installations. Changing a password in `.env` does not change it in an initialized PostgreSQL database.
 
-Portainer can consume the repository's Compose file and environment values, provided its Docker Standalone/Compose implementation supports the health and completed-service conditions used here. This is not a Docker Swarm stack definition; confirm the actual host arrangement under E-03.
+If startup fails, use `docker compose ps --all` and `docker compose logs --tail=80 api database`. A migration failure prevents the API from serving traffic. Resolve the cause and restart; do not delete the volume or reset migrations. Reverting an image does not revert SQL changes: a rollback requires a compatible schema or restoration of a pre-upgrade backup. A financial JSON export does not include credentials or sessions.
 
-Database volumes persist across updates. Changing credentials in environment variables does not change credentials in an already initialized PostgreSQL volume; handle that as a separate operational change. Never delete a data volume to solve an update problem.
+## CI and release publication
 
-## Later operational gate
+- Follow the [project versioning checklist](versioning.md#preparing-a-release) before publishing.
+- Pushes to `main` and pull requests run lint, formatting, build, types, contract generation, migrations, unit, PostgreSQL and browser tests. A separate amd64 job builds both images, starts the actual release Compose in an isolated directory, checks database readiness and import transport through Nginx, and registers a user who must still be able to sign in after the API is recreated.
+- Publishing a **stable GitHub release** named `vMAJOR.MINOR.PATCH` invokes the same CI at the event commit. A bare tag push or a prerelease does not publish images.
+- API and web build natively on amd64 and arm64. After all four builds succeed, the workflow creates the multi-platform version and `sha-<full commit>` tags. Workflow summaries include digests.
+- After both manifests exist, the workflow attaches `docker-compose.yaml` and the version-pinned `env.example` to the release. The release must allow asset uploads after publication. Only the asset job receives `contents: write`.
+- A serialized promotion checks GitHub's current latest release before assigning both `latest` tags. Retrying an older release will not intentionally promote it. GHCR updates tags per image, not atomically across two packages; wait for the full release workflow before updating, or use the release's version pin. A failed promotion can be retried.
+- The package-writing jobs authenticate with `GITHUB_TOKEN`. Public repository visibility does not grant anonymous GHCR pulls: configure package visibility separately or use a read-only registry credential on the deployment host.
 
-Phase 8 completes trusted-proxy/HTTPS behavior, backup retention and restoration, monitoring/log rotation, migration/rollback compatibility, and host-specific Portainer procedures. Image publication is delivery infrastructure, not proof that those operational requirements are complete.
+The original [v0.0.1 publication](https://github.com/artcc/personal-finance/actions/runs/34897204585) used native runners after an emulated ARM64 Prisma generation failure. That release has versioned images, the original one-shot migration service and no deployment-file assets or `latest` alias from its workflow. Rerunning that historical workflow does not apply the new delivery process.

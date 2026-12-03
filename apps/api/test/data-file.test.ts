@@ -9,6 +9,8 @@ import {
 import type { FinancialDocument } from '../src/modules/data-portability/application/document.js';
 import { validateDocument } from '../src/modules/data-portability/application/validate-document.js';
 import { remapData } from '../src/modules/data-portability/application/remap-document.js';
+import { calculatePlan, makeSnapshot } from '../src/modules/planning/domain/plan.js';
+import { money } from '../src/shared/domain/money.js';
 
 function emptyDocument(): FinancialDocument {
   return {
@@ -71,6 +73,73 @@ describe('Financial JSON file contract', () => {
     };
     document.data.spaces = [];
     document.data.accounts = [account, { ...account }];
+    expect(() => validateDocument(document, '2026-09-14')).toThrow('INVALID_DATA_FILE');
+  });
+  it('checks allocation destinations independently of historical labels and calculated totals', () => {
+    const document = emptyDocument();
+    const id = randomUUID();
+    const month = '2026-09';
+    const snapshot = makeSnapshot(month, {
+      fingerprint: 'a'.repeat(64),
+      incomes: [],
+      charges: [],
+      destinations: [],
+    });
+    const accountId = randomUUID();
+    document.data.accounts.push({
+      id: accountId,
+      name: 'Renamed account',
+      institution: null,
+      reference: null,
+      currency: 'EUR',
+      archivedFromMonth: null,
+      version: 2,
+      createdAt: document.exportedAt,
+      updatedAt: document.exportedAt,
+    });
+    snapshot.allocations.push({
+      id: 'remaining',
+      purpose: 'remaining',
+      amount: money(0n),
+      remainder: true,
+      sourceLineId: null,
+      destination: {
+        accountId,
+        accountName: 'Historical name',
+        reference: null,
+        institution: null,
+        spaceId: null,
+        spaceName: null,
+      },
+    });
+    document.data.monthlyPlans.push({
+      id,
+      month,
+      version: 2,
+      currentRevision: 1,
+      createdAt: document.exportedAt,
+    });
+    document.data.monthlyPlanRevisions.push({
+      id: randomUUID(),
+      planId: id,
+      number: 1,
+      version: 2,
+      state: 'closed',
+      snapshot,
+      summary: calculatePlan(snapshot).summary,
+      expectedCashCents: '0',
+      taxReserveCents: '0',
+      chargesCents: '0',
+      availabilityCents: '0',
+      allocatedCashCents: '0',
+      fundingGapCents: '0',
+      reopenReason: null,
+      createdAt: document.exportedAt,
+      updatedAt: document.exportedAt,
+      closedAt: document.exportedAt,
+    });
+    expect(() => validateDocument(document, '2026-09-14')).not.toThrow();
+    snapshot.allocations[0]!.destination.accountId = randomUUID();
     expect(() => validateDocument(document, '2026-09-14')).toThrow('INVALID_DATA_FILE');
   });
   it('remaps identifiers and links without changing user labels', () => {

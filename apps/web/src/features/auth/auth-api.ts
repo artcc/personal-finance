@@ -1,7 +1,7 @@
 import { api } from '../../lib/api';
 import { requireData, requireSuccess } from '../../lib/api-error';
 import { csrfHeaders } from '../../lib/csrf';
-import { queryClient } from '../../app/query-client';
+import { currentSessionId, queryClient } from '../../app/query-client';
 import { clearSession, sessionKey } from './session';
 import type { Session } from './session';
 
@@ -18,11 +18,12 @@ export async function register(input: {
 }
 
 export async function logout(all = false): Promise<void> {
+  const sessionId = currentSessionId();
   const result = all
     ? await api.POST('/api/v1/auth/logout-all', { body: {}, params: { header: csrfHeaders() } })
     : await api.POST('/api/v1/auth/logout', { body: {}, params: { header: csrfHeaders() } });
   if (result.response.status !== 401) requireSuccess(result);
-  await clearSession();
+  if (!currentSessionId() || sessionId === currentSessionId()) await clearSession();
 }
 
 export async function revokeSession(id: string): Promise<void> {
@@ -32,6 +33,6 @@ export async function revokeSession(id: string): Promise<void> {
       params: { path: { id }, header: csrfHeaders() },
     }),
   );
-  if (current?.sessionId === id) await clearSession();
+  if (current?.sessionId === id && currentSessionId() === id) await clearSession();
   else await queryClient.invalidateQueries({ queryKey: ['auth', 'sessions'] });
 }

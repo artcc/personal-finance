@@ -33,6 +33,7 @@ Passwords, credentials, session tokens, CSRF tokens, and authentication tables a
 - Require the supported format/version and all collections. Reject unknown fields and implicit schema normalization instead of silently dropping data.
 - Validate identifier uniqueness, foreign-key relationships, ownership within the file, source versions, planning links, installment totals, exact income calculations, investment movement history, and stored monthly summaries.
 - Closed imported plans must have a closing timestamp and reconciled allocations. The import does not certify the authenticity of a file; it validates its compatibility and financial consistency.
+- Match snapshot lines to the exported source, revision ID, version, and original inputs. Check allocation account/space relationships without requiring historical labels to match current names.
 - Generate new identifiers for imported rows and rewrite structural relationships, including plan line/override/allocation references. Do not rewrite user-entered names or notes.
 - Preserve original financial values, timestamps, historical versions, and void/correction information. Original source fingerprints remain provenance; future plan refreshes compute fresh fingerprints in the destination workspace.
 - Validate the complete document before mutation. Under the existing per-user financial write lock, recheck that the destination remains empty and insert all collections transactionally.

@@ -2,6 +2,22 @@
 
 All notable changes to this project are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.0.2] - 2026-12-03
+
+### Changed
+
+- Align the workspace package versions and OpenAPI release metadata with the changelog.
+- Ship Compose and a version-pinned environment template with stable releases; publish a `latest` image alias alongside version and commit tags.
+- Use a single deployment configuration and apply pending migrations at API startup. Existing database volumes, migration history and explicit connection URLs remain supported.
+- Exercise the release Compose installation, proxy and restart in CI.
+
+### Fixed
+
+- Honor the documented financial JSON import size through Nginx and the API request parser.
+- Use the commitment revision effective for the displayed month in linked financing and investment records, and refresh those records after commitment changes.
+- Reject imports with mismatched historical source revisions or missing allocation destinations before writing.
+- Preserve unsaved allocations on version conflicts and keep late responses from replacing newer plans or signing out a newer session.
+
 ## [0.0.1] - 2026-09-14
 
 ### Added

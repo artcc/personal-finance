@@ -15,7 +15,7 @@ import type { Session } from '../auth/session';
 import { AssetEditor } from './asset-editor';
 import { ReportDialog } from './record-dialogs';
 import type { AssetKind, Financing, Investment } from './asset-api';
-import { refreshAssets, formatReportedDate } from './asset-api';
+import { formatReportedDate } from './asset-api';
 
 export function AssetsPage({ kind }: { kind: AssetKind }) {
   const { t, i18n } = useTranslation(['assets', 'finance']);
@@ -232,10 +232,7 @@ export function AssetsPage({ kind }: { kind: AssetKind }) {
           id={sourceId}
           userId={session.user.id}
           context={context.data}
-          onClose={() => {
-            setSourceId(null);
-            void refreshAssets(session.user.id);
-          }}
+          onClose={() => setSourceId(null)}
         />
       )}
     </>

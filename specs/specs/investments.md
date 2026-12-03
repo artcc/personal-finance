@@ -11,6 +11,8 @@ An instrument has a name, optional platform/ticker, kind (fund, pension, cryptoc
 
 An optional monthly contribution plan links to one investment commitment. Create it atomically or reuse an existing unlinked source. Recording an actual movement does not create another commitment, change a monthly plan, or prove that a planned contribution happened.
 
+The linked contribution shown for a month uses the commitment revision effective for that month, including when a later revision is already scheduled.
+
 ## Movements
 
 - A dated opening record may establish reported units and/or contributed capital before the recorded movement history. An unknown opening amount remains null and makes capital totals explicitly partial.

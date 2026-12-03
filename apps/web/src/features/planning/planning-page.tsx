@@ -184,11 +184,7 @@ export function PlanningPage({
               </div>
             </>
           ) : view === 'allocation' ? (
-            <AllocationEditor
-              key={`${plan.id}-${plan.version}`}
-              plan={plan}
-              userId={session.user.id}
-            />
+            <AllocationEditor key={plan.id} plan={plan} userId={session.user.id} />
           ) : (
             <PlanHistory key={plan.id} plan={plan} userId={session.user.id} />
           )}

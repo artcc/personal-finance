@@ -67,11 +67,11 @@ Review desktop and mobile screenshots for overview, allocation, and commitment e
 
 ## Implemented foundation checks and CI gates
 
-The current workflow runs code/configuration formatting, lint, builds, type checking, deterministic API-client generation, migrations, environment/session-policy unit tests, health HTTP tests, real PostgreSQL account/session-isolation tests, and a small desktop/mobile browser set. Container jobs build and check startup without publishing on ordinary CI runs. The release workflow invokes these checks before publication. See `package.json` for script names and [the development guide](development.md) for ordering.
+The workflow runs formatting, lint, builds, type checking, deterministic API-client generation, migrations, unit and HTTP tests, real PostgreSQL integration tests, and desktop/mobile browser journeys. The Compose job starts both built images with a fresh PostgreSQL volume, checks web and API readiness through Nginx, checks that import requests larger than the normal request limit reach authentication, and recreates the API against the migrated database. Ordinary CI does not publish; the release workflow invokes these checks before publication. See `package.json` and the [development guide](development.md).
 
 Tests cover environment rejection, live/ready separation, safe infrastructure errors, multiple independent accounts, transaction rollback, session lifetime, cookie flags, Origin/CSRF checks, login throttling, targeted recovery, and user-scoped session revocation. Browser tests cover registration, confirmation errors, login/retry, navigation, cross-tab logout, and private-route protection. Synthetic design screenshots are review artifacts rather than financial calculation tests. The database suite requires an explicitly configured disposable database ending in `_test` and will not silently skip when configuration is missing.
 
-The frontend session-cache regression tests use real QueryObserver subscriptions to verify that already mounted guards see login/logout transitions and that private cached data is removed. They run in `pnpm test:unit` after the existing CI build generates the API client. E2E logout assertions first require the server's 204 response and cookie removal, then check redirects in the active and secondary tabs; do not replace these checks with longer navigation timeouts.
+The frontend session-cache regression tests use real QueryObserver subscriptions to verify that already mounted guards see login/logout transitions and that private cached data is removed. Vitest resolves the workspace client from source so these checks can also run without generating or compiling the client. E2E logout assertions first require the server's 204 response and cookie removal, then check redirects in the active and secondary tabs.
 
 Phase-4 coverage adds exact tax/hourly calculations, annual cent conservation, inclusive dates, due-day clamping, installment totals, locale input/formatting, immutable revisions, user/relationship isolation, one-month income, stale concurrent edits, and atomic archive/reference checks. A browser journey configures an account, salary, and annual commitment and verifies that changed inputs invalidate a previously approved preview.
 
@@ -85,7 +85,7 @@ The owner subsequently reported phase-6 CI green. The current JSON-portability t
 
 Markdown is reviewed separately and excluded from the source/configuration formatting gate to avoid unrelated document rewrites. Pin supported tool versions and provide required test services. Coverage reports are diagnostic; no arbitrary coverage percentage substitutes for testing financial invariants in later phases.
 
-The owner requested no local compilation or tests and no replacement Node installation. Dependencies were installed with scripts disabled; only authorized lint/format operations run locally. A successful lint result does not establish build, migration, browser, container, or CI success.
+Local validation requires the owner's approval. For this review the approved scope includes locked dependency installation with scripts disabled, lint, formatting, and selected unit tests on the existing Node installation. Compilation, database, container, and browser checks remain in CI.
 
 ## Documentation-only validation proposal
 

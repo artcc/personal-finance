@@ -242,6 +242,19 @@ describe('Private JSON export and atomic import', () => {
       await running.app.get(DatabaseService).client.account.count({ where: { userId: target.id } }),
     ).toBe(0);
   });
+  it('rejects inconsistent historical source references and missing allocation destinations', async () => {
+    for (const defect of ['revision', 'version', 'input', 'destination']) {
+      const changed = structuredClone(document);
+      const snapshot = changed.data.monthlyPlanRevisions[0]!.snapshot;
+      if (defect === 'revision') snapshot.incomes[0]!.sourceRevisionId = randomUUID();
+      if (defect === 'version') snapshot.charges[0]!.sourceVersion++;
+      if (defect === 'input') snapshot.incomes[0]!.sourceInput.startsOn = '2026-01-02';
+      if (defect === 'destination') snapshot.allocations[0]!.destination.accountId = randomUUID();
+      const response = await request(target, 'POST', 'data/import-preview', changed);
+      expect(response.statusCode).toBe(422);
+      expect(response.json().error.code).toBe('INVALID_DATA_FILE');
+    }
+  });
   it('imports the complete graph with fresh IDs and preserves exact closed-plan amounts', async () => {
     const preview = (
       await request(target, 'POST', 'data/import-preview', document)

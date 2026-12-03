@@ -8,7 +8,7 @@ Phases describe deliverables, dependencies, and completion evidence. Documentati
 - Phase 1: architecture, initial specs, testing strategy, agent rules, and design direction drafted.
 - Owner review and policy decisions remain pending; see the [decision register](decisions.md).
 - With owner permission, the 47 local Markdown links were compared against the project file inventory on 2026-09-14; all target files exist. This checks file destinations only, not business-policy correctness, external URLs, or application behavior.
-- Phase 2: implementation complete; the owner reported GitHub Actions green. First release-image publication still needs its own evidence.
+- Phase 2: the original CI and `v0.0.1` release-image publication succeeded. The revised Compose installation and `latest` promotion require a new CI/release run.
 - Phases 3–4: access and financial configuration implemented; the owner reported CI green after the logout corrections. The visual direction and phase-4 financial policies are approved.
 - Phase 5: monthly planning implemented; the owner reported CI green.
 - Phase 6: implemented; the owner reported CI green. FIFO, investment commissions, and automatic realized profit remain excluded.
@@ -34,7 +34,7 @@ Build the web/API applications, generated API client, development PostgreSQL, Pr
 
 Add GitHub Actions checks for lint, code/configuration format, types, contract generation, tests, application builds, and container startup. Include multi-stage API/web Docker targets and a stable-release workflow (`release: published`) that runs the checks against the exact release commit and then publishes private versioned GHCR images for `linux/amd64` and `linux/arm64`. Provide initial Compose consumption instructions. Publication does not automatically deploy the host.
 
-Implemented files include `.github/workflows/ci.yml`, `.github/workflows/release-images.yml`, `infra/docker/Dockerfile`, `docker-compose.dev.yaml`, and `docker-compose.yaml`. See the development and release-image guides for actual commands. Do not claim their CI/runtime checks have passed without a successful run.
+The original development-only Compose setup was retired on 2026-12-03. See the [development](development.md) and [release-image](release-images.md) guides for the current workflows.
 
 Exit gate: CI demonstrates application builds, PostgreSQL connectivity/migrations, the foundation tests, and container startup; release publication is verified with an explicitly authorized GitHub release. Local lint alone does not satisfy the phase's runtime acceptance gate.
 

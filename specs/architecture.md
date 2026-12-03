@@ -28,7 +28,7 @@ API container (NestJS + Fastify modular monolith)
 PostgreSQL (internal network, persistent volume)
 ```
 
-The exact reverse-proxy configuration depends on the owner's host. The web and API share a public origin, simplifying cookie and CORS configuration. Portainer manages a versioned Compose deployment. Production migrations run as an explicit deployment step, not implicitly in every API replica startup.
+The exact reverse-proxy configuration depends on the operator's host. The web and API share one public origin. Compose (or Portainer) runs PostgreSQL, one API and Nginx. The API applies pending versioned Prisma migrations before it listens; failed migrations block startup.
 
 ## Planned repository structure
 
@@ -68,9 +68,7 @@ docs/                  # Static project website; GitHub Pages publication pendin
 infra/docker/
 .github/workflows/
 docker-compose.yaml
-docker-compose.dev.yaml
-.env.example           # Production template
-.env-dev.example       # Local development template
+.env.example           # Deployment template
 ```
 
 This tree describes the target business-module layout. The phase-2 implementation contains the API system/health module and shared configuration/database infrastructure, the web foundation page, and the API-client package. Future business-module directories are created when implemented. Shared tooling currently lives at the root instead of an empty tooling package.
@@ -166,7 +164,7 @@ Do not emit credentials, session tokens, full financial payloads, or data export
 
 - Pin compatible tool versions and maintain one committed lockfile after dependency approval.
 - Build immutable, non-root web/API images with separate build and runtime stages.
-- GitHub Actions runs the implemented checks on pushes to `main` and pull requests. A reusable CI entry point lets stable GitHub release publication check the exact release commit before publishing API/web images to private GHCR packages.
+- GitHub Actions checks the application and its Compose deployment on pushes to `main` and pull requests. Stable GitHub releases reuse CI at the release commit before publishing both GHCR images, deployment assets and the `latest` alias.
 - Phase 2 provides version and full-commit image tags, OCI source/revision metadata, amd64/arm64 publication, and digest summaries. It does not automatically update Portainer or create releases. See [release image delivery](release-images.md).
 - Compose defines readiness, durable database storage, and configuration without committed secrets.
 - Each operator manages their own backup and server-recovery infrastructure outside this task.

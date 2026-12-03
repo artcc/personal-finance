@@ -1,13 +1,30 @@
 import { createApiClient } from '@personal-finance/api-client';
-import { clearPrivateQueries, queryClient } from '../app/query-client';
+import {
+  clearPrivateQueries,
+  currentSessionId,
+  queryClient,
+  sessionKey,
+} from '../app/query-client';
 
 export const api = createApiClient();
+const requestSessions = new WeakMap<Request, string | undefined>();
 
 api.use({
-  onResponse({ response }) {
-    if (response.status === 401) {
+  onRequest({ request }) {
+    requestSessions.set(request, currentSessionId());
+  },
+  onResponse({ request, response, schemaPath }) {
+    if (
+      response.status === 401 &&
+      schemaPath !== '/api/v1/auth/login' &&
+      !request.signal.aborted &&
+      requestSessions.get(request) === currentSessionId()
+    ) {
+      if (schemaPath !== '/api/v1/auth/session')
+        void queryClient.cancelQueries({ queryKey: sessionKey });
       clearPrivateQueries();
-      queryClient.setQueryData(['auth', 'session'], null);
+      queryClient.getMutationCache().clear();
+      queryClient.setQueryData(sessionKey, null);
     }
   },
 });

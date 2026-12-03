@@ -10,7 +10,7 @@ This register separates confirmed requirements from proposals requiring owner ap
 - Modular monolith, pnpm monorepo, and the TypeScript/React/NestJS/PostgreSQL stack described in the architecture.
 - Tests, lint, type checks, clear specifications, agent instructions, README, and MIT licensing.
 - Docker, Docker Compose, and Portainer deployment direction.
-- Phase 2 includes Docker image publication to private GHCR packages on stable GitHub release publication. Both API and web images must pass the release checks before the version is consumed in Docker/Portainer.
+- Stable GitHub releases publish versioned API/web GHCR images. On 2026-12-03 the owner requested release-based installation without a clone, a `latest` alias and backend startup migrations following Freelingo. This supersedes the version-only installation and one-shot migration service. GHCR package visibility is managed independently of the public repository.
 - Use the newest stable mutually compatible dependencies; no alpha, beta, or release candidates. Keep the current macOS Node installation and run only approved lint/format checks locally; builds and tests run in CI.
 - English project content; Spanish frontend translation resources; future languages supported.
 - Polished UI/UX is a product requirement, not a final cosmetic task.

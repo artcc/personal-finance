@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   checks:
-    name: Quality, contract, build, and foundation tests
+    name: Quality, contract, build, and application tests
     runs-on: ubuntu-latest
     timeout-minutes: 20
     services:
@@ -69,13 +69,17 @@ jobs:
           retention-days: 7
 
   images:
-    name: Container build smoke check
+    name: Release Compose installation and restart
     needs: checks
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    strategy:
-      matrix:
-        target: [api, web]
+    defaults:
+      run:
+        shell: bash
+    env:
+      IMAGE_TAG: ci
+      APP_ORIGIN: https://finance.example.test
+      POSTGRES_PASSWORD: 'ci-only:p@ss/%#word'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -86,32 +90,55 @@ jobs:
         with:
           context: .
           file: infra/docker/Dockerfile
-          target: ${{ matrix.target }}
+          target: api
           platforms: linux/amd64
           push: false
           load: true
-          tags: personal-finance-${{ matrix.target }}:ci
-          cache-from: type=gha,scope=build-${{ matrix.target }}
-          cache-to: type=gha,mode=max,scope=build-${{ matrix.target }}
-      - name: Check container startup
-        env:
-          TARGET: ${{ matrix.target }}
-        shell: bash
+          tags: ghcr.io/artcc/personal-finance-api:ci
+          cache-from: type=gha,scope=build-api
+          cache-to: type=gha,mode=max,scope=build-api
+      - uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a # v7.3.0
+        with:
+          context: .
+          file: infra/docker/Dockerfile
+          target: web
+          platforms: linux/amd64
+          load: true
+          tags: ghcr.io/artcc/personal-finance-web:ci
+          cache-from: type=gha,scope=build-web
+          cache-to: type=gha,mode=max,scope=build-web
+      - name: Install using the release files
         run: |
-          trap 'docker rm -f foundation-smoke >/dev/null 2>&1 || true' EXIT
-          docker run -d --name foundation-smoke \
-            -e DATABASE_URL=postgresql://unused:unused@127.0.0.1:1/unused \
-            -e APP_ORIGIN=https://finance.example.test \
-            "personal-finance-${TARGET}:ci"
-          for attempt in {1..20}; do
-            if [[ "$TARGET" == api ]]; then
-              if docker exec foundation-smoke node -e "fetch('http://127.0.0.1:3000/api/v1/health/live').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"; then
-                exit 0
-              fi
-            elif docker exec foundation-smoke wget -q -O /dev/null http://127.0.0.1:8080/healthz; then
-              exit 0
-            fi
-            sleep 2
+          mkdir "$RUNNER_TEMP/installation"
+          cp docker-compose.yaml "$RUNNER_TEMP/installation/"
+          cp .env.example "$RUNNER_TEMP/installation/.env"
+          cd "$RUNNER_TEMP/installation"
+          docker compose pull database
+          docker compose up -d --pull never --wait --wait-timeout 180
+          curl -fsS http://127.0.0.1:8080/register | grep -q 'id="root"'
+          curl -fsS http://127.0.0.1:8080/api/v1/health/ready | jq -e '.database == "available"'
+          curl -fsS http://127.0.0.1:8080/api/v1/auth/register -H "Origin: $APP_ORIGIN" \
+            --json '{"displayName":"Compose check","email":"compose@example.test","password":"Disposable CI password"}' \
+            | jq -er '.user.id' > "$RUNNER_TEMP/registered-user"
+      - name: Check import transport through Nginx
+        run: |
+          python3 -c 'import json; print(json.dumps({"padding": "x" * (2 * 1024 * 1024)}))' > "$RUNNER_TEMP/request.json"
+          for route in import-preview import; do
+            status=$(curl -sS -o "$RUNNER_TEMP/response.json" -w '%{http_code}' \
+              -H "Origin: $APP_ORIGIN" -H 'Content-Type: application/json' \
+              --data-binary "@$RUNNER_TEMP/request.json" "http://127.0.0.1:8080/api/v1/data/$route")
+            test "$status" = 401
+            jq -e '.error.code == "AUTH_REQUIRED"' "$RUNNER_TEMP/response.json"
           done
-          docker logs foundation-smoke
-          exit 1
+      - name: Recreate the API against the migrated volume
+        working-directory: ${{ runner.temp }}/installation
+        run: |
+          docker compose up -d --pull never --force-recreate --no-deps --wait --wait-timeout 180 api
+          curl --retry 10 --retry-all-errors --retry-delay 2 -fsS \
+            http://127.0.0.1:8080/api/v1/health/ready | jq -e '.database == "available"'
+          curl -fsS http://127.0.0.1:8080/api/v1/auth/login -H "Origin: $APP_ORIGIN" \
+            --json '{"email":"compose@example.test","password":"Disposable CI password"}' \
+            | jq -e --arg id "$(cat "$RUNNER_TEMP/registered-user")" '.user.id == $id'
+      - name: Show service state on failure
+        if: failure()
+        run: docker compose ps --all

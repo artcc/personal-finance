@@ -6,7 +6,7 @@ Status: phase-6 implementation present; runtime verification pending in CI. Keep
 
 - A financing record has a name, lender, optional original principal, and one monthly commitment.
 - Create the commitment in the same transaction or link an existing, unlinked financing commitment belonging to the same user.
-- Display payment configuration and effective dates from that canonical commitment. Do not create a second planning charge.
+- Display payment configuration from the commitment revision effective in the requested month. Scheduling a later revision does not replace the current month's payment or create a second charge.
 - Record remaining debt explicitly as an amount and calendar date. A newer report at the same date supersedes the displayed value without deleting the older report.
 - Do not infer payments made, remaining installments, amortization, interest, or debt from elapsed time or the monthly plan.
 - Edit payment dates/amounts through the existing commitment editor. Linking fixes the commitment category to financing. Archiving that commitment stops future planning; it does not prove repayment.

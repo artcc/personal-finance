@@ -1,8 +1,14 @@
 import { QueryClient } from '@tanstack/react-query';
+import type { components } from '@personal-finance/api-client';
 
 export const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 30_000, retry: false } },
 });
+export const sessionKey = ['auth', 'session'] as const;
+export function currentSessionId(): string | undefined {
+  return queryClient.getQueryData<components['schemas']['CurrentSessionDto'] | null>(sessionKey)
+    ?.sessionId;
+}
 
 export function clearPrivateQueries(): void {
   queryClient.removeQueries({

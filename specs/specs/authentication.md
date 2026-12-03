@@ -88,6 +88,7 @@ HTTP status: invalid fields 422; authentication 401; Origin/CSRF 403; out-of-sco
 - User B cannot list or revoke user A's sessions, even with a known UUID.
 - Logout-all and password recovery affect only the current/targeted account.
 - Reloading preserves a valid session; logging out clears private cache and protects direct private-route navigation.
+- A delayed unauthorized response from a previous session must not clear a newer session. Switching users also discards open private forms.
 - Register/login forms retain non-secret input after errors, clear passwords on success, support password managers, keyboard access, and mobile layouts.
 
 Tests are authored for CI. No local compilation, database mutation, code generation, or test execution is authorized by this specification.

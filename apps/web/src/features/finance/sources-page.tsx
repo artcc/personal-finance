@@ -12,6 +12,7 @@ import { Button } from '../../components/ui/button';
 import { ConnectionError, LoadingState } from '../../components/ui/feedback';
 import { Field, FinanceError, Pagination, ResourceDialog } from './shared';
 import { useFinancialContext } from './use-financial-context';
+import { refreshAssets } from '../assets/asset-api';
 import { SourceEditor } from './source-editor';
 import type { CommitmentRecord, IncomeRecord, SourceKind } from './source-editor';
 import { formatMoney } from './presentation';
@@ -352,7 +353,8 @@ function SourceArchive({
     },
     onSuccess: async () => {
       onClose();
-      await queryClient.invalidateQueries({ queryKey: [kind, userId] });
+      if (kind === 'commitments') await refreshAssets(userId);
+      else await queryClient.invalidateQueries({ queryKey: [kind, userId] });
     },
   });
   return (

@@ -20,7 +20,7 @@ The owner accepted a TypeScript stack covering both applications, a typed contra
 | Localization | i18next, react-i18next, Intl |
 | Quality | ESLint, Prettier, TypeScript checking |
 | Tests | Vitest, HTTP integration tests, PostgreSQL-backed integration tests, Playwright |
-| Delivery | GitHub Actions, private GHCR images, Docker Compose, Portainer |
+| Delivery | GitHub Releases, GHCR images, Docker Compose, optional Portainer |
 
 ## Consequences
 
@@ -38,4 +38,6 @@ A separate backend language and a more minimal HTTP framework are viable, but th
 
 E-01 is resolved for scaffolding. The policy is newest stable compatible releases, not LTS by default. Prisma 7.10.0 excludes the 8.0.0 release candidate; PostgreSQL 18.6 excludes the 19 beta. TypeScript 5.9.3 remains necessary because the selected generator requires `^5.x` and the ESLint parser requires `<6.1.0`, although TypeScript 7.0.2 exists. Do not suppress peer errors or introduce prereleases to force an upgrade.
 
-Node 26.8.2 remains the owner's existing local version and is pinned in CI/Docker. The local pnpm helper keeps package-manager caches inside the project; no Node switching or global installation is performed. Obtain approval for subsequent dependency changes. Commit the lockfile only when a commit is authorized. Deploy explicit release tags or immutable digests, not a mutable `latest` alias.
+Node 26.8.2 remains the owner's existing local version and is pinned in CI/Docker. The local pnpm helper keeps package-manager caches inside the project; no Node switching or global installation is performed. Obtain approval for subsequent dependency changes. Commit the lockfile only when a commit is authorized.
+
+2026-12-03: the owner superseded the original version-only, separate-migration-service deployment. Distribute Compose and configuration with the GitHub release, retain version and commit tags, and provide `latest` for both images. Like Freelingo, the backend runs pending migrations before starting the server; here the existing Prisma history remains authoritative. See [release image delivery](../release-images.md).

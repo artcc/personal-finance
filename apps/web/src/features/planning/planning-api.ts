@@ -35,7 +35,12 @@ export function useMonthlyPlan(userId: string, month: string) {
 
 export async function acceptPlan(userId: string, plan: MonthlyPlan): Promise<void> {
   if (queryClient.getQueryData<Session | null>(sessionKey)?.user.id !== userId) return;
-  queryClient.setQueryData(planKey(userId, plan.month), plan);
+  const key = planKey(userId, plan.month);
+  await queryClient.cancelQueries({ queryKey: key, exact: true });
+  if (queryClient.getQueryData<Session | null>(sessionKey)?.user.id !== userId) return;
+  queryClient.setQueryData<MonthlyPlan | null>(key, (previous) =>
+    previous && previous.version > plan.version ? previous : plan,
+  );
   await Promise.all([
     queryClient.invalidateQueries({ queryKey: ['plan-trend', userId] }),
     queryClient.invalidateQueries({ queryKey: ['plan-history', userId, plan.id] }),

@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { queryClient } from '../src/app/query-client';
 import { clearSession, replaceSession, sessionKey } from '../src/features/auth/session';
 import type { Session } from '../src/features/auth/session';
+import { api } from '../src/lib/api';
 
 const session: Session = {
   user: { id: 'user-a', email: 'user-a@example.test', displayName: 'Example user' },
@@ -17,6 +18,24 @@ afterEach(() => {
 });
 
 describe('Observable authentication cache transitions', () => {
+  it('ignores a late 401 after another session has replaced the requesting session', async () => {
+    await replaceSession(session);
+    const next = { ...session, sessionId: 'session-b' };
+    const response = await api.GET('/api/v1/auth/sessions', {
+      baseUrl: 'http://localhost',
+      fetch: async () => {
+        await replaceSession(next);
+        return new Response(null, { status: 401 });
+      },
+    });
+    expect(response.response.status).toBe(401);
+    expect(queryClient.getQueryData(sessionKey)).toEqual(next);
+    await api.GET('/api/v1/auth/sessions', {
+      baseUrl: 'http://localhost',
+      fetch: async () => new Response(null, { status: 401 }),
+    });
+    expect(queryClient.getQueryData(sessionKey)).toBeNull();
+  });
   it('notifies an already mounted guard of logout while discarding private cached data', async () => {
     queryClient.setQueryData<Session | null>(sessionKey, session);
     queryClient.setQueryData(['accounts', session.user.id], [{ name: 'Private account' }]);

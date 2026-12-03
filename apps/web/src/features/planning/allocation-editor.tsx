@@ -1,19 +1,19 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm, useFieldArray, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useBlocker } from 'react-router-dom';
 import { api } from '../../lib/api';
-import { requireData } from '../../lib/api-error';
+import { ApiError, requireData } from '../../lib/api-error';
 import { csrfHeaders } from '../../lib/csrf';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { Field, FinanceError, ResourceDialog } from '../finance/shared';
 import { DestinationPicker } from '../finance/destination-picker';
 import { formatMoney, moneyInput, parseMoneyInput } from '../finance/presentation';
-import { acceptPlan } from './planning-api';
+import { acceptPlan, planKey } from './planning-api';
 import type { MonthlyPlan } from './planning-api';
 import { PlanLifecycleDialog } from './planning-dialogs';
 
@@ -28,56 +28,71 @@ const rowSchema = z.object({
   amount: z.string(),
   remainder: z.boolean(),
 });
-const schema = z.object({ rows: z.array(rowSchema).max(500) }).superRefine((values, context) => {
-  if (values.rows.filter((row) => row.remainder).length > 1)
-    context.addIssue({ code: 'custom', path: ['rows'], message: 'invalidInput' });
-  values.rows.forEach((row, index) => {
-    if (!row.remainder)
-      try {
-        parseMoneyInput(row.amount);
-      } catch {
+const schema = z
+  .object({ version: z.number(), rows: z.array(rowSchema).max(500) })
+  .superRefine((values, context) => {
+    if (values.rows.filter((row) => row.remainder).length > 1)
+      context.addIssue({ code: 'custom', path: ['rows'], message: 'invalidInput' });
+    values.rows.forEach((row, index) => {
+      if (!row.remainder)
+        try {
+          parseMoneyInput(row.amount);
+        } catch {
+          context.addIssue({
+            code: 'custom',
+            path: ['rows', index, 'amount'],
+            message: 'invalidMoney',
+          });
+        }
+      if (row.spaceId && !z.uuid().safeParse(row.spaceId).success)
         context.addIssue({
           code: 'custom',
-          path: ['rows', index, 'amount'],
-          message: 'invalidMoney',
+          path: ['rows', index, 'accountId'],
+          message: 'accountRequired',
         });
-      }
-    if (row.spaceId && !z.uuid().safeParse(row.spaceId).success)
-      context.addIssue({
-        code: 'custom',
-        path: ['rows', index, 'accountId'],
-        message: 'accountRequired',
-      });
-    if (['commitment', 'tax_reserve'].includes(row.purpose) && !row.sourceLineId)
-      context.addIssue({
-        code: 'custom',
-        path: ['rows', index, 'sourceLineId'],
-        message: 'required',
-      });
+      if (['commitment', 'tax_reserve'].includes(row.purpose) && !row.sourceLineId)
+        context.addIssue({
+          code: 'custom',
+          path: ['rows', index, 'sourceLineId'],
+          message: 'required',
+        });
+    });
   });
-});
+
+function allocationValues(plan: MonthlyPlan): z.input<typeof schema> {
+  return {
+    version: plan.version,
+    rows: plan.allocations.map((row) => ({
+      allocationId: row.id,
+      accountId: row.destination.accountId,
+      spaceId: row.destination.spaceId ?? '',
+      destinationLabel: [row.destination.accountName, row.destination.spaceName]
+        .filter(Boolean)
+        .join(' / '),
+      purpose: row.purpose,
+      sourceLineId: row.sourceLineId ?? '',
+      amount: moneyInput(row.amount),
+      remainder: row.remainder,
+    })),
+  };
+}
 
 export function AllocationEditor({ plan, userId }: { plan: MonthlyPlan; userId: string }) {
   const { t, i18n } = useTranslation(['planning', 'finance']);
   const [reset, setReset] = useState(false);
   const [destinationRow, setDestinationRow] = useState<number | null>(null);
+  const client = useQueryClient();
   const form = useForm<z.input<typeof schema>, unknown, z.output<typeof schema>>({
     resolver: zodResolver(schema),
-    defaultValues: {
-      rows: plan.allocations.map((row) => ({
-        allocationId: row.id,
-        accountId: row.destination.accountId,
-        spaceId: row.destination.spaceId ?? '',
-        destinationLabel: [row.destination.accountName, row.destination.spaceName]
-          .filter(Boolean)
-          .join(' / '),
-        purpose: row.purpose,
-        sourceLineId: row.sourceLineId ?? '',
-        amount: moneyInput(row.amount),
-        remainder: row.remainder,
-      })),
-    },
+    defaultValues: allocationValues(plan),
   });
+  const version = useWatch({ control: form.control, name: 'version' });
+  const { isDirty } = form.formState;
+  const { reset: resetForm } = form;
+  const stale = version < plan.version;
+  useEffect(() => {
+    if (stale && !isDirty && destinationRow === null) resetForm(allocationValues(plan));
+  }, [stale, isDirty, destinationRow, resetForm, plan]);
   const rows = useFieldArray({ control: form.control, name: 'rows' });
   const watched = useWatch({ control: form.control, name: 'rows' });
   const save = useMutation({
@@ -86,7 +101,7 @@ export function AllocationEditor({ plan, userId }: { plan: MonthlyPlan; userId: 
         await api.PUT('/api/v1/monthly-plans/{id}/allocations', {
           params: { path: { id: plan.id }, header: csrfHeaders() },
           body: {
-            expectedVersion: plan.version,
+            expectedVersion: values.version,
             allocations: values.rows.map((row) => ({
               id: row.allocationId,
               destination: { accountId: row.accountId, spaceId: row.spaceId || null },
@@ -100,7 +115,17 @@ export function AllocationEditor({ plan, userId }: { plan: MonthlyPlan; userId: 
           },
         }),
       ),
-    onSuccess: (data) => acceptPlan(userId, data),
+    onSuccess: async (data) => {
+      resetForm(allocationValues(data));
+      await acceptPlan(userId, data);
+    },
+    onError: (error) => {
+      if (
+        error instanceof ApiError &&
+        ['PLAN_VERSION_CONFLICT', 'PLAN_READ_ONLY'].includes(error.code)
+      )
+        return client.invalidateQueries({ queryKey: planKey(userId, plan.month) });
+    },
   });
   const firstDestination = plan.incomes[0]?.destination ?? plan.charges[0]?.destination;
   const blocker = useBlocker(
@@ -108,7 +133,7 @@ export function AllocationEditor({ plan, userId }: { plan: MonthlyPlan; userId: 
       form.formState.isDirty && !save.isPending && nextLocation.pathname !== '/login',
   );
   const readOnly = plan.state === 'closed';
-  if (readOnly) return <AllocationGroups plan={plan} />;
+  if (readOnly && !isDirty) return <AllocationGroups plan={plan} />;
   return (
     <>
       <section className="planning-panel">
@@ -117,7 +142,11 @@ export function AllocationEditor({ plan, userId }: { plan: MonthlyPlan; userId: 
             <h2>{t('allocationTitle')}</h2>
             <p>{t('allocationHint')}</p>
           </div>
-          <Button variant="outline" disabled={save.isPending} onClick={() => setReset(true)}>
+          <Button
+            variant="outline"
+            disabled={save.isPending || stale || readOnly}
+            onClick={() => setReset(true)}
+          >
             {t('suggestAction')}
           </Button>
         </div>
@@ -237,17 +266,29 @@ export function AllocationEditor({ plan, userId }: { plan: MonthlyPlan; userId: 
             >
               {t('addAllocation')}
             </Button>
-            {save.isError && <FinanceError error={save.error} />}
+            {stale && isDirty ? (
+              <p className="feedback-banner" role="alert">
+                {t('allocationVersionChanged')}
+              </p>
+            ) : (
+              save.isError && <FinanceError error={save.error} />
+            )}
             {form.formState.errors.rows?.root && <p className="field-error">{t('oneRemainder')}</p>}
             <div className="allocation-save-row">
               <p className="field-hint" role="status">
                 {t(form.formState.isDirty ? 'unsavedAllocation' : 'savedAllocation')}
               </p>
-              <Button type="submit" disabled={save.isPending}>
+              <Button type="submit" disabled={save.isPending || stale || readOnly}>
                 {t(save.isPending ? 'finance:saving' : 'saveAllocation')}
               </Button>
               {form.formState.isDirty && (
-                <Button variant="outline" onClick={() => form.reset()}>
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    save.reset();
+                    resetForm(allocationValues(plan));
+                  }}
+                >
                   {t('discardEdits')}
                 </Button>
               )}
@@ -270,6 +311,7 @@ export function AllocationEditor({ plan, userId }: { plan: MonthlyPlan; userId: 
       {reset && (
         <PlanLifecycleDialog
           mode="suggest"
+          onApplied={(data) => resetForm(allocationValues(data))}
           plan={plan}
           userId={userId}
           onClose={() => setReset(false)}

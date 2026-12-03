@@ -122,7 +122,7 @@ export function AppShell() {
               {t('logoutError')}
             </p>
           )}
-          <Outlet context={session.data} />
+          <Outlet key={session.data.user.id} context={session.data} />
         </main>
       </div>
     </div>

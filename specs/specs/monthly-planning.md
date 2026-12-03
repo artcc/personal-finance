@@ -66,6 +66,7 @@ Generation does not record receipts, bank transfers, investment executions, or r
 
 - An override is explicitly monthly; it does not edit the source's recurring amount.
 - Require expected version and a reason for a financial override.
+- Keep the version reviewed when opening an editor or lifecycle confirmation. On an allocation conflict, keep unsaved rows visible until the user discards them and loads the saved distribution.
 - Recompute derived totals and dependent residual allocation after an accepted override using the domain calculator.
 - A refresh preview compares current source revisions with snapshotted revisions without writing.
 - Applying refresh requires the version associated with that preview. If inputs changed since preview, return a conflict and require another preview.

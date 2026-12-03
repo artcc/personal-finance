@@ -72,6 +72,24 @@ test('prepare, allocate, close, and reopen a month while preserving its closed v
   await page.getByRole('button', { name: planning.prepare, exact: true }).click();
   await expect(page.locator('.plan-hero-amount')).toContainText('900,00');
   await page.getByRole('link', { name: planning.reviewAllocation, exact: true }).first().click();
+  const currentResponse = await page.request.get(
+    `${baseURL}/api/v1/monthly-plans?month=${context.month}`,
+  );
+  const current = (await currentResponse.json()) as components['schemas']['MonthlyPlanDto'];
+  await page.locator('#allocation-amount-0').fill('123,45');
+  const concurrent = await page.request.post(
+    `${baseURL}/api/v1/monthly-plans/${current.id}/allocations/suggest`,
+    {
+      headers,
+      data: { expectedVersion: current.version },
+    },
+  );
+  expect(concurrent.status()).toBe(200);
+  await page.getByRole('button', { name: planning.saveAllocation, exact: true }).click();
+  await expect(page.getByText(planning.allocationVersionChanged)).toBeVisible();
+  await expect(page.locator('#allocation-amount-0')).toHaveValue('123,45');
+  await page.getByRole('button', { name: planning.discardEdits, exact: true }).click();
+  await expect(page.locator('#allocation-amount-0')).toHaveValue('1100,00');
   await page.getByRole('button', { name: planning.addAllocation, exact: true }).click();
   await page.locator('#allocation-amount-1').fill('600,00');
   await page.getByRole('button', { name: planning.addAllocation, exact: true }).click();

@@ -31,7 +31,7 @@ The owner already understands everyday spending and transfers a monthly budget t
 | Investments | Products, platforms, planned and actual contributions, cryptocurrency purchases and sales |
 | Data entry and portability | Manual entry and compatible application JSON export/import, with validated models and atomic import into an empty workspace |
 | Experience | Polished responsive UI, clear calculations, accessible interaction, initial Spanish localization |
-| Operation | Docker Compose/environment-file delivery and private images; each operator performs their own deployment and infrastructure management |
+| Operation | GitHub release files, GHCR images and Docker Compose; each operator performs their own deployment and infrastructure management |
 
 ## Explicit exclusions
 

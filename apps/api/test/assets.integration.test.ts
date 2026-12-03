@@ -176,6 +176,23 @@ describe('Financing and investment integrity', () => {
       snapshot,
     );
   });
+  it('keeps the effective financing payment when a future revision is scheduled', async () => {
+    const revised = await request('POST', `commitments/${source.id}/revisions`, {
+      expectedVersion: source.version,
+      input: { ...source.revision.input, effectiveFromMonth: '2027-01', amount: money(12000n) },
+    });
+    expect(revised.statusCode).toBe(201);
+    for (const [month, expected] of [
+      ['2026-12', '10000'],
+      ['2027-01', '12000'],
+    ] as const) {
+      const response = await request('GET', `financings?month=${month}`);
+      expect(response.statusCode).toBe(200);
+      const payment = response.json<{ items: FinancingDto[] }>().items[0]?.planning;
+      expect(payment?.active).toBe(true);
+      expect(payment?.monthlyCharge.minorUnits).toBe(expected);
+    }
+  });
   it('rejects overselling and cross-user movement changes without advancing the version', async () => {
     const input = {
       date: '2026-01-02',

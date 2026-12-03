@@ -89,6 +89,7 @@
   "unsavedTitle": "Hay cambios sin guardar",
   "unsavedHint": "Si sales ahora, se descartarán los cambios del reparto que todavía no has guardado.",
   "keepEditing": "Seguir editando",
+  "allocationVersionChanged": "El plan ha cambiado. Tus cambios siguen aquí. Descártalos para cargar el reparto guardado.",
   "discardAndLeave": "Salir sin guardar",
   "accountDistribution": "Distribución guardada por cuenta",
   "distributionHint": "Los totales incluyen los espacios una sola vez. Son instrucciones de planificación, no transferencias ejecutadas.",
