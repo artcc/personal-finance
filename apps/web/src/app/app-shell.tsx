@@ -142,9 +142,7 @@ function LinkBrand() {
   const { t } = useTranslation('common');
   return (
     <NavLink className="brand" to="/">
-      <span className="brand-mark" aria-hidden="true">
-        ∑
-      </span>
+      <span className="brand-mark" aria-hidden="true" />
       {t('appName')}
     </NavLink>
   );

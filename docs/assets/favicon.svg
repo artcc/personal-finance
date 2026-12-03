@@ -1,1 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="18" fill="#0f766e"/><path d="M43 18H21l13 14-13 14h22" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <style>
+    @media (prefers-color-scheme: dark) {
+      path { fill: #8dd8bf; }
+    }
+  </style>
+  <path fill="#0f766e" d="M16 4h32a12 12 0 0 1 12 12v4H40a4 4 0 0 0 0 8h20v8H24a4 4 0 0 0 0 8h36a16 16 0 0 1-16 16H16A12 12 0 0 1 4 48V16A12 12 0 0 1 16 4Z"/>
+</svg>

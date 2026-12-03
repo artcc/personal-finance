@@ -88,9 +88,7 @@ export function AccessPage({ mode }: { mode: 'login' | 'register' }) {
     <main className="access-layout">
       <section className="access-story" aria-labelledby="access-intro">
         <Link className="brand" to="/login">
-          <span className="brand-mark" aria-hidden="true">
-            ∑
-          </span>
+          <span className="brand-mark" aria-hidden="true" />
           {t('common:appName')}
         </Link>
         <div className="access-story-content">

@@ -13,7 +13,7 @@ Content covers implemented monthly planning, accounts/spaces, commitments/provis
 - `docs/index.html`: semantic English content and relative local asset links.
 - `docs/css/styles.css`: shared color tokens, responsive layouts, visible focus, and reduced-motion handling. Uses system fonts and the approved teal direction.
 - `docs/js/theme.js`: synchronizes the browser's theme-color metadata with system appearance; no storage, framework, API requests, or analytics.
-- `docs/assets/favicon.svg`: local project favicon.
+- `docs/assets/favicon.svg`: the Margin mark used in the header, footer, browser tab, and README. Two unequal cuts divide a single sheet while keeping its left edge intact. The independently deployed app serves the same artwork from `apps/web/public/favicon.svg`; keep both copies in sync.
 - `docs/assets/github/`: official black/white GitHub Invertocat SVGs from [GitHub's brand archive](https://brand.github.com/GitHub_Logos.zip), linked from [GitHub Logos](https://github.com/logos). Source filenames are `GitHub Logos/SVG/GitHub_Invertocat_Black.svg` and `GitHub Logos/SVG/GitHub_Invertocat_White.svg`. GitHub marks remain subject to GitHub's brand guidelines.
 - `docs/.nojekyll`: allows plain static delivery when GitHub Pages is configured.
 
