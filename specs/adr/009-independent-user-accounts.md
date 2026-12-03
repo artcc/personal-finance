@@ -14,7 +14,7 @@ The owner explicitly requested registration and login through the web and select
 - Use Node's stable asynchronous scrypt implementation for passwords. Do not use experimental crypto APIs or introduce a native hashing dependency.
 - Use maintained Fastify cookie and rate-limit plugins. Require exact configured Origin for browser mutations and a session-bound CSRF token for authenticated mutations.
 - Default to 7-day absolute sessions and 12-hour inactivity expiry. Logout revokes server state; password recovery invalidates all sessions for that user only.
-- Registration does not imply verified ownership of an email address. Email verification and self-service email recovery require a separately configured delivery service and are not claimed by this implementation.
+- Registration does not imply verified ownership of an email address. From 0.0.5, optional SMTP lets a signed-in user verify mailbox ownership and opt into password recovery. Existing accounts must also verify explicitly. Keep this state in PostgreSQL alongside the credential.
 - Provide an operator-only password recovery command targeting one existing account, without exposing a public reset bypass.
 
 ## Data migration and isolation

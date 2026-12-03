@@ -9,6 +9,36 @@ import security from '../src/i18n/locales/es-ES/security.json' with { type: 'jso
 
 const password = 'A browser example password 42';
 
+test('links to operator recovery when SMTP is disabled', async ({ page }) => {
+  await page.goto('/login');
+  await page.getByRole('link', { name: auth.forgotPassword }).click();
+  await expect(page.getByText(auth.recoveryHelp)).toBeVisible();
+  await expect(page.getByRole('button', { name: auth.requestAction })).toHaveCount(0);
+});
+
+test('submits the token only with a confirmed new password', async ({ page }) => {
+  const token = 'a'.repeat(43);
+  await page.route('**/api/v1/auth/recovery', (route) =>
+    route.fulfill({ json: { enabled: true } }),
+  );
+  const submissions: unknown[] = [];
+  await page.route('**/api/v1/auth/reset-password', (route) => {
+    submissions.push(route.request().postDataJSON());
+    return route.fulfill({ status: 204 });
+  });
+  await page.goto(`/reset-password#${token}`);
+  await expect(page).toHaveURL('/reset-password');
+  await page.getByLabel(auth.newPassword, { exact: true }).fill(password);
+  await page.getByLabel(auth.confirmation, { exact: true }).fill('Another example password');
+  await page.getByRole('button', { name: auth.resetAction }).click();
+  await expect(page.getByRole('alert')).toHaveText(auth.validation.passwordMismatch);
+  expect(submissions).toEqual([]);
+  await page.getByLabel(auth.confirmation, { exact: true }).fill(password);
+  await page.getByRole('button', { name: auth.resetAction }).click();
+  await expect(page.getByText(auth.resetComplete)).toBeVisible();
+  expect(submissions).toEqual([{ token, password }]);
+});
+
 async function registerUser(page: Page) {
   const email = `${randomUUID()}@example.test`;
   await page.goto('/register');

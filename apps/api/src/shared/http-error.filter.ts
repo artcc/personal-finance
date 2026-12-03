@@ -14,6 +14,8 @@ const identityStatus: Record<IdentityErrorCode, number> = {
   AUTH_REQUIRED: 401,
   CSRF_REJECTED: 403,
   AUTH_BUSY: 429,
+  INVALID_MAIL_TOKEN: 422,
+  RECOVERY_DISABLED: 403,
   SESSION_NOT_FOUND: 404,
 };
 

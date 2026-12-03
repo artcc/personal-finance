@@ -2,6 +2,12 @@ export const IDENTITY_STORE = Symbol('IDENTITY_STORE');
 export const PASSWORD_HASHER = Symbol('PASSWORD_HASHER');
 export const TOKEN_CODEC = Symbol('TOKEN_CODEC');
 export const IDENTITY_CLOCK = Symbol('IDENTITY_CLOCK');
+export const RECOVERY_MAILER = Symbol('RECOVERY_MAILER');
+export type MailLocale = 'en-GB' | 'es-ES';
+export type MailPurpose = 'verify' | 'reset';
+export interface MailDelivery {
+  send(email: string, purpose: MailPurpose, token: string, locale: MailLocale): Promise<void>;
+}
 
 export interface UserIdentity {
   currency: 'EUR' | 'USD';
@@ -9,6 +15,7 @@ export interface UserIdentity {
   email: string;
   displayName: string;
   credentialVersion: number;
+  emailVerified: boolean;
 }
 
 export interface CredentialRecord extends UserIdentity {
@@ -52,7 +59,22 @@ export interface IdentityStore {
   listSessions(userId: string, credentialVersion: number, now: Date): Promise<SessionRecord[]>;
   revokeSession(userId: string, sessionId: string, now: Date): Promise<boolean>;
   revokeAllSessions(userId: string, now: Date): Promise<void>;
-  resetPassword(email: string, passwordHash: string, now: Date): Promise<boolean>;
+  issueMailToken(
+    email: string,
+    verified: boolean,
+    hash: string,
+    expiresAt: Date,
+    resendBefore: Date,
+    version?: number,
+  ): Promise<boolean>;
+  verifyMailbox(userId: string, version: number, hash: string, now: Date): Promise<boolean>;
+  findResetAccount(hash: string, now: Date): Promise<string | null>;
+  resetPassword(
+    email: string,
+    passwordHash: string,
+    now: Date,
+    mailTokenHash?: string,
+  ): Promise<boolean>;
   pruneSessions(now: Date): Promise<number>;
 }
 

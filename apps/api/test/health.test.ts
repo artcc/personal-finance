@@ -31,6 +31,7 @@ describe('Health HTTP contract', () => {
         currency: token === 'usd' ? 'USD' : 'EUR',
         email: 'user@example.test',
         displayName: 'Test',
+        emailVerified: false,
         credentialVersion: 1,
       },
       id: 'session',

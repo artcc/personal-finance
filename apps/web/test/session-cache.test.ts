@@ -8,6 +8,7 @@ import { api } from '../src/lib/api';
 const session: Session = {
   user: {
     currency: 'EUR',
+    emailVerified: false,
     id: 'user-a',
     email: 'user-a@example.test',
     displayName: 'Example user',

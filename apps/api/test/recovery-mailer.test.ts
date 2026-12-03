@@ -1,0 +1,56 @@
+import { describe, expect, it, vi } from 'vitest';
+import nodemailer from 'nodemailer';
+import { readEnvironment } from '../src/shared/environment.js';
+import { RecoveryMailer } from '../src/modules/identity/infrastructure/recovery-mailer.js';
+
+const { sendMail } = vi.hoisted(() => ({ sendMail: vi.fn().mockResolvedValue({}) }));
+vi.mock('nodemailer', () => ({ default: { createTransport: vi.fn(() => ({ sendMail })) } }));
+
+describe('SMTP recovery messages', () => {
+  const env = readEnvironment({
+    DATABASE_URL: 'postgresql://localhost/test',
+    APP_ORIGIN: 'https://planner.example.test',
+    EMAIL_ENABLED: 'true',
+    SMTP_FROM: 'planner@example.test',
+    SMTP_HOST: 'mail.example.test',
+  });
+  const recipient = 'user@example.test';
+  const token = 'a'.repeat(43);
+
+  it('requires STARTTLS and sends a reset link on the configured origin', async () => {
+    await new RecoveryMailer(env).send(recipient, 'reset', token, 'es-ES');
+    expect(nodemailer.createTransport).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        host: env.SMTP_HOST,
+        port: 587,
+        secure: false,
+        requireTLS: true,
+      }),
+    );
+    expect(sendMail).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        to: recipient,
+        from: env.SMTP_FROM,
+        text: expect.stringContaining(`${env.APP_ORIGIN}/reset-password#${token}`),
+      }),
+    );
+  });
+
+  it('uses implicit TLS when configured and sends a verification code rather than a reset link', async () => {
+    await new RecoveryMailer({ ...env, SMTP_PORT: 465, SMTP_SECURE: true }).send(
+      recipient,
+      'verify',
+      token,
+      'en-GB',
+    );
+    expect(nodemailer.createTransport).toHaveBeenLastCalledWith(
+      expect.objectContaining({ port: 465, secure: true }),
+    );
+    expect(sendMail).toHaveBeenLastCalledWith(
+      expect.objectContaining({ text: expect.stringContaining(token) }),
+    );
+    expect(sendMail).toHaveBeenLastCalledWith(
+      expect.objectContaining({ text: expect.not.stringContaining('/reset-password') }),
+    );
+  });
+});

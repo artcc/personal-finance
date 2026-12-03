@@ -70,6 +70,7 @@ Run it on your own server with Docker Compose. Each registered user has an indep
 - Register and sign in through the web interface.
 - Keep each user's accounts, plans, and financial records private to that user.
 - Manage active sessions.
+- Verify your email in **Security** to enable self-service password recovery when the operator has configured SMTP. See [email setup and operator recovery](specs/development.md#account-recovery).
 - Export financial records as application JSON.
 - Preview and import a compatible file into an empty workspace with the same currency. The import validates relationships and saves all records together.
 - Use English or Spanish with browser detection and English fallback. Under **Language and format**, override the language or numeric separators for this browser, and choose EUR or USD before entering financial data.

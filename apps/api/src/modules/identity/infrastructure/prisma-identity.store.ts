@@ -19,6 +19,7 @@ function identity(credential: WorkspaceCredential): UserIdentity {
     email: credential.email,
     displayName: credential.displayName,
     credentialVersion: credential.version,
+    emailVerified: credential.emailVerified,
   };
 }
 
@@ -140,14 +141,73 @@ export class PrismaIdentityStore implements IdentityStore {
     });
   }
 
-  async resetPassword(email: string, passwordHash: string, now: Date): Promise<boolean> {
+  async issueMailToken(
+    email: string,
+    verified: boolean,
+    hash: string,
+    expiresAt: Date,
+    resendBefore: Date,
+    version?: number,
+  ) {
+    const result = await this.database.client.credential.updateMany({
+      where: {
+        email,
+        emailVerified: verified,
+        ...(version !== undefined && { version }),
+        OR: [{ mailTokenExpiresAt: null }, { mailTokenExpiresAt: { lte: resendBefore } }],
+      },
+      data: { mailTokenHash: hash, mailTokenExpiresAt: expiresAt },
+    });
+    return result.count === 1;
+  }
+
+  async verifyMailbox(userId: string, version: number, hash: string, now: Date) {
+    const result = await this.database.client.credential.updateMany({
+      where: {
+        userId,
+        version,
+        emailVerified: false,
+        mailTokenHash: hash,
+        mailTokenExpiresAt: { gt: now },
+      },
+      data: { emailVerified: true, mailTokenHash: null, mailTokenExpiresAt: null },
+    });
+    return result.count === 1;
+  }
+
+  async findResetAccount(hash: string, now: Date) {
+    const account = await this.database.client.credential.findFirst({
+      where: { mailTokenHash: hash, emailVerified: true, mailTokenExpiresAt: { gt: now } },
+      select: { email: true },
+    });
+    return account?.email ?? null;
+  }
+
+  async resetPassword(
+    email: string,
+    passwordHash: string,
+    now: Date,
+    mailTokenHash?: string,
+  ): Promise<boolean> {
     return this.database.client.$transaction(async (transaction) => {
-      const existing = await transaction.credential.findUnique({ where: { email } });
-      if (!existing) return false;
-      await transaction.credential.update({
-        where: { userId: existing.userId },
-        data: { passwordHash, version: { increment: 1 } },
+      const [existing] = await transaction.credential.updateManyAndReturn({
+        where: {
+          email,
+          ...(mailTokenHash !== undefined && {
+            mailTokenHash,
+            emailVerified: true,
+            mailTokenExpiresAt: { gt: now },
+          }),
+        },
+        data: {
+          passwordHash,
+          version: { increment: 1 },
+          mailTokenHash: null,
+          mailTokenExpiresAt: null,
+        },
+        select: { userId: true },
       });
+      if (!existing) return false;
       await transaction.session.updateMany({
         where: { userId: existing.userId, revokedAt: null },
         data: { revokedAt: now },

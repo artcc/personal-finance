@@ -22,11 +22,31 @@ import { ENVIRONMENT } from '../../../shared/environment.js';
 import type { Environment } from '../../../shared/environment.js';
 import { HttpErrorDto } from '../../../shared/http-error.dto.js';
 import { IdentityService } from '../application/identity.service.js';
+import { RecoveryService } from '../application/recovery.service.js';
 import type { SessionRecord } from '../application/identity.ports.js';
 import { CurrentSession, Public } from './access.js';
-import { ActiveSessionDto, CurrentSessionDto, LoginDto, RegisterDto } from './auth.dto.js';
-import { loginSchema, parseAuthInput, registerSchema } from './auth.validation.js';
+import {
+  ActiveSessionDto,
+  CurrentSessionDto,
+  LoginDto,
+  RegisterDto,
+  ForgotPasswordDto,
+  MailLanguageDto,
+  MailTokenDto,
+  RecoverySettingsDto,
+  ResetPasswordDto,
+} from './auth.dto.js';
+import {
+  emailSchema,
+  passwordSchema,
+  loginSchema,
+  parseAuthInput,
+  registerSchema,
+} from './auth.validation.js';
 import { clearSessionCookie, writeSessionCookie } from './session-cookie.js';
+
+const mailLanguage = z.strictObject({ locale: z.enum(['en-GB', 'es-ES']) });
+const mailToken = z.strictObject({ token: z.string().regex(/^[A-Za-z0-9_-]{43}$/) });
 
 function currentSessionDto(session: SessionRecord): CurrentSessionDto {
   return {
@@ -34,6 +54,7 @@ function currentSessionDto(session: SessionRecord): CurrentSessionDto {
       currency: session.user.currency,
       id: session.user.id,
       email: session.user.email,
+      emailVerified: session.user.emailVerified,
       displayName: session.user.displayName,
     },
     sessionId: session.id,
@@ -54,6 +75,7 @@ function currentSessionDto(session: SessionRecord): CurrentSessionDto {
 export class AuthController {
   constructor(
     @Inject(IdentityService) private readonly identity: IdentityService,
+    @Inject(RecoveryService) private readonly recovery: RecoveryService,
     @Inject(ENVIRONMENT) private readonly environment: Environment,
   ) {}
 
@@ -86,6 +108,59 @@ export class AuthController {
     const result = await this.identity.login(input.email, input.password);
     writeSessionCookie(reply, this.environment, result.token, result.session.expiresAt);
     return currentSessionDto(result.session);
+  }
+
+  @Public()
+  @Get('recovery')
+  @ApiOperation({ operationId: 'getRecoverySettings', security: [] })
+  @ApiOkResponse({ type: RecoverySettingsDto })
+  recoverySettings(): RecoverySettingsDto {
+    return { enabled: this.environment.EMAIL_ENABLED };
+  }
+
+  @Public()
+  @Post('forgot-password')
+  @HttpCode(204)
+  @ApiOperation({ operationId: 'requestPasswordReset', security: [] })
+  @ApiBody({ type: ForgotPasswordDto })
+  @ApiNoContentResponse()
+  async forgotPassword(@Body() body: unknown) {
+    const { email, locale } = parseAuthInput(mailLanguage.extend({ email: emailSchema }), body);
+    await this.recovery.request(email, locale);
+  }
+
+  @Public()
+  @Post('reset-password')
+  @HttpCode(204)
+  @ApiOperation({ operationId: 'resetPasswordWithToken', security: [] })
+  @ApiBody({ type: ResetPasswordDto })
+  @ApiNoContentResponse()
+  async resetPassword(@Body() body: unknown) {
+    const { token, password } = parseAuthInput(
+      mailToken.extend({ password: passwordSchema }),
+      body,
+    );
+    await this.recovery.reset(token, password);
+  }
+
+  @Post('request-verification')
+  @HttpCode(204)
+  @ApiHeader({ name: 'X-CSRF-Token', required: true })
+  @ApiBody({ type: MailLanguageDto })
+  @ApiNoContentResponse()
+  async requestVerification(@CurrentSession() session: SessionRecord, @Body() body: unknown) {
+    const { locale } = parseAuthInput(mailLanguage, body);
+    await this.recovery.request(session, locale);
+  }
+
+  @Post('verify-email')
+  @HttpCode(204)
+  @ApiHeader({ name: 'X-CSRF-Token', required: true })
+  @ApiBody({ type: MailTokenDto })
+  @ApiNoContentResponse()
+  async verifyEmail(@CurrentSession() session: SessionRecord, @Body() body: unknown) {
+    const { token } = parseAuthInput(mailToken, body);
+    await this.recovery.verify(session, token);
   }
 
   @Get('session')

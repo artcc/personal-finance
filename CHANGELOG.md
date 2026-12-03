@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.0.5] - 2026-12-03
+
+### Added
+
+- Optional SMTP password recovery for verified email addresses. Users can verify their mailbox in Security settings and reset their password with a single-use link. Operator recovery remains available without SMTP.
+
 ## [0.0.4] - 2026-12-03
 
 ### Added

@@ -5,7 +5,6 @@
   "identityTitle": "Tu cuenta",
   "name": "Nombre",
   "email": "Correo electrónico",
-  "emailNotice": "El correo se utiliza para iniciar sesión. Todavía no verificamos su titularidad ni enviamos mensajes de recuperación.",
   "sessionsTitle": "Sesiones activas",
   "sessionsDescription": "Se muestran hasta las 50 sesiones activas más recientes de tu cuenta.",
   "currentSession": "Esta sesión",

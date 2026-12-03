@@ -113,7 +113,11 @@ The import preview and confirmation operate only on the current user's compatibl
 
 `PLANNING_TIME_ZONE` supplies the default calendar context (initially `Europe/Madrid`); `/api/v1/financial-context` returns the current planning month, calendar date, and currency to authenticated clients. Phase-4 migration adds accounts/spaces, income/commitment source revisions, installments, and financial audit events. Money uses BIGINT cents and exact NUMERIC rate/quantity columns. Do not edit old migrations or run these migrations locally without authorization.
 
-## Operator-only access recovery
+## Account recovery
+
+Email is optional and disabled by default. To enable it, set `EMAIL_ENABLED=true`, `SMTP_HOST`, `SMTP_FROM` (a sender email address), and the provider's `SMTP_USER` and `SMTP_PASSWORD` in the operator's `.env`. Leave both credentials empty only for a trusted relay that needs no authentication. Use `SMTP_PORT=587` and `SMTP_SECURE=false` for mandatory STARTTLS, or `SMTP_PORT=465` and `SMTP_SECURE=true` for implicit TLS. Recreate the API container after configuration changes. Links use `APP_ORIGIN`.
+
+New and existing users can request a code in Security settings and paste it there to verify their own mailbox. A verified user can then request a reset from **Forgot your password?**. If the mailbox is unavailable or unverified, use the operator command below. SMTP failures are logged without message contents; a newer request after five minutes replaces any previous code or link.
 
 On the deployment host, with migrated database configuration and compiled API:
 
@@ -124,7 +128,7 @@ pnpm --filter @personal-finance/api auth:prune-sessions
 
 The password-reset command prompts for a hidden password and confirmation in a terminal. Standard input is supported for controlled non-interactive operation; never pass a password as a command-line argument. It updates one existing account and invalidates that account's sessions, including credentials-version races. Session pruning removes expired/revoked session records only. These are operator actions, not commands to execute on the owner's Mac during development.
 
-For a Compose installation, use `docker compose run --rm --no-deps api node dist/modules/identity/cli.js reset-password <email>` or `docker compose run --rm --no-deps api node dist/modules/identity/cli.js prune-sessions` while the database is running. The image entrypoint prepares the same connection settings as normal startup without rerunning migrations for these commands. Registration is performed through the web; email delivery and self-service email recovery are not implemented.
+For a Compose installation, use `docker compose run --rm --no-deps api node dist/modules/identity/cli.js reset-password <email>` or `docker compose run --rm --no-deps api node dist/modules/identity/cli.js prune-sessions` while the database is running. The image entrypoint prepares the same connection settings as normal startup without rerunning migrations for these commands.
 
 ## Visual review without a build
 

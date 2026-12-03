@@ -8,6 +8,7 @@ import { api } from '../../lib/api';
 import { requireData } from '../../lib/api-error';
 import type { Session } from './session';
 import { logout, revokeSession } from './auth-api';
+import { MailVerification } from './mail-verification';
 
 export function SecurityPage() {
   const { t, i18n } = useTranslation('security');
@@ -43,7 +44,7 @@ export function SecurityPage() {
             <dd>{session.user.email}</dd>
           </div>
         </dl>
-        <p className="field-hint">{t('emailNotice')}</p>
+        <MailVerification key={session.sessionId} verified={session.user.emailVerified} />
       </section>
       <section className="sessions-panel" aria-labelledby="sessions-heading">
         <div className="section-heading">

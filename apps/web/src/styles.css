@@ -1172,17 +1172,8 @@ fieldset {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.recovery-help {
-  margin-top: 24px;
-  font-size: 13px;
-  color: var(--muted-foreground);
-}
-.recovery-help summary {
-  cursor: pointer;
-  color: var(--primary);
-}
-.recovery-help p {
-  margin-top: 12px;
+.recovery-page {
+  min-height: 100svh;
 }
 .feedback-banner {
   border-radius: 10px;

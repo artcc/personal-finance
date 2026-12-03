@@ -22,6 +22,10 @@ const channel =
     : null;
 if (channel)
   channel.onmessage = (event: MessageEvent<unknown>) => {
+    if (event.data === 'revalidate') {
+      void queryClient.invalidateQueries({ queryKey: sessionKey, exact: true });
+      return;
+    }
     if (event.data !== 'changed') return;
     clearPrivateQueries();
     void queryClient.resetQueries({ queryKey: ['auth', 'session'], exact: true });
@@ -29,4 +33,10 @@ if (channel)
 
 export function notifySessionChanged(): void {
   channel?.postMessage('changed');
+}
+
+// A reset link may belong to a different account than this browser's session.
+export function revalidateAfterPasswordReset() {
+  channel?.postMessage('revalidate');
+  return queryClient.invalidateQueries({ queryKey: sessionKey, exact: true, refetchType: 'all' });
 }

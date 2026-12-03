@@ -1,5 +1,9 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import {
+  RECOVERY_MAILER,
+  type MailDelivery,
+} from '../dist/modules/identity/application/identity.ports.js';
 import { createApplication } from '../dist/bootstrap.js';
 import { DatabaseService } from '../dist/shared/database.service.js';
 import { readEnvironment } from '../dist/shared/environment.js';
@@ -61,6 +65,83 @@ afterAll(async () => {
 });
 
 describe('Registration and private session boundaries', () => {
+  it('disables public recovery when SMTP is not configured', async () => {
+    const response = await running.app.inject({
+      method: 'POST',
+      url: '/api/v1/auth/forgot-password',
+      headers: { origin },
+      payload: { email: first.session.user.email, locale: 'en-GB' },
+    });
+    expect(response.statusCode).toBe(403);
+    expect(response.json()).toMatchObject({ error: { code: 'RECOVERY_DISABLED' } });
+  });
+
+  it('requires mailbox ownership and consumes a reset link once, even under concurrent submission', async () => {
+    const { app } = await createApplication({
+      ...environment,
+      EMAIL_ENABLED: true,
+      SMTP_HOST: 'smtp.example.test',
+      SMTP_FROM: 'test@example.test',
+    });
+    const send = vi.spyOn(app.get<MailDelivery>(RECOVERY_MAILER), 'send').mockResolvedValue();
+    const post = (path: string, payload: Record<string, string>, session?: LoginResult) =>
+      app.inject({
+        method: 'POST',
+        url: `/api/v1/auth/${path}`,
+        payload,
+        headers: {
+          origin,
+          ...(session && { cookie: session.cookie, 'x-csrf-token': session.session.csrfToken }),
+        },
+      });
+    try {
+      const email = `${randomUUID()}@example.test`;
+      const account = result(await post('register', { email, password, displayName: 'Recovery' }));
+      const locale = 'es-ES';
+      expect(account.session.user.emailVerified).toBe(false);
+      for (const address of [email, `${randomUUID()}@example.test`]) {
+        expect((await post('forgot-password', { email: address, locale })).statusCode).toBe(204);
+      }
+      expect((await post('request-verification', { locale }, account)).statusCode).toBe(204);
+      expect(send.mock.calls.map((call) => call[1])).toEqual(['verify']);
+      const code = send.mock.calls[0]![2];
+      expect((await post('reset-password', { token: code, password })).statusCode).toBe(422);
+      expect((await post('verify-email', { token: code }, second)).statusCode).toBe(422);
+      expect((await post('verify-email', { token: code }, account)).statusCode).toBe(204);
+      expect((await post('verify-email', { token: code }, account)).statusCode).toBe(422);
+      expect((await post('forgot-password', { email, locale })).statusCode).toBe(204);
+      expect((await post('forgot-password', { email, locale })).statusCode).toBe(204);
+      expect(send.mock.calls.map((call) => call[1])).toEqual(['verify', 'reset']);
+      const token = send.mock.calls[1]![2];
+      const credentials = app.get(DatabaseService).client.credential;
+      const where = { email };
+      const stored = await credentials.findUniqueOrThrow({ where });
+      expect(stored.mailTokenHash).toBe(createHash('sha256').update(token).digest('hex'));
+      const newPassword = 'A different example password 31';
+      const reset = () => post('reset-password', { token, password: newPassword });
+      await credentials.update({ where, data: { mailTokenExpiresAt: new Date(0) } });
+      expect((await reset()).statusCode).toBe(422);
+      await credentials.update({ where, data: { mailTokenExpiresAt: stored.mailTokenExpiresAt } });
+      const responses = await Promise.all([reset(), reset()]);
+      expect(responses.map((item) => item.statusCode).sort()).toEqual([204, 422]);
+      expect((await reset()).statusCode).toBe(422);
+      expect((await post('login', { email, password })).statusCode).toBe(401);
+      expect((await post('login', { email, password: newPassword })).statusCode).toBe(200);
+      const sessionStatus = async (cookie: string) =>
+        (await app.inject({ method: 'GET', url: '/api/v1/auth/session', headers: { cookie } }))
+          .statusCode;
+      expect(await sessionStatus(account.cookie)).toBe(401);
+      expect(await sessionStatus(second.cookie)).toBe(200);
+      expect((await post('forgot-password', { email, locale })).statusCode).toBe(204);
+      const outstanding = send.mock.calls[2]![2];
+      expect(await app.get(IdentityService).resetPassword(email, password)).toBe(true);
+      expect(
+        (await post('reset-password', { token: outstanding, password: newPassword })).statusCode,
+      ).toBe(422);
+    } finally {
+      await app.close();
+    }
+  }, 30_000);
   it('creates independent users and persists only session digests', async () => {
     expect(first.session.user.id).not.toBe(second.session.user.id);
     const database = running.app.get(DatabaseService);

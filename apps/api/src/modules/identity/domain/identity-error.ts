@@ -4,6 +4,8 @@ export type IdentityErrorCode =
   | 'AUTH_REQUIRED'
   | 'CSRF_REJECTED'
   | 'AUTH_BUSY'
+  | 'INVALID_MAIL_TOKEN'
+  | 'RECOVERY_DISABLED'
   | 'SESSION_NOT_FOUND';
 
 export class IdentityError extends Error {

@@ -4,6 +4,7 @@ import {
   IDENTITY_CLOCK,
   IDENTITY_STORE,
   PASSWORD_HASHER,
+  RECOVERY_MAILER,
   TOKEN_CODEC,
 } from './application/identity.ports.js';
 import { IdentityService } from './application/identity.service.js';
@@ -11,11 +12,15 @@ import { PrismaIdentityStore } from './infrastructure/prisma-identity.store.js';
 import { NodeTokenCodec, ScryptPasswordHasher } from './infrastructure/node-crypto.js';
 import { AuthController } from './http/auth.controller.js';
 import { AuthGuard } from './http/auth.guard.js';
+import { RecoveryService } from './application/recovery.service.js';
+import { RecoveryMailer } from './infrastructure/recovery-mailer.js';
 
 @Module({
   controllers: [AuthController],
   providers: [
     IdentityService,
+    RecoveryService,
+    { provide: RECOVERY_MAILER, useClass: RecoveryMailer },
     { provide: IDENTITY_STORE, useClass: PrismaIdentityStore },
     { provide: PASSWORD_HASHER, useClass: ScryptPasswordHasher },
     { provide: TOKEN_CODEC, useClass: NodeTokenCodec },

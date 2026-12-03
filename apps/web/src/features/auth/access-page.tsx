@@ -220,12 +220,7 @@ export function AccessPage({ mode }: { mode: 'login' | 'register' }) {
               {t(mode === 'register' ? 'loginAction' : 'registerAction')}
             </Link>
           </p>
-          {mode === 'login' && (
-            <details className="recovery-help">
-              <summary>{t('forgotPassword')}</summary>
-              <p>{t('recoveryHelp')}</p>
-            </details>
-          )}
+          {mode === 'login' && <Link to="/forgot-password">{t('forgotPassword')}</Link>}
         </div>
       </section>
     </main>

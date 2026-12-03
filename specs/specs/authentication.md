@@ -9,7 +9,7 @@ Status: phase-3 implementation specification. User registration and independent 
 3. Reload or open another private route with the existing session.
 4. Review active sessions and revoke one or all of the current user's sessions.
 5. Log out and return to the access page without retaining private query data.
-6. Recover access through an operator-only command on the deployment server.
+6. Verify mailbox ownership in Security settings and recover a password by email when SMTP is enabled, or use the operator command.
 
 ## Data model
 
@@ -60,6 +60,11 @@ The browser receives public identity/session DTOs only. Password hashes, token d
 | --- | --- | --- |
 | `POST /api/v1/auth/register` | Public; Origin, JSON, rate limit | Create account and issue session cookie; public session DTO |
 | `POST /api/v1/auth/login` | Public; Origin, JSON, rate limit | Authenticate and issue new session cookie; public session DTO |
+| `GET /api/v1/auth/recovery` | Public | Whether email recovery is enabled |
+| `POST /api/v1/auth/request-verification` | Session, Origin, JSON, CSRF, rate limit | Request a code for the session's own address |
+| `POST /api/v1/auth/verify-email` | Session, Origin, JSON, CSRF, rate limit | Consume the code and mark that mailbox verified |
+| `POST /api/v1/auth/forgot-password` | Public; Origin, JSON, rate limit | Generic 204 for valid requests, including unknown and unverified addresses |
+| `POST /api/v1/auth/reset-password` | Public; Origin, JSON, rate limit | Consume a valid reset token, replace the password and revoke sessions |
 | `GET /api/v1/auth/session` | Authenticated | Current user, session expiry, and CSRF token |
 | `GET /api/v1/auth/sessions` | Authenticated | Current user's active sessions only |
 | `DELETE /api/v1/auth/sessions/{id}` | Authenticated; Origin and CSRF | Revoke only a session belonging to this user; 404 otherwise |
@@ -70,7 +75,9 @@ Health endpoints remain public and contain no user/financial data. All other con
 
 ## Recovery
 
-`auth:reset-password` is an operator-only command for an existing normalized email. It accepts a new password through hidden terminal input or standard input, not a command-line password argument. Reset updates the hash/version and revokes the target user's sessions atomically. Other users remain unaffected. The login page explains that recovery requires the server operator; it must not promise email delivery.
+`auth:reset-password` remains available for an existing normalized email without a verified mailbox or SMTP. It accepts a new password through hidden terminal input or standard input, not a command-line password argument. Both recovery paths clear outstanding tokens, update the password hash/version and revoke only the target user's sessions in one transaction.
+
+Verification and reset use a 32-byte random token stored as a SHA-256 digest on the credential. An unverified account can only use its code in an authenticated verification request; verified accounts can only use tokens for reset. Tokens expire after one hour, are replaced on resend (once per five minutes per account) and are consumed with a conditional database write. Reset links carry the token in a URL fragment; opening a link does not consume it. Recovery routes limit each operation to 10 attempts per IP per 15 minutes. An installation with mail disabled retains operator recovery only.
 
 ## Error codes
 

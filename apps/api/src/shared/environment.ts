@@ -20,6 +20,13 @@ const schema = z
         }
       }),
     APP_ORIGIN: z.string().default('http://127.0.0.1:5173'),
+    EMAIL_ENABLED: z.stringbool({ truthy: ['true'], falsy: ['false'] }).default(false),
+    SMTP_HOST: z.string().trim().default(''),
+    SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(587),
+    SMTP_SECURE: z.stringbool({ truthy: ['true'], falsy: ['false'] }).default(false),
+    SMTP_FROM: z.string().trim().default(''),
+    SMTP_USER: z.string().default(''),
+    SMTP_PASSWORD: z.string().default(''),
     TRUST_PROXY: z
       .string()
       .default('')
@@ -50,6 +57,15 @@ const schema = z
     }),
   })
   .superRefine((environment, context) => {
+    if (environment.EMAIL_ENABLED) {
+      if (
+        !environment.SMTP_HOST ||
+        !z.email().safeParse(environment.SMTP_FROM).success ||
+        Boolean(environment.SMTP_USER) !== Boolean(environment.SMTP_PASSWORD)
+      ) {
+        context.addIssue({ code: 'custom', path: ['SMTP'], message: 'Invalid mail configuration' });
+      }
+    }
     try {
       const origin = new URL(environment.APP_ORIGIN);
       const canonical = origin.origin === environment.APP_ORIGIN;

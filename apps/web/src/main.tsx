@@ -11,6 +11,7 @@ import {
 } from './features/assets/investment-movements';
 import { AppShell } from './app/app-shell';
 import { AccessPage } from './features/auth/access-page';
+import { RecoveryPage } from './features/auth/recovery-page';
 import { SecurityPage } from './features/auth/security-page';
 import { AccountsPage } from './features/accounts/accounts-page';
 import { DataPage } from './features/data/data-page';
@@ -28,6 +29,16 @@ updateDocumentLanguage();
 i18n.on('languageChanged', updateDocumentLanguage);
 
 const router = createBrowserRouter([
+  {
+    path: '/forgot-password',
+    element: <RecoveryPage key="request" reset={false} />,
+    errorElement: <ErrorPage />,
+  },
+  {
+    path: '/reset-password',
+    element: <RecoveryPage key="reset" reset />,
+    errorElement: <ErrorPage />,
+  },
   { path: '/login', element: <AccessPage key="login" mode="login" />, errorElement: <ErrorPage /> },
   {
     path: '/register',

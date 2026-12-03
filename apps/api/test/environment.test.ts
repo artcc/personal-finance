@@ -2,6 +2,32 @@ import { describe, expect, it } from 'vitest';
 import { readEnvironment } from '../src/shared/environment.js';
 
 describe('API environment boundary', () => {
+  it('keeps SMTP optional and requires a sender, host and paired credentials when enabled', () => {
+    const base = { DATABASE_URL: 'postgresql://localhost/test' };
+    expect(readEnvironment(base).EMAIL_ENABLED).toBe(false);
+    const smtp = {
+      ...base,
+      EMAIL_ENABLED: 'true',
+      SMTP_HOST: 'mail.example.test',
+      SMTP_FROM: 'finance@example.test',
+    };
+    expect(readEnvironment(smtp)).toMatchObject({
+      EMAIL_ENABLED: true,
+      SMTP_SECURE: false,
+      SMTP_PORT: 587,
+    });
+    expect(readEnvironment({ ...smtp, SMTP_SECURE: 'true', SMTP_PORT: '465' }).SMTP_SECURE).toBe(
+      true,
+    );
+    for (const invalid of [
+      { SMTP_FROM: 'invalid' },
+      { SMTP_HOST: '' },
+      { SMTP_USER: 'sender' },
+      { SMTP_PASSWORD: 'secret' },
+    ]) {
+      expect(() => readEnvironment({ ...smtp, ...invalid })).toThrow('SMTP');
+    }
+  });
   it('rejects insecure production origins and trust-all proxy configuration', () => {
     expect(() =>
       readEnvironment({

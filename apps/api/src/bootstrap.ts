@@ -42,7 +42,14 @@ export async function createApplication(
     if (route.startsWith('/api/v1/auth/')) reply.header('Cache-Control', 'no-store');
     if (
       request.method !== 'POST' ||
-      !['/api/v1/auth/register', '/api/v1/auth/login'].includes(route)
+      ![
+        'register',
+        'login',
+        'forgot-password',
+        'reset-password',
+        'request-verification',
+        'verify-email',
+      ].some((name) => route === `/api/v1/auth/${name}`)
     )
       return;
     let limiter = limiters.get(route);

@@ -5,7 +5,6 @@
   "identityTitle": "Your account",
   "name": "Name",
   "email": "Email address",
-  "emailNotice": "Your email address is used to sign in. Email verification and recovery emails are not available.",
   "sessionsTitle": "Active sessions",
   "sessionsDescription": "Your 50 most recent active sessions are shown.",
   "currentSession": "This session",

@@ -13,6 +13,7 @@ export class RegisterDto extends LoginDto {
 }
 
 export class UserIdentityDto {
+  @ApiProperty({ type: Boolean }) emailVerified!: boolean;
   @ApiProperty({ type: String, enum: ['EUR', 'USD'] }) currency!: 'EUR' | 'USD';
   @ApiProperty({ type: String, format: 'uuid' })
   id!: string;
@@ -46,4 +47,24 @@ export class ActiveSessionDto {
   expiresAt!: string;
   @ApiProperty({ type: Boolean })
   current!: boolean;
+}
+
+export class RecoverySettingsDto {
+  @ApiProperty({ type: Boolean }) enabled!: boolean;
+}
+
+export class MailLanguageDto {
+  @ApiProperty({ type: String, enum: ['en-GB', 'es-ES'] }) locale!: 'en-GB' | 'es-ES';
+}
+
+export class ForgotPasswordDto extends MailLanguageDto {
+  @ApiProperty({ type: String, format: 'email', maxLength: 254 }) email!: string;
+}
+
+export class MailTokenDto {
+  @ApiProperty({ type: String, pattern: '^[A-Za-z0-9_-]{43}$', writeOnly: true }) token!: string;
+}
+
+export class ResetPasswordDto extends MailTokenDto {
+  @ApiProperty({ type: String, minLength: 12, maxLength: 128, writeOnly: true }) password!: string;
 }

@@ -7,6 +7,8 @@ Status: draft interaction design. Wireframes use English illustrative labels for
 | Route | Screen | Context |
 | --- | --- | --- |
 | `/login` | Authentication | No financial content before authentication |
+| `/forgot-password` | Request password recovery | Generic confirmation or operator instructions if SMTP is disabled |
+| `/reset-password` | Choose a new password | Single-use email link; successful reset returns the user to sign-in via a link |
 | `/register` | User registration | Independent private workspace; no default credentials |
 | `/settings/security` | Current account and sessions | User-scoped listing/revocation |
 | `/planning/:month` | Monthly overview | Selected `YYYY-MM`, current saved plan revision |
