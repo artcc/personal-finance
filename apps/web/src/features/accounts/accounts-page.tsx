@@ -134,6 +134,8 @@ export function AccountsPage() {
         <LoadingState />
       ) : accounts.isError ? (
         <ConnectionError retry={() => void accounts.refetch()} />
+      ) : checkFirstAccount && allAccounts.isError ? (
+        <ConnectionError retry={() => void allAccounts.refetch()} />
       ) : accounts.data.items.length === 0 ? (
         <section className="data-empty">
           <h2>{t(firstAccount ? 'firstAccountTitle' : 'noAccountsFound')}</h2>
@@ -146,10 +148,11 @@ export function AccountsPage() {
         <div className="account-grid">
           {accounts.data.items.map((account) => (
             <AccountCard
-              key={account.id}
+              key={`${account.id}:${accounts.data.month}:${includeArchived}`}
               account={account}
               userId={session.user.id}
               month={accounts.data.month}
+              includeArchived={includeArchived}
               onEdit={setEditing}
               onArchive={setArchiving}
             />
@@ -183,12 +186,14 @@ function AccountCard({
   account,
   userId,
   month,
+  includeArchived,
   onEdit,
   onArchive,
 }: {
   account: Account;
   userId: string;
   month: string;
+  includeArchived: boolean;
   onEdit: (target: EditTarget) => void;
   onArchive: (target: ArchiveTarget) => void;
 }) {
@@ -196,7 +201,7 @@ function AccountCard({
   const [expanded, setExpanded] = useState(false);
   const [page, setPage] = useState(1);
   const spaces = useQuery({
-    queryKey: ['spaces', userId, account.id, page, month],
+    queryKey: ['spaces', userId, account.id, page, month, includeArchived],
     enabled: expanded,
     queryFn: async ({ signal }) =>
       requireData(
@@ -204,7 +209,12 @@ function AccountCard({
           signal,
           params: {
             path: { id: account.id },
-            query: { page, pageSize: 25, includeArchived: 'true', month },
+            query: {
+              page,
+              pageSize: 25,
+              includeArchived: includeArchived ? 'true' : 'false',
+              month,
+            },
           },
         }),
       ),
@@ -310,7 +320,7 @@ function AccountCard({
                   </li>
                 ))}
               </ul>
-              {spaces.data.total === 0 && <p className="field-hint">{t('noSpaces')}</p>}
+              {account.spaceCount === 0 && <p className="field-hint">{t('noSpaces')}</p>}
               <Pagination
                 page={page}
                 pageSize={spaces.data.pageSize}

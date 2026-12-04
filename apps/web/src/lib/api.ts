@@ -1,6 +1,6 @@
 import { createApiClient } from '@personal-finance/api-client';
 import {
-  clearPrivateQueries,
+  clearPrivateSessionData,
   currentSessionId,
   queryClient,
   sessionKey,
@@ -22,8 +22,7 @@ api.use({
     ) {
       if (schemaPath !== '/api/v1/auth/session')
         void queryClient.cancelQueries({ queryKey: sessionKey });
-      clearPrivateQueries();
-      queryClient.getMutationCache().clear();
+      clearPrivateSessionData();
       queryClient.setQueryData(sessionKey, null);
     }
   },

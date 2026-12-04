@@ -4,6 +4,17 @@ All notable changes to this project are documented here, following [Keep a Chang
 
 ## [Unreleased]
 
+## [0.0.10] - 2026-12-04
+
+### Fixed
+
+- Financial JSON imports reject unusable one-off income, sources that still need archived destinations, inconsistent space archives and broken investment correction histories. Superseded revisions retain their historical destinations.
+- Keep the selected planning month when visiting My account, and dismiss the mobile menu when following the project name. Expanded account cards respect the archived filter.
+- Source forms flag dates that cannot cover the effective period. Financing and investment links offer payments based on their latest eligible configuration.
+- Stale allocation forms keep unsaved amounts available for review and discard without allowing further edits or submission.
+- Clear cached mutation data when another tab changes the session or a session refresh detects a replacement.
+- Release promotion retries each image after a registry failure, reducing the need to rerun a partially completed `latest` update.
+
 ## [0.0.9] - 2026-12-04
 
 ### Changed

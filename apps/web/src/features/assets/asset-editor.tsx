@@ -50,7 +50,7 @@ export function AssetEditor({
   const [search, setSearch] = useState('');
   const canLink = !existing || (kind === 'investments' && existing.planning === null);
   const sources = useQuery({
-    queryKey: ['commitments', userId, 'asset-picker', kind, search, context.month],
+    queryKey: ['commitments', userId, 'asset-picker', kind, search],
     enabled: canLink,
     queryFn: async ({ signal }) =>
       requireData(
@@ -60,7 +60,8 @@ export function AssetEditor({
             query: {
               kind: kind === 'financing' ? 'financing' : 'investment',
               q: search,
-              month: context.month,
+              // Links use the latest definition and exclude even a scheduled archive.
+              month: '9999-12',
               pageSize: 100,
             },
           },
@@ -276,7 +277,10 @@ export function AssetEditor({
                     <Input
                       id="source-search"
                       value={search}
-                      onChange={(event) => setSearch(event.target.value)}
+                      onChange={(event) => {
+                        setSearch(event.target.value);
+                        form.setValue('sourceId', '');
+                      }}
                     />
                   </Field>
                   <Field

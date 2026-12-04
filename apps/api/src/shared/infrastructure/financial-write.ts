@@ -3,6 +3,7 @@ import type { Prisma } from '../../generated/prisma/client.js';
 import type { DatabaseService } from '../database.service.js';
 import { FinancialError } from '../domain/financial-error.js';
 import type { Destination, EffectivePeriod } from '../domain/calendar.js';
+import { usedOnOrAfter } from '../domain/source-period.js';
 import type { DestinationUsage } from '../application/destination-usage.js';
 
 export type FinancialTransaction = Prisma.TransactionClient;
@@ -119,15 +120,17 @@ export async function destinationUsage(
     return revisions.find((revision, index) => {
       if (revision.accountId !== accountId || (spaceId !== null && revision.spaceId !== spaceId))
         return false;
-      const start =
-        [fromMonth, revision.effectiveFromMonth, calendarDate(revision.startsOn).slice(0, 7)]
-          .sort()
-          .at(-1) ?? fromMonth;
-      if (source.archivedFromMonth && start >= source.archivedFromMonth) return false;
-      const next = revisions[index + 1];
-      if (next && start >= next.effectiveFromMonth) return false;
-      if (revision.endsOn && start > calendarDate(revision.endsOn).slice(0, 7)) return false;
-      return oneOffMonth === null || start <= oneOffMonth;
+      return usedOnOrAfter(
+        {
+          effectiveFromMonth: revision.effectiveFromMonth,
+          startsOn: calendarDate(revision.startsOn),
+          endsOn: revision.endsOn && calendarDate(revision.endsOn),
+        },
+        fromMonth,
+        revisions[index + 1]?.effectiveFromMonth,
+        source.archivedFromMonth,
+        oneOffMonth,
+      );
     });
   };
   const result: DestinationUsage[] = [];

@@ -304,12 +304,16 @@ function SourceForm({
         };
         if (
           value.endsOn &&
-          (!z.iso.date().safeParse(value.endsOn).success || value.endsOn < value.startsOn)
+          (!z.iso.date().safeParse(value.endsOn).success ||
+            value.endsOn < value.startsOn ||
+            value.endsOn.slice(0, 7) < value.effectiveFromMonth)
         )
           fail(['endsOn'], 'invalidDate');
         if (value.spaceId && !z.uuid().safeParse(value.spaceId).success)
           fail(['spaceId'], 'invalidInput');
         if (kind === 'income') {
+          if (value.recurrence === 'once' && value.startsOn.slice(0, 7) > value.effectiveFromMonth)
+            fail(['startsOn'], 'invalidDate');
           if (value.incomeKind === 'salary') parse('netSalary', true);
           else {
             if (value.incomeMethod === 'fixed') parse('base', true);

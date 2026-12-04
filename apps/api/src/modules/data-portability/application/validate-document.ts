@@ -4,6 +4,8 @@ import { assertClosable, calculatePlan, sourceKind } from '../../planning/domain
 import { summarizeMovements, validateMovement } from '../../investments/domain/movements.js';
 import { money, decimal } from '../../../shared/domain/money.js';
 import { activeInMonth, reportedDate } from '../../../shared/domain/calendar.js';
+import { usedOnOrAfter } from '../../../shared/domain/source-period.js';
+import type { EffectivePeriod } from '../../../shared/domain/calendar.js';
 import {
   incomeDefinitionSchema,
   commitmentDefinitionSchema,
@@ -49,13 +51,18 @@ export function validateDocument(document: FinancialDocument, today: string): vo
       if (spaceId !== null) ensure(spaces.get(spaceId)?.accountId === accountId);
     };
     data.spaces.forEach((row) => {
-      ensure(accounts.has(row.accountId));
+      const account = accounts.get(row.accountId);
+      ensure(account);
+      ensure(
+        !account.archivedFromMonth ||
+          (row.archivedFromMonth !== null && row.archivedFromMonth <= account.archivedFromMonth),
+      );
     });
     for (const group of groupBy(data.spaces, (row) => row.accountId).values())
       ensure(group.length <= 100);
     const incomeRevisions = new Map(data.incomeRevisions.map((row) => [row.id, row]));
     const chargeRevisions = new Map(data.commitmentRevisions.map((row) => [row.id, row]));
-    const revisedIncomeSources = new Set(data.incomeRevisions.map((row) => row.sourceId));
+    const incomesBySource = groupBy(data.incomeRevisions, (row) => row.sourceId);
     const chargesBySource = groupBy(data.commitmentRevisions, (row) => row.sourceId);
     const installmentsByRevision = groupBy(data.commitmentInstallments, (row) => row.revisionId);
     unique(data.incomeRevisions, (row) => `${row.sourceId}:${row.version}`);
@@ -102,11 +109,33 @@ export function validateDocument(document: FinancialDocument, today: string): vo
           ? input.hours === null
           : input.hours !== null && exactDecimal(row.hours, input.hours),
       );
-      if (source.oneOffMonth !== null) ensure(row.effectiveFromMonth === source.oneOffMonth);
+      if (source.oneOffMonth !== null)
+        ensure(
+          row.effectiveFromMonth === source.oneOffMonth && activeInMonth(input, source.oneOffMonth),
+        );
     }
+    const validatePeriods = (
+      revisions:
+        | Array<EffectivePeriod & { version: number; accountId: string; spaceId: string | null }>
+        | undefined,
+      archivedFromMonth: string | null,
+      oneOffMonth: string | null,
+    ) => {
+      ensure(revisions?.length);
+      revisions.sort((a, b) => a.version - b.version);
+      revisions.forEach((revision, index) => {
+        const next = revisions[index + 1]?.effectiveFromMonth;
+        ensure(!next || next >= revision.effectiveFromMonth);
+        const accountArchive = accounts.get(revision.accountId)?.archivedFromMonth;
+        const spaceArchive = revision.spaceId && spaces.get(revision.spaceId)?.archivedFromMonth;
+        for (const archive of [accountArchive, spaceArchive])
+          if (archive)
+            ensure(!usedOnOrAfter(revision, archive, next, archivedFromMonth, oneOffMonth));
+      });
+    };
     for (const source of data.incomeSources) {
       ensure((source.recurrence === 'once') === (source.oneOffMonth !== null));
-      ensure(revisedIncomeSources.has(source.id));
+      validatePeriods(incomesBySource.get(source.id), source.archivedFromMonth, source.oneOffMonth);
     }
     for (const row of data.commitmentRevisions) {
       const source = commitments.get(row.sourceId);
@@ -140,7 +169,9 @@ export function validateDocument(document: FinancialDocument, today: string): vo
       });
     }
     for (const id of installmentsByRevision.keys()) ensure(chargeRevisions.has(id));
-    data.commitmentSources.forEach((source) => ensure(chargesBySource.has(source.id)));
+    data.commitmentSources.forEach((source) =>
+      validatePeriods(chargesBySource.get(source.id), source.archivedFromMonth, null),
+    );
     const sourceLinks = [
       ...data.financings.map((row) => row.planningSourceId),
       ...data.investments.flatMap((row) => (row.planningSourceId ? [row.planningSourceId] : [])),
@@ -148,7 +179,7 @@ export function validateDocument(document: FinancialDocument, today: string): vo
     unique(sourceLinks, (id) => id);
     const link = (sourceId: string, kind: 'financing' | 'investment') => {
       ensure(commitments.has(sourceId));
-      const latest = chargesBySource.get(sourceId)?.sort((a, b) => b.version - a.version)[0];
+      const latest = chargesBySource.get(sourceId)?.at(-1);
       ensure(
         latest &&
           latest.input.kind === kind &&
@@ -177,17 +208,22 @@ export function validateDocument(document: FinancialDocument, today: string): vo
       reportedDate(row.asOf, today);
     });
     const entries = new Map(data.investmentEntries.map((row) => [row.id, row]));
+    const replaced = new Set<string>();
     for (const row of data.investmentEntries) {
       const parent = investments.get(row.investmentId);
       ensure(parent && row.sequence <= parent.version);
       ensure((row.voidedAt === null) === (row.voidReason === null));
       ensure(row.kind === 'opening' ? row.orderSequence === 0 : row.orderSequence > 0);
+      if (row.replacesId === null && row.kind !== 'opening')
+        ensure(row.orderSequence === row.sequence);
       validateMovement(
         parent.mode,
         { ...row, amount: row.amountCents === null ? null : money(BigInt(row.amountCents)) },
         today,
       );
       if (row.replacesId !== null) {
+        ensure(!replaced.has(row.replacesId));
+        replaced.add(row.replacesId);
         const previous = entries.get(row.replacesId);
         ensure(
           previous &&

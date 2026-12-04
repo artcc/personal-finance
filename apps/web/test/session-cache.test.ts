@@ -46,6 +46,10 @@ describe('Observable authentication cache transitions', () => {
     queryClient.setQueryData<Session | null>(sessionKey, session);
     queryClient.setQueryData(['accounts', session.user.id], [{ name: 'Private account' }]);
     queryClient.setQueryData(['auth', 'sessions'], [{ id: session.sessionId }]);
+    const mutations = queryClient.getMutationCache();
+    await mutations
+      .build(queryClient, { mutationFn: async () => ({ privateResult: true }) })
+      .execute(undefined);
     const observer = new QueryObserver<Session | null>(queryClient, {
       queryKey: sessionKey,
       enabled: false,
@@ -58,6 +62,7 @@ describe('Observable authentication cache transitions', () => {
       expect(observed.at(-1)).toBeNull();
       expect(queryClient.getQueryData(['accounts', session.user.id])).toBeUndefined();
       expect(queryClient.getQueryData(['auth', 'sessions'])).toBeUndefined();
+      expect(mutations.getAll()).toHaveLength(0);
     } finally {
       unsubscribe();
       observer.destroy();

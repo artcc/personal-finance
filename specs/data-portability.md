@@ -32,6 +32,8 @@ Passwords, credentials, session tokens, CSRF tokens, and authentication tables a
 
 - Require the supported format/version and all collections. Reject unknown fields and implicit schema normalization instead of silently dropping data.
 - Validate identifier uniqueness, foreign-key relationships, ownership within the file, source versions, planning links, installment totals, exact income calculations, investment movement history, and stored monthly summaries.
+- A one-off income must be active in its month. Revisions cannot move backwards in effective month. A source may refer to a subsequently archived destination only if its applicable period ends before the archive; superseded revisions retain their original references. A space cannot remain available after its parent is archived.
+- An original non-opening movement uses its own sequence for same-day ordering. Each corrected movement has at most one direct replacement, which retains that position.
 - Closed imported plans must have a closing timestamp and reconciled allocations. The import does not certify the authenticity of a file; it validates its compatibility and financial consistency.
 - Match snapshot lines to the exported source, revision ID, version, and original inputs. Check allocation account/space relationships without requiring historical labels to match current names.
 - Generate new identifiers for imported rows and rewrite structural relationships, including plan line/override/allocation references. Do not rewrite user-entered names or notes.

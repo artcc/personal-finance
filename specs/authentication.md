@@ -40,6 +40,7 @@ The browser receives public identity/session DTOs only. Password hashes, token d
 - Revocation and expiry are enforced on the API, not only by cookie expiry or frontend state.
 - On invalid/expired authentication, return `AUTH_REQUIRED`. The frontend clears private query state and redirects to login.
 - Login/logout must update the existing observed session query rather than remove it from the cache and create a new instance. Keep mounted route guards subscribed while discarding other private queries and mutation data; propagate the change to other tabs.
+- A replacement session detected by revalidation or announced by another tab also clears cached private query and mutation data.
 - Session cleanup deletes only expired or revoked rows through an explicit operator command. Do not add a queue or scheduler.
 
 ## Origin, CSRF, and abuse controls

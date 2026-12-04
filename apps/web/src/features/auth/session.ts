@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import type { components } from '@personal-finance/api-client';
 import { api } from '../../lib/api';
 import {
-  clearPrivateQueries,
+  clearPrivateSessionData,
   notifySessionChanged,
   queryClient,
   sessionKey,
@@ -20,7 +20,7 @@ export function useSession() {
       if (result.response.status === 401) return null;
       const next = requireData(result);
       const previous = queryClient.getQueryData<Session | null>(sessionKey);
-      if (previous?.user.id !== next.user.id) clearPrivateQueries();
+      if (previous?.sessionId !== next.sessionId) clearPrivateSessionData();
       return next;
     },
     staleTime: 60_000,
@@ -29,8 +29,7 @@ export function useSession() {
 
 export async function replaceSession(session: Session | null): Promise<void> {
   await queryClient.cancelQueries();
-  clearPrivateQueries();
-  queryClient.getMutationCache().clear();
+  clearPrivateSessionData();
   // Retain the query observed by mounted guards; replacing the cache would detach them.
   queryClient.setQueryData<Session | null>(sessionKey, session);
   notifySessionChanged();

@@ -163,8 +163,13 @@ export function AllocationEditor({ plan, userId }: { plan: MonthlyPlan; userId: 
         <p className="field-hint" role="status">
           {t(isDirty ? 'unsavedAllocation' : 'savedAllocation')}
         </p>
-        <form onSubmit={form.handleSubmit((values) => save.mutate(values))} noValidate>
-          <fieldset disabled={save.isPending}>
+        <form
+          onSubmit={form.handleSubmit((values) => {
+            if (!stale && !readOnly && !save.isPending) save.mutate(values);
+          })}
+          noValidate
+        >
+          <fieldset disabled={save.isPending || stale || readOnly}>
             {rows.fields.map((field, index) => {
               const current = watched[index] ?? field;
               const purpose = current.purpose ?? field.purpose;
@@ -275,35 +280,36 @@ export function AllocationEditor({ plan, userId }: { plan: MonthlyPlan; userId: 
             >
               {t('addAllocation')}
             </Button>
-            {stale && isDirty ? (
-              <p className="feedback-banner" role="alert">
-                {t('allocationVersionChanged')}
-              </p>
-            ) : (
-              save.isError && <FinanceError error={save.error} />
-            )}
-            {form.formState.errors.rows?.root && <p className="field-error">{t('oneRemainder')}</p>}
-            <div className="allocation-save-row">
-              <div className="saved-allocation-total">
-                <span>{t('savedUnallocated')}</span>
-                <strong>{formatMoney(plan.summary.unallocatedCash)}</strong>
-              </div>
-              <Button type="submit" disabled={save.isPending || stale || readOnly}>
-                {t(save.isPending ? 'finance:saving' : 'saveAllocation')}
-              </Button>
-              {form.formState.isDirty && (
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    save.reset();
-                    resetForm(allocationValues(plan));
-                  }}
-                >
-                  {t('discardEdits')}
-                </Button>
-              )}
-            </div>
           </fieldset>
+          {stale && isDirty ? (
+            <p className="feedback-banner" role="alert">
+              {t('allocationVersionChanged')}
+            </p>
+          ) : (
+            save.isError && <FinanceError error={save.error} />
+          )}
+          {form.formState.errors.rows?.root && <p className="field-error">{t('oneRemainder')}</p>}
+          <div className="allocation-save-row">
+            <div className="saved-allocation-total">
+              <span>{t('savedUnallocated')}</span>
+              <strong>{formatMoney(plan.summary.unallocatedCash)}</strong>
+            </div>
+            <Button type="submit" disabled={save.isPending || stale || readOnly}>
+              {t(save.isPending ? 'finance:saving' : 'saveAllocation')}
+            </Button>
+            {form.formState.isDirty && (
+              <Button
+                variant="outline"
+                disabled={save.isPending}
+                onClick={() => {
+                  save.reset();
+                  resetForm(allocationValues(plan));
+                }}
+              >
+                {t('discardEdits')}
+              </Button>
+            )}
+          </div>
         </form>
       </section>
       <AllocationGroups plan={plan} />
@@ -329,6 +335,7 @@ export function AllocationEditor({ plan, userId }: { plan: MonthlyPlan; userId: 
       )}
       {destinationRow !== null && (
         <AllocationDestination
+          disabled={stale || readOnly}
           userId={userId}
           month={plan.month}
           initial={form.getValues(`rows.${destinationRow}`)}
@@ -346,12 +353,14 @@ export function AllocationEditor({ plan, userId }: { plan: MonthlyPlan; userId: 
 }
 
 function AllocationDestination({
+  disabled,
   userId,
   month,
   initial,
   onClose,
   onApply,
 }: {
+  disabled: boolean;
   userId: string;
   month: string;
   initial: z.output<typeof rowSchema>;
@@ -377,7 +386,10 @@ function AllocationDestination({
         <Button variant="outline" onClick={onClose}>
           {t('finance:cancel')}
         </Button>
-        <Button disabled={!accountId} onClick={() => onApply(accountId, spaceId, label)}>
+        <Button
+          disabled={disabled || !accountId}
+          onClick={() => onApply(accountId, spaceId, label)}
+        >
           {t('useDestination')}
         </Button>
       </div>

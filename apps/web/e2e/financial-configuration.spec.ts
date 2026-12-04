@@ -124,4 +124,12 @@ test('a user configures an account, salary, and annual commitment with server pr
     await page.getByRole('button', { name: shell.openNavigation }).click();
   await page.getByRole('link', { name: shell.monthlyPlan, exact: true }).click();
   await expect(page).toHaveURL('/planning/2032-02');
+  if (testInfo.project.name === 'mobile-chromium')
+    await page.getByRole('button', { name: shell.openNavigation }).click();
+  await page.getByRole('link', { name: shell.security, exact: true }).click();
+  await expect(page).toHaveURL('/settings/security?month=2032-02');
+  if (testInfo.project.name === 'mobile-chromium')
+    await page.getByRole('button', { name: shell.openNavigation }).click();
+  await page.getByRole('link', { name: shell.monthlyPlan, exact: true }).click();
+  await expect(page).toHaveURL('/planning/2032-02');
 });

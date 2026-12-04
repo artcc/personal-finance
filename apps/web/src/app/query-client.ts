@@ -16,6 +16,11 @@ export function clearPrivateQueries(): void {
   });
 }
 
+export function clearPrivateSessionData(): void {
+  clearPrivateQueries();
+  queryClient.getMutationCache().clear();
+}
+
 const channel =
   typeof window !== 'undefined' && 'BroadcastChannel' in window
     ? new BroadcastChannel('personal-finance-auth')
@@ -27,7 +32,7 @@ if (channel)
       return;
     }
     if (event.data !== 'changed') return;
-    clearPrivateQueries();
+    clearPrivateSessionData();
     void queryClient.resetQueries({ queryKey: ['auth', 'session'], exact: true });
   };
 

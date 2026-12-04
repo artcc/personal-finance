@@ -220,5 +220,11 @@ jobs:
           fi
           for target in api web; do
             image="ghcr.io/artcc/personal-finance-$target"
-            docker buildx imagetools create --tag "$image:latest" "$image:$VERSION"
+            for attempt in 1 2 3 4; do
+              if docker buildx imagetools create --tag "$image:latest" "$image:$VERSION"; then
+                break
+              fi
+              if [[ "$attempt" == 4 ]]; then exit 1; fi
+              sleep "$((5 * attempt))"
+            done
           done

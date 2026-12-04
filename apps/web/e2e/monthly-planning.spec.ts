@@ -92,9 +92,11 @@ test('prepare, allocate, close, and reopen a month while preserving its closed v
   expect(concurrent.status()).toBe(200);
   await page.getByRole('button', { name: planning.saveAllocation, exact: true }).click();
   await expect(page.getByText(planning.allocationVersionChanged)).toBeVisible();
+  await expect(page.locator('#allocation-amount-0')).toBeDisabled();
   await expect(page.locator('#allocation-amount-0')).toHaveValue('123,45');
   await page.getByRole('button', { name: planning.discardEdits, exact: true }).click();
   await expect(page.locator('#allocation-amount-0')).toHaveValue('1100,00');
+  await expect(page.locator('#allocation-amount-0')).toBeEnabled();
   await page.getByRole('button', { name: planning.addAllocation, exact: true }).click();
   await page.locator('#allocation-amount-1').fill('600,00');
   await page.getByRole('button', { name: planning.addAllocation, exact: true }).click();

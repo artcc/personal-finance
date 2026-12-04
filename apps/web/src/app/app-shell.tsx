@@ -42,7 +42,7 @@ export function AppShell() {
     .sort((a, b) => a.title.localeCompare(b.title, i18n.resolvedLanguage));
   const navigation = (mobile = false) => (
     <>
-      <Brand to={overviewPath} />
+      <Brand to={overviewPath} onClick={() => drawer.current?.close()} />
       <nav aria-label={t('navigation')} className="app-navigation">
         <p className="nav-section-label">{t('workspace')}</p>
         <Link
@@ -70,7 +70,11 @@ export function AppShell() {
         ))}
         <p className="nav-section-label nav-section-label--secondary">{t('account')}</p>
         {accountLinks.map(({ item, title }) => (
-          <NavLink key={item} to={`/settings/${item}`} onClick={() => drawer.current?.close()}>
+          <NavLink
+            key={item}
+            to={withMonth(`/settings/${item}`, planningMonth)}
+            onClick={() => drawer.current?.close()}
+          >
             <Icon name={item} />
             {title}
           </NavLink>
@@ -125,7 +129,7 @@ export function AppShell() {
               {session.data.user.currency}
             </span>
             <NavLink
-              to="/settings/security"
+              to={withMonth('/settings/security', planningMonth)}
               className="profile-link"
               aria-label={t('openProfile', { name })}
             >

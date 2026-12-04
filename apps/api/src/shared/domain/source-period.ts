@@ -1,5 +1,24 @@
 import type { EffectivePeriod } from './calendar.js';
 
+export function usedOnOrAfter(
+  period: EffectivePeriod,
+  fromMonth: string,
+  nextRevisionMonth: string | undefined,
+  archivedFromMonth: string | null,
+  oneOffMonth: string | null,
+): boolean {
+  const start = [period.effectiveFromMonth, period.startsOn.slice(0, 7)].reduce(
+    (latest, month) => (month > latest ? month : latest),
+    fromMonth,
+  );
+  return (
+    (!archivedFromMonth || start < archivedFromMonth) &&
+    (!nextRevisionMonth || start < nextRevisionMonth) &&
+    (!period.endsOn || start <= period.endsOn.slice(0, 7)) &&
+    (!oneOffMonth || start <= oneOffMonth)
+  );
+}
+
 export function boundedEndMonth(
   input: EffectivePeriod,
   archivedFromMonth: string | null,
