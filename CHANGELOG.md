@@ -4,6 +4,8 @@ All notable changes to this project are documented here, following [Keep a Chang
 
 ## [Unreleased]
 
+## [0.0.6] - 2026-12-04
+
 ### Changed
 
 - Replace the summation symbol with the Margin mark across the app, project website, favicons, and README.
