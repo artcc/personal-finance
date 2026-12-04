@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM node:26.8.2-bookworm-slim AS builder
+FROM node:26.8.2-bookworm-slim AS development
 RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates \
     && rm -rf /var/lib/apt/lists/* \
     && npm install --global pnpm@12.4.1
@@ -10,6 +10,8 @@ COPY apps/web/package.json apps/web/package.json
 COPY packages/api-client/package.json packages/api-client/package.json
 RUN pnpm install --frozen-lockfile
 COPY . .
+
+FROM development AS builder
 RUN pnpm build:api
 
 FROM builder AS api-package

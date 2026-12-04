@@ -6,7 +6,29 @@ The [root scripts](../package.json), [workspace policy](../pnpm-workspace.yaml) 
 
 `build` generates the Prisma client, compiles the API, exports OpenAPI, generates and builds the API client, then type-checks and builds the web app. No running database is required to generate those artifacts. `contract:check` regenerates and compares the contract and client artifacts after a build.
 
-For source development in a provisioned environment, set `DATABASE_URL` to a dedicated PostgreSQL database and `APP_ORIGIN` to the exact browser origin (`http://127.0.0.1:5173` for Vite). `db:migrate` applies committed migrations; `dev` prepares the generated artifacts and starts API and web development processes. Vite proxies `/api` to the API. Browser tests use the built web preview at `http://127.0.0.1:4173`.
+For source development in a provisioned environment, set `DATABASE_URL` to a dedicated PostgreSQL database and `APP_ORIGIN` to the exact browser origin (`http://127.0.0.1:5173` for Vite). `db:migrate` applies committed migrations; `dev` prepares the generated artifacts and starts API and web development processes. The API runs the TypeScript watcher and the Node server concurrently. Vite proxies `/api` to the API on `127.0.0.1:3000`. Browser tests use the built web preview at `http://127.0.0.1:4173`.
+
+## Local development with OrbStack
+
+On macOS, start OrbStack with its `orbstack` Docker context and Docker Compose 2.22 or newer (for Compose Watch). Node and PostgreSQL run inside containers. From the repository root:
+
+1. Store a password for the development database in macOS Keychain once. Enter it at the prompt:
+
+   ```sh
+   security add-generic-password -U -a postgres -s personal-finance-dev -w
+   ```
+
+2. Start the stack and leave the terminal open:
+
+   ```sh
+   ./run-dev.sh
+   ```
+
+3. When Vite is ready and the API is listening, open **<http://127.0.0.1:5173>** and register a local account. Use this exact address for session origin checks.
+
+The script uses the development Compose project, independently of the release `.env`. PostgreSQL keeps its data in a separate named volume. Only Vite publishes a host port, bound to loopback; `/api` requests go through Vite. At startup the app applies migrations and generates the Prisma client, the OpenAPI contract and the web client inside the container.
+
+Compose Watch syncs web source, static assets, `index.html` and API source edits into the running container. Vite reloads the frontend; the API recompiles and restarts. After changes to dependencies, Prisma migrations or schema, shared packages, configuration, or the API contract consumed by the web client, stop with `Ctrl-C` and rerun `./run-dev.sh`. Stopping keeps local accounts and data for the next run.
 
 ## CI
 

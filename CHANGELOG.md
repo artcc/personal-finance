@@ -4,6 +4,14 @@ All notable changes to this project are documented here, following [Keep a Chang
 
 ## [Unreleased]
 
+### Added
+
+- Run the app locally on macOS with OrbStack, live source reload and a persistent development database using `./run-dev.sh`.
+
+### Fixed
+
+- Start the API server alongside the TypeScript watcher so the local web app can connect while developing.
+
 ## [0.0.7] - 2026-12-04
 
 ### Changed

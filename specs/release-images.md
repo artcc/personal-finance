@@ -6,7 +6,7 @@ Use the [README installation steps](../README.md#getting-started). Deployment ne
 
 | Variable | Meaning |
 | --- | --- |
-| `APP_ORIGIN` | Required exact public HTTPS origin. Used for session and origin checks. |
+| `APP_ORIGIN` | Required exact HTTPS origin used by the browser on the private network. Used for session and origin checks. |
 | `POSTGRES_PASSWORD` | Required database password. Single-quote values containing `$` or `#` in `.env` to keep them literal. |
 | `POSTGRES_USER`, `POSTGRES_DB` | Both default to `personal_finance`. Keep the original values when using an existing volume. |
 | `DATABASE_URL` | Optional existing connection URL; takes precedence. Otherwise the API image encodes the credentials and connects to `database:5432`. |

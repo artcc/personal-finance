@@ -28,7 +28,10 @@
 
 Personal Finance brings your income, commitments, accounts, financing, and investments into one monthly view. Understand what is available, decide where it should go, and keep a clear record of your plans over time.
 
-Run it on your own server with Docker Compose. Each registered user has an independent financial workspace, and compatible JSON export/import lets you move your financial records between installations.
+Each registered user has an independent financial workspace, and compatible JSON export/import lets you move your financial records between installations.
+
+> [!IMPORTANT]
+> **For personal use on a private network.** Run Personal Finance on your own local server with Docker Compose. Do not expose it to the public internet through port forwarding, a public reverse proxy, or a public tunnel. If you need access away from home, connect to your network through a private VPN.
 
 ## Highlights
 
@@ -91,13 +94,13 @@ Allocations are planning instructions. They do not execute bank transfers or mar
 ### Requirements
 
 - A server with Docker Engine and Docker Compose v2 with support for `--wait`.
-- An HTTPS origin and a reverse proxy forwarding to the web container.
+- An HTTPS origin on your private network and a reverse proxy forwarding to the web container.
 
 ### Deploy with Docker Compose
 
 1. **Open [Releases](https://github.com/artcc/personal-finance/releases/latest).** In a new installation directory, download the release assets `docker-compose.yaml` and `env.example`. Save `env.example` as `.env`. Git, Node.js and the source tree are not required.
 
-2. **Set two values in `.env`:** `POSTGRES_PASSWORD` to a unique password and `APP_ORIGIN` to your exact public HTTPS origin (for example `https://finance.example.com`, without a trailing slash). The release template sets `IMAGE_TAG` to the release tag for both the API and web. Keep it to run that version, or set `IMAGE_TAG=latest` to follow stable releases. Compose also uses `latest` if `IMAGE_TAG` is unset or empty. PostgreSQL uses a separate, fixed image tag.
+2. **Set two values in `.env`:** `POSTGRES_PASSWORD` to a unique password and `APP_ORIGIN` to the exact HTTPS origin you use in your browser (for example `https://finance.home.arpa`, without a trailing slash). The release template sets `IMAGE_TAG` to the release tag for both the API and web. Keep it to run that version, or set `IMAGE_TAG=latest` to follow stable releases. Compose also uses `latest` if `IMAGE_TAG` is unset or empty. PostgreSQL uses a separate, fixed image tag.
 
 3. **Start in that directory:**
 
@@ -106,7 +109,7 @@ Allocations are planning instructions. They do not execute bank transfers or mar
    docker compose up -d --wait
    ```
 
-4. **Connect your reverse proxy and register.** Terminate HTTPS at the proxy and forward requests to `http://127.0.0.1:8080` from the host, or `http://web:8080` from a container on a shared network with `web`. Open your public HTTPS URL and register. PostgreSQL stores data in a persistent volume; the API applies pending migrations at startup.
+4. **Connect your reverse proxy and register.** Terminate HTTPS at the proxy and forward requests to `http://127.0.0.1:8080` from the host, or `http://web:8080` from a container on a shared network with `web`. From your private network, open the URL set in `APP_ORIGIN` and register. PostgreSQL stores data in a persistent volume; the API applies pending migrations at startup.
 
 **To update:** download the new release’s Compose file and compare its environment template with your existing `.env`. Keep your credentials and database volume. If you pin versions, set `IMAGE_TAG` to the new release tag; if you use `latest`, leave it unchanged. Run the two commands in step 3 again to pull the images and recreate the containers. Publishing a release does not update a running installation.
 
@@ -155,6 +158,8 @@ docs/                 Static English project website
 See the [architecture guide](specs/architecture.md) for module boundaries, data relationships, and transaction design.
 
 ## Development
+
+To review changes locally on macOS, follow [Local development with OrbStack](specs/development.md#local-development-with-orbstack). After the one-time Keychain setup, `./run-dev.sh` serves the app at `http://127.0.0.1:5173` with live reload.
 
 The workspace requires **Node.js 26.8.2 or newer within 26.x** and **pnpm 12.4.1**. Dependencies are pinned in the manifests and lockfile.
 
