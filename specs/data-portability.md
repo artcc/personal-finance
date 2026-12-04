@@ -58,3 +58,5 @@ Files are limited to 32 MiB and 50,000 total financial rows. Oversized data is r
 - Unknown versions, malformed relationships, altered computed totals, changed previews, and nonempty destinations are rejected.
 - A failure while inserting a later collection rolls back earlier collections.
 - Browser download, file review, confirmation, and resulting account access work on desktop/mobile.
+
+Asset archive months and annual income receipt months are preserved on export and import. Files without these fields retain their original unarchived or monthly behavior.

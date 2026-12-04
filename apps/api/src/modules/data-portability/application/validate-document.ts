@@ -1,4 +1,4 @@
-import { calculateIncome } from '../../income/domain/income.js';
+import { incomeActiveInMonth, calculateIncome } from '../../income/domain/income.js';
 import { projectCommitment, validateCommitment } from '../../commitments/domain/commitment.js';
 import { assertClosable, calculatePlan, sourceKind } from '../../planning/domain/plan.js';
 import { summarizeMovements, validateMovement } from '../../investments/domain/movements.js';
@@ -111,7 +111,9 @@ export function validateDocument(document: FinancialDocument, today: string): vo
       );
       if (source.oneOffMonth !== null)
         ensure(
-          row.effectiveFromMonth === source.oneOffMonth && activeInMonth(input, source.oneOffMonth),
+          input.annualReceiptMonth === undefined &&
+            row.effectiveFromMonth === source.oneOffMonth &&
+            activeInMonth(input, source.oneOffMonth),
         );
     }
     const validatePeriods = (
@@ -177,8 +179,15 @@ export function validateDocument(document: FinancialDocument, today: string): vo
       ...data.investments.flatMap((row) => (row.planningSourceId ? [row.planningSourceId] : [])),
     ];
     unique(sourceLinks, (id) => id);
-    const link = (sourceId: string, kind: 'financing' | 'investment') => {
-      ensure(commitments.has(sourceId));
+    const link = (
+      sourceId: string,
+      kind: 'financing' | 'investment',
+      archive: string | null | undefined,
+    ) => {
+      const source = commitments.get(sourceId);
+      ensure(
+        source && (!archive || (source.archivedFromMonth && source.archivedFromMonth <= archive)),
+      );
       const latest = chargesBySource.get(sourceId)?.at(-1);
       ensure(
         latest &&
@@ -186,9 +195,11 @@ export function validateDocument(document: FinancialDocument, today: string): vo
           (kind !== 'financing' || latest.input.frequency === 'monthly'),
       );
     };
-    data.financings.forEach((row) => link(row.planningSourceId, 'financing'));
+    data.financings.forEach((row) =>
+      link(row.planningSourceId, 'financing', row.archivedFromMonth),
+    );
     data.investments.forEach((row) => {
-      if (row.planningSourceId) link(row.planningSourceId, 'investment');
+      if (row.planningSourceId) link(row.planningSourceId, 'investment', row.archivedFromMonth);
     });
     unique(data.financingBalances, (row) => `${row.financingId}:${row.sequence}`);
     data.financingBalances.forEach((row) => {
@@ -263,7 +274,7 @@ export function validateDocument(document: FinancialDocument, today: string): vo
         const oneOffMonth = incomeSources.get(revision.sourceId)?.oneOffMonth;
         ensure(!oneOffMonth || oneOffMonth === plan.month);
         const input = incomeDefinitionSchema.parse(line.sourceInput);
-        ensure(activeInMonth(input, plan.month));
+        ensure(incomeActiveInMonth(input, plan.month));
         const calculated = calculateIncome(input);
         ensure(
           line.name === input.name &&

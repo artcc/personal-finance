@@ -27,7 +27,7 @@ let source: CommitmentRecordDto;
 let financing: FinancingDto;
 let investment: InvestmentDto;
 async function request(
-  method: 'GET' | 'POST' | 'PATCH',
+  method: 'GET' | 'POST' | 'PATCH' | 'DELETE',
   path: string,
   payload: object | null = null,
   actor = first,
@@ -293,5 +293,53 @@ describe('Financing and investment integrity', () => {
         })
       ).statusCode,
     ).toBe(422);
+  });
+  it('rejects deleting used records and archives a financing with its linked payment atomically', async () => {
+    const path = `records/financing/${financing.id}`;
+    const latest = (await request('GET', `financings/${financing.id}`)).json<FinancingDto>();
+    const body = {
+      expectedVersion: latest.version,
+      archivedFromMonth: '2029-01',
+      planningVersion: latest.planning.version,
+    };
+    expect(
+      (await request('DELETE', path, { expectedVersion: latest.version }, second)).statusCode,
+    ).toBe(404);
+    expect((await request('DELETE', path, { expectedVersion: latest.version })).statusCode).toBe(
+      409,
+    );
+    expect(
+      (
+        await request('POST', `${path}/archive`, {
+          ...body,
+          planningVersion: body.planningVersion + 1,
+        })
+      ).statusCode,
+    ).toBe(409);
+    expect((await request('POST', `${path}/archive`, body)).statusCode).toBe(204);
+    const after = (await request('GET', `financings/${financing.id}`)).json<FinancingDto>();
+    expect(after.archivedFromMonth).toBe('2029-01');
+    expect(after.planning.archivedFromMonth).toBe('2029-01');
+    expect(after.latestDebt).toEqual(latest.latestDebt);
+  });
+  it('deletes an unused account after verifying ownership and version', async () => {
+    const created = (
+      await request('POST', 'accounts', {
+        name: 'Duplicate',
+        currency: 'EUR',
+        institution: null,
+        reference: null,
+      })
+    ).json<AccountDto>();
+    const path = `records/account/${created.id}`;
+    expect(
+      (await request('DELETE', path, { expectedVersion: created.version + 1 })).statusCode,
+    ).toBe(409);
+    expect((await request('DELETE', path, { expectedVersion: created.version })).statusCode).toBe(
+      204,
+    );
+    expect((await request('DELETE', path, { expectedVersion: created.version })).statusCode).toBe(
+      404,
+    );
   });
 });

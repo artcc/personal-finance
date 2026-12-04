@@ -71,6 +71,11 @@
     "importNotEmpty": "Der Arbeitsbereich enthält Daten. Der Import kann sie weder zusammenführen noch ersetzen.",
     "importChanged": "Die Datei wurde seit der Prüfung geändert. Prüfen Sie sie vor dem Import erneut.",
     "currencyLocked": "Die Währung ist nicht mehr änderbar, da der Arbeitsbereich Daten enthält.",
-    "dataCurrencyMismatch": "Die Dateiwährung stimmt nicht mit der des Arbeitsbereichs überein. Wählen Sie vor dem Import die Dateiwährung in den Einstellungen eines leeren Arbeitsbereichs."
-  }
+    "dataCurrencyMismatch": "Die Dateiwährung stimmt nicht mit der des Arbeitsbereichs überein. Wählen Sie vor dem Import die Dateiwährung in den Einstellungen eines leeren Arbeitsbereichs.",
+    "recordInUse": "Dieser Eintrag hat verknüpfte Daten oder einen Verlauf. Archivieren Sie ihn stattdessen."
+  },
+  "delete": "Löschen",
+  "deleteHint": "Diesen Eintrag endgültig löschen?",
+  "deleteLinkedHint": "Die verknüpfte Zahlung bleibt unter den geplanten Zahlungen erhalten. Eintrag löschen?",
+  "archiveAssetHint": "Beim Archivieren endet auch die verknüpfte Zahlung ab dem gewählten Monat."
 }

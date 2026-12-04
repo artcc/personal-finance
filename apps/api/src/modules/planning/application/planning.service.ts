@@ -8,6 +8,7 @@ import {
   assertClosable,
   calculatePlan,
   makeSnapshot,
+  monthlyOverview,
   mergeSnapshot,
   overrideConflicts,
   planReason,
@@ -88,6 +89,18 @@ async function saveDraft(
 @Injectable()
 export class PlanningService {
   constructor(@Inject(PLANNING_STORE) private readonly store: PlanningStore) {}
+
+  overview(userId: string, month: string) {
+    validMonth(month);
+    return this.store.transaction(userId, async (work) => {
+      const saved = await work.byMonth(month);
+      const closed = saved?.state === 'closed';
+      const totals = closed
+        ? monthlyOverview(saved.snapshot, saved.snapshot.overrides)
+        : monthlyOverview(await work.inputs(month));
+      return { month, ...totals, closed, savedPlanId: saved?.id ?? null };
+    });
+  }
 
   generate(userId: string, month: string): Promise<PlanView> {
     validMonth(month);

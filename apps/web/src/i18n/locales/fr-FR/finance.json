@@ -71,6 +71,11 @@
     "importNotEmpty": "L’espace contient déjà des données. L’import ne peut ni les fusionner ni les remplacer.",
     "importChanged": "Le fichier a changé depuis sa vérification. Vérifiez-le à nouveau avant l’import.",
     "currencyLocked": "La devise ne peut pas changer car l’espace contient déjà des données.",
-    "dataCurrencyMismatch": "La devise du fichier diffère de celle de l’espace. Dans un espace vide, sélectionnez sa devise dans Préférences avant l’import."
-  }
+    "dataCurrencyMismatch": "La devise du fichier diffère de celle de l’espace. Dans un espace vide, sélectionnez sa devise dans Préférences avant l’import.",
+    "recordInUse": "Cette fiche contient des données liées ou un historique. Archivez-la pour les conserver."
+  },
+  "delete": "Supprimer",
+  "deleteHint": "Supprimer définitivement cette fiche ?",
+  "deleteLinkedHint": "Le paiement lié restera dans les paiements prévus. Supprimer cette fiche ?",
+  "archiveAssetHint": "L’archivage arrête aussi le paiement lié à partir du mois choisi."
 }

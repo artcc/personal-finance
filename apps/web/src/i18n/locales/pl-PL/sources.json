@@ -1,7 +1,7 @@
 {
   "incomeTitle": "Dochody",
   "commitmentsTitle": "Planowane płatności",
-  "incomeDescription": "Podaj, ile spodziewasz się otrzymać i czy będzie to dochód miesięczny, czy jednorazowy.",
+  "incomeDescription": "Dochody miesięczne, roczne i jednorazowe.",
   "commitmentsDescription": "Zaplanuj opłaty, raty i wpłaty. Przy płatności rocznej podaj łączną kwotę i termin każdej raty.",
   "createIncome": "Dodaj dochód",
   "createCommitment": "Dodaj planowaną płatność",
@@ -48,12 +48,6 @@
   "day": "Dzień (1–31)",
   "addInstallment": "Dodaj ratę",
   "removeInstallment": "Usuń ratę {{index}}",
-  "serverPreview": "Prognoza miesięczna",
-  "previewMonth": "Miesiąc prognozy",
-  "calculate": "Oblicz prognozę",
-  "calculating": "Obliczanie…",
-  "previewStale": "Po zmianie danych oblicz prognozę ponownie przed zapisaniem.",
-  "previewHint": "Sprawdź kwoty przed zapisaniem. Prognoza nie rejestruje wpływów ani płatności.",
   "monthlyImpact": "Kwota planowana na ten miesiąc",
   "duePayments": "Terminy płatności w tym miesiącu",
   "noDuplicateCharge": "Plan już uwzględnia kwotę odkładaną co miesiąc. Gdy przypada termin raty, nie odejmuje jej ponownie.",
@@ -61,7 +55,6 @@
   "active": "Obowiązuje w tym miesiącu",
   "archived": "Zarchiwizowano",
   "readOnly": "Ta prognoza jest zarchiwizowana. Możesz przeglądać jej dane i wersje, ale nie możesz ich edytować.",
-  "manualEntryHint": "Oblicz prognozę, aby sprawdzić kwoty przed zapisaniem.",
   "revisionHint": "Zmiana obowiązuje od wybranego miesiąca. Wcześniejsze wersje i zapisane plany pozostaną bez zmian.",
   "history": "Poprzednie wersje",
   "revision": "Wersja {{version}}",
@@ -89,5 +82,7 @@
   "createOneOff": "Dodaj dochód jednorazowy · {{month}}",
   "effectiveSince": "Obowiązuje od: {{month}}",
   "editScheduled": "Edytuj zmianę zaplanowaną na {{month}}",
-  "installmentAmount": "Kwota raty"
+  "installmentAmount": "Kwota raty",
+  "receiptMonth": "Miesiąc wpływu",
+  "recurring": "Cykliczne"
 }

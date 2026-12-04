@@ -50,6 +50,7 @@ export class HttpErrorFilter implements ExceptionFilter {
                       'CURRENCY_LOCKED',
                       'ARCHIVE_PREVIEW_CONFLICT',
                       'DESTINATION_IN_USE',
+                      'RECORD_IN_USE',
                       'RESOURCE_ARCHIVED',
                       'PLANNING_SOURCE_LINKED',
                       'LINKED_SOURCE_KIND_MISMATCH',

@@ -4,6 +4,17 @@ All notable changes to this project are documented here, following [Keep a Chang
 
 ## [Unreleased]
 
+## [0.0.11] - 2026-12-04
+
+### Changed
+
+- Open a month to see net income, fixed monthly expenses, the monthly share of annual bills, account destinations and available money. Preparing a draft or allocating cash by hand is no longer part of the web workflow. Existing saved plans remain accessible and closed figures are preserved.
+- Save income and planned payments directly. Annual income can be scheduled in its receipt month, without treating it as monthly income.
+
+### Added
+
+- Delete unused financial records with confirmation and dependency checks. Archive financing and investments by month together with their linked planning charge; reported debt, valuations and movements remain available. The database migration adds two nullable archive-month columns; existing assets remain active.
+
 ## [0.0.10] - 2026-12-04
 
 ### Fixed

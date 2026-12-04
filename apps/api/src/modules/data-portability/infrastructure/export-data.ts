@@ -124,6 +124,7 @@ export async function readExport(
     orderBy: { id: 'asc' },
     select: {
       id: true,
+      archivedFromMonth: true,
       planningSourceId: true,
       name: true,
       lender: true,
@@ -149,6 +150,7 @@ export async function readExport(
     orderBy: { id: 'asc' },
     select: {
       id: true,
+      archivedFromMonth: true,
       planningSourceId: true,
       name: true,
       platform: true,

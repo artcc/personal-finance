@@ -33,6 +33,7 @@ export class MovementSummaryDto {
 }
 export class InvestmentDto extends InvestmentMetadataDto {
   @ApiProperty({ type: String, format: 'uuid' }) id!: string;
+  @ApiProperty({ type: String, nullable: true }) archivedFromMonth!: string | null;
   @ApiProperty({ type: Number }) version!: number;
   @ApiProperty({ type: String, enum: ['contributions', 'units'] }) mode!: 'contributions' | 'units';
   @ApiProperty({ type: () => LinkedPlanDto, nullable: true }) planning!: LinkedPlanDto | null;

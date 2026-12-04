@@ -1,7 +1,7 @@
 {
   "incomeTitle": "Entrate",
   "commitmentsTitle": "Pagamenti previsti",
-  "incomeDescription": "Indica quanto prevedi di incassare e se si tratta di un’entrata mensile o occasionale.",
+  "incomeDescription": "Entrate mensili, annuali o una tantum.",
   "commitmentsDescription": "Pianifica bollette, rate e versamenti. Per un pagamento annuale, indica l’importo totale e la scadenza di ogni rata.",
   "createIncome": "Nuova entrata",
   "createCommitment": "Nuovo pagamento previsto",
@@ -48,12 +48,6 @@
   "day": "Giorno (1–31)",
   "addInstallment": "Aggiungi rata",
   "removeInstallment": "Rimuovi rata {{index}}",
-  "serverPreview": "Previsione mensile",
-  "previewMonth": "Mese della previsione",
-  "calculate": "Calcola previsione",
-  "calculating": "Calcolo in corso…",
-  "previewStale": "Hai modificato i dati. Ricalcola la previsione prima di salvare.",
-  "previewHint": "Controlla gli importi prima di salvare. La previsione non registra incassi né pagamenti.",
   "monthlyImpact": "Importo previsto per questo mese",
   "duePayments": "Scadenze di questo mese",
   "noDuplicateCharge": "Il piano tiene già conto di quanto accantoni ogni mese. Alla scadenza della rata non sottrae di nuovo l’importo.",
@@ -61,7 +55,6 @@
   "active": "In vigore questo mese",
   "archived": "Archiviato",
   "readOnly": "Questa previsione è archiviata. Puoi consultarne i dati e le versioni, ma non modificarli.",
-  "manualEntryHint": "Calcola la previsione per controllare gli importi prima di salvare.",
   "revisionHint": "La modifica si applica dal mese che scegli. Le versioni precedenti e i piani già salvati restano invariati.",
   "history": "Revisioni precedenti",
   "revision": "Revisione {{version}}",
@@ -89,5 +82,7 @@
   "createOneOff": "Aggiungi entrata occasionale · {{month}}",
   "effectiveSince": "In vigore da {{month}}",
   "editScheduled": "Modifica la variazione prevista per {{month}}",
-  "installmentAmount": "Importo della rata"
+  "installmentAmount": "Importo della rata",
+  "receiptMonth": "Mese di incasso",
+  "recurring": "Ricorrente"
 }

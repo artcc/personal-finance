@@ -1,3 +1,5 @@
+import { RecordActions } from '../finance/record-actions';
+import { SourceEditor } from '../finance/source-editor';
 import { workspaceCurrency } from '../finance/presentation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -259,6 +261,14 @@ function AccountCard({
         >
           {t('finance:archive')}
         </Button>
+        <RecordActions
+          kind="account"
+          userId={userId}
+          id={account.id}
+          name={account.name}
+          version={account.version}
+        />
+
         <Button variant="outline" onClick={() => setExpanded(!expanded)} aria-expanded={expanded}>
           {t('spacesCount', { count: account.spaceCount })}
         </Button>
@@ -316,6 +326,13 @@ function AccountCard({
                       >
                         {t('finance:archive')}
                       </Button>
+                      <RecordActions
+                        kind="space"
+                        userId={userId}
+                        id={space.id}
+                        name={space.name}
+                        version={space.version}
+                      />
                     </div>
                   </li>
                 ))}
@@ -458,6 +475,7 @@ function ArchiveEditor({
   const { t } = useTranslation(['accounts', 'finance']);
   const [month, setMonth] = useState(defaultMonth);
   const [previewResult, setReviewed] = useState<ArchivePreview | null>(null);
+  const [editing, setEditing] = useState<ArchivePreview['references'][number] | null>(null);
   const reviewed = previewResult?.archivedFromMonth === month ? previewResult : null;
   const preview = useMutation({
     mutationFn: async () => {
@@ -493,6 +511,20 @@ function ArchiveEditor({
       onClose();
     },
   });
+  if (editing)
+    return (
+      <SourceEditor
+        kind={editing.kind === 'income' ? 'income' : 'commitments'}
+        id={editing.id}
+        userId={userId}
+        context={{ month, today: `${month}-01` }}
+        onClose={() => {
+          setEditing(null);
+          setReviewed(null);
+          preview.mutate();
+        }}
+      />
+    );
   return (
     <ResourceDialog
       title={t('archiveTitle', { name: target.record.name })}
@@ -526,7 +558,11 @@ function ArchiveEditor({
               <p role="alert">{t('archiveBlocked', { count: reviewed.referenceCount })}</p>
               <ul>
                 {reviewed.references.map((reference) => (
-                  <li key={`${reference.kind}-${reference.id}`}>{reference.name}</li>
+                  <li key={`${reference.kind}-${reference.id}`}>
+                    <Button variant="outline" onClick={() => setEditing(reference)}>
+                      {t('finance:edit')} · {reference.name}
+                    </Button>
+                  </li>
                 ))}
               </ul>
             </>

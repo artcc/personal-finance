@@ -1,7 +1,7 @@
 {
   "incomeTitle": "Rendimentos",
   "commitmentsTitle": "Pagamentos previstos",
-  "incomeDescription": "Indique quanto espera receber e se o rendimento é mensal ou pontual.",
+  "incomeDescription": "Rendimentos mensais, anuais e pontuais.",
   "commitmentsDescription": "Planeie as suas faturas, prestações e contribuições. Se um pagamento for anual, indique o total e a data de vencimento de cada prestação.",
   "createIncome": "Novo rendimento",
   "createCommitment": "Novo pagamento previsto",
@@ -48,12 +48,6 @@
   "day": "Dia (1–31)",
   "addInstallment": "Adicionar prestação",
   "removeInstallment": "Remover prestação {{index}}",
-  "serverPreview": "Previsão mensal",
-  "previewMonth": "Mês da previsão",
-  "calculate": "Calcular previsão",
-  "calculating": "A calcular…",
-  "previewStale": "Alterou os dados. Volte a calcular a previsão antes de guardar.",
-  "previewHint": "Reveja os montantes antes de guardar. A previsão não regista recebimentos nem pagamentos.",
   "monthlyImpact": "Montante previsto para este mês",
   "duePayments": "Pagamentos que vencem este mês",
   "noDuplicateCharge": "O plano já conta com o montante que põe de parte todos os meses. Quando uma prestação vence, esse montante não é descontado de novo.",
@@ -61,7 +55,6 @@
   "active": "Em vigor este mês",
   "archived": "Arquivado",
   "readOnly": "Esta previsão está arquivada. Pode consultar os dados e as versões, mas não os pode editar.",
-  "manualEntryHint": "Calcule a previsão para rever os montantes antes de guardar.",
   "revisionHint": "A alteração aplica-se a partir do mês que escolher. As versões anteriores e os planos já guardados mantêm-se.",
   "history": "Revisões anteriores",
   "revision": "Revisão {{version}}",
@@ -89,5 +82,7 @@
   "createOneOff": "Adicionar rendimento pontual · {{month}}",
   "effectiveSince": "Em vigor desde {{month}}",
   "editScheduled": "Editar a alteração prevista para {{month}}",
-  "installmentAmount": "Montante da prestação"
+  "installmentAmount": "Montante da prestação",
+  "receiptMonth": "Mês de recebimento",
+  "recurring": "Recorrente"
 }

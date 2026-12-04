@@ -1,4 +1,4 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional, PickType } from '@nestjs/swagger';
 import { DestinationDto, MoneyDto, MoneyInputDto } from '../../../shared/http/financial.dto.js';
 
 export class PlanningMonthDto {
@@ -111,6 +111,24 @@ export class MonthlyPlanDto {
   @ApiProperty({ type: PlanChargeDto, isArray: true }) charges!: PlanChargeDto[];
   @ApiProperty({ type: PlanAllocationDto, isArray: true }) allocations!: PlanAllocationDto[];
   @ApiProperty({ type: PlanAllocationGroupDto, isArray: true }) groups!: PlanAllocationGroupDto[];
+}
+export class OverviewSummaryDto extends PickType(PlanSummaryDto, [
+  'spendableIncome',
+  'monthlyCosts',
+  'annualProvisions',
+  'plannedInvestment',
+  'plannedAvailability',
+] as const) {}
+export class MonthOverviewDto extends PickType(MonthlyPlanDto, [
+  'month',
+  'incomes',
+  'charges',
+  'groups',
+] as const) {
+  @ApiProperty({ type: () => OverviewSummaryDto }) summary!: OverviewSummaryDto;
+  @ApiProperty({ type: () => MoneyDto }) fixedExpenses!: MoneyDto;
+  @ApiProperty({ type: Boolean }) closed!: boolean;
+  @ApiProperty({ type: String, format: 'uuid', nullable: true }) savedPlanId!: string | null;
 }
 export class PlanAllocationsWriteDto extends PlanVersionDto {
   @ApiProperty({ type: PlanAllocationInputDto, isArray: true, maxItems: 500 })

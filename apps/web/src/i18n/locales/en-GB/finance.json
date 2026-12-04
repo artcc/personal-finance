@@ -71,6 +71,11 @@
     "importNotEmpty": "This workspace already contains financial data. Import cannot merge or replace it.",
     "importChanged": "This file has changed since review. Review it again before importing.",
     "currencyLocked": "The currency cannot change because this workspace already contains data.",
-    "dataCurrencyMismatch": "The file currency does not match this workspace. Before importing, select the file currency under Preferences in an empty workspace."
-  }
+    "dataCurrencyMismatch": "The file currency does not match this workspace. Before importing, select the file currency under Preferences in an empty workspace.",
+    "recordInUse": "This record has related data or saved history. Archive it instead."
+  },
+  "delete": "Delete",
+  "deleteHint": "Permanently delete this record?",
+  "deleteLinkedHint": "The linked payment stays in Planned payments. Delete this record?",
+  "archiveAssetHint": "Archiving also stops the linked payment from the selected month."
 }

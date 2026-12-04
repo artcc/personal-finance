@@ -85,6 +85,7 @@ export class PrismaDataStore implements DataStore {
         await transaction.financing.createMany({
           data: data.financings.map((row) => ({
             ...row,
+            archivedFromMonth: row.archivedFromMonth ?? null,
             userId,
             originalPrincipalCents:
               row.originalPrincipalCents === null ? null : BigInt(row.originalPrincipalCents),
@@ -99,7 +100,11 @@ export class PrismaDataStore implements DataStore {
           })),
         });
         await transaction.investment.createMany({
-          data: data.investments.map((row) => ({ ...row, userId })),
+          data: data.investments.map((row) => ({
+            ...row,
+            userId,
+            archivedFromMonth: row.archivedFromMonth ?? null,
+          })),
         });
         await transaction.investmentEntry.createMany({
           data: data.investmentEntries.map((row) => ({

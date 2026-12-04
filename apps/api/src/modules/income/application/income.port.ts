@@ -14,7 +14,7 @@ export interface IncomeRecord {
   id: string;
   version: number;
   archivedFromMonth: string | null;
-  recurrence: 'monthly' | 'once';
+  recurrence: 'monthly' | 'annual' | 'once';
   oneOffMonth: string | null;
   revision: IncomeRevisionRecord;
   active: boolean;

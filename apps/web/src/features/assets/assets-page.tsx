@@ -1,3 +1,4 @@
+import { RecordActions } from '../finance/record-actions';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useOutletContext } from 'react-router-dom';
@@ -25,16 +26,25 @@ export function AssetsPage({ kind }: { kind: AssetKind }) {
   const context = useFinancialContext(session.user.id);
   const { month, setMonth } = useWorkspaceMonth();
   const [page, setPage] = useState(1);
+  const [includeArchived, setIncludeArchived] = useState(false);
   const [q, setQ] = useState('');
   const [editing, setEditing] = useState<{ record: Financing | Investment | null } | null>(null);
   const [reporting, setReporting] = useState<Financing | Investment | null>(null);
   const [sourceId, setSourceId] = useState<string | null>(null);
   const records = useQuery({
-    queryKey: [kind, session.user.id, page, q, month],
+    queryKey: [kind, session.user.id, page, q, month, includeArchived],
     queryFn: async ({ signal }) => {
       const options = {
         signal,
-        params: { query: { page, pageSize: 25, q, ...(month && { month }) } },
+        params: {
+          query: {
+            page,
+            pageSize: 25,
+            q,
+            includeArchived: includeArchived ? ('true' as const) : ('false' as const),
+            ...(month && { month }),
+          },
+        },
       };
       return kind === 'financing'
         ? requireData(await api.GET('/api/v1/financings', options))
@@ -65,6 +75,17 @@ export function AssetsPage({ kind }: { kind: AssetKind }) {
             }}
           />
         </Field>
+        <label>
+          <input
+            type="checkbox"
+            checked={includeArchived}
+            onChange={(e) => {
+              setIncludeArchived(e.target.checked);
+              setPage(1);
+            }}
+          />
+          {t('finance:includeArchived')}
+        </label>
         <MonthPicker
           id="asset-month"
           fieldLabel={t('planning:month')}
@@ -98,6 +119,9 @@ export function AssetsPage({ kind }: { kind: AssetKind }) {
                     : [record.platform, record.ticker].filter(Boolean).join(' · ')}
                 </p>
               </header>
+              {record.archivedFromMonth && (
+                <p>{t('finance:archivedFrom', { month: monthLabel(record.archivedFromMonth) })}</p>
+              )}
               <ReportedValue record={record} />
               {'lender' in record ? (
                 <dl className="asset-values">
@@ -154,16 +178,26 @@ export function AssetsPage({ kind }: { kind: AssetKind }) {
                 </p>
               )}
               <div className="record-actions">
+                <RecordActions
+                  kind={kind === 'financing' ? kind : 'investment'}
+                  userId={session.user.id}
+                  month={activeMonth}
+                  archived={Boolean(record.archivedFromMonth)}
+                  id={record.id}
+                  name={record.name}
+                  version={record.version}
+                  planningVersion={record.planning?.version ?? null}
+                />
                 <Button
                   variant="outline"
-                  disabled={!context.data}
+                  disabled={!context.data || Boolean(record.archivedFromMonth)}
                   onClick={() => setEditing({ record })}
                 >
                   {t('finance:edit')}
                 </Button>
                 <Button
                   variant="outline"
-                  disabled={!context.data}
+                  disabled={!context.data || Boolean(record.archivedFromMonth)}
                   onClick={() => setReporting(record)}
                 >
                   {t(kind === 'financing' ? 'reportDebt' : 'reportValuation')}
@@ -171,7 +205,7 @@ export function AssetsPage({ kind }: { kind: AssetKind }) {
                 {record.planning && (
                   <Button
                     variant="outline"
-                    disabled={!context.data}
+                    disabled={!context.data || Boolean(record.archivedFromMonth)}
                     onClick={() => setSourceId(record.planning?.id ?? null)}
                   >
                     {t(kind === 'financing' ? 'editInstalment' : 'editContribution')}

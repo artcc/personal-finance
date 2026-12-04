@@ -166,13 +166,11 @@
   border-radius: 0 12px 12px 0;
 }
 .reported-value dt,
-.reported-value dd span,
-.saved-allocation-total span {
+.reported-value dd span {
   font-size: 13px;
   color: var(--muted-foreground);
 }
-.reported-value dd strong,
-.saved-allocation-total strong {
+.reported-value dd strong {
   display: block;
   font-variant-numeric: tabular-nums;
   font-size: 24px;
@@ -443,41 +441,6 @@
   font-size: 18px;
   margin-bottom: 16px;
 }
-.plan-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  margin: 24px 0;
-}
-.plan-toolbar p {
-  font-size: 13px;
-  color: var(--muted-foreground);
-  max-width: 640px;
-}
-.plan-toolbar button {
-  flex: none;
-}
-.plan-overview-columns {
-  display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr);
-  gap: 24px;
-  align-items: start;
-}
-.allocation-overview {
-  border-top: 3px solid var(--accent-border);
-  margin-bottom: 0;
-}
-.allocation-overview .preview-values > div:first-child {
-  display: block;
-}
-.allocation-overview .preview-values > div:first-child dd {
-  text-align: start;
-  font-size: 28px;
-}
-.allocation-overview a {
-  margin-top: 16px;
-}
 .plan-source-line {
   display: flex;
   align-items: flex-start;
@@ -512,8 +475,7 @@
 .plan-source-line .override-note {
   color: var(--warning);
 }
-.closed-plan-notice,
-.funding-notice {
+.closed-plan-notice {
   padding: 14px 18px;
   border-radius: 10px;
   font-size: 13px;
@@ -523,21 +485,12 @@
   background: var(--info-surface);
   color: var(--info);
 }
-.funding-notice {
-  background: var(--warning-surface);
-  color: var(--warning);
-  border: 1px solid var(--warning-border);
-}
 .setup-links {
-  counter-reset: setup;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
   gap: 12px;
   margin-top: 28px;
   text-align: start;
-}
-.setup-links li {
-  counter-increment: setup;
 }
 .setup-links a {
   display: flex;
@@ -549,13 +502,6 @@
   background: var(--card);
   color: var(--accent-ink);
   font-weight: 600;
-}
-.setup-links a::before {
-  content: counter(setup, decimal-leading-zero);
-  font:
-    14px ui-monospace,
-    monospace;
-  color: var(--muted-foreground);
 }
 .setup-links a:hover {
   border-color: var(--primary);
@@ -652,59 +598,6 @@
   font-variant-numeric: tabular-nums;
   font-weight: 600;
 }
-.allocation-cash-summary {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 32px;
-  padding: 20px;
-  background: var(--accent-surface);
-  border-radius: 12px;
-  margin-bottom: 24px;
-}
-.allocation-cash-summary span {
-  font-size: 12px;
-  color: var(--muted-foreground);
-}
-.allocation-cash-summary strong {
-  display: block;
-  margin-top: 8px;
-  font-size: 24px;
-  color: var(--foreground);
-  font-variant-numeric: tabular-nums;
-}
-.allocation-edit-row {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 20px;
-  margin-bottom: 16px;
-}
-.allocation-edit-row .form-field {
-  margin: 0;
-}
-.allocation-edit-row > button {
-  justify-self: end;
-  align-self: end;
-}
-.allocation-edit-row .form-field > button {
-  white-space: normal;
-  overflow-wrap: anywhere;
-  text-align: left;
-}
-.allocation-save-row {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
-  border-top: 1px solid var(--border);
-  padding-top: 24px;
-  margin-top: 24px;
-}
-.allocation-save-row > p {
-  flex: 1;
-}
 .allocation-group {
   border-top: 1px solid var(--border);
   padding-top: 24px;
@@ -786,8 +679,7 @@
 }
 
 @media (max-width: 1000px) {
-  .planning-chart-grid,
-  .plan-overview-columns {
+  .planning-chart-grid {
     grid-template-columns: 1fr;
   }
   .plan-metrics {
@@ -809,10 +701,6 @@
     padding: 12px;
     font-size: 13px;
   }
-  .plan-toolbar {
-    align-items: stretch;
-    flex-direction: column;
-  }
   .plan-metrics {
     gap: 12px;
   }
@@ -821,18 +709,6 @@
   }
   .plan-metrics strong {
     font-size: 19px;
-  }
-  .allocation-edit-row {
-    grid-template-columns: 1fr;
-    padding: 16px;
-  }
-  .allocation-cash-summary {
-    flex-direction: column;
-    gap: 16px;
-  }
-  .allocation-save-row {
-    align-items: stretch;
-    flex-direction: column;
   }
   .plan-source-line {
     flex-direction: column;
@@ -2019,12 +1895,6 @@ body:has(.resource-dialog[open]) {
   font-size: 11px;
   margin-top: 6px;
 }
-.source-form-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 280px;
-  gap: 28px;
-  align-items: start;
-}
 .source-fields {
   min-width: 0;
 }
@@ -2037,12 +1907,6 @@ body:has(.resource-dialog[open]) {
   padding-top: 24px;
   border-top: 1px solid var(--border);
   margin: 8px 0 20px;
-}
-.source-preview {
-  padding: 24px;
-  border: 1px solid var(--accent-border);
-  border-radius: 14px;
-  background: var(--accent-surface);
 }
 .installment-row {
   background: var(--muted);
@@ -2058,51 +1922,6 @@ body:has(.resource-dialog[open]) {
 .sessions-panel,
 .security-profile {
   box-shadow: var(--panel-shadow);
-}
-.source-preview h4 {
-  margin: 24px 0 12px;
-  font-weight: 600;
-  font-size: 14px;
-}
-.preview-value {
-  font-size: 32px;
-  font-weight: 650;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.035em;
-  margin: 24px 0 12px;
-  overflow-wrap: anywhere;
-}
-.preview-values {
-  margin: 24px 0;
-}
-.preview-values > div {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--accent-border);
-}
-.preview-values dt {
-  font-size: 12px;
-  color: var(--muted-foreground);
-}
-.preview-values dd {
-  font-size: 13px;
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-}
-.preview-values > div:last-child {
-  color: var(--accent-ink);
-  border-bottom: 0;
-}
-.preview-stale {
-  font-size: 13px;
-  margin: 20px 0;
-  color: var(--warning);
-}
-.preview-explanation {
-  margin-top: 20px;
 }
 .due-payments {
   list-style: none;
@@ -2255,9 +2074,6 @@ body:has(.resource-dialog[open]) {
     border: 0;
     border-radius: 0;
     padding: 24px 20px;
-  }
-  .source-form-grid {
-    grid-template-columns: 1fr;
   }
   .field-grid {
     grid-template-columns: 1fr;

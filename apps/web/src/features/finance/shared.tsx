@@ -11,6 +11,8 @@ export function FinanceError({ error }: { error: unknown }) {
     VERSION_CONFLICT: 'conflict',
     CURRENCY_LOCKED: 'currencyLocked',
     ARCHIVE_PREVIEW_CONFLICT: 'conflict',
+    RECORD_IN_USE: 'recordInUse',
+    RECORD_NOT_FOUND: 'notFound',
     DESTINATION_IN_USE: 'destinationInUse',
     DESTINATION_UNAVAILABLE: 'destinationUnavailable',
     ACCOUNT_NOT_FOUND: 'notFound',

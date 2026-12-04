@@ -75,6 +75,7 @@ async function record(
     }),
     id: row.id,
     version: row.version,
+    archivedFromMonth: row.archivedFromMonth,
     mode,
     summary,
     latestValuation,
@@ -95,6 +96,9 @@ export class PrismaInvestmentsStore implements InvestmentsStore {
   async list(userId: string, query: ListInput, month: string) {
     const where = {
       userId,
+      ...(!query.includeArchived && {
+        AND: [{ OR: [{ archivedFromMonth: null }, { archivedFromMonth: { gt: month } }] }],
+      }),
       ...(query.q
         ? {
             OR: [
@@ -164,6 +168,7 @@ export class PrismaInvestmentsStore implements InvestmentsStore {
     return financialWrite(this.database, userId, async (transaction) => {
       const previous = await owned(transaction, userId, id);
       if (previous.version !== expectedVersion) throw new FinancialError('VERSION_CONFLICT');
+      if (previous.archivedFromMonth) throw new FinancialError('RESOURCE_ARCHIVED');
       if (input.planning && previous.planningSourceId)
         throw new FinancialError('PLANNING_SOURCE_LINKED');
       const link = input.planning
@@ -220,6 +225,7 @@ export class PrismaInvestmentsStore implements InvestmentsStore {
     return financialWrite(this.database, userId, async (transaction) => {
       const investment = await owned(transaction, userId, id);
       if (investment.version !== expectedVersion) throw new FinancialError('VERSION_CONFLICT');
+      if (investment.archivedFromMonth) throw new FinancialError('RESOURCE_ARCHIVED');
       validateMovement(investment.mode === 'units' ? 'units' : 'contributions', input, today);
       if (input.kind === 'opening') {
         const existingOpening = await transaction.investmentEntry.findFirst({
@@ -285,6 +291,7 @@ export class PrismaInvestmentsStore implements InvestmentsStore {
     return financialWrite(this.database, userId, async (transaction) => {
       const previous = await owned(transaction, userId, id);
       if (previous.version !== expectedVersion) throw new FinancialError('VERSION_CONFLICT');
+      if (previous.archivedFromMonth) throw new FinancialError('RESOURCE_ARCHIVED');
       if (!reason.trim()) throw new FinancialError('INVALID_FINANCIAL_INPUT');
       const entry = await transaction.investmentEntry.findFirst({
         where: { id: entryId, investmentId: id, userId, voidedAt: null },
@@ -316,6 +323,7 @@ export class PrismaInvestmentsStore implements InvestmentsStore {
     return financialWrite(this.database, userId, async (transaction) => {
       const previous = await owned(transaction, userId, id);
       if (previous.version !== expectedVersion) throw new FinancialError('VERSION_CONFLICT');
+      if (previous.archivedFromMonth) throw new FinancialError('RESOURCE_ARCHIVED');
       const row = await transaction.investment.update({
         where: { id, userId },
         data: { version: { increment: 1 } },

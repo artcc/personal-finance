@@ -139,30 +139,7 @@ export function planReason(value: string): string {
   return reason;
 }
 
-export function calculatePlan(snapshot: PlanSnapshot): PlanValues {
-  validMonth(snapshot.month);
-  if (
-    snapshot.policyVersion !== 'planning-v1' ||
-    snapshot.incomes.length + snapshot.charges.length > 500 ||
-    snapshot.allocations.length > 500
-  )
-    throw new PlanError('INVALID_PLAN_INPUT');
-  const sources = [...snapshot.incomes, ...snapshot.charges];
-  if (
-    new Set(sources.map((line) => line.id)).size !== sources.length ||
-    new Set(snapshot.overrides.map((item) => item.lineId)).size !== snapshot.overrides.length
-  )
-    throw new PlanError('INVALID_PLAN_INPUT');
-  for (const override of snapshot.overrides) {
-    const line = sources.find((source) => source.id === override.lineId);
-    if (!line || sourceKind(line) !== override.sourceKind)
-      throw new PlanError('PLAN_REFRESH_CONFLICT');
-    cents(override.amount);
-    planReason(override.reason);
-    if ('bucket' in line ? override.taxReserve !== null : override.taxReserve === null)
-      throw new PlanError('INVALID_PLAN_INPUT');
-    if (override.taxReserve) cents(override.taxReserve);
-  }
+function monthlyAmounts(snapshot: Pick<PlanSnapshot, 'incomes' | 'charges' | 'overrides'>) {
   const incomes: IncomeView[] = snapshot.incomes.map((line) => {
     const override = snapshot.overrides.find((item) => item.lineId === line.id);
     const cash = override?.amount ?? line.expectedCash;
@@ -197,6 +174,126 @@ export function calculatePlan(snapshot: PlanSnapshot): PlanValues {
   const plannedInvestment = sumBucket('investment');
   const planningCharges = monthlyCosts + annualProvisions + plannedInvestment;
   const availability = expectedCash - taxReserve - planningCharges;
+  return {
+    incomes,
+    charges,
+    expectedCash,
+    taxReserve,
+    monthlyCosts,
+    annualProvisions,
+    plannedInvestment,
+    planningCharges,
+    availability,
+  };
+}
+function groupAllocations(allocations: AllocationView[]) {
+  const groups = new Map<string, AllocationGroup>();
+  for (const allocation of allocations) {
+    const destination = allocation.destination;
+    let group = groups.get(destination.accountId);
+    if (!group) {
+      group = {
+        accountId: destination.accountId,
+        accountName: destination.accountName,
+        directAmount: money(0n),
+        total: money(0n),
+        allocations: [],
+      };
+      groups.set(destination.accountId, group);
+    }
+    group.allocations.push(allocation);
+    group.total = money(cents(group.total) + cents(allocation.amount));
+    if (destination.spaceId === null)
+      group.directAmount = money(cents(group.directAmount) + cents(allocation.amount));
+  }
+  return [...groups.values()];
+}
+export function monthlyOverview(
+  input: Pick<PlanSnapshot, 'incomes' | 'charges'>,
+  overrides: PlanSnapshot['overrides'] = [],
+) {
+  const {
+    incomes,
+    charges,
+    expectedCash,
+    taxReserve,
+    monthlyCosts,
+    annualProvisions,
+    plannedInvestment,
+    availability,
+  } = monthlyAmounts({ ...input, overrides });
+  const rows: AllocationView[] = [
+    ...charges.map((line) => ({
+      id: line.id,
+      sourceLineId: line.id,
+      label: line.name,
+      destination: line.destination,
+      purpose: 'commitment' as const,
+      remainder: false,
+      amount: line.amount,
+    })),
+    ...incomes
+      .filter((line) => cents(line.taxReserve) > 0n)
+      .map((line) => ({
+        id: line.id,
+        sourceLineId: line.id,
+        label: line.name,
+        destination: line.destination,
+        purpose: 'tax_reserve' as const,
+        remainder: false,
+        amount: line.taxReserve,
+      })),
+  ];
+  return {
+    incomes,
+    charges,
+    groups: groupAllocations(rows),
+    summary: {
+      spendableIncome: money(expectedCash - taxReserve),
+      monthlyCosts: money(monthlyCosts),
+      annualProvisions: money(annualProvisions),
+      plannedInvestment: money(plannedInvestment),
+      plannedAvailability: money(availability),
+    },
+    fixedExpenses: money(monthlyCosts + annualProvisions),
+  };
+}
+
+export function calculatePlan(snapshot: PlanSnapshot): PlanValues {
+  validMonth(snapshot.month);
+  if (
+    snapshot.policyVersion !== 'planning-v1' ||
+    snapshot.incomes.length + snapshot.charges.length > 500 ||
+    snapshot.allocations.length > 500
+  )
+    throw new PlanError('INVALID_PLAN_INPUT');
+  const sources = [...snapshot.incomes, ...snapshot.charges];
+  if (
+    new Set(sources.map((line) => line.id)).size !== sources.length ||
+    new Set(snapshot.overrides.map((item) => item.lineId)).size !== snapshot.overrides.length
+  )
+    throw new PlanError('INVALID_PLAN_INPUT');
+  for (const override of snapshot.overrides) {
+    const line = sources.find((source) => source.id === override.lineId);
+    if (!line || sourceKind(line) !== override.sourceKind)
+      throw new PlanError('PLAN_REFRESH_CONFLICT');
+    cents(override.amount);
+    planReason(override.reason);
+    if ('bucket' in line ? override.taxReserve !== null : override.taxReserve === null)
+      throw new PlanError('INVALID_PLAN_INPUT');
+    if (override.taxReserve) cents(override.taxReserve);
+  }
+  const {
+    incomes,
+    charges,
+    expectedCash,
+    taxReserve,
+    monthlyCosts,
+    annualProvisions,
+    plannedInvestment,
+    planningCharges,
+    availability,
+  } = monthlyAmounts(snapshot);
   if (
     new Set(snapshot.allocations.map((row) => row.id)).size !== snapshot.allocations.length ||
     snapshot.allocations.filter((row) => row.remainder).length > 1
@@ -243,30 +340,11 @@ export function calculatePlan(snapshot: PlanSnapshot): PlanValues {
       .reduce((sum, row) => sum + cents(row.amount), 0n);
     if (needed > assigned) fundingGap += needed - assigned;
   }
-  const groups = new Map<string, AllocationGroup>();
-  for (const allocation of allocations) {
-    const destination = allocation.destination;
-    let group = groups.get(destination.accountId);
-    if (!group) {
-      group = {
-        accountId: destination.accountId,
-        accountName: destination.accountName,
-        directAmount: money(0n),
-        total: money(0n),
-        allocations: [],
-      };
-      groups.set(destination.accountId, group);
-    }
-    group.allocations.push(allocation);
-    group.total = money(cents(group.total) + cents(allocation.amount));
-    if (destination.spaceId === null)
-      group.directAmount = money(cents(group.directAmount) + cents(allocation.amount));
-  }
   return {
     incomes,
     charges,
     allocations,
-    groups: [...groups.values()],
+    groups: groupAllocations(allocations),
     summary: {
       expectedCash: money(expectedCash),
       taxReserve: money(taxReserve),

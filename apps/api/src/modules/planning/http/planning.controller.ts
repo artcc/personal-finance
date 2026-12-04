@@ -29,6 +29,7 @@ import {
 } from '../application/planning.schemas.js';
 import {
   MonthlyPlanDto,
+  MonthOverviewDto,
   PlanAllocationsWriteDto,
   PlanCloseDto,
   PlanHistoryDto,
@@ -49,6 +50,14 @@ const monthInput = z.object({ month: z.string().length(7) }).strict();
 @Controller('monthly-plans')
 export class PlanningController {
   constructor(@Inject(PlanningService) private readonly planning: PlanningService) {}
+  @Get('overview')
+  @ApiOkResponse({ type: MonthOverviewDto })
+  overview(
+    @CurrentSession() session: SessionRecord,
+    @Query() query: PlanningMonthDto,
+  ): Promise<MonthOverviewDto> {
+    return this.planning.overview(session.user.id, parsePlan(monthInput, query).month);
+  }
   @Get()
   @ApiOkResponse({ type: MonthlyPlanDto })
   get(

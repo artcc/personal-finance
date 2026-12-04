@@ -1,7 +1,7 @@
 {
   "incomeTitle": "Einnahmen",
   "commitmentsTitle": "Geplante Zahlungen",
-  "incomeDescription": "Geben Sie an, welchen Betrag Sie erwarten und ob Sie ihn monatlich oder einmalig erhalten.",
+  "incomeDescription": "Monatliche, jährliche und einmalige Einnahmen.",
   "commitmentsDescription": "Planen Sie Ihre Rechnungen, Raten und Einzahlungen. Geben Sie bei jährlichen Zahlungen den Gesamtbetrag an und wann die einzelnen Teilzahlungen fällig sind.",
   "createIncome": "Neue Einnahme",
   "createCommitment": "Neue geplante Zahlung",
@@ -48,12 +48,6 @@
   "day": "Tag (1–31)",
   "addInstallment": "Teilzahlung hinzufügen",
   "removeInstallment": "Teilzahlung {{index}} entfernen",
-  "serverPreview": "Berechnete Vorschau",
-  "previewMonth": "Monat der Vorschau",
-  "calculate": "Vorschau berechnen",
-  "calculating": "Wird berechnet…",
-  "previewStale": "Sie haben die Angaben geändert. Berechnen Sie die Vorschau vor dem Speichern erneut.",
-  "previewHint": "Die Vorschau speichert weder Daten noch Zahlungen. Endbeträge werden auf dem Server berechnet.",
   "monthlyImpact": "Geplanter Betrag für diesen Monat",
   "duePayments": "Fälligkeiten in diesem Monat",
   "noDuplicateCharge": "Der Plan berücksichtigt bereits, was Sie monatlich zurücklegen. Wird eine Teilzahlung fällig, zieht der Plan ihren Betrag nicht erneut ab.",
@@ -61,7 +55,6 @@
   "active": "In diesem Monat gültig",
   "archived": "Archiviert",
   "readOnly": "Dieser geplante Posten ist archiviert. Sie können seine Angaben und Versionen einsehen, aber nicht bearbeiten.",
-  "manualEntryHint": "Berechnen Sie die Vorschau, um die Beträge vor dem Speichern zu prüfen.",
   "revisionHint": "Die Änderung gilt ab dem gewählten Monat. Frühere Versionen und bereits gespeicherte Pläne bleiben erhalten.",
   "history": "Frühere Versionen",
   "revision": "Version {{version}}",
@@ -89,5 +82,7 @@
   "createOneOff": "Einmalige Einnahme hinzufügen · {{month}}",
   "effectiveSince": "Gültig ab {{month}}",
   "editScheduled": "Für {{month}} geplante Änderung bearbeiten",
-  "installmentAmount": "Teilzahlungsbetrag"
+  "installmentAmount": "Teilzahlungsbetrag",
+  "receiptMonth": "Auszahlungsmonat",
+  "recurring": "Wiederkehrend"
 }

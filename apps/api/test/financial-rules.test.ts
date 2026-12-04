@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calculateIncome } from '../src/modules/income/domain/income.js';
+import { calculateIncome, incomeActiveInMonth } from '../src/modules/income/domain/income.js';
 import type { IncomeDefinition } from '../src/modules/income/domain/income.js';
 import { projectCommitment } from '../src/modules/commitments/domain/commitment.js';
 import type { CommitmentDefinition } from '../src/modules/commitments/domain/commitment.js';
@@ -34,6 +34,12 @@ const annual: CommitmentDefinition = {
 };
 
 describe('Approved financial calculation policies', () => {
+  it('includes an annual receipt only in its configured month within its effective period', () => {
+    const income = { ...professional, annualReceiptMonth: 6, endsOn: '2027-05-01' };
+    expect(incomeActiveInMonth(income, '2026-06')).toBe(true);
+    expect(incomeActiveInMonth(income, '2026-07')).toBe(false);
+    expect(incomeActiveInMonth(income, '2027-06')).toBe(false);
+  });
   it('separates expected cash, the VAT reserve, and spendable income', () => {
     const result = calculateIncome(professional);
     expect(result.expectedCash.minorUnits).toBe('96000');

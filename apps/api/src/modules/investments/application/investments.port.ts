@@ -18,6 +18,7 @@ export interface InvestmentMetadata {
 }
 export interface InvestmentRecord extends InvestmentMetadata {
   id: string;
+  archivedFromMonth: string | null;
   version: number;
   mode: InvestmentMode;
   planning: LinkedPlan | null;

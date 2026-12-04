@@ -47,3 +47,5 @@ Display recorded inflows, recorded outflows, net recorded cash flow, and (for un
 - `/investments` lists the instruments; `/investments/:id` shows movements and valuation history. Tables adapt to stacked labeled records on mobile.
 - Kind/platform/ticker are descriptive metadata. Recording mode and an established planning-source link cannot be reinterpreted by a metadata edit. A previously unplanned instrument can acquire one contribution-plan link.
 - All quantities and reports reuse exact primitives and the current user's financial write lock. No dependency, external price service, or tax/cost-basis subsystem is added.
+
+Archive from a selected month to hide the instrument and end any linked contribution together. Historical movements and valuations remain readable. Delete only instruments without movements (including voided entries) or valuations. Any linked planned payment remains.

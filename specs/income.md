@@ -1,6 +1,6 @@
 # Income sources
 
-An income source belongs to one user and has a name, destination, recurrence (monthly or once) and effective-dated definitions. A definition has an effective month, a start date and an optional inclusive end date. A one-off definition must be active in its effective month. A monthly source active for part of a month contributes its full configured amount; there is no daily proration.
+An income source belongs to one user and has a name, destination, a monthly, annual or one-off schedule and effective-dated definitions. A definition has an effective month, a start date and an optional inclusive end date. A one-off definition must be active in its effective month. A monthly source active for part of a month contributes its full configured amount; there is no daily proration.
 
 | Input | Expected cash | Tax reserve | Spendable income |
 | --- | --- | --- | --- |
@@ -11,8 +11,8 @@ Salary does not accept a professional base, hours, hourly rate or nonzero tax/co
 
 Previewing a definition uses the same [calculation](../apps/api/src/modules/income/domain/income.ts) as saving it. Revisions and archives are version-checked. A new definition affects selection for applicable months; it does not change a generated snapshot without an explicit draft refresh.
 
-For example, a base of EUR 1,000 with 21% VAT, 15% withholding and 10% commission yields EUR 960 expected cash, of which EUR 210 is reserved and EUR 750 spendable. Allocate the EUR 960 once, including the reserve.
+For example, a base of EUR 1,000 with 21% VAT, 15% withholding and 10% commission yields EUR 960 expected cash, of which EUR 210 is reserved and EUR 750 spendable. The monthly overview shows the EUR 210 tax reserve at its destination.
 
-Monthly and one-off entries have separate lists. A one-off cannot be moved to another month by revising it. A revision cannot precede the latest effective month; a correction in the same month appends a higher version. Historical definitions remain available.
+Recurring and one-off entries have separate lists. Recurring definitions with `annualReceiptMonth` (1–12) count only in that calendar month each year; without it they count monthly. The one-off endpoint rejects an annual receipt month. A one-off cannot be moved to another month by revising it. A revision cannot precede the latest effective month; a correction in the same month appends a higher version. Historical definitions remain available.
 
 Source responses include `latestEffectiveFromMonth` so callers can distinguish the version shown for a month from the latest editable configuration.

@@ -125,6 +125,7 @@ const tables = {
     z
       .object({
         id,
+        archivedFromMonth: month.nullable().optional(),
         planningSourceId: id,
         name,
         lender: z.string().max(120).nullable(),
@@ -150,6 +151,7 @@ const tables = {
     z
       .object({
         id,
+        archivedFromMonth: month.nullable().optional(),
         planningSourceId: id.nullable(),
         name,
         platform: z.string().max(120).nullable(),

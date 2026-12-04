@@ -55,9 +55,9 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: <PlanningPage /> },
       { path: 'planning/:month', element: <PlanningPage /> },
-      { path: 'planning/:month/allocation', element: <PlanningPage view="allocation" /> },
+      { path: 'planning/:month/allocation', element: <PlanningPage /> },
       { path: 'planning/:month/history', element: <PlanningPage view="history" /> },
-      { path: 'allocation', element: <PlanningPage view="allocation" /> },
+      { path: 'allocation', element: <PlanningPage /> },
       { path: 'accounts', element: <AccountsPage /> },
       { path: 'income', element: <SourcesPage key="income" kind="income" /> },
       { path: 'commitments', element: <SourcesPage key="commitments" kind="commitments" /> },

@@ -7,7 +7,7 @@ import sources from '../src/i18n/locales/es-ES/sources.json' with { type: 'json'
 import planning from '../src/i18n/locales/es-ES/planning.json' with { type: 'json' };
 import shell from '../src/i18n/locales/es-ES/shell.json' with { type: 'json' };
 
-test('a user configures an account, salary, and annual commitment with server previews', async ({
+test('a user configures an account, salary, and annual commitment without a preview step', async ({
   page,
 }, testInfo) => {
   await page.goto('/register');
@@ -55,9 +55,6 @@ test('a user configures an account, salary, and annual commitment with server pr
   await dialog
     .getByLabel(finance.account, { exact: true })
     .selectOption({ label: 'Planning account' });
-  await dialog.getByRole('button', { name: sources.calculate, exact: true }).click();
-  await expect(dialog.locator('.preview-values')).toContainText('1.000,00');
-  await expect(dialog.locator('.preview-values dt')).toHaveText([sources.netSalary]);
   await dialog.getByRole('button', { name: finance.save, exact: true }).click();
   await expect(dialog).toHaveCount(0);
   await expect(
@@ -78,11 +75,9 @@ test('a user configures an account, salary, and annual commitment with server pr
   await dialog.locator('#installment-month-0').selectOption('11');
   await dialog.getByLabel(sources.day, { exact: true }).fill('20');
   await dialog.locator('#installment-amount-0').fill('120,00');
-  await dialog.getByRole('button', { name: sources.calculate, exact: true }).click();
-  await expect(dialog.locator('.preview-value')).toContainText('10,00');
-  await expect(dialog.getByRole('button', { name: finance.save, exact: true })).toBeEnabled();
   await dialog.locator('#amount').fill('121,00');
-  await expect(dialog.getByRole('button', { name: finance.save, exact: true })).toBeDisabled();
+  await dialog.getByRole('button', { name: finance.save, exact: true }).click();
+  await expect(dialog.getByText(finance.errors.installmentTotal)).toBeVisible();
   await dialog.locator('#amount').fill('120,00');
   await dialog.getByRole('button', { name: finance.save, exact: true }).click();
   await expect(dialog).toHaveCount(0);
@@ -99,7 +94,7 @@ test('a user configures an account, salary, and annual commitment with server pr
   await page.getByRole('button', { name: `Diciembre de 2031 · ${planning.changeMonth}` }).click();
   await picker.getByLabel(planning.year).fill('2032');
   await picker.getByRole('button', { name: 'febrero', exact: true }).click();
-  await expect(page).toHaveURL('/planning/2032-02/allocation');
+  await expect(page).toHaveURL('/planning/2032-02');
   await expect(
     page.getByRole('button', { name: `Febrero de 2032 · ${planning.changeMonth}` }),
   ).toBeVisible();
@@ -117,7 +112,6 @@ test('a user configures an account, salary, and annual commitment with server pr
   await dialog.locator('#source-name').fill('Single February payment');
   await dialog.locator('#netSalary').fill('300,00');
   await dialog.locator('#destination-account').selectOption({ label: 'Planning account' });
-  await dialog.getByRole('button', { name: sources.calculate }).click();
   await dialog.getByRole('button', { name: finance.save, exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Single February payment' })).toBeVisible();
   if (testInfo.project.name === 'mobile-chromium')

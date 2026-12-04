@@ -1,5 +1,5 @@
 import type { Destination, EffectivePeriod } from '../../../shared/domain/calendar.js';
-import { validatePeriod } from '../../../shared/domain/calendar.js';
+import { activeInMonth, validatePeriod } from '../../../shared/domain/calendar.js';
 import { applyRate, cents, decimal, money, roundRatio } from '../../../shared/domain/money.js';
 import type { Money } from '../../../shared/domain/money.js';
 import { FinancialError } from '../../../shared/domain/financial-error.js';
@@ -8,6 +8,7 @@ export interface IncomeDefinition extends EffectivePeriod {
   name: string;
   destination: Destination;
   kind: 'salary' | 'professional';
+  annualReceiptMonth?: number | undefined;
   netSalary: Money | null;
   base: Money | null;
   hourlyRate: string | null;
@@ -25,6 +26,13 @@ export interface IncomeCalculation {
   expectedCash: Money;
   taxReserve: Money;
   spendableIncome: Money;
+}
+
+export function incomeActiveInMonth(input: IncomeDefinition, month: string): boolean {
+  return (
+    activeInMonth(input, month) &&
+    (input.annualReceiptMonth === undefined || input.annualReceiptMonth === Number(month.slice(5)))
+  );
 }
 
 export function calculateIncome(input: IncomeDefinition): IncomeCalculation {

@@ -11,6 +11,7 @@ export interface FinancingMetadata {
 }
 export interface FinancingRecord extends FinancingMetadata {
   id: string;
+  archivedFromMonth: string | null;
   version: number;
   planning: LinkedPlan;
   latestDebt: DatedAmount | null;

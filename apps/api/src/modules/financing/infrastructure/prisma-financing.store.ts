@@ -32,6 +32,7 @@ async function record(
   return {
     id: row.id,
     version: row.version,
+    archivedFromMonth: row.archivedFromMonth,
     name: row.name,
     lender: row.lender,
     originalPrincipal:
@@ -58,6 +59,9 @@ export class PrismaFinancingStore implements FinancingStore {
   async list(userId: string, query: ListInput, month: string) {
     const where = {
       userId,
+      ...(!query.includeArchived && {
+        AND: [{ OR: [{ archivedFromMonth: null }, { archivedFromMonth: { gt: month } }] }],
+      }),
       ...(query.q
         ? {
             OR: [
@@ -124,6 +128,7 @@ export class PrismaFinancingStore implements FinancingStore {
       const previous = await transaction.financing.findFirst({ where: { id, userId } });
       if (!previous) throw new FinancialError('FINANCING_NOT_FOUND');
       if (previous.version !== expectedVersion) throw new FinancialError('VERSION_CONFLICT');
+      if (previous.archivedFromMonth) throw new FinancialError('RESOURCE_ARCHIVED');
       const row = await transaction.financing.update({
         where: { id, userId },
         data: {
@@ -157,6 +162,7 @@ export class PrismaFinancingStore implements FinancingStore {
       const previous = await transaction.financing.findFirst({ where: { id, userId } });
       if (!previous) throw new FinancialError('FINANCING_NOT_FOUND');
       if (previous.version !== input.expectedVersion) throw new FinancialError('VERSION_CONFLICT');
+      if (previous.archivedFromMonth) throw new FinancialError('RESOURCE_ARCHIVED');
       const row = await transaction.financing.update({
         where: { id, userId },
         data: { version: { increment: 1 } },

@@ -65,10 +65,17 @@ export function InvestmentMovementsPage() {
           <p>{t('movementPageHint')}</p>
         </div>
         <div className="record-actions">
-          <Button disabled={!context.data} onClick={() => setEditing({ entry: null })}>
+          <Button
+            disabled={!context.data || Boolean(record.archivedFromMonth)}
+            onClick={() => setEditing({ entry: null })}
+          >
             {t('addMovement')}
           </Button>
-          <Button variant="outline" disabled={!context.data} onClick={() => setReport(true)}>
+          <Button
+            variant="outline"
+            disabled={!context.data || Boolean(record.archivedFromMonth)}
+            onClick={() => setReport(true)}
+          >
             {t('reportValuation')}
           </Button>
         </div>
@@ -144,14 +151,18 @@ export function InvestmentMovementsPage() {
                       <div className="record-actions">
                         <Button
                           variant="outline"
-                          disabled={entry.voidedAt !== null || !context.data}
+                          disabled={
+                            Boolean(record.archivedFromMonth) ||
+                            entry.voidedAt !== null ||
+                            !context.data
+                          }
                           onClick={() => setEditing({ entry })}
                         >
                           {t('correct')}
                         </Button>
                         <Button
                           variant="outline"
-                          disabled={entry.voidedAt !== null}
+                          disabled={Boolean(record.archivedFromMonth) || entry.voidedAt !== null}
                           onClick={() => setVoiding(entry)}
                         >
                           {t('void')}

@@ -1,3 +1,4 @@
+import { RecordActions } from '../finance/record-actions';
 import { useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useOutletContext } from 'react-router-dom';
@@ -148,7 +149,7 @@ export function SourcesPage({ kind }: { kind: SourceKind }) {
                 setPage(1);
               }}
             >
-              <option value="monthly">{t('monthly')}</option>
+              <option value="monthly">{t('recurring')}</option>
               <option value="once">{t('once')}</option>
             </select>
           </Field>
@@ -285,6 +286,7 @@ export function SourcesPage({ kind }: { kind: SourceKind }) {
                     <h2>{row.revision.input.name}</h2>
                     <p>
                       {t(`kinds.${label}`)} ·{' '}
+                      {t(income ? row.recurrence : row.revision.input.frequency)} ·{' '}
                       {t('effectiveSince', {
                         month: monthLabel(row.revision.input.effectiveFromMonth),
                       })}
@@ -317,6 +319,13 @@ export function SourcesPage({ kind }: { kind: SourceKind }) {
                   >
                     {t('finance:archive')}
                   </Button>
+                  <RecordActions
+                    kind={income ? 'income' : 'commitment'}
+                    userId={session.user.id}
+                    id={row.id}
+                    name={row.revision.input.name}
+                    version={row.version}
+                  />
                 </div>
               </article>
             );

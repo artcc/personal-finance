@@ -1,5 +1,5 @@
 {
-  "incomeDescription": "Enter how much you expect to receive and whether it’s monthly or a one-time payment.",
+  "incomeDescription": "Monthly, annual and one-off income.",
   "commitmentsDescription": "Plan your bills, installments and contributions. For an annual payment, enter the total and when each installment is due.",
   "installments": "Annual installments",
   "installmentHint": "Installments must add up to the annual amount. Dates are shown for the forecast year. If a day doesn’t exist in a month, the plan uses the last day of that month. It doesn’t assume you’ve already saved the money.",

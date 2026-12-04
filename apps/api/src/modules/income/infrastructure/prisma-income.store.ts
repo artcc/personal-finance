@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { IncomeRevision, IncomeSource } from '../../../generated/prisma/client.js';
 import { DatabaseService } from '../../../shared/database.service.js';
 import { FinancialError } from '../../../shared/domain/financial-error.js';
-import { activeInMonth } from '../../../shared/domain/calendar.js';
+import { incomeActiveInMonth } from '../domain/income.js';
 import { boundedEndMonth } from '../../../shared/domain/source-period.js';
 import { money } from '../../../shared/domain/money.js';
 import { incomeDefinitionSchema } from '../../../shared/application/financial-input.js';
@@ -50,14 +50,19 @@ function sourceRecord(source: StoredSource, month: string, latest = false): Inco
     newest;
   const revision = revisionRecord(selected);
   const active =
-    activeInMonth(revision.input, month) &&
+    incomeActiveInMonth(revision.input, month) &&
     (!source.archivedFromMonth || month < source.archivedFromMonth) &&
     (!source.oneOffMonth || source.oneOffMonth === month);
   return {
     id: source.id,
     version: source.version,
     archivedFromMonth: source.archivedFromMonth,
-    recurrence: source.recurrence === 'once' ? 'once' : 'monthly',
+    recurrence:
+      source.recurrence === 'once'
+        ? 'once'
+        : revision.input.annualReceiptMonth
+          ? 'annual'
+          : 'monthly',
     latestEffectiveFromMonth: newest.effectiveFromMonth,
     oneOffMonth: source.oneOffMonth,
     revision,

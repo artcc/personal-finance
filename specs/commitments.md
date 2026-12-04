@@ -14,3 +14,5 @@ Financing payments and planned investment contributions may be linked to special
 Revisions may start in the same effective month as the latest revision or a later one. At a given month the latest applicable version wins. For example, an annual amount of EUR 100.00 active all year provisions EUR 8.34 in January–April and EUR 8.33 in May–December, independently of when the installments fall due.
 
 Commitment records include `latestEffectiveFromMonth` alongside the revision used for the requested month. Editing targets the latest configuration.
+
+Payments can be saved directly without a forecast preview. As for income, deleting a source is blocked by multiple revisions or a saved plan that references it; linked payments also require their asset link to be removed first.

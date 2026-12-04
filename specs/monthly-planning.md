@@ -1,4 +1,8 @@
-# Monthly plans, allocation and history
+# Monthly overview and saved plans
+
+`GET /api/v1/monthly-plans/overview?month=YYYY-MM` reads the applicable sources without writing a plan. The overview groups positive tax reserves and planned charges by their configured accounts and spaces. Fixed monthly expenses equal monthly costs plus annual provisions. Annual instalments due in the month are displayed separately and never charged twice. Closed months use their saved inputs and overrides. Existing drafts and manually saved allocations are available under Versions; viewing the overview never rewrites them.
+
+## Saved-plan API compatibility
 
 Generating a month creates one draft per user and month from the applicable income and commitment revisions. Generating it again returns the existing plan. The snapshot retains source identities, inputs, destination labels, calculation policy and input fingerprint. Merely opening a saved month does not refresh it.
 

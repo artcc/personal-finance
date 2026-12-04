@@ -1,30 +1,26 @@
 import { useState } from 'react';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate, useOutletContext, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { formatCalendarDate, formatTimestamp } from '../../i18n/dates';
 import { monthPattern, useWorkspaceMonth, withMonth } from '../finance/workspace-month';
 import { api } from '../../lib/api';
 import { requireData } from '../../lib/api-error';
-import { csrfHeaders } from '../../lib/csrf';
 import type { Session } from '../auth/session';
 import { Button } from '../../components/ui/button';
 import { ConnectionError, LoadingState } from '../../components/ui/feedback';
-import { FinanceError, Pagination } from '../finance/shared';
+import { Pagination } from '../finance/shared';
 import { useFinancialContext } from '../finance/use-financial-context';
 import { formatMoney } from '../finance/presentation';
-import { acceptPlan, useMonthlyPlan } from './planning-api';
-import type { MonthlyPlan, PlanIncome, PlanCharge } from './planning-api';
-import { PlanningCharts } from './planning-charts';
+import type { components } from '@personal-finance/api-client';
+import { BudgetChart, PlanningCharts } from './planning-charts';
 import { MonthPicker } from '../finance/month-picker';
-import { AllocationEditor, AllocationGroups } from './allocation-editor';
-import { PlanLifecycleDialog, PlanOverrideDialog, PlanRefreshDialog } from './planning-dialogs';
+type Overview = Pick<
+  components['schemas']['MonthOverviewDto'],
+  'summary' | 'incomes' | 'charges' | 'groups' | 'month'
+>;
 
-export function PlanningPage({
-  view = 'overview',
-}: {
-  view?: 'overview' | 'allocation' | 'history';
-}) {
+export function PlanningPage({ view = 'overview' }: { view?: 'overview' | 'history' }) {
   const { t } = useTranslation(['planning', 'finance']);
   const session = useOutletContext<Session>();
   const context = useFinancialContext(session.user.id);
@@ -32,18 +28,14 @@ export function PlanningPage({
   const { month: queryMonth } = useWorkspaceMonth();
   const month = params.month ?? (queryMonth || context.data?.month || '');
   const navigate = useNavigate();
-  const result = useMonthlyPlan(session.user.id, month);
-  const [lifecycle, setLifecycle] = useState<'close' | 'reopen' | null>(null);
-  const [refresh, setRefresh] = useState(false);
-  const create = useMutation({
-    mutationFn: async () =>
+  const result = useQuery({
+    queryKey: ['month-overview', session.user.id, month],
+    enabled: monthPattern.test(month),
+    staleTime: 0,
+    queryFn: async ({ signal }) =>
       requireData(
-        await api.POST('/api/v1/monthly-plans', {
-          params: { header: csrfHeaders() },
-          body: { month },
-        }),
+        await api.GET('/api/v1/monthly-plans/overview', { signal, params: { query: { month } } }),
       ),
-    onSuccess: (data) => acceptPlan(session.user.id, data),
   });
   if (!month && context.isPending) return <LoadingState />;
   if (!month && context.isError) return <ConnectionError retry={() => void context.refetch()} />;
@@ -63,151 +55,64 @@ export function PlanningPage({
       <header className="financial-page-heading">
         <div>
           <p className="eyebrow">{t('shell:monthlyPlan')}</p>
-          <h1>
-            {t(
-              view === 'allocation'
-                ? 'allocationTitle'
-                : view === 'history'
-                  ? 'historyTitle'
-                  : 'title',
-            )}
-          </h1>
+          <h1>{t(view === 'history' && plan?.savedPlanId ? 'historyTitle' : 'title')}</h1>
           <div className="planning-period">
             <MonthPicker
               key={month}
               month={month}
-              onChange={(next) => {
-                setLifecycle(null);
-                setRefresh(false);
-                navigate(`/planning/${next}${view === 'overview' ? '' : `/${view}`}`);
-              }}
+              onChange={(next) =>
+                navigate(`/planning/${next}${view === 'history' ? '/history' : ''}`)
+              }
             />
-            {plan && <span className="stage-badge">{t(plan.state)}</span>}
           </div>
         </div>
-        {plan &&
-          view === 'overview' &&
-          (plan.state === 'draft' && BigInt(plan.summary.unallocatedCash.minorUnits) !== 0n ? (
-            <Button asChild>
-              <Link to={`${path}/allocation`}>{t('reviewAllocation')}</Link>
-            </Button>
-          ) : (
-            <Button onClick={() => setLifecycle(plan.state === 'closed' ? 'reopen' : 'close')}>
-              {t(plan.state === 'closed' ? 'reopenAction' : 'closeAction')}
-            </Button>
-          ))}
       </header>
-      <nav className="planning-tabs" aria-label={t('navigation')}>
-        <Link to={path} aria-current={view === 'overview' ? 'page' : undefined}>
-          {t('overviewTab')}
-        </Link>
-        <Link to={`${path}/allocation`} aria-current={view === 'allocation' ? 'page' : undefined}>
-          {t('allocationTab')}
-        </Link>
-        <Link to={`${path}/history`} aria-current={view === 'history' ? 'page' : undefined}>
-          {t('historyTab')}
-        </Link>
-      </nav>
+      {plan?.savedPlanId && (
+        <nav className="planning-tabs" aria-label={t('navigation')}>
+          <Link to={path} aria-current={view === 'overview' ? 'page' : undefined}>
+            {t('overviewTab')}
+          </Link>
+          <Link to={`${path}/history`} aria-current={view === 'history' ? 'page' : undefined}>
+            {t('historyTab')}
+          </Link>
+        </nav>
+      )}
       {result.isPending ? (
         <LoadingState />
-      ) : result.isError && !plan ? (
+      ) : result.isError || !plan ? (
         <ConnectionError retry={() => void result.refetch()} />
-      ) : !plan ? (
-        <section className="data-empty">
-          <h2>{t('emptyTitle')}</h2>
-          <p>{t('emptyHint')}</p>
-          {create.isError && <FinanceError error={create.error} />}
-          <Button disabled={create.isPending} onClick={() => create.mutate()}>
-            {t(create.isPending ? 'preparing' : 'prepare')}
-          </Button>
-          <ol className="setup-links">
-            <li>
-              <Link to={withMonth('/accounts', month)}>{t('setupAccounts')}</Link>
-            </li>
-            <li>
-              <Link to={withMonth('/income', month)}>{t('setupIncome')}</Link>
-            </li>
-            <li>
-              <Link to={withMonth('/commitments', month)}>{t('setupCommitments')}</Link>
-            </li>
-          </ol>
-        </section>
+      ) : view === 'history' && plan.savedPlanId ? (
+        <PlanHistory key={plan.savedPlanId} id={plan.savedPlanId} userId={session.user.id} />
       ) : (
         <>
-          {result.isError && (
-            <p className="feedback-banner" role="status">
-              {t('staleView')}
-            </p>
+          {plan.closed && <p className="closed-plan-notice">{t('closed')}</p>}
+          {!plan.incomes.length && !plan.charges.length && (
+            <section className="data-empty">
+              <h2>{t('emptyTitle')}</h2>
+            </section>
           )}
-          {plan.state === 'closed' && (
-            <p className="closed-plan-notice">{t('closedNotice', { revision: plan.revision })}</p>
-          )}
-          {view === 'overview' ? (
-            <>
-              <div className="plan-overview-columns">
-                <div>
-                  <PlanSummaryView plan={plan} />
-                </div>
-                <section className="planning-panel allocation-overview">
-                  <h2>{t('allocationStatus')}</h2>
-                  <dl className="preview-values">
-                    <div>
-                      <dt>{t('unallocated')}</dt>
-                      <dd>{formatMoney(plan.summary.unallocatedCash)}</dd>
-                    </div>
-                    <div>
-                      <dt>{t('everyday')}</dt>
-                      <dd>{formatMoney(plan.summary.everydayAllocation)}</dd>
-                    </div>
-                    <div>
-                      <dt>{t('remainingAvailability')}</dt>
-                      <dd>{formatMoney(plan.summary.remainingAvailability)}</dd>
-                    </div>
-                  </dl>
-                  <p className="field-hint">{t('everydayHint')}</p>
-                  <Button asChild>
-                    <Link to={`${path}/allocation`}>{t('reviewAllocation')}</Link>
-                  </Button>
-                </section>
-              </div>
-              <div className="plan-toolbar">
-                <p>{t('savedSnapshotHint')}</p>
-                {plan.state === 'draft' && (
-                  <Button variant="outline" onClick={() => setRefresh(true)}>
-                    {t('refreshAction')}
-                  </Button>
-                )}
-              </div>
-              <PlanningCharts plan={plan} userId={session.user.id} />
-              <PlanLines key={plan.id} plan={plan} userId={session.user.id} />
-            </>
-          ) : view === 'allocation' ? (
-            <AllocationEditor key={plan.id} plan={plan} userId={session.user.id} />
-          ) : (
-            <PlanHistory key={plan.id} plan={plan} userId={session.user.id} />
-          )}
-          {lifecycle && (
-            <PlanLifecycleDialog
-              plan={plan}
-              userId={session.user.id}
-              mode={lifecycle}
-              onClose={() => setLifecycle(null)}
-            />
-          )}
-          {refresh && (
-            <PlanRefreshDialog
-              plan={plan}
-              userId={session.user.id}
-              onClose={() => setRefresh(false)}
-            />
-          )}
+          <PlanSummaryView plan={plan} fixedExpenses={plan.fixedExpenses} />
+          <BudgetChart summary={plan.summary} />
+          <PlanLines plan={plan} />
+          <AccountGroups plan={plan} />
+          <nav className="setup-links">
+            <Link to={withMonth('/accounts', month)}>{t('setupAccounts')}</Link>
+            <Link to={withMonth('/income', month)}>{t('setupIncome')}</Link>
+            <Link to={withMonth('/commitments', month)}>{t('setupCommitments')}</Link>
+          </nav>
         </>
       )}
     </>
   );
 }
 
-function PlanSummaryView({ plan }: { plan: MonthlyPlan }) {
+function PlanSummaryView({
+  plan,
+  fixedExpenses,
+}: {
+  plan: Overview;
+  fixedExpenses?: Overview['summary']['monthlyCosts'];
+}) {
   const { t } = useTranslation('planning');
   const negative = BigInt(plan.summary.plannedAvailability.minorUnits) < 0n;
   return (
@@ -221,11 +126,11 @@ function PlanSummaryView({ plan }: { plan: MonthlyPlan }) {
           <p className="plan-hero-amount">{formatMoney(plan.summary.plannedAvailability)}</p>
           <p>{t('availabilityHint')}</p>
         </div>
-        <span className="stage-badge">{t('revisionLabel', { revision: plan.revision })}</span>
       </section>
       <div className="plan-metrics">
         {[
           { label: 'spendableIncome', value: plan.summary.spendableIncome },
+          ...(fixedExpenses ? [{ label: 'fixedExpenses', value: fixedExpenses }] : []),
           { label: 'costs', value: plan.summary.monthlyCosts },
           { label: 'provisions', value: plan.summary.annualProvisions },
           { label: 'investment', value: plan.summary.plannedInvestment },
@@ -236,28 +141,12 @@ function PlanSummaryView({ plan }: { plan: MonthlyPlan }) {
           </section>
         ))}
       </div>
-      {BigInt(plan.summary.fundingGap.minorUnits) > 0n && (
-        <p className="funding-notice">
-          {t('fundingGapNotice', {
-            amount: formatMoney(plan.summary.fundingGap),
-          })}
-        </p>
-      )}
     </>
   );
 }
 
-function PlanLines({
-  plan,
-  userId,
-  readOnly = false,
-}: {
-  plan: MonthlyPlan;
-  userId: string;
-  readOnly?: boolean;
-}) {
+function PlanLines({ plan }: { plan: Overview }) {
   const { t, i18n } = useTranslation('planning');
-  const [editing, setEditing] = useState<PlanIncome | PlanCharge | null>(null);
   const payments = plan.charges
     .flatMap((line) => line.duePayments.map((payment) => ({ ...payment, name: line.name })))
     .sort((a, b) => a.date.localeCompare(b.date));
@@ -270,7 +159,11 @@ function PlanLines({
           <div className="plan-source-line" key={line.id}>
             <div>
               <h3>{line.name}</h3>
-              <p>{t('sourceRevision', { version: line.sourceVersion })}</p>
+              <p>
+                {[line.destination.accountName, line.destination.spaceName]
+                  .filter(Boolean)
+                  .join(' / ')}
+              </p>
               <p>
                 {t(
                   line.kind === 'professional' || BigInt(line.taxReserve.minorUnits) !== 0n
@@ -288,15 +181,6 @@ function PlanLines({
             </div>
             <div>
               <strong>{formatMoney(line.spendableIncome)}</strong>
-              {!readOnly && plan.state === 'draft' && (
-                <Button
-                  variant="outline"
-                  onClick={() => setEditing(line)}
-                  aria-label={t('adjustLine', { name: line.name })}
-                >
-                  {t('adjust')}
-                </Button>
-              )}
             </div>
           </div>
         ))}
@@ -318,15 +202,6 @@ function PlanLines({
             </div>
             <div>
               <strong>{formatMoney(line.amount)}</strong>
-              {!readOnly && plan.state === 'draft' && (
-                <Button
-                  variant="outline"
-                  onClick={() => setEditing(line)}
-                  aria-label={t('adjustLine', { name: line.name })}
-                >
-                  {t('adjust')}
-                </Button>
-              )}
             </div>
           </div>
         ))}
@@ -346,40 +221,32 @@ function PlanLines({
         </ul>
         {payments.length === 0 && <p className="field-hint">{t('noPayments')}</p>}
       </section>
-      {editing && (
-        <PlanOverrideDialog
-          plan={plan}
-          line={editing}
-          userId={userId}
-          onClose={() => setEditing(null)}
-        />
-      )}
     </div>
   );
 }
 
-function PlanHistory({ plan, userId }: { plan: MonthlyPlan; userId: string }) {
+function PlanHistory({ id, userId }: { id: string; userId: string }) {
   const { t } = useTranslation('planning');
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<number | null>(null);
   const history = useQuery({
-    queryKey: ['plan-history', userId, plan.id, page],
+    queryKey: ['plan-history', userId, id, page],
     queryFn: async ({ signal }) =>
       requireData(
         await api.GET('/api/v1/monthly-plans/{id}/revisions', {
           signal,
-          params: { path: { id: plan.id }, query: { page } },
+          params: { path: { id }, query: { page } },
         }),
       ),
   });
   const snapshot = useQuery({
-    queryKey: ['plan-revision', userId, plan.id, selected, plan.version],
+    queryKey: ['plan-revision', userId, id, selected],
     enabled: selected !== null,
     queryFn: async ({ signal }) =>
       requireData(
         await api.GET('/api/v1/monthly-plans/{id}/revisions/{revision}', {
           signal,
-          params: { path: { id: plan.id, revision: String(selected) } },
+          params: { path: { id, revision: String(selected) } },
         }),
       ),
   });
@@ -435,11 +302,53 @@ function PlanHistory({ plan, userId }: { plan: MonthlyPlan; userId: string }) {
             <section className="historical-plan">
               <h2>{t('historicalRevision', { revision: selected })}</h2>
               <PlanSummaryView plan={snapshot.data} />
-              <PlanLines plan={snapshot.data} userId={userId} readOnly />
-              <AllocationGroups plan={snapshot.data} />
+              <PlanningCharts plan={snapshot.data} userId={userId} />
+              <PlanLines plan={snapshot.data} />
+              <AccountGroups plan={snapshot.data} historical />
             </section>
           )
         ))}
     </>
+  );
+}
+
+function AccountGroups({ plan, historical = false }: { plan: Overview; historical?: boolean }) {
+  const { t } = useTranslation('planning');
+  return (
+    <section className="planning-panel">
+      <h2>{t(historical ? 'accountDistribution' : 'byAccount')}</h2>
+      {historical && <p className="field-hint">{t('distributionHint')}</p>}
+      {plan.groups.length === 0 && (
+        <p className="chart-empty-copy">{t(historical ? 'noAllocations' : 'noCharges')}</p>
+      )}
+      {plan.groups.map((group) => (
+        <section className="allocation-group" key={group.accountId}>
+          <div className="section-heading">
+            <h3>{group.accountName}</h3>
+            <strong>{formatMoney(group.total)}</strong>
+          </div>
+          <p className="field-hint">
+            {t('directAmount', { amount: formatMoney(group.directAmount) })}
+          </p>
+          <ul>
+            {group.allocations.map((row) => (
+              <li
+                key={row.id}
+                className={row.destination.spaceName ? 'allocation-space' : undefined}
+              >
+                <div>
+                  <span>{row.destination.spaceName ?? t('directAccount')}</span>
+                  <small>
+                    {row.label || t(`purposes.${row.purpose}`)}
+                    {row.remainder ? ` · ${t('automaticRemainder')}` : ''}
+                  </small>
+                </div>
+                <strong>{formatMoney(row.amount)}</strong>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </section>
   );
 }

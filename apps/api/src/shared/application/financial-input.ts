@@ -25,6 +25,7 @@ const exactDecimal = z.string().regex(/^(0|[1-9]\d{0,11})(\.\d{1,8})?$/);
 export const incomeDefinitionSchema = z
   .object({
     ...period,
+    annualReceiptMonth: z.number().int().min(1).max(12).optional(),
     kind: z.enum(['salary', 'professional']),
     netSalary: moneySchema.nullable(),
     base: moneySchema.nullable(),

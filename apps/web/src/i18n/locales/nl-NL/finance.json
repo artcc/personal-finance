@@ -71,6 +71,11 @@
     "importNotEmpty": "Deze werkruimte bevat al financiële gegevens. Importeren kan die niet samenvoegen of vervangen.",
     "importChanged": "Het bestand is sinds de controle gewijzigd. Controleer het opnieuw voordat je importeert.",
     "currencyLocked": "De valuta kan niet worden gewijzigd omdat deze werkruimte al gegevens bevat.",
-    "dataCurrencyMismatch": "De bestandsvaluta wijkt af van die van de werkruimte. Kies vóór de import de bestandsvaluta in de voorkeuren van een lege werkruimte."
-  }
+    "dataCurrencyMismatch": "De bestandsvaluta wijkt af van die van de werkruimte. Kies vóór de import de bestandsvaluta in de voorkeuren van een lege werkruimte.",
+    "recordInUse": "Dit item heeft gekoppelde gegevens of een geschiedenis. Archiveer het om die te bewaren."
+  },
+  "delete": "Verwijderen",
+  "deleteHint": "Dit item definitief verwijderen?",
+  "deleteLinkedHint": "De gekoppelde betaling blijft bij de geplande betalingen staan. Dit item verwijderen?",
+  "archiveAssetHint": "Bij archivering stopt ook de gekoppelde betaling vanaf de gekozen maand."
 }

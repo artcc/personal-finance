@@ -4,7 +4,7 @@ import {
   incomeDefinitionSchema,
   commitmentDefinitionSchema,
 } from '../../../shared/application/financial-input.js';
-import { activeInMonth } from '../../../shared/domain/calendar.js';
+import { incomeActiveInMonth } from '../../income/domain/income.js';
 import { money } from '../../../shared/domain/money.js';
 import { projectCommitment } from '../../commitments/domain/commitment.js';
 import { PlanError } from '../domain/plan.js';
@@ -82,7 +82,7 @@ export async function readPlanningInputs(
     const revision = source.revisions[0];
     if (!revision) continue;
     const input = incomeDefinitionSchema.parse(revision.input);
-    if (!activeInMonth(input, month)) continue;
+    if (!incomeActiveInMonth(input, month)) continue;
     if (revision.calculationVersion !== 'income-v1') throw new PlanError('INVALID_PLANNING_SOURCE');
     incomes.push({
       id: `income:${source.id}`,

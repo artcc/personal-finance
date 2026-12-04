@@ -123,7 +123,18 @@ function AvailabilityTrend({ points }: { points: PlanTrend[] }) {
   );
 }
 
-function BudgetChart({ summary }: { summary: MonthlyPlan['summary'] }) {
+export function BudgetChart({
+  summary,
+}: {
+  summary: Pick<
+    MonthlyPlan['summary'],
+    | 'spendableIncome'
+    | 'plannedAvailability'
+    | 'monthlyCosts'
+    | 'annualProvisions'
+    | 'plannedInvestment'
+  >;
+}) {
   const { t } = useTranslation('planning');
   const income = BigInt(summary.spendableIncome.minorUnits);
   const available = BigInt(summary.plannedAvailability.minorUnits);

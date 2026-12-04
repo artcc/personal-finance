@@ -38,7 +38,7 @@ Each registered user has an independent financial workspace, and compatible JSON
 | | |
 | --- | --- |
 | **The monthly picture** | Plan income, recurring costs, and annual provisions together. |
-| **A purpose for every amount** | Allocate expected cash across accounts and spaces, including your everyday spending budget. |
+| **A purpose for every amount** | See how much to set aside in each account and space. |
 | **History that stays intact** | Preserve closed months when future income or commitments change. |
 | **Your own workspace** | Separate user accounts with private financial records and session-based access. |
 | **Self-hosted and open source** | Deploy in your own environment and explore the code under the MIT license. |
@@ -47,16 +47,15 @@ Each registered user has an independent financial workspace, and compatible JSON
 
 ### Monthly planning
 
-- Prepare a monthly plan from your income and commitments.
-- See expected cash, planned availability, and allocation amounts separately.
-- Review calculations, make explicit adjustments, and identify shortfalls.
-- Close a month to preserve its snapshot; reopen it with a reason and a new revision.
+- Open a month to see net income, fixed expenses and the amount left to spend.
+- Include one monthly share of each annual bill; see upcoming instalments separately.
+- See which accounts receive income and where to keep money for each payment.
 - Browse saved monthly history and charts.
 
 ### Accounts, income, and commitments
 
-- Organize accounts and spaces as destinations for planned allocations.
-- Set up recurring or one-month income, including net salary and professional income.
+- Organize accounts and spaces as destinations for income and payments.
+- Set up monthly, annual or one-off income, including net salary and professional income.
 - Record professional-income tax and commission components.
 - Manage fixed costs, subscriptions, installment schedules, and annual provisions.
 - Change future inputs while preserving the source details used by earlier plans.
@@ -83,11 +82,8 @@ Personal Finance focuses on monthly planning. Financial records are entered manu
 ## A simple monthly routine
 
 1. **Set up your workspace.** Add accounts, income, recurring commitments, and annual obligations.
-2. **Prepare the month.** Review what you expect to receive and what you need to provide for.
-3. **Allocate your money.** Give each amount a destination in your accounts and spaces.
-4. **Close and keep the record.** Save the month's plan and return to its history whenever you need it.
-
-Allocations are planning instructions. They do not execute bank transfers or mark payments and investments as completed.
+2. **Open the month.** Read what comes in, which bills and provisions it covers, and what remains.
+3. **Check the destinations.** The totals by account follow automatically from the configured sources. The app does not execute bank transfers or mark bills as paid.
 
 ## Getting started
 

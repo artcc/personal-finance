@@ -249,6 +249,7 @@ model MonthlyPlanRevision {
 }
 
 model Financing {
+  archivedFromMonth String? @map("archived_from_month") @db.Char(7)
   id               String @id @default(uuid()) @db.Uuid
   userId           String @map("user_id") @db.Uuid
   planningSourceId String @unique @map("planning_source_id") @db.Uuid
@@ -281,6 +282,7 @@ model FinancingBalance {
 }
 
 model Investment {
+  archivedFromMonth String? @map("archived_from_month") @db.Char(7)
   id               String @id @default(uuid()) @db.Uuid
   userId           String @map("user_id") @db.Uuid
   planningSourceId String? @unique @map("planning_source_id") @db.Uuid

@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   DefinitionDto,
   MoneyDto,
@@ -9,6 +9,8 @@ import type { IncomeDefinition } from '../domain/income.js';
 
 export class IncomeDefinitionDto extends DefinitionDto implements IncomeDefinition {
   @ApiProperty({ type: String, enum: ['salary', 'professional'] }) kind!: 'salary' | 'professional';
+  @ApiPropertyOptional({ type: Number, minimum: 1, maximum: 12 }) annualReceiptMonth?:
+    number | undefined;
   @ApiProperty({ type: () => MoneyInputDto, nullable: true }) netSalary!: MoneyInputDto | null;
   @ApiProperty({ type: () => MoneyInputDto, nullable: true }) base!: MoneyInputDto | null;
   @ApiProperty({ type: String, nullable: true }) hourlyRate!: string | null;
@@ -43,7 +45,8 @@ export class IncomeRecordDto {
   @ApiProperty({ type: String, format: 'uuid' }) id!: string;
   @ApiProperty({ type: Number }) version!: number;
   @ApiProperty({ type: String, nullable: true }) archivedFromMonth!: string | null;
-  @ApiProperty({ type: String, enum: ['monthly', 'once'] }) recurrence!: 'monthly' | 'once';
+  @ApiProperty({ type: String, enum: ['monthly', 'annual', 'once'] }) recurrence!:
+    'monthly' | 'annual' | 'once';
   @ApiProperty({ type: String, nullable: true }) oneOffMonth!: string | null;
   @ApiProperty({ type: () => IncomeRevisionDto }) revision!: IncomeRevisionDto;
   @ApiProperty({ type: Boolean }) active!: boolean;

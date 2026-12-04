@@ -4,6 +4,7 @@ import {
   assertClosable,
   calculatePlan,
   makeSnapshot,
+  monthlyOverview,
   mergeSnapshot,
 } from '../src/modules/planning/domain/plan.js';
 import type { Allocation, PlanInputs, PlanSnapshot } from '../src/modules/planning/domain/plan.js';
@@ -82,6 +83,14 @@ function discretionary(
 }
 
 describe('Monthly plan financial invariants', () => {
+  it('groups fixed charges and provisions by destination without charging the annual bill twice', () => {
+    const data = inputs();
+    const result = monthlyOverview(data);
+    expect(result.fixedExpenses).toEqual(money(90000n));
+    expect(result.summary.plannedAvailability).toEqual(money(90000n));
+    expect(result.groups[0]?.total).toEqual(money(110000n));
+    expect(result.charges[1]?.duePayments[0]?.amount).toEqual(money(120000n));
+  });
   it('keeps availability, everyday allocations, and unallocated cash distinct', () => {
     const snapshot = makeSnapshot('2026-10', inputs());
     snapshot.allocations.push(

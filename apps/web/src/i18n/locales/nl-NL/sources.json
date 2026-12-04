@@ -1,7 +1,7 @@
 {
   "incomeTitle": "Inkomsten",
   "commitmentsTitle": "Geplande betalingen",
-  "incomeDescription": "Geef aan hoeveel je verwacht te ontvangen en of het om maandelijkse of eenmalige inkomsten gaat.",
+  "incomeDescription": "Maandelijkse, jaarlijkse en eenmalige inkomsten.",
   "commitmentsDescription": "Plan je vaste lasten, termijnbetalingen en bijdragen. Geef bij een jaarlijkse betaling het totaalbedrag op en wanneer elke termijn vervalt.",
   "createIncome": "Nieuwe inkomsten",
   "createCommitment": "Nieuwe geplande betaling",
@@ -48,12 +48,6 @@
   "day": "Dag (1–31)",
   "addInstallment": "Termijn toevoegen",
   "removeInstallment": "Termijn {{index}} verwijderen",
-  "serverPreview": "Maandprognose",
-  "previewMonth": "Maand van de prognose",
-  "calculate": "Prognose berekenen",
-  "calculating": "Berekenen…",
-  "previewStale": "Je hebt de gegevens gewijzigd. Bereken de prognose opnieuw voordat je opslaat.",
-  "previewHint": "Controleer de bedragen voordat je opslaat. De prognose registreert geen ontvangsten of betalingen.",
   "monthlyImpact": "Gepland bedrag deze maand",
   "duePayments": "Vervaldatums deze maand",
   "noDuplicateCharge": "Het plan houdt al rekening met het geld dat je elke maand opzijzet. Als een termijn vervalt, wordt het bedrag niet opnieuw afgetrokken.",
@@ -61,7 +55,6 @@
   "active": "Geldt voor deze maand",
   "archived": "Gearchiveerd",
   "readOnly": "Deze prognose is gearchiveerd. Je kunt de gegevens en versies bekijken, maar niet meer bewerken.",
-  "manualEntryHint": "Bereken de prognose om de bedragen te controleren voordat je opslaat.",
   "revisionHint": "De wijziging geldt vanaf de maand die je kiest. Eerdere versies en opgeslagen plannen blijven bewaard.",
   "history": "Eerdere versies",
   "revision": "Versie {{version}}",
@@ -89,5 +82,7 @@
   "createOneOff": "Eenmalige inkomsten toevoegen · {{month}}",
   "effectiveSince": "Geldig vanaf {{month}}",
   "editScheduled": "Geplande wijziging voor {{month}} bewerken",
-  "installmentAmount": "Termijnbedrag"
+  "installmentAmount": "Termijnbedrag",
+  "receiptMonth": "Maand van ontvangst",
+  "recurring": "Terugkerend"
 }

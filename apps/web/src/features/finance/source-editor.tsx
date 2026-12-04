@@ -23,22 +23,13 @@ import { ConnectionError, LoadingState } from '../../components/ui/feedback';
 import { Field, FinanceError, Pagination, ResourceDialog } from './shared';
 import { DestinationPicker } from './destination-picker';
 import { refreshAssets } from '../assets/asset-api';
-import {
-  decimalInput,
-  formatMoney,
-  moneyInput,
-  parseDecimalInput,
-  parseMoneyInput,
-} from './presentation';
+import { decimalInput, moneyInput, parseDecimalInput, parseMoneyInput } from './presentation';
 
 export type IncomeRecord = components['schemas']['IncomeRecordDto'];
 export type CommitmentRecord = components['schemas']['CommitmentRecordDto'];
 type IncomeDefinition = components['schemas']['IncomeDefinitionDto'];
 type CommitmentDefinition = components['schemas']['CommitmentDefinitionDto'];
 export type SourceKind = 'income' | 'commitments';
-type PreviewResult =
-  components['schemas']['IncomeCalculationDto'] | components['schemas']['CommitmentProjectionDto'];
-
 const baseSchema = z.object({
   name: z.string().trim().min(1, 'required').max(120, 'invalidInput'),
   effectiveFromMonth: z.string().regex(monthPattern, 'invalidMonth'),
@@ -46,7 +37,8 @@ const baseSchema = z.object({
   endsOn: z.string(),
   accountId: z.uuid({ error: 'accountRequired' }),
   spaceId: z.string(),
-  recurrence: z.enum(['monthly', 'once']),
+  recurrence: z.enum(['monthly', 'annual', 'once']),
+  receiptMonth: z.string().regex(/^(?:[1-9]|1[0-2])$/),
   incomeKind: z.enum(['salary', 'professional']),
   incomeMethod: z.enum(['fixed', 'hourly']),
   netSalary: z.string(),
@@ -68,12 +60,11 @@ const baseSchema = z.object({
   amount: z.string(),
   dueDay: z.string(),
   installments: z.array(z.object({ month: z.string(), day: z.string(), amount: z.string() })),
-  previewMonth: z.string().regex(monthPattern, 'invalidMonth'),
 });
 type Values = z.output<typeof baseSchema>;
 type SourceRequest =
-  | { kind: 'income'; input: IncomeDefinition; recurrence: 'monthly' | 'once'; month: string }
-  | { kind: 'commitments'; input: CommitmentDefinition; month: string };
+  | { kind: 'income'; input: IncomeDefinition; recurrence: 'monthly' | 'once' }
+  | { kind: 'commitments'; input: CommitmentDefinition };
 
 function requestFrom(values: Values, kind: SourceKind): SourceRequest {
   const shared = {
@@ -87,11 +78,11 @@ function requestFrom(values: Values, kind: SourceKind): SourceRequest {
     const salary = values.incomeKind === 'salary';
     return {
       kind,
-      recurrence: values.recurrence,
-      month: values.previewMonth,
+      recurrence: values.recurrence === 'once' ? 'once' : 'monthly',
       input: {
         ...shared,
         kind: values.incomeKind,
+        ...(values.recurrence === 'annual' && { annualReceiptMonth: Number(values.receiptMonth) }),
         netSalary: salary ? parseMoneyInput(values.netSalary) : null,
         base: !salary && values.incomeMethod === 'fixed' ? parseMoneyInput(values.base) : null,
         hourlyRate:
@@ -105,7 +96,6 @@ function requestFrom(values: Values, kind: SourceKind): SourceRequest {
   }
   return {
     kind,
-    month: values.previewMonth,
     input: {
       ...shared,
       kind: values.commitmentKind,
@@ -132,11 +122,12 @@ function defaults(
   const result: Values = {
     name: '',
     effectiveFromMonth: context.month,
-    startsOn: context.today,
+    startsOn: context.today.startsWith(context.month) ? context.today : `${context.month}-01`,
     endsOn: '',
     accountId: '',
     spaceId: '',
     recurrence,
+    receiptMonth: String(Number(context.month.slice(5))),
     incomeKind: 'salary',
     incomeMethod: 'fixed',
     netSalary: '0',
@@ -151,7 +142,6 @@ function defaults(
     amount: '0',
     dueDay: '',
     installments: [],
-    previewMonth: context.month,
   };
   if (!existing) return result;
   const input = existing.revision.input;
@@ -174,6 +164,7 @@ function defaults(
     const income = existing.revision.input;
     Object.assign(result, {
       recurrence: existing.recurrence,
+      receiptMonth: String(income.annualReceiptMonth ?? Number(context.month.slice(5))),
       incomeKind: income.kind,
       incomeMethod: income.hourlyRate === null ? 'fixed' : 'hourly',
       netSalary: moneyInput(income.netSalary),
@@ -199,7 +190,6 @@ function defaults(
       })),
     });
   }
-  result.previewMonth = result.effectiveFromMonth;
   return result;
 }
 
@@ -355,36 +345,8 @@ function SourceForm({
   });
   const values = useWatch({ control: form.control });
   const installments = useFieldArray({ control: form.control, name: 'installments' });
-  const parsed = schema.safeParse(values);
-  const request = parsed.success ? requestFrom(parsed.data, kind) : null;
-  const signature = request ? JSON.stringify(request) : '';
-  const [reviewed, setReviewed] = useState<{ signature: string; result: PreviewResult } | null>(
-    null,
-  );
-  const preview = useMutation({
-    mutationFn: async (input: SourceRequest) => {
-      const result =
-        input.kind === 'income'
-          ? requireData(
-              await api.POST('/api/v1/income/preview', {
-                params: { header: csrfHeaders() },
-                body: { input: input.input },
-              }),
-            )
-          : requireData(
-              await api.POST('/api/v1/commitments/preview', {
-                params: { header: csrfHeaders() },
-                body: { input: input.input, month: input.month },
-              }),
-            );
-      return { signature: JSON.stringify(input), result };
-    },
-    onSuccess: setReviewed,
-  });
   const save = useMutation({
     mutationFn: async (input: SourceRequest) => {
-      if (reviewed?.signature !== JSON.stringify(input))
-        throw new ApiError('INVALID_FINANCIAL_INPUT');
       if (input.kind === 'income') {
         if (!existing)
           return input.recurrence === 'once'
@@ -444,7 +406,6 @@ function SourceForm({
       <Input id={name} inputMode="decimal" maxLength={32} {...form.register(name)} />
     </Field>
   );
-  const ready = reviewed !== null && reviewed.signature === signature;
   const managedKind = existing && 'managedKind' in existing ? existing.managedKind : null;
   const readOnly =
     existing !== null &&
@@ -472,305 +433,278 @@ function SourceForm({
         onSubmit={form.handleSubmit((input) => save.mutate(requestFrom(input, kind)))}
       >
         <fieldset disabled={save.isPending || readOnly}>
-          <div className="source-form-grid">
-            <div className="source-fields">
-              <p className="form-intro">
-                {t(existing ? 'sources:revisionHint' : 'sources:manualEntryHint')}
-              </p>
-              <Field
-                id="source-name"
-                label={t('sources:name')}
-                error={form.formState.errors.name?.message}
-              >
-                <Input id="source-name" required maxLength={120} {...form.register('name')} />
-              </Field>
-              {kind === 'income' ? (
-                <>
-                  <div className="field-grid">
-                    <Field id="income-kind" label={t('sources:kind')}>
+          <div className="source-fields">
+            {existing && <p className="form-intro">{t('sources:revisionHint')}</p>}
+            <Field
+              id="source-name"
+              label={t('sources:name')}
+              error={form.formState.errors.name?.message}
+            >
+              <Input id="source-name" required maxLength={120} {...form.register('name')} />
+            </Field>
+            {kind === 'income' ? (
+              <>
+                <div className="field-grid">
+                  <Field id="income-kind" label={t('sources:kind')}>
+                    <select
+                      id="income-kind"
+                      className="form-input"
+                      {...form.register('incomeKind')}
+                    >
+                      <option value="salary">{t('sources:kinds.salary')}</option>
+                      <option value="professional">{t('sources:kinds.professionalIncome')}</option>
+                    </select>
+                  </Field>
+                  <fieldset disabled={existing !== null}>
+                    <Field id="recurrence" label={t('sources:recurrence')}>
                       <select
-                        id="income-kind"
+                        id="recurrence"
                         className="form-input"
-                        {...form.register('incomeKind')}
+                        {...form.register('recurrence')}
                       >
-                        <option value="salary">{t('sources:kinds.salary')}</option>
-                        <option value="professional">
-                          {t('sources:kinds.professionalIncome')}
-                        </option>
+                        <option value="monthly">{t('sources:monthly')}</option>
+                        <option value="annual">{t('sources:annual')}</option>
+                        <option value="once">{t('sources:once')}</option>
                       </select>
                     </Field>
-                    <fieldset disabled={existing !== null}>
-                      <Field id="recurrence" label={t('sources:recurrence')}>
-                        <select
-                          id="recurrence"
-                          className="form-input"
-                          {...form.register('recurrence')}
-                        >
-                          <option value="monthly">{t('sources:monthly')}</option>
-                          <option value="once">{t('sources:once')}</option>
-                        </select>
-                      </Field>
-                    </fieldset>
-                  </div>
-                  {values.incomeKind === 'salary' ? (
-                    numeric('netSalary')
-                  ) : (
-                    <>
-                      <Field id="income-method" label={t('sources:incomeMethod')}>
-                        <select
-                          id="income-method"
-                          className="form-input"
-                          {...form.register('incomeMethod')}
-                        >
-                          <option value="fixed">{t('sources:fixedBase')}</option>
-                          <option value="hourly">{t('sources:hourlyBase')}</option>
-                        </select>
-                      </Field>
-                      {values.incomeMethod === 'fixed' ? (
-                        numeric('base')
-                      ) : (
-                        <div className="field-grid">
-                          {numeric('hourlyRate')}
-                          {numeric('hours')}
-                        </div>
-                      )}
+                  </fieldset>
+                </div>
+                {values.recurrence === 'annual' && (
+                  <Field id="receipt-month" label={t('sources:receiptMonth')}>
+                    <select
+                      id="receipt-month"
+                      className="form-input"
+                      {...form.register('receiptMonth')}
+                    >
+                      {monthNames.map((name, index) => (
+                        <option key={name} value={index + 1}>
+                          {name}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                )}
+                {values.incomeKind === 'salary' ? (
+                  numeric('netSalary')
+                ) : (
+                  <>
+                    <Field id="income-method" label={t('sources:incomeMethod')}>
+                      <select
+                        id="income-method"
+                        className="form-input"
+                        {...form.register('incomeMethod')}
+                      >
+                        <option value="fixed">{t('sources:fixedBase')}</option>
+                        <option value="hourly">{t('sources:hourlyBase')}</option>
+                      </select>
+                    </Field>
+                    {values.incomeMethod === 'fixed' ? (
+                      numeric('base')
+                    ) : (
                       <div className="field-grid">
-                        {numeric('vatRate')}
-                        {numeric('withholdingRate')}
-                        {numeric('commissionRate')}
+                        {numeric('hourlyRate')}
+                        {numeric('hours')}
                       </div>
-                      <p className="field-hint">{t('sources:taxHint')}</p>
-                    </>
-                  )}
-                </>
-              ) : (
-                <>
-                  <div className="field-grid">
-                    <fieldset disabled={managedKind !== null}>
-                      <Field id="commitment-kind" label={t('sources:kind')}>
+                    )}
+                    <div className="field-grid">
+                      {numeric('vatRate')}
+                      {numeric('withholdingRate')}
+                      {numeric('commissionRate')}
+                    </div>
+                    <p className="field-hint">{t('sources:taxHint')}</p>
+                  </>
+                )}
+              </>
+            ) : (
+              <>
+                <div className="field-grid">
+                  <fieldset disabled={managedKind !== null}>
+                    <Field id="commitment-kind" label={t('sources:kind')}>
+                      <select
+                        id="commitment-kind"
+                        className="form-input"
+                        {...form.register('commitmentKind')}
+                      >
+                        {(
+                          [
+                            'fixed',
+                            'subscription',
+                            'professional',
+                            'shared',
+                            'financing',
+                            'investment',
+                          ] as const
+                        ).map((value) => (
+                          <option key={value} value={value}>
+                            {t(`sources:kinds.${value}`)}
+                          </option>
+                        ))}
+                      </select>
+                    </Field>
+                  </fieldset>
+                  <fieldset disabled={managedKind === 'financing'}>
+                    <Field id="frequency" label={t('sources:frequency')}>
+                      <select id="frequency" className="form-input" {...form.register('frequency')}>
+                        <option value="monthly">{t('sources:monthly')}</option>
+                        <option value="annual">{t('sources:annual')}</option>
+                      </select>
+                    </Field>
+                  </fieldset>
+                </div>
+                {numeric(
+                  'amount',
+                  t(
+                    values.frequency === 'annual'
+                      ? 'sources:annualAmount'
+                      : 'sources:monthlyAmount',
+                  ),
+                )}
+                {values.frequency === 'monthly' && (
+                  <Field
+                    id="due-day"
+                    label={t('sources:dueDay')}
+                    hint={t('sources:optionalDueDay')}
+                    error={form.formState.errors.dueDay?.message}
+                  >
+                    <Input
+                      id="due-day"
+                      inputMode="numeric"
+                      maxLength={2}
+                      {...form.register('dueDay')}
+                    />
+                  </Field>
+                )}
+              </>
+            )}
+            <h3 className="form-section-heading">{t('sources:validity')}</h3>
+            <MonthPicker
+              id="effective-month"
+              fieldLabel={t('effectiveMonth')}
+              error={form.formState.errors.effectiveFromMonth?.message}
+              disabled={existing !== null && kind === 'income' && values.recurrence === 'once'}
+              month={values.effectiveFromMonth ?? ''}
+              onChange={(next) =>
+                form.setValue('effectiveFromMonth', next, {
+                  shouldDirty: true,
+                  shouldValidate: true,
+                })
+              }
+            />
+            <div className="field-grid">
+              <Field
+                id="starts-on"
+                label={t('sources:startsOn')}
+                error={form.formState.errors.startsOn?.message}
+              >
+                <Input id="starts-on" type="date" required {...form.register('startsOn')} />
+              </Field>
+              <Field
+                id="ends-on"
+                label={t('sources:endsOn')}
+                error={form.formState.errors.endsOn?.message}
+              >
+                <Input id="ends-on" type="date" {...form.register('endsOn')} />
+              </Field>
+            </div>
+            <h3 className="form-section-heading">{t('sources:destination')}</h3>
+            <DestinationPicker
+              userId={userId}
+              month={values.effectiveFromMonth || context.month}
+              throughMonth={
+                kind === 'income' && values.recurrence === 'once'
+                  ? values.effectiveFromMonth
+                  : values.endsOn?.slice(0, 7) || null
+              }
+              accountId={values.accountId ?? ''}
+              spaceId={values.spaceId ?? ''}
+              error={form.formState.errors.accountId?.message}
+              onAccount={(value) => form.setValue('accountId', value, { shouldValidate: true })}
+              onSpace={(value) => form.setValue('spaceId', value)}
+            />
+            {kind === 'commitments' && values.frequency === 'annual' && (
+              <section>
+                <h3 className="form-section-heading">{t('sources:installments')}</h3>
+                <p className="field-hint">{t('sources:installmentHint')}</p>
+                {installments.fields.map((item, index) => {
+                  const schedule = values.installments?.[index];
+                  const date = installmentCalendarDate(
+                    values.effectiveFromMonth?.slice(0, 4) ?? '',
+                    schedule?.month,
+                    schedule?.day,
+                  );
+                  return (
+                    <div className="installment-row" key={item.id}>
+                      <Field
+                        id={`installment-month-${index}`}
+                        label={t('planning:month')}
+                        error={form.formState.errors.installments?.[index]?.month?.message}
+                      >
                         <select
-                          id="commitment-kind"
                           className="form-input"
-                          {...form.register('commitmentKind')}
+                          id={`installment-month-${index}`}
+                          {...form.register(`installments.${index}.month`)}
                         >
-                          {(
-                            [
-                              'fixed',
-                              'subscription',
-                              'professional',
-                              'shared',
-                              'financing',
-                              'investment',
-                            ] as const
-                          ).map((value) => (
-                            <option key={value} value={value}>
-                              {t(`sources:kinds.${value}`)}
+                          <option value="">—</option>
+                          {monthNames.map((name, i) => (
+                            <option key={i} value={i + 1}>
+                              {name}
                             </option>
                           ))}
                         </select>
                       </Field>
-                    </fieldset>
-                    <fieldset disabled={managedKind === 'financing'}>
-                      <Field id="frequency" label={t('sources:frequency')}>
-                        <select
-                          id="frequency"
-                          className="form-input"
-                          {...form.register('frequency')}
-                        >
-                          <option value="monthly">{t('sources:monthly')}</option>
-                          <option value="annual">{t('sources:annual')}</option>
-                        </select>
-                      </Field>
-                    </fieldset>
-                  </div>
-                  {numeric(
-                    'amount',
-                    t(
-                      values.frequency === 'annual'
-                        ? 'sources:annualAmount'
-                        : 'sources:monthlyAmount',
-                    ),
-                  )}
-                  {values.frequency === 'monthly' && (
-                    <Field
-                      id="due-day"
-                      label={t('sources:dueDay')}
-                      hint={t('sources:optionalDueDay')}
-                      error={form.formState.errors.dueDay?.message}
-                    >
-                      <Input
-                        id="due-day"
-                        inputMode="numeric"
-                        maxLength={2}
-                        {...form.register('dueDay')}
-                      />
-                    </Field>
-                  )}
-                </>
-              )}
-              <h3 className="form-section-heading">{t('sources:validity')}</h3>
-              <MonthPicker
-                id="effective-month"
-                fieldLabel={t('effectiveMonth')}
-                error={form.formState.errors.effectiveFromMonth?.message}
-                disabled={existing !== null && kind === 'income' && values.recurrence === 'once'}
-                month={values.effectiveFromMonth ?? ''}
-                onChange={(next) =>
-                  form.setValue('effectiveFromMonth', next, {
-                    shouldDirty: true,
-                    shouldValidate: true,
-                  })
-                }
-              />
-              <div className="field-grid">
-                <Field
-                  id="starts-on"
-                  label={t('sources:startsOn')}
-                  error={form.formState.errors.startsOn?.message}
-                >
-                  <Input id="starts-on" type="date" required {...form.register('startsOn')} />
-                </Field>
-                <Field
-                  id="ends-on"
-                  label={t('sources:endsOn')}
-                  error={form.formState.errors.endsOn?.message}
-                >
-                  <Input id="ends-on" type="date" {...form.register('endsOn')} />
-                </Field>
-              </div>
-              <h3 className="form-section-heading">{t('sources:destination')}</h3>
-              <DestinationPicker
-                userId={userId}
-                month={values.effectiveFromMonth || context.month}
-                throughMonth={
-                  kind === 'income' && values.recurrence === 'once'
-                    ? values.effectiveFromMonth
-                    : values.endsOn?.slice(0, 7) || null
-                }
-                accountId={values.accountId ?? ''}
-                spaceId={values.spaceId ?? ''}
-                error={form.formState.errors.accountId?.message}
-                onAccount={(value) => form.setValue('accountId', value, { shouldValidate: true })}
-                onSpace={(value) => form.setValue('spaceId', value)}
-              />
-              {kind === 'commitments' && values.frequency === 'annual' && (
-                <section>
-                  <h3 className="form-section-heading">{t('sources:installments')}</h3>
-                  <p className="field-hint">{t('sources:installmentHint')}</p>
-                  {installments.fields.map((item, index) => {
-                    const schedule = values.installments?.[index];
-                    const date = installmentCalendarDate(
-                      values.previewMonth?.slice(0, 4) ?? '',
-                      schedule?.month,
-                      schedule?.day,
-                    );
-                    return (
-                      <div className="installment-row" key={item.id}>
-                        <Field
-                          id={`installment-month-${index}`}
-                          label={t('planning:month')}
-                          error={form.formState.errors.installments?.[index]?.month?.message}
-                        >
-                          <select
-                            className="form-input"
-                            id={`installment-month-${index}`}
-                            {...form.register(`installments.${index}.month`)}
-                          >
-                            <option value="">—</option>
-                            {monthNames.map((name, i) => (
-                              <option key={i} value={i + 1}>
-                                {name}
-                              </option>
-                            ))}
-                          </select>
-                        </Field>
-                        <Field
+                      <Field
+                        id={`installment-day-${index}`}
+                        label={t('sources:day')}
+                        error={form.formState.errors.installments?.[index]?.day?.message}
+                      >
+                        <Input
                           id={`installment-day-${index}`}
-                          label={t('sources:day')}
-                          error={form.formState.errors.installments?.[index]?.day?.message}
-                        >
-                          <Input
-                            id={`installment-day-${index}`}
-                            inputMode="numeric"
-                            maxLength={2}
-                            aria-describedby={date ? `installment-date-${index}` : undefined}
-                            {...form.register(`installments.${index}.day`)}
-                          />
-                        </Field>
-                        <Field
+                          inputMode="numeric"
+                          maxLength={2}
+                          aria-describedby={date ? `installment-date-${index}` : undefined}
+                          {...form.register(`installments.${index}.day`)}
+                        />
+                      </Field>
+                      <Field
+                        id={`installment-amount-${index}`}
+                        label={t('sources:installmentAmount')}
+                        error={form.formState.errors.installments?.[index]?.amount?.message}
+                      >
+                        <Input
                           id={`installment-amount-${index}`}
-                          label={t('sources:installmentAmount')}
-                          error={form.formState.errors.installments?.[index]?.amount?.message}
+                          inputMode="decimal"
+                          maxLength={32}
+                          {...form.register(`installments.${index}.amount`)}
+                        />
+                      </Field>
+                      <Button
+                        variant="outline"
+                        onClick={() => installments.remove(index)}
+                        aria-label={t('sources:removeInstallment', { index: index + 1 })}
+                      >
+                        ×
+                      </Button>
+                      {date && (
+                        <time
+                          className="field-hint installment-date"
+                          id={`installment-date-${index}`}
+                          dateTime={date}
                         >
-                          <Input
-                            id={`installment-amount-${index}`}
-                            inputMode="decimal"
-                            maxLength={32}
-                            {...form.register(`installments.${index}.amount`)}
-                          />
-                        </Field>
-                        <Button
-                          variant="outline"
-                          onClick={() => installments.remove(index)}
-                          aria-label={t('sources:removeInstallment', { index: index + 1 })}
-                        >
-                          ×
-                        </Button>
-                        {date && (
-                          <time
-                            className="field-hint installment-date"
-                            id={`installment-date-${index}`}
-                            dateTime={date}
-                          >
-                            {formatCalendarDate(date)}
-                          </time>
-                        )}
-                      </div>
-                    );
-                  })}
-                  <Button
-                    variant="outline"
-                    disabled={installments.fields.length >= 24}
-                    onClick={() => installments.append({ month: '', day: '', amount: '0' })}
-                  >
-                    {t('sources:addInstallment')}
-                  </Button>
-                </section>
-              )}
-            </div>
-            <aside className="source-preview">
-              <p className="eyebrow">{t('sources:serverPreview')}</p>
-              {kind === 'commitments' && (
-                <MonthPicker
-                  id="preview-month"
-                  fieldLabel={t('sources:previewMonth')}
-                  error={form.formState.errors.previewMonth?.message}
-                  month={values.previewMonth ?? ''}
-                  onChange={(next) =>
-                    form.setValue('previewMonth', next, { shouldDirty: true, shouldValidate: true })
-                  }
-                />
-              )}
-              <Button
-                variant="outline"
-                disabled={preview.isPending}
-                onClick={() => {
-                  void form.handleSubmit((input) => preview.mutate(requestFrom(input, kind)))();
-                }}
-              >
-                {t(preview.isPending ? 'sources:calculating' : 'sources:calculate')}
-              </Button>
-              {preview.isError && <FinanceError error={preview.error} />}
-              {reviewed && !ready && (
-                <p className="preview-stale" role="status">
-                  {t('sources:previewStale')}
-                </p>
-              )}
-              {ready && reviewed && (
-                <PreviewSummary result={reviewed.result} salary={values.incomeKind === 'salary'} />
-              )}
-              <p className="field-hint preview-explanation">{t('sources:previewHint')}</p>
-            </aside>
+                          {formatCalendarDate(date)}
+                        </time>
+                      )}
+                    </div>
+                  );
+                })}
+                <Button
+                  variant="outline"
+                  disabled={installments.fields.length >= 24}
+                  onClick={() => installments.append({ month: '', day: '', amount: '0' })}
+                >
+                  {t('sources:addInstallment')}
+                </Button>
+              </section>
+            )}
           </div>
           {save.isError && <FinanceError error={save.error} />}
         </fieldset>
@@ -779,66 +713,13 @@ function SourceForm({
           <Button variant="outline" disabled={save.isPending} onClick={onClose}>
             {t('cancel')}
           </Button>
-          <Button
-            type="submit"
-            disabled={readOnly || !ready || save.isPending || preview.isPending}
-          >
+          <Button type="submit" disabled={readOnly || save.isPending}>
             {t(save.isPending ? 'saving' : 'save')}
           </Button>
         </div>
       </form>
       {existing && <RevisionHistory kind={kind} id={existing.id} userId={userId} />}
     </ResourceDialog>
-  );
-}
-
-function PreviewSummary({ result, salary }: { result: PreviewResult; salary: boolean }) {
-  const { t, i18n } = useTranslation('sources');
-  if (salary && 'expectedCash' in result)
-    return (
-      <dl className="preview-values">
-        <div>
-          <dt>{t('netSalary')}</dt>
-          <dd>{formatMoney(result.expectedCash)}</dd>
-        </div>
-      </dl>
-    );
-  if ('expectedCash' in result)
-    return (
-      <dl className="preview-values">
-        {(
-          [
-            'base',
-            'vat',
-            'withholding',
-            'commission',
-            'expectedCash',
-            'taxReserve',
-            'spendableIncome',
-          ] as const
-        ).map((key) => (
-          <div key={key}>
-            <dt>{t(`calculation.${key}`)}</dt>
-            <dd>{formatMoney(result[key])}</dd>
-          </div>
-        ))}
-      </dl>
-    );
-  return (
-    <>
-      <h3 className="preview-value">{formatMoney(result.monthlyCharge)}</h3>
-      <p className="field-hint">{t(result.active ? 'monthlyImpact' : 'notActive')}</p>
-      <h4>{t('duePayments')}</h4>
-      <ul className="due-payments">
-        {result.duePayments.map((payment, index) => (
-          <li key={`${payment.date}-${index}`}>
-            <span>{formatCalendarDate(payment.date, i18n.resolvedLanguage)}</span>
-            <strong>{formatMoney(payment.amount)}</strong>
-          </li>
-        ))}
-      </ul>
-      <p className="field-hint">{t('noDuplicateCharge')}</p>
-    </>
   );
 }
 

@@ -1,7 +1,7 @@
 {
   "incomeTitle": "Inkomster",
   "commitmentsTitle": "Planerade betalningar",
-  "incomeDescription": "Ange hur mycket du väntar dig att få och om det är en månadsinkomst eller en engångsinkomst.",
+  "incomeDescription": "Månatliga, årliga och enstaka inkomster.",
   "commitmentsDescription": "Planera räkningar, delbetalningar och insättningar. För en årlig betalning anger du årsbeloppet och när varje delbetalning förfaller.",
   "createIncome": "Ny inkomst",
   "createCommitment": "Ny planerad betalning",
@@ -48,12 +48,6 @@
   "day": "Dag (1–31)",
   "addInstallment": "Lägg till delbetalning",
   "removeInstallment": "Ta bort delbetalning {{index}}",
-  "serverPreview": "Månadsprognos",
-  "previewMonth": "Prognosmånad",
-  "calculate": "Beräkna prognos",
-  "calculating": "Beräknar…",
-  "previewStale": "Du har ändrat uppgifterna. Beräkna prognosen på nytt innan du sparar.",
-  "previewHint": "Granska beloppen innan du sparar. Prognosen registrerar inga in- eller utbetalningar.",
   "monthlyImpact": "Planerat belopp den här månaden",
   "duePayments": "Betalningar som förfaller den här månaden",
   "noDuplicateCharge": "Planen räknar redan med det du sätter av varje månad. När en delbetalning förfaller dras beloppet inte av igen.",
@@ -61,7 +55,6 @@
   "active": "Gäller den här månaden",
   "archived": "Arkiverad",
   "readOnly": "Prognosen är arkiverad. Du kan se uppgifterna och versionerna men inte ändra dem.",
-  "manualEntryHint": "Beräkna prognosen för att granska beloppen innan du sparar.",
   "revisionHint": "Ändringen gäller från den månad du väljer. Tidigare versioner och sparade planer finns kvar.",
   "history": "Tidigare versioner",
   "revision": "Version {{version}}",
@@ -89,5 +82,7 @@
   "createOneOff": "Lägg till engångsinkomst · {{month}}",
   "effectiveSince": "Gäller från {{month}}",
   "editScheduled": "Redigera den planerade ändringen för {{month}}",
-  "installmentAmount": "Delbetalningens belopp"
+  "installmentAmount": "Delbetalningens belopp",
+  "receiptMonth": "Utbetalningsmånad",
+  "recurring": "Återkommande"
 }

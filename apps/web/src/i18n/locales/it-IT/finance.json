@@ -71,6 +71,11 @@
     "importNotEmpty": "Lo spazio contiene già dati. L’importazione non può unirli né sostituirli.",
     "importChanged": "Il file è cambiato dopo il controllo. Rivedilo prima di importare.",
     "currencyLocked": "Non puoi cambiare valuta perché lo spazio contiene già dati.",
-    "dataCurrencyMismatch": "La valuta del file è diversa da quella dello spazio. Prima di importare, scegli la valuta del file nelle preferenze di uno spazio vuoto."
-  }
+    "dataCurrencyMismatch": "La valuta del file è diversa da quella dello spazio. Prima di importare, scegli la valuta del file nelle preferenze di uno spazio vuoto.",
+    "recordInUse": "La voce ha dati collegati o uno storico. Puoi archiviarla per conservarli."
+  },
+  "delete": "Elimina",
+  "deleteHint": "Eliminare definitivamente questa voce?",
+  "deleteLinkedHint": "Il pagamento collegato rimarrà tra i pagamenti previsti. Eliminare la voce?",
+  "archiveAssetHint": "Archiviare interrompe anche il pagamento collegato dal mese scelto."
 }

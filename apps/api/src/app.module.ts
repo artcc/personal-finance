@@ -15,6 +15,9 @@ import { FinancialContextController } from './shared/http/financial-context.cont
 import { WorkspaceSettings } from './shared/infrastructure/workspace-settings.js';
 import type { Environment } from './shared/environment.js';
 
+import { RecordLifecycleController } from './shared/http/record-lifecycle.controller.js';
+import { RecordLifecycle } from './shared/infrastructure/record-lifecycle.js';
+
 @Module({})
 export class AppModule {
   static register(environment: Environment): DynamicModule {
@@ -31,8 +34,8 @@ export class AppModule {
         InvestmentsModule,
         DataPortabilityModule,
       ],
-      controllers: [HealthController, FinancialContextController],
-      providers: [HealthService, WorkspaceSettings],
+      controllers: [HealthController, FinancialContextController, RecordLifecycleController],
+      providers: [HealthService, WorkspaceSettings, RecordLifecycle],
     };
   }
 }

@@ -71,6 +71,11 @@
     "importNotEmpty": "Arbetsytan innehåller redan ekonomiska uppgifter. Importen kan inte slå ihop eller ersätta dem.",
     "importChanged": "Filen har ändrats sedan granskningen. Granska den igen före import.",
     "currencyLocked": "Valutan kan inte ändras eftersom arbetsytan redan innehåller uppgifter.",
-    "dataCurrencyMismatch": "Filens valuta stämmer inte med arbetsytans. Välj filens valuta i inställningarna för en tom arbetsyta före import."
-  }
+    "dataCurrencyMismatch": "Filens valuta stämmer inte med arbetsytans. Välj filens valuta i inställningarna för en tom arbetsyta före import.",
+    "recordInUse": "Posten har kopplade uppgifter eller historik. Arkivera den för att behålla dem."
+  },
+  "delete": "Ta bort",
+  "deleteHint": "Ta bort posten permanent?",
+  "deleteLinkedHint": "Den kopplade betalningen finns kvar bland planerade betalningar. Ta bort posten?",
+  "archiveAssetHint": "Arkivering stoppar även den kopplade betalningen från den valda månaden."
 }

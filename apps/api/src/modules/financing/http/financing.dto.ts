@@ -20,6 +20,7 @@ export class FinancingUpdateDto extends FinancingMetadataDto {
 }
 export class FinancingDto extends FinancingMetadataDto {
   @ApiProperty({ type: String, format: 'uuid' }) id!: string;
+  @ApiProperty({ type: String, nullable: true }) archivedFromMonth!: string | null;
   @ApiProperty({ type: Number }) version!: number;
   @ApiProperty({ type: () => LinkedPlanDto }) planning!: LinkedPlanDto;
   @ApiProperty({ type: () => DatedAmountDto, nullable: true }) latestDebt!: DatedAmountDto | null;
