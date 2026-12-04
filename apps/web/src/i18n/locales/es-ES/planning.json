@@ -1,7 +1,9 @@
 {
   "eyebrow": "Tu planificación mensual",
-  "title": "Tu mes, con claridad.",
+  "title": "Resumen mensual",
   "month": "Mes",
+  "changeMonth": "Cambiar mes",
+  "year": "Año",
   "status": "Estado",
   "draft": "Borrador",
   "closed": "Cerrado",
@@ -58,7 +60,7 @@
   "duePayments": "Vencimientos previstos",
   "dueHint": "El calendario de pagos es independiente del cargo de planificación. Un pago ya provisionado no se descuenta de nuevo.",
   "noPayments": "No hay fechas de pago previstas en este mes.",
-  "allocationTitle": "Un destino para cada importe.",
+  "allocationTitle": "Reparto",
   "allocationHint": "Reparte el cobro esperado. Puedes guardar un borrador incompleto; los totales se calculan en el servidor al guardarlo.",
   "allocationStatus": "Estado del reparto",
   "unallocated": "Efectivo pendiente de asignar",
@@ -131,5 +133,7 @@
   "draftLineHint": "Línea discontinua: incluye un borrador. Los huecos entre meses no se unen.",
   "budgetTitle": "Composición del mes",
   "shortfallChartHint": "Hay déficit. Se muestran los importes sin representar el saldo negativo como una porción circular.",
-  "zeroIncomeChartHint": "Sin ingreso utilizable positivo, el desglose se muestra como importes."
+  "zeroIncomeChartHint": "Sin ingreso utilizable positivo, el desglose se muestra como importes.",
+  "createdOn": "Creada: {{date}}",
+  "closedOn": "Cerrada: {{date}}"
 }

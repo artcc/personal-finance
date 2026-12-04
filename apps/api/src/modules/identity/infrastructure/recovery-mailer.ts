@@ -29,9 +29,11 @@ const copy = {
     },
     reset: {
       subject: 'Passwort für Personal Finance zurücksetzen',
-      instruction: 'Wählen Sie über den folgenden Link ein neues Passwort. Der Link gilt eine Stunde.',
+      instruction:
+        'Wählen Sie über den folgenden Link ein neues Passwort. Der Link gilt eine Stunde.',
       label: 'Neues Passwort wählen',
-      fallback: 'Falls die Schaltfläche nicht funktioniert, kopieren Sie diesen Link in Ihren Browser:',
+      fallback:
+        'Falls die Schaltfläche nicht funktioniert, kopieren Sie diesen Link in Ihren Browser:',
     },
     ignore: 'Wenn Sie dies nicht angefordert haben, können Sie diese E-Mail ignorieren.',
   },
@@ -55,7 +57,8 @@ const copy = {
     },
     reset: {
       subject: 'Réinitialisez votre mot de passe Personal Finance',
-      instruction: 'Utilisez le lien ci-dessous pour choisir un nouveau mot de passe. Il est valable une heure.',
+      instruction:
+        'Utilisez le lien ci-dessous pour choisir un nouveau mot de passe. Il est valable une heure.',
       label: 'Choisir un nouveau mot de passe',
       fallback: 'Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :',
     },
@@ -68,7 +71,8 @@ const copy = {
     },
     reset: {
       subject: 'Reimposta la password di Personal Finance',
-      instruction: 'Usa il link qui sotto per scegliere una nuova password. Il link è valido per un’ora.',
+      instruction:
+        'Usa il link qui sotto per scegliere una nuova password. Il link è valido per un’ora.',
       label: 'Scegli una nuova password',
       fallback: 'Se il pulsante non funziona, copia questo link nel browser:',
     },
@@ -107,7 +111,8 @@ const copy = {
     },
     reset: {
       subject: 'Reponha a sua palavra-passe do Personal Finance',
-      instruction: 'Use a ligação abaixo para escolher uma nova palavra-passe. A ligação é válida durante uma hora.',
+      instruction:
+        'Use a ligação abaixo para escolher uma nova palavra-passe. A ligação é válida durante uma hora.',
       label: 'Escolher nova palavra-passe',
       fallback: 'Se o botão não funcionar, copie esta ligação para o seu navegador:',
     },

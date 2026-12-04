@@ -38,7 +38,7 @@
   "endsOn": "Em vigor até (opcional)",
   "destination": "Conta de recebimento ou pagamento",
   "installments": "Prestações anuais",
-  "installmentHint": "Introduza cada prestação. A soma deve corresponder ao total anual. Não se presume que já tenha reservado dinheiro.",
+  "installmentHint": "Introduza cada prestação. A soma deve corresponder ao total anual. Não se presume que já tenha reservado dinheiro. Se o dia não existir, é usado o último dia do mês. As datas referem-se ao ano da pré-visualização.",
   "monthNumber": "Mês (1–12)",
   "day": "Dia (1–31)",
   "addInstallment": "Adicionar prestação",
@@ -81,5 +81,9 @@
     "expectedCash": "Recebimento previsto",
     "taxReserve": "Reserva de IVA",
     "spendableIncome": "Rendimento disponível"
-  }
+  },
+  "createOneOff": "Adicionar rendimento pontual · {{month}}",
+  "effectiveSince": "Em vigor desde {{month}}",
+  "editScheduled": "Editar alteração de {{month}}",
+  "installmentAmount": "Montante da prestação"
 }

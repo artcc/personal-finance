@@ -39,6 +39,7 @@ export class IncomeRevisionDto extends IncomeWriteDto {
   @ApiProperty({ type: () => IncomeCalculationDto }) calculation!: IncomeCalculationDto;
 }
 export class IncomeRecordDto {
+  @ApiProperty({ type: String }) latestEffectiveFromMonth!: string;
   @ApiProperty({ type: String, format: 'uuid' }) id!: string;
   @ApiProperty({ type: Number }) version!: number;
   @ApiProperty({ type: String, nullable: true }) archivedFromMonth!: string | null;

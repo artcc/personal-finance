@@ -45,8 +45,8 @@
   "emptyTitle": "No records yet.",
   "emptyFinancing": "Add financing and set its payment. Report remaining debt separately when you know the amount.",
   "emptyInvestment": "Add an instrument and record only the movements that actually occurred.",
-  "plannedMonthly": "Planned for the month",
-  "reportedDebt": "Reported debt",
+  "plannedMonthly": "Payment planned for {{month}}",
+  "reportedDebt": "Latest reported debt",
   "unknown": "Not reported",
   "asOf": "As of",
   "date": "Date",
@@ -60,7 +60,7 @@
   "netCashFlow": "Net recorded cash flow",
   "cashFlowHint": "Recorded inflows minus outflows. This is neither the cost of the remaining units nor realised profit.",
   "units": "Recorded units",
-  "manualValuation": "Manual valuation",
+  "manualValuation": "Latest manual valuation",
   "valuationDate": "Value reported on {{date}}",
   "staleValuation": "Movements have been recorded since this valuation.",
   "partialCapital": "Opening capital is not fully known. Recorded amounts are partial.",
@@ -96,5 +96,6 @@
   "void": "Void",
   "voidHint": "The original entry will be kept as voided. You cannot void a movement if a later sale would have insufficient units.",
   "valuationHistory": "Reported valuations",
-  "noReports": "No amounts have been reported yet."
+  "noReports": "No amounts have been reported yet.",
+  "plannedContribution": "Contribution planned for {{month}}"
 }

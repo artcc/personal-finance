@@ -38,7 +38,7 @@
   "endsOn": "Attivo fino al (facoltativo)",
   "destination": "Conto di accredito o pagamento",
   "installments": "Rate annuali",
-  "installmentHint": "Inserisci ogni rata. La somma deve coincidere con il totale annuo. Non si presume che siano già stati accantonati fondi.",
+  "installmentHint": "Inserisci ogni rata. La somma deve coincidere con il totale annuo. Non si presume che siano già stati accantonati fondi. Se il giorno non esiste, si usa l’ultimo giorno del mese. Le date si riferiscono all’anno dell’anteprima.",
   "monthNumber": "Mese (1–12)",
   "day": "Giorno (1–31)",
   "addInstallment": "Aggiungi rata",
@@ -81,5 +81,9 @@
     "expectedCash": "Incasso previsto",
     "taxReserve": "Riserva IVA",
     "spendableIncome": "Reddito spendibile"
-  }
+  },
+  "createOneOff": "Aggiungi entrata occasionale · {{month}}",
+  "effectiveSince": "In vigore da {{month}}",
+  "editScheduled": "Modifica la variazione di {{month}}",
+  "installmentAmount": "Importo della rata"
 }

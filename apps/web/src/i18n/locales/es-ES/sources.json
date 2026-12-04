@@ -38,7 +38,7 @@
   "endsOn": "Activo hasta (opcional)",
   "destination": "Cuenta de destino o pago",
   "installments": "Plazos del pago anual",
-  "installmentHint": "Introduce los importes de cada plazo. Deben sumar el total anual; no se supondrá que ya has reservado ese dinero.",
+  "installmentHint": "Introduce los importes de cada plazo. Deben sumar el total anual; no se supondrá que ya has reservado ese dinero. Si el día no existe en un mes, se usa su último día. Las fechas mostradas corresponden al año de la vista previa.",
   "monthNumber": "Mes (1–12)",
   "day": "Día (1–31)",
   "addInstallment": "Añadir plazo",
@@ -81,5 +81,9 @@
     "expectedCash": "Cobro esperado",
     "taxReserve": "Reserva de IVA",
     "spendableIncome": "Ingreso utilizable"
-  }
+  },
+  "createOneOff": "Añadir ingreso puntual · {{month}}",
+  "effectiveSince": "Vigente desde {{month}}",
+  "editScheduled": "Editar cambio de {{month}}",
+  "installmentAmount": "Importe del plazo"
 }

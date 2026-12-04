@@ -331,14 +331,17 @@
 }
 
 /* Monthly planning reuses the financial workspace tokens and layout. */
-.plan-header-actions {
+.planning-period {
   display: flex;
   flex-wrap: wrap;
-  align-items: end;
-  gap: 16px;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
 }
-.plan-header-actions .form-field {
-  margin: 0;
+.planning-month-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+  gap: 8px;
 }
 .planning-tabs {
   display: flex;
@@ -797,15 +800,8 @@
   .plan-metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .plan-header-actions {
-    flex-direction: column;
-    align-items: stretch;
-  }
 }
 @media (max-width: 767px) {
-  .plan-header-actions {
-    width: 100%;
-  }
   .plan-hero,
   .planning-panel {
     padding: 20px;
@@ -2109,13 +2105,16 @@ body:has(.resource-dialog[open]) {
 }
 .installment-row {
   display: grid;
-  grid-template-columns: 80px 80px minmax(0, 1fr) 44px;
+  grid-template-columns: minmax(0, 1.2fr) minmax(64px, 0.6fr) minmax(0, 1fr) 44px;
   gap: 12px;
   align-items: end;
   margin: 16px 0;
 }
 .installment-row .form-field {
   margin: 0;
+}
+.installment-date {
+  grid-column: 1 / -1;
 }
 .installment-row label {
   font-size: 12px;

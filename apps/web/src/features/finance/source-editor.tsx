@@ -4,7 +4,13 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { formatCalendarDate } from '../../i18n/dates';
+import {
+  formatCalendarDate,
+  formatTimestamp,
+  installmentCalendarDate,
+  monthLabel,
+} from '../../i18n/dates';
+import { monthPattern } from './workspace-month';
 import type { components } from '@personal-finance/api-client';
 import { api } from '../../lib/api';
 import { ApiError, requireData } from '../../lib/api-error';
@@ -34,7 +40,7 @@ type PreviewResult =
 
 const baseSchema = z.object({
   name: z.string().trim().min(1, 'required').max(120, 'invalidInput'),
-  effectiveFromMonth: z.string().regex(/^(19\d{2}|[2-9]\d{3})-(0[1-9]|1[0-2])$/, 'invalidMonth'),
+  effectiveFromMonth: z.string().regex(monthPattern, 'invalidMonth'),
   startsOn: z.iso.date({ error: 'invalidDate' }),
   endsOn: z.string(),
   accountId: z.uuid({ error: 'accountRequired' }),
@@ -61,7 +67,7 @@ const baseSchema = z.object({
   amount: z.string(),
   dueDay: z.string(),
   installments: z.array(z.object({ month: z.string(), day: z.string(), amount: z.string() })),
-  previewMonth: z.string().regex(/^(19\d{2}|[2-9]\d{3})-(0[1-9]|1[0-2])$/, 'invalidMonth'),
+  previewMonth: z.string().regex(monthPattern, 'invalidMonth'),
 });
 type Values = z.output<typeof baseSchema>;
 type SourceRequest =
@@ -120,6 +126,7 @@ function requestFrom(values: Values, kind: SourceKind): SourceRequest {
 function defaults(
   context: { month: string; today: string },
   existing: IncomeRecord | CommitmentRecord | null,
+  recurrence: 'monthly' | 'once',
 ): Values {
   const result: Values = {
     name: '',
@@ -128,7 +135,7 @@ function defaults(
     endsOn: '',
     accountId: '',
     spaceId: '',
-    recurrence: 'monthly',
+    recurrence,
     incomeKind: 'salary',
     incomeMethod: 'fixed',
     netSalary: '0',
@@ -191,6 +198,7 @@ function defaults(
       })),
     });
   }
+  result.previewMonth = result.effectiveFromMonth;
   return result;
 }
 
@@ -199,17 +207,19 @@ export function SourceEditor({
   id,
   userId,
   context,
+  recurrence = 'monthly',
   onClose,
 }: {
   kind: SourceKind;
   id: string | null;
   userId: string;
   context: { month: string; today: string };
+  recurrence?: 'monthly' | 'once';
   onClose: () => void;
 }) {
   const { t } = useTranslation('finance');
   const detail = useQuery({
-    queryKey: [`${kind}-detail`, userId, id],
+    queryKey: [`${kind}-detail`, userId, id, context.month],
     enabled: id !== null,
     refetchOnMount: 'always',
     refetchOnWindowFocus: false,
@@ -218,10 +228,16 @@ export function SourceEditor({
       if (!id) throw new ApiError('INVALID_FINANCIAL_INPUT');
       return kind === 'income'
         ? requireData(
-            await api.GET('/api/v1/income-sources/{id}', { signal, params: { path: { id } } }),
+            await api.GET('/api/v1/income-sources/{id}', {
+              signal,
+              params: { path: { id }, query: { month: context.month } },
+            }),
           )
         : requireData(
-            await api.GET('/api/v1/commitments/{id}', { signal, params: { path: { id } } }),
+            await api.GET('/api/v1/commitments/{id}', {
+              signal,
+              params: { path: { id }, query: { month: context.month } },
+            }),
           );
     },
   });
@@ -243,6 +259,7 @@ export function SourceEditor({
       userId={userId}
       context={context}
       existing={detail.data?.current ?? null}
+      recurrence={recurrence}
       onClose={onClose}
     />
   );
@@ -253,15 +270,24 @@ function SourceForm({
   userId,
   context,
   existing,
+  recurrence,
   onClose,
 }: {
   kind: SourceKind;
   userId: string;
   context: { month: string; today: string };
   existing: IncomeRecord | CommitmentRecord | null;
+  recurrence: 'monthly' | 'once';
   onClose: () => void;
 }) {
-  const { t } = useTranslation(['finance', 'sources']);
+  const { t, i18n } = useTranslation(['finance', 'sources']);
+  const monthNames = useMemo(() => {
+    const formatter = new Intl.DateTimeFormat(i18n.resolvedLanguage, {
+      month: 'long',
+      timeZone: 'UTC',
+    });
+    return Array.from({ length: 12 }, (_, index) => formatter.format(Date.UTC(2000, index, 1)));
+  }, [i18n.resolvedLanguage]);
   const schema = useMemo(
     () =>
       baseSchema.superRefine((value, issue) => {
@@ -320,7 +346,7 @@ function SourceForm({
   );
   const form = useForm<z.input<typeof schema>, unknown, z.output<typeof schema>>({
     resolver: zodResolver(schema),
-    defaultValues: defaults(context, existing),
+    defaultValues: defaults(context, existing, recurrence),
   });
   const values = useWatch({ control: form.control });
   const installments = useFieldArray({ control: form.control, name: 'installments' });
@@ -426,19 +452,22 @@ function SourceForm({
     existing.archivedFromMonth !== null &&
     (context.month >= existing.archivedFromMonth ||
       existing.revision.input.effectiveFromMonth >= existing.archivedFromMonth);
+  let title = t(kind === 'income' ? 'sources:createIncome' : 'sources:createCommitment');
+  if (existing) {
+    title =
+      !readOnly && existing.latestEffectiveFromMonth > context.month
+        ? t('sources:editScheduled', { month: monthLabel(existing.latestEffectiveFromMonth) })
+        : t('sources:editTitle');
+  } else if (
+    kind === 'income' &&
+    values.recurrence === 'once' &&
+    values.effectiveFromMonth &&
+    monthPattern.test(values.effectiveFromMonth)
+  ) {
+    title = t('sources:createOneOff', { month: monthLabel(values.effectiveFromMonth) });
+  }
   return (
-    <ResourceDialog
-      title={t(
-        existing
-          ? 'sources:editTitle'
-          : kind === 'income'
-            ? 'sources:createIncome'
-            : 'sources:createCommitment',
-      )}
-      onClose={onClose}
-      busy={save.isPending}
-      wide
-    >
+    <ResourceDialog title={title} onClose={onClose} busy={save.isPending} wide>
       <form
         noValidate
         onSubmit={form.handleSubmit((input) => save.mutate(requestFrom(input, kind)))}
@@ -615,6 +644,12 @@ function SourceForm({
               <h3 className="form-section-heading">{t('sources:destination')}</h3>
               <DestinationPicker
                 userId={userId}
+                month={values.effectiveFromMonth || context.month}
+                throughMonth={
+                  kind === 'income' && values.recurrence === 'once'
+                    ? values.effectiveFromMonth
+                    : values.endsOn?.slice(0, 7) || null
+                }
                 accountId={values.accountId ?? ''}
                 spaceId={values.spaceId ?? ''}
                 error={form.formState.errors.accountId?.message}
@@ -625,53 +660,77 @@ function SourceForm({
                 <section>
                   <h3 className="form-section-heading">{t('sources:installments')}</h3>
                   <p className="field-hint">{t('sources:installmentHint')}</p>
-                  {installments.fields.map((item, index) => (
-                    <div className="installment-row" key={item.id}>
-                      <Field
-                        id={`installment-month-${index}`}
-                        label={t('sources:monthNumber')}
-                        error={form.formState.errors.installments?.[index]?.month?.message}
-                      >
-                        <Input
+                  {installments.fields.map((item, index) => {
+                    const schedule = values.installments?.[index];
+                    const date = installmentCalendarDate(
+                      values.previewMonth?.slice(0, 4) ?? '',
+                      schedule?.month,
+                      schedule?.day,
+                    );
+                    return (
+                      <div className="installment-row" key={item.id}>
+                        <Field
                           id={`installment-month-${index}`}
-                          inputMode="numeric"
-                          maxLength={2}
-                          {...form.register(`installments.${index}.month`)}
-                        />
-                      </Field>
-                      <Field
-                        id={`installment-day-${index}`}
-                        label={t('sources:day')}
-                        error={form.formState.errors.installments?.[index]?.day?.message}
-                      >
-                        <Input
+                          label={t('planning:month')}
+                          error={form.formState.errors.installments?.[index]?.month?.message}
+                        >
+                          <select
+                            className="form-input"
+                            id={`installment-month-${index}`}
+                            {...form.register(`installments.${index}.month`)}
+                          >
+                            <option value="">—</option>
+                            {monthNames.map((name, i) => (
+                              <option key={i} value={i + 1}>
+                                {name}
+                              </option>
+                            ))}
+                          </select>
+                        </Field>
+                        <Field
                           id={`installment-day-${index}`}
-                          inputMode="numeric"
-                          maxLength={2}
-                          {...form.register(`installments.${index}.day`)}
-                        />
-                      </Field>
-                      <Field
-                        id={`installment-amount-${index}`}
-                        label={t('sources:amount')}
-                        error={form.formState.errors.installments?.[index]?.amount?.message}
-                      >
-                        <Input
+                          label={t('sources:day')}
+                          error={form.formState.errors.installments?.[index]?.day?.message}
+                        >
+                          <Input
+                            id={`installment-day-${index}`}
+                            inputMode="numeric"
+                            maxLength={2}
+                            aria-describedby={date ? `installment-date-${index}` : undefined}
+                            {...form.register(`installments.${index}.day`)}
+                          />
+                        </Field>
+                        <Field
                           id={`installment-amount-${index}`}
-                          inputMode="decimal"
-                          maxLength={32}
-                          {...form.register(`installments.${index}.amount`)}
-                        />
-                      </Field>
-                      <Button
-                        variant="outline"
-                        onClick={() => installments.remove(index)}
-                        aria-label={t('sources:removeInstallment', { index: index + 1 })}
-                      >
-                        ×
-                      </Button>
-                    </div>
-                  ))}
+                          label={t('sources:installmentAmount')}
+                          error={form.formState.errors.installments?.[index]?.amount?.message}
+                        >
+                          <Input
+                            id={`installment-amount-${index}`}
+                            inputMode="decimal"
+                            maxLength={32}
+                            {...form.register(`installments.${index}.amount`)}
+                          />
+                        </Field>
+                        <Button
+                          variant="outline"
+                          onClick={() => installments.remove(index)}
+                          aria-label={t('sources:removeInstallment', { index: index + 1 })}
+                        >
+                          ×
+                        </Button>
+                        {date && (
+                          <time
+                            className="field-hint installment-date"
+                            id={`installment-date-${index}`}
+                            dateTime={date}
+                          >
+                            {formatCalendarDate(date)}
+                          </time>
+                        )}
+                      </div>
+                    );
+                  })}
                   <Button
                     variant="outline"
                     disabled={installments.fields.length >= 24}
@@ -768,9 +827,7 @@ function PreviewSummary({ result }: { result: PreviewResult }) {
       <ul className="due-payments">
         {result.duePayments.map((payment, index) => (
           <li key={`${payment.date}-${index}`}>
-            <span>
-              {formatCalendarDate(payment.date, i18n.resolvedLanguage)}
-            </span>
+            <span>{formatCalendarDate(payment.date, i18n.resolvedLanguage)}</span>
             <strong>{formatMoney(payment.amount)}</strong>
           </li>
         ))}
@@ -816,7 +873,12 @@ function RevisionHistory({ kind, id, userId }: { kind: SourceKind; id: string; u
               <li key={revision.id}>
                 <strong>{t('revision', { version: revision.version })}</strong>
                 <span>{revision.input.name}</span>
-                <span>{revision.input.effectiveFromMonth}</span>
+                <span>
+                  {t('effectiveSince', { month: monthLabel(revision.input.effectiveFromMonth) })}
+                </span>
+                <time dateTime={revision.createdAt}>
+                  {t('planning:createdOn', { date: formatTimestamp(revision.createdAt, true) })}
+                </time>
               </li>
             ))}
           </ul>

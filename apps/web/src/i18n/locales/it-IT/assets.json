@@ -45,8 +45,8 @@
   "emptyTitle": "Nessun dato registrato.",
   "emptyFinancing": "Aggiungi un finanziamento e la sua rata. Registra separatamente il debito residuo quando ne conosci l’importo.",
   "emptyInvestment": "Aggiungi uno strumento e registra solo i movimenti effettivi.",
-  "plannedMonthly": "Previsto per il mese",
-  "reportedDebt": "Debito dichiarato",
+  "plannedMonthly": "Rata prevista per {{month}}",
+  "reportedDebt": "Ultimo debito dichiarato",
   "unknown": "Non indicato",
   "asOf": "Al",
   "date": "Data",
@@ -60,7 +60,7 @@
   "netCashFlow": "Flusso netto registrato",
   "cashFlowHint": "Entrate meno uscite registrate. Non è il costo delle quote residue né il profitto realizzato.",
   "units": "Quote registrate",
-  "manualValuation": "Valutazione manuale",
+  "manualValuation": "Ultima valutazione manuale",
   "valuationDate": "Valore dichiarato il {{date}}",
   "staleValuation": "Sono stati registrati movimenti dopo questa valutazione.",
   "partialCapital": "Il capitale iniziale non è del tutto noto. Gli importi registrati sono parziali.",
@@ -96,5 +96,6 @@
   "void": "Annulla",
   "voidHint": "La voce originale rimane come annullata. Non puoi annullarla se una vendita successiva non avrebbe quote sufficienti.",
   "valuationHistory": "Valutazioni dichiarate",
-  "noReports": "Non è ancora stato dichiarato alcun importo."
+  "noReports": "Non è ancora stato dichiarato alcun importo.",
+  "plannedContribution": "Versamento previsto per {{month}}"
 }

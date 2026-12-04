@@ -45,8 +45,8 @@
   "emptyTitle": "Todavía no hay registros.",
   "emptyFinancing": "Añade una financiación e indica su cuota. La deuda pendiente se registra por separado cuando la conozcas.",
   "emptyInvestment": "Añade un producto o activo y registra únicamente los movimientos que hayas realizado.",
-  "plannedMonthly": "Previsto en el mes",
-  "reportedDebt": "Deuda informada",
+  "plannedMonthly": "Cuota prevista en {{month}}",
+  "reportedDebt": "Última deuda declarada",
   "unknown": "Sin informar",
   "asOf": "Fecha del dato",
   "date": "Fecha",
@@ -60,7 +60,7 @@
   "netCashFlow": "Flujo neto registrado",
   "cashFlowHint": "Entradas menos salidas registradas. Esta diferencia no representa el coste de las unidades restantes ni un beneficio realizado.",
   "units": "Unidades registradas",
-  "manualValuation": "Valoración manual",
+  "manualValuation": "Última valoración manual",
   "valuationDate": "Valor informado a {{date}}",
   "staleValuation": "Hay movimientos posteriores a esta valoración.",
   "partialCapital": "No se conoce el capital inicial completo. Los importes registrados son parciales.",
@@ -96,5 +96,6 @@
   "void": "Anular",
   "voidHint": "El registro original se conserva como anulado. No se permitirá una anulación que deje ventas posteriores sin unidades suficientes.",
   "valuationHistory": "Valoraciones informadas",
-  "noReports": "Todavía no hay importes informados."
+  "noReports": "Todavía no hay importes informados.",
+  "plannedContribution": "Aportación prevista en {{month}}"
 }

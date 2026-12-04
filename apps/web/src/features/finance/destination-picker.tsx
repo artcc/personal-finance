@@ -5,9 +5,13 @@ import { api } from '../../lib/api';
 import { requireData } from '../../lib/api-error';
 import { Input } from '../../components/ui/input';
 import { Field } from './shared';
+import { monthLabel } from '../../i18n/dates';
+import { monthPattern } from './workspace-month';
 
 export function DestinationPicker({
   userId,
+  month,
+  throughMonth = month,
   accountId,
   spaceId,
   onAccount,
@@ -16,6 +20,8 @@ export function DestinationPicker({
   onLabel,
 }: {
   userId: string;
+  month: string;
+  throughMonth?: string | null | undefined;
   accountId: string;
   spaceId: string;
   onAccount: (id: string) => void;
@@ -25,24 +31,32 @@ export function DestinationPicker({
 }) {
   const { t } = useTranslation('finance');
   const [search, setSearch] = useState('');
+  const unavailable = (archive: string | null) =>
+    archive !== null && (!throughMonth || archive <= month || archive <= throughMonth);
+  const archiveLabel = (archive: string) =>
+    t(archive <= month ? 'archivedFrom' : 'archiveScheduled', { month: monthLabel(archive) });
   const accounts = useQuery({
-    queryKey: ['destinations', userId, search],
+    queryKey: ['destinations', userId, search, month],
+    enabled: monthPattern.test(month),
     queryFn: async ({ signal }) =>
       requireData(
         await api.GET('/api/v1/accounts', {
           signal,
-          params: { query: { pageSize: 100, includeArchived: 'true', q: search } },
+          params: { query: { pageSize: 100, includeArchived: 'true', q: search, month } },
         }),
       ),
   });
   const spaces = useQuery({
-    queryKey: ['spaces', userId, accountId, 'picker'],
-    enabled: accountId !== '',
+    queryKey: ['spaces', userId, accountId, 'picker', month],
+    enabled: accountId !== '' && monthPattern.test(month),
     queryFn: async ({ signal }) =>
       requireData(
         await api.GET('/api/v1/accounts/{id}/spaces', {
           signal,
-          params: { path: { id: accountId }, query: { pageSize: 100, includeArchived: 'true' } },
+          params: {
+            path: { id: accountId },
+            query: { pageSize: 100, includeArchived: 'true', month },
+          },
         }),
       ),
   });
@@ -78,9 +92,10 @@ export function DestinationPicker({
             <option value={accountId}>{t('currentDestination')}</option>
           )}
           {accounts.data?.items.map((item) => (
-            <option key={item.id} value={item.id}>
+            <option key={item.id} value={item.id} disabled={unavailable(item.archivedFromMonth)}>
               {item.name}
               {item.institution ? ` · ${item.institution}` : ''}
+              {item.archivedFromMonth && ` · ${archiveLabel(item.archivedFromMonth)}`}
             </option>
           ))}
         </select>
@@ -102,8 +117,9 @@ export function DestinationPicker({
         >
           <option value="">{t('directAccount')}</option>
           {spaces.data?.items.map((item) => (
-            <option key={item.id} value={item.id}>
+            <option key={item.id} value={item.id} disabled={unavailable(item.archivedFromMonth)}>
               {item.name}
+              {item.archivedFromMonth && ` · ${archiveLabel(item.archivedFromMonth)}`}
             </option>
           ))}
         </select>

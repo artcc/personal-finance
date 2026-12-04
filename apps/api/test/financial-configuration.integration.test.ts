@@ -227,6 +227,8 @@ describe('User-scoped financial configuration and transactions', () => {
       await request('GET', 'income-sources?month=2026-04&q=Consulting')
     ).json<IncomePageDto>();
     expect(april.items[0]?.calculation.expectedCash.minorUnits).toBe('96000');
+    expect(april.items[0]?.latestEffectiveFromMonth).toBe('2026-05');
+    expect(april.items[0]?.revision.input.effectiveFromMonth).toBe('2026-01');
     const may = (
       await request('GET', 'income-sources?month=2026-05&q=Teaching')
     ).json<IncomePageDto>();

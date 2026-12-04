@@ -45,8 +45,8 @@
   "emptyTitle": "Brak wpisów.",
   "emptyFinancing": "Dodaj finansowanie i ustal ratę. Podaj pozostałe zadłużenie osobno, gdy poznasz jego wysokość.",
   "emptyInvestment": "Dodaj instrument i zapisz tylko wykonane operacje.",
-  "plannedMonthly": "Plan na miesiąc",
-  "reportedDebt": "Zgłoszone zadłużenie",
+  "plannedMonthly": "Planowana rata · {{month}}",
+  "reportedDebt": "Ostatnio zgłoszone zadłużenie",
   "unknown": "Nie podano",
   "asOf": "Stan na",
   "date": "Data",
@@ -60,7 +60,7 @@
   "netCashFlow": "Zapisany przepływ netto",
   "cashFlowHint": "Wpływy minus wypływy. Nie jest to koszt pozostałych jednostek ani zrealizowany zysk.",
   "units": "Zapisane jednostki",
-  "manualValuation": "Wycena ręczna",
+  "manualValuation": "Ostatnia ręczna wycena",
   "valuationDate": "Wartość zgłoszona {{date}}",
   "staleValuation": "Od tej wyceny zapisano kolejne operacje.",
   "partialCapital": "Kapitał początkowy nie jest w pełni znany. Zapisane kwoty są częściowe.",
@@ -96,5 +96,6 @@
   "void": "Anuluj",
   "voidHint": "Pierwotny wpis zostanie zachowany jako anulowany. Nie można anulować operacji, jeśli zabrakłoby jednostek na późniejszą sprzedaż.",
   "valuationHistory": "Zgłoszone wyceny",
-  "noReports": "Nie zgłoszono jeszcze kwot."
+  "noReports": "Nie zgłoszono jeszcze kwot.",
+  "plannedContribution": "Planowana wpłata · {{month}}"
 }

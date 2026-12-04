@@ -1,5 +1,24 @@
 import { activeLanguage, datePreference, type DateOrder } from './preferences';
 
+export function monthLabel(month: string, locale: string = activeLanguage()): string {
+  return new Intl.DateTimeFormat(locale, {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(`${month}-01T00:00:00Z`));
+}
+
+// Show the calendar occurrence in the preview year. The API decides whether payment is due.
+export function installmentCalendarDate(year: string, month = '', day = '') {
+  if (!/^(19\d{2}|[2-9]\d{3})$/.test(year) || !/^\d{1,2}$/.test(month) || !/^\d{1,2}$/.test(day))
+    return null;
+  const m = Number(month);
+  const d = Number(day);
+  if (m < 1 || m > 12 || d < 1 || d > 31) return null;
+  const lastDay = new Date(Date.UTC(Number(year), m, 0)).getUTCDate();
+  return `${year}-${month.padStart(2, '0')}-${String(Math.min(d, lastDay)).padStart(2, '0')}`;
+}
+
 export function formatCalendarDate(
   value: string,
   locale: string = activeLanguage(),

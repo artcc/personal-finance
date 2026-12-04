@@ -1,7 +1,9 @@
 {
+  "changeMonth": "Cambia mese",
+  "year": "Anno",
   "savedUnallocated": "Non assegnato nel piano salvato",
   "eyebrow": "Il tuo piano mensile",
-  "title": "Panoramica del mese",
+  "title": "Riepilogo mensile",
   "month": "Mese",
   "status": "Stato",
   "draft": "Bozza",
@@ -58,7 +60,7 @@
   "duePayments": "Pagamenti programmati",
   "dueHint": "Le scadenze sono separate dagli oneri del piano. Un pagamento coperto non viene detratto due volte.",
   "noPayments": "Nessuna scadenza prevista questo mese.",
-  "allocationTitle": "Destinazione degli importi",
+  "allocationTitle": "Ripartizione",
   "allocationHint": "Distribuisci gli incassi previsti. Puoi salvare una bozza incompleta; i totali sono calcolati al salvataggio.",
   "allocationStatus": "Stato della ripartizione",
   "unallocated": "Da distribuire",
@@ -131,5 +133,7 @@
   "draftLineHint": "Le linee tratteggiate includono una bozza. I mesi mancanti non sono collegati.",
   "budgetTitle": "Ripartizione mensile",
   "shortfallChartHint": "È presente un disavanzo. Gli importi sono mostrati senza rappresentare il saldo negativo come fetta del grafico.",
-  "zeroIncomeChartHint": "Non c’è reddito spendibile positivo. Il dettaglio è mostrato per importi."
+  "zeroIncomeChartHint": "Non c’è reddito spendibile positivo. Il dettaglio è mostrato per importi.",
+  "createdOn": "Creata: {{date}}",
+  "closedOn": "Chiusa: {{date}}"
 }

@@ -45,8 +45,8 @@
   "emptyTitle": "Nog geen gegevens.",
   "emptyFinancing": "Voeg een financiering en het termijnbedrag toe. Geef de restschuld apart op zodra je die kent.",
   "emptyInvestment": "Voeg een instrument toe en registreer alleen uitgevoerde transacties.",
-  "plannedMonthly": "Gepland voor de maand",
-  "reportedDebt": "Opgegeven schuld",
+  "plannedMonthly": "Geplande termijn voor {{month}}",
+  "reportedDebt": "Laatst opgegeven schuld",
   "unknown": "Niet opgegeven",
   "asOf": "Per",
   "date": "Datum",
@@ -60,7 +60,7 @@
   "netCashFlow": "Netto geregistreerde geldstroom",
   "cashFlowHint": "Instroom min uitstroom. Dit is niet de kostprijs van de resterende eenheden of de gerealiseerde winst.",
   "units": "Geregistreerde eenheden",
-  "manualValuation": "Handmatige waardering",
+  "manualValuation": "Laatste handmatige waardering",
   "valuationDate": "Waarde opgegeven op {{date}}",
   "staleValuation": "Sinds deze waardering zijn transacties geregistreerd.",
   "partialCapital": "Het beginkapitaal is niet volledig bekend. De geregistreerde bedragen zijn onvolledig.",
@@ -96,5 +96,6 @@
   "void": "Ongeldig maken",
   "voidHint": "De oorspronkelijke boeking blijft als ongeldig bewaard. Annuleren kan niet als er dan onvoldoende eenheden zijn voor een latere verkoop.",
   "valuationHistory": "Opgegeven waarderingen",
-  "noReports": "Nog geen bedragen opgegeven."
+  "noReports": "Nog geen bedragen opgegeven.",
+  "plannedContribution": "Geplande inleg voor {{month}}"
 }

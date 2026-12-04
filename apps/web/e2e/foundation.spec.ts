@@ -101,7 +101,11 @@ test('browser-local preferences survive reload independently of the workspace cu
   const accountLinks = page.locator('.desktop-sidebar nav a[href^="/settings/"]');
   await expect(accountLinks).toHaveText([shell.security, shell.data, 'Preferencias']);
   await page.locator('#language').selectOption('en-GB');
-  await expect(accountLinks).toHaveText(['Access and sessions', 'Export and import', 'Preferences']);
+  await expect(accountLinks).toHaveText([
+    'Access and sessions',
+    'Export and import',
+    'Preferences',
+  ]);
   await expect(page.locator('html')).toHaveAttribute('lang', 'en-GB');
   await expect(page.getByRole('heading', { level: 1, name: 'Preferences' })).toBeVisible();
   const theme = page.getByLabel('Theme', { exact: true });

@@ -1,7 +1,9 @@
 {
+  "changeMonth": "Maand wijzigen",
+  "year": "Jaar",
   "savedUnallocated": "Niet verdeeld in het opgeslagen plan",
   "eyebrow": "Je maandplan",
-  "title": "Je maand in één oogopslag.",
+  "title": "Maandoverzicht",
   "month": "Maand",
   "status": "Status",
   "draft": "Concept",
@@ -58,7 +60,7 @@
   "duePayments": "Geplande betalingen",
   "dueHint": "Het betaalschema staat los van de geplande last. Een gereserveerde betaling wordt niet opnieuw afgetrokken.",
   "noPayments": "Geen betalingen gepland deze maand.",
-  "allocationTitle": "Een bestemming voor elk bedrag.",
+  "allocationTitle": "Verdeling",
   "allocationHint": "Verdeel de verwachte ontvangsten. Je kunt een onvolledig concept opslaan; de server berekent de totalen bij het opslaan.",
   "allocationStatus": "Verdelingsstatus",
   "unallocated": "Nog te verdelen",
@@ -131,5 +133,7 @@
   "draftLineHint": "Stippellijnen omvatten een concept. Ontbrekende maanden worden niet overbrugd.",
   "budgetTitle": "Maandelijkse uitsplitsing",
   "shortfallChartHint": "Er is een tekort. De bedragen worden getoond zonder het negatieve saldo als taartpunt weer te geven.",
-  "zeroIncomeChartHint": "Er is geen positief besteedbaar inkomen. De uitsplitsing wordt in bedragen getoond."
+  "zeroIncomeChartHint": "Er is geen positief besteedbaar inkomen. De uitsplitsing wordt in bedragen getoond.",
+  "createdOn": "Aangemaakt: {{date}}",
+  "closedOn": "Afgesloten: {{date}}"
 }

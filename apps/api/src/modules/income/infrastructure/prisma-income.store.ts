@@ -43,10 +43,11 @@ function revisionRecord(revision: IncomeRevision): IncomeRevisionRecord {
   };
 }
 function sourceRecord(source: StoredSource, month: string, latest = false): IncomeRecord {
+  const newest = source.revisions[0];
+  if (!newest) throw new Error('Missing income revision');
   const selected =
     (latest ? undefined : source.revisions.find((item) => item.effectiveFromMonth <= month)) ??
-    source.revisions[0];
-  if (!selected) throw new Error('Missing income revision');
+    newest;
   const revision = revisionRecord(selected);
   const active =
     activeInMonth(revision.input, month) &&
@@ -57,6 +58,7 @@ function sourceRecord(source: StoredSource, month: string, latest = false): Inco
     version: source.version,
     archivedFromMonth: source.archivedFromMonth,
     recurrence: source.recurrence === 'once' ? 'once' : 'monthly',
+    latestEffectiveFromMonth: newest.effectiveFromMonth,
     oneOffMonth: source.oneOffMonth,
     revision,
     active,

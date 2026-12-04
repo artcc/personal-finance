@@ -9,6 +9,7 @@ export interface CommitmentRevisionRecord {
   createdAt: string;
 }
 export interface CommitmentRecord {
+  latestEffectiveFromMonth: string;
   managedKind: 'financing' | 'investment' | null;
   id: string;
   version: number;

@@ -1,7 +1,9 @@
 {
+  "changeMonth": "Alterar mês",
+  "year": "Ano",
   "savedUnallocated": "Por distribuir no plano guardado",
   "eyebrow": "O seu plano mensal",
-  "title": "Resumo do mês",
+  "title": "Resumo mensal",
   "month": "Mês",
   "status": "Estado",
   "draft": "Rascunho",
@@ -58,7 +60,7 @@
   "duePayments": "Pagamentos agendados",
   "dueHint": "O calendário de pagamentos é independente do encargo do plano. Um pagamento provisionado não é deduzido de novo.",
   "noPayments": "Não há pagamentos agendados neste mês.",
-  "allocationTitle": "Distribuição dos montantes",
+  "allocationTitle": "Distribuição",
   "allocationHint": "Distribua os recebimentos previstos. Pode guardar um rascunho incompleto; os totais são calculados ao guardar.",
   "allocationStatus": "Estado da distribuição",
   "unallocated": "Por distribuir",
@@ -131,5 +133,7 @@
   "draftLineHint": "As linhas tracejadas incluem um rascunho. Os meses em falta não são ligados.",
   "budgetTitle": "Composição mensal",
   "shortfallChartHint": "Existe um défice. Os montantes são apresentados sem representar um saldo negativo como fatia do gráfico.",
-  "zeroIncomeChartHint": "Não há rendimento disponível positivo. A composição é apresentada em montantes."
+  "zeroIncomeChartHint": "Não há rendimento disponível positivo. A composição é apresentada em montantes.",
+  "createdOn": "Criada: {{date}}",
+  "closedOn": "Encerrada: {{date}}"
 }

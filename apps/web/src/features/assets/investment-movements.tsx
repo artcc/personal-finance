@@ -24,9 +24,11 @@ import type { Session } from '../auth/session';
 import type { Investment, Movement, AssetKind } from './asset-api';
 import { refreshAssets } from './asset-api';
 import { formatCalendarDate } from '../../i18n/dates';
+import { useWorkspaceMonth, withMonth } from '../finance/workspace-month';
 import { ReportDialog } from './record-dialogs';
 
 export function InvestmentMovementsPage() {
+  const { month } = useWorkspaceMonth();
   const { t, i18n } = useTranslation(['assets', 'finance']);
   const session = useOutletContext<Session>();
   const { id = '' } = useParams<{ id: string }>();
@@ -71,7 +73,7 @@ export function InvestmentMovementsPage() {
           </Button>
         </div>
       </header>
-      <Link to="/investments" className="back-link">
+      <Link to={withMonth('/investments', month)} className="back-link">
         {t('backInvestments')}
       </Link>
       <div className="asset-summary-strip">
@@ -513,6 +515,7 @@ export function AmountReports({
 }
 
 export function FinancingReportsPage() {
+  const { month } = useWorkspaceMonth();
   const { t } = useTranslation('assets');
   const { id = '' } = useParams<{ id: string }>();
   const session = useOutletContext<Session>();
@@ -532,7 +535,7 @@ export function FinancingReportsPage() {
         <h1>{financing.data?.name ?? t('financingTitle')}</h1>
         <p>{t('debtHint')}</p>
       </header>
-      <Link className="back-link" to="/financing">
+      <Link className="back-link" to={withMonth('/financing', month)}>
         {t('backFinancing')}
       </Link>
       <section className="planning-panel">

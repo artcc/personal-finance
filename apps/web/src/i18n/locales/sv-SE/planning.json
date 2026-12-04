@@ -1,7 +1,9 @@
 {
+  "changeMonth": "Byt månad",
+  "year": "År",
   "savedUnallocated": "Ofördelat i den sparade planen",
   "eyebrow": "Din månadsplan",
-  "title": "Din månad i korthet.",
+  "title": "Månadsöversikt",
   "month": "Månad",
   "status": "Status",
   "draft": "Utkast",
@@ -58,7 +60,7 @@
   "duePayments": "Schemalagda betalningar",
   "dueHint": "Betalningsplanen är skild från planbelastningen. En betalning som täcks av en avsättning dras inte av igen.",
   "noPayments": "Inga betalningsdatum är planerade denna månad.",
-  "allocationTitle": "Ett mål för varje belopp.",
+  "allocationTitle": "Fördelning",
   "allocationHint": "Fördela förväntade inbetalningar. Du kan spara ett ofullständigt utkast. Servern beräknar summorna när du sparar.",
   "allocationStatus": "Fördelningsstatus",
   "unallocated": "Kvar att fördela",
@@ -131,5 +133,7 @@
   "draftLineHint": "Streckade linjer omfattar ett utkast. Luckor mellan månader sammanbinds inte.",
   "budgetTitle": "Månadens fördelning",
   "shortfallChartHint": "Det finns ett underskott. Beloppen visas utan att det negativa saldot ritas som en tårtbit.",
-  "zeroIncomeChartHint": "Det finns ingen positiv disponibel inkomst. Fördelningen visas som belopp."
+  "zeroIncomeChartHint": "Det finns ingen positiv disponibel inkomst. Fördelningen visas som belopp.",
+  "createdOn": "Skapad: {{date}}",
+  "closedOn": "Avslutad: {{date}}"
 }

@@ -1,4 +1,6 @@
 {
+  "changeMonth": "Monat wechseln",
+  "year": "Jahr",
   "savedUnallocated": "Im gespeicherten Plan nicht verteilt",
   "eyebrow": "Ihr Monatsplan",
   "title": "Monatsübersicht",
@@ -58,7 +60,7 @@
   "duePayments": "Geplante Zahlungen",
   "dueHint": "Zahlungstermine sind von der Planbelastung getrennt. Gedeckte Zahlungen werden nicht erneut abgezogen.",
   "noPayments": "Diesen Monat sind keine Zahlungstermine geplant.",
-  "allocationTitle": "Geld verteilen",
+  "allocationTitle": "Verteilung",
   "allocationHint": "Verteilen Sie die erwarteten Eingänge. Unvollständige Entwürfe sind möglich; die Summen werden beim Speichern berechnet.",
   "allocationStatus": "Verteilungsstatus",
   "unallocated": "Noch zu verteilen",
@@ -131,5 +133,7 @@
   "draftLineHint": "Gestrichelte Linien enthalten einen Entwurf. Lücken zwischen Monaten werden nicht verbunden.",
   "budgetTitle": "Monatliche Aufschlüsselung",
   "shortfallChartHint": "Es besteht ein Fehlbetrag. Beträge werden angezeigt, ohne den negativen Saldo als Kreissegment darzustellen.",
-  "zeroIncomeChartHint": "Kein positives verfügbares Einkommen. Die Aufschlüsselung wird als Beträge angezeigt."
+  "zeroIncomeChartHint": "Kein positives verfügbares Einkommen. Die Aufschlüsselung wird als Beträge angezeigt.",
+  "createdOn": "Erstellt: {{date}}",
+  "closedOn": "Abgeschlossen: {{date}}"
 }

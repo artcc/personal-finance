@@ -1,7 +1,9 @@
 {
+  "changeMonth": "Changer de mois",
+  "year": "Année",
   "savedUnallocated": "Non réparti dans le plan enregistré",
   "eyebrow": "Votre plan mensuel",
-  "title": "Vue du mois",
+  "title": "Vue mensuelle",
   "month": "Mois",
   "status": "Statut",
   "draft": "Brouillon",
@@ -58,7 +60,7 @@
   "duePayments": "Paiements prévus",
   "dueHint": "L’échéancier est distinct des charges du plan. Un paiement provisionné n’est pas déduit deux fois.",
   "noPayments": "Aucun paiement prévu ce mois-ci.",
-  "allocationTitle": "Répartition des montants",
+  "allocationTitle": "Répartition",
   "allocationHint": "Répartissez les encaissements prévus. Vous pouvez enregistrer un brouillon incomplet ; les totaux sont calculés à l’enregistrement.",
   "allocationStatus": "État de la répartition",
   "unallocated": "Reste à répartir",
@@ -131,5 +133,7 @@
   "draftLineHint": "Les pointillés incluent un brouillon. Les mois manquants ne sont pas reliés.",
   "budgetTitle": "Répartition du mois",
   "shortfallChartHint": "Le mois est en déficit. Les montants sont affichés sans représenter le solde négatif par un secteur.",
-  "zeroIncomeChartHint": "Aucun revenu disponible positif. Le détail est présenté en montants."
+  "zeroIncomeChartHint": "Aucun revenu disponible positif. Le détail est présenté en montants.",
+  "createdOn": "Créée le {{date}}",
+  "closedOn": "Clôturée le {{date}}"
 }

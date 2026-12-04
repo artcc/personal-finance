@@ -39,14 +39,16 @@ function revisionRecord(revision: CommitmentRevision): CommitmentRevisionRecord 
   };
 }
 function sourceRecord(source: StoredSource, month: string, latest = false): CommitmentRecord {
+  const newest = source.revisions[0];
+  if (!newest) throw new Error('Missing commitment revision');
   const selected =
     (latest ? undefined : source.revisions.find((item) => item.effectiveFromMonth <= month)) ??
-    source.revisions[0];
-  if (!selected) throw new Error('Missing commitment revision');
+    newest;
   const revision = revisionRecord(selected);
   return {
     id: source.id,
     managedKind: source.financing ? 'financing' : source.investment ? 'investment' : null,
+    latestEffectiveFromMonth: newest.effectiveFromMonth,
     version: source.version,
     archivedFromMonth: source.archivedFromMonth,
     revision,

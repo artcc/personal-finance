@@ -70,6 +70,6 @@
     "importNotEmpty": "La cuenta ya contiene datos financieros. La importación no los mezcla ni los sobrescribe.",
     "importChanged": "El archivo ha cambiado después de revisarlo. Repite la revisión antes de importar.",
     "currencyLocked": "La moneda no se puede cambiar porque el espacio ya contiene datos.",
-  "dataCurrencyMismatch": "La moneda del archivo no coincide con la de este espacio. Antes de importar, elige la moneda del archivo en las preferencias de un espacio vacío."
+    "dataCurrencyMismatch": "La moneda del archivo no coincide con la de este espacio. Antes de importar, elige la moneda del archivo en las preferencias de un espacio vacío."
   }
 }

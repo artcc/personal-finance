@@ -45,8 +45,8 @@
   "emptyTitle": "Aucun enregistrement.",
   "emptyFinancing": "Ajoutez un financement et sa mensualité. Saisissez séparément la dette restante lorsque vous la connaissez.",
   "emptyInvestment": "Ajoutez un instrument et saisissez uniquement les opérations effectuées.",
-  "plannedMonthly": "Prévu pour le mois",
-  "reportedDebt": "Dette déclarée",
+  "plannedMonthly": "Échéance prévue : {{month}}",
+  "reportedDebt": "Dernière dette déclarée",
   "unknown": "Non renseigné",
   "asOf": "Au",
   "date": "Date",
@@ -60,7 +60,7 @@
   "netCashFlow": "Flux net enregistré",
   "cashFlowHint": "Entrées moins sorties enregistrées. Ce montant ne représente ni le coût des parts restantes ni un bénéfice réalisé.",
   "units": "Parts enregistrées",
-  "manualValuation": "Valorisation manuelle",
+  "manualValuation": "Dernière valorisation manuelle",
   "valuationDate": "Valeur déclarée le {{date}}",
   "staleValuation": "Des opérations ont été enregistrées depuis cette valorisation.",
   "partialCapital": "Le capital initial n’est pas entièrement connu. Les montants enregistrés sont partiels.",
@@ -96,5 +96,6 @@
   "void": "Annuler",
   "voidHint": "L’écriture d’origine reste visible comme annulée. L’annulation est impossible si une vente ultérieure ne disposerait plus d’assez de parts.",
   "valuationHistory": "Valorisations déclarées",
-  "noReports": "Aucun montant n’a encore été déclaré."
+  "noReports": "Aucun montant n’a encore été déclaré.",
+  "plannedContribution": "Versement prévu : {{month}}"
 }

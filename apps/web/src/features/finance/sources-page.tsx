@@ -18,6 +18,8 @@ import { SourceEditor } from './source-editor';
 import type { CommitmentRecord, IncomeRecord, SourceKind } from './source-editor';
 import { formatMoney } from './presentation';
 import { z } from 'zod';
+import { useWorkspaceMonth } from './workspace-month';
+import { monthLabel } from '../../i18n/dates';
 
 const filterKindSchema = z.enum([
   'all',
@@ -34,7 +36,7 @@ export function SourcesPage({ kind }: { kind: SourceKind }) {
   const { t } = useTranslation(['sources', 'finance']);
   const session = useOutletContext<Session>();
   const context = useFinancialContext(session.user.id);
-  const [month, setMonth] = useState('');
+  const { month, setMonth } = useWorkspaceMonth();
   const [page, setPage] = useState(1);
   const [q, setQ] = useState('');
   const [includeArchived, setIncludeArchived] = useState(false);
@@ -86,6 +88,10 @@ export function SourcesPage({ kind }: { kind: SourceKind }) {
     },
   });
   const activeMonth = month || rows.data?.month || context.data?.month || '';
+  const createLabel =
+    kind === 'income' && recurrence === 'once' && activeMonth
+      ? t('createOneOff', { month: monthLabel(activeMonth) })
+      : t(kind === 'income' ? 'createIncome' : 'createCommitment');
   return (
     <>
       <header className="financial-page-heading">
@@ -95,7 +101,7 @@ export function SourcesPage({ kind }: { kind: SourceKind }) {
           <p>{t(kind === 'income' ? 'incomeDescription' : 'commitmentsDescription')}</p>
         </div>
         <Button disabled={!context.data} onClick={() => setEditing({ id: null })}>
-          {t(kind === 'income' ? 'createIncome' : 'createCommitment')}
+          {createLabel}
         </Button>
       </header>
       <div className="data-toolbar">
@@ -110,7 +116,7 @@ export function SourcesPage({ kind }: { kind: SourceKind }) {
             }}
           />
         </Field>
-        <Field id="source-month" label={t('previewMonth')}>
+        <Field id="source-month" label={t('planning:month')}>
           <Input
             id="source-month"
             type="month"
@@ -236,7 +242,7 @@ export function SourcesPage({ kind }: { kind: SourceKind }) {
           <h2>{t('emptyTitle')}</h2>
           <p>{t('emptyDescription')}</p>
           <Button disabled={!context.data} onClick={() => setEditing({ id: null })}>
-            {t(kind === 'income' ? 'createIncome' : 'createCommitment')}
+            {createLabel}
           </Button>
         </section>
       ) : (
@@ -260,7 +266,10 @@ export function SourcesPage({ kind }: { kind: SourceKind }) {
                   <div>
                     <h2>{row.revision.input.name}</h2>
                     <p>
-                      {t(`kinds.${label}`)} · {row.revision.input.effectiveFromMonth}
+                      {t(`kinds.${label}`)} ·{' '}
+                      {t('effectiveSince', {
+                        month: monthLabel(row.revision.input.effectiveFromMonth),
+                      })}
                     </p>
                     <span className={`record-status ${active ? 'record-status--active' : ''}`}>
                       {t(archived ? 'archived' : active ? 'active' : 'notActive')}
@@ -277,7 +286,11 @@ export function SourcesPage({ kind }: { kind: SourceKind }) {
                     disabled={!context.data}
                     onClick={() => setEditing({ id: row.id })}
                   >
-                    {t(archived ? 'finance:view' : 'finance:edit')}
+                    {archived
+                      ? t('finance:view')
+                      : row.latestEffectiveFromMonth > activeMonth
+                        ? t('editScheduled', { month: monthLabel(row.latestEffectiveFromMonth) })
+                        : t('finance:edit')}
                   </Button>
                   <Button
                     variant="outline"
@@ -304,6 +317,7 @@ export function SourcesPage({ kind }: { kind: SourceKind }) {
         <SourceEditor
           kind={kind}
           id={editing.id}
+          recurrence={recurrence}
           userId={session.user.id}
           context={{
             month: activeMonth,

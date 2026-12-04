@@ -12,3 +12,5 @@ An inactive month has no charge or due payments. Days exceeding the month's leng
 Financing payments and planned investment contributions may be linked to specialized records. A linked monthly source cannot be repurposed as a different category or frequency. See the [projection rules](../apps/api/src/modules/commitments/domain/commitment.ts), [financing](financing.md) and [investments](investments.md).
 
 Revisions may start in the same effective month as the latest revision or a later one. At a given month the latest applicable version wins. For example, an annual amount of EUR 100.00 active all year provisions EUR 8.34 in January–April and EUR 8.33 in May–December, independently of when the installments fall due.
+
+Commitment records include `latestEffectiveFromMonth` alongside the revision used for the requested month. Editing targets the latest configuration.

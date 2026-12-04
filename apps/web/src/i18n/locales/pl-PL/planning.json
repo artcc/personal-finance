@@ -1,7 +1,9 @@
 {
+  "changeMonth": "Zmień miesiąc",
+  "year": "Rok",
   "savedUnallocated": "Nieprzypisane w zapisanym planie",
   "eyebrow": "Twój plan miesięczny",
-  "title": "Twój miesiąc w skrócie.",
+  "title": "Podsumowanie miesiąca",
   "month": "Miesiąc",
   "status": "Status",
   "draft": "Szkic",
@@ -58,7 +60,7 @@
   "duePayments": "Zaplanowane płatności",
   "dueHint": "Harmonogram płatności jest odrębny od obciążenia planu. Płatność objęta rezerwą nie jest ponownie odejmowana.",
   "noPayments": "Brak zaplanowanych płatności w tym miesiącu.",
-  "allocationTitle": "Cel dla każdej kwoty.",
+  "allocationTitle": "Podział środków",
   "allocationHint": "Rozdziel spodziewane wpływy. Możesz zapisać niepełny szkic. Serwer wylicza sumy przy zapisie.",
   "allocationStatus": "Stan podziału",
   "unallocated": "Pozostało do podziału",
@@ -131,5 +133,7 @@
   "draftLineHint": "Linie przerywane obejmują szkic. Brakujące miesiące nie są łączone.",
   "budgetTitle": "Zestawienie miesięczne",
   "shortfallChartHint": "Występuje niedobór. Kwoty pokazano bez przedstawiania ujemnego salda jako wycinka wykresu.",
-  "zeroIncomeChartHint": "Brak dodatniego dochodu do dyspozycji. Zestawienie jest przedstawione kwotowo."
+  "zeroIncomeChartHint": "Brak dodatniego dochodu do dyspozycji. Zestawienie jest przedstawione kwotowo.",
+  "createdOn": "Utworzono: {{date}}",
+  "closedOn": "Zamknięto: {{date}}"
 }

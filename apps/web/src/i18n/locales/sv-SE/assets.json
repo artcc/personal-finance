@@ -45,8 +45,8 @@
   "emptyTitle": "Inga poster ännu.",
   "emptyFinancing": "Lägg till en finansiering och ange betalningen. Rapportera kvarvarande skuld separat när beloppet är känt.",
   "emptyInvestment": "Lägg till ett instrument och registrera endast genomförda transaktioner.",
-  "plannedMonthly": "Planerat för månaden",
-  "reportedDebt": "Rapporterad skuld",
+  "plannedMonthly": "Planerad betalning för {{month}}",
+  "reportedDebt": "Senast rapporterade skuld",
   "unknown": "Ej rapporterat",
   "asOf": "Per den",
   "date": "Datum",
@@ -60,7 +60,7 @@
   "netCashFlow": "Registrerat nettokassaflöde",
   "cashFlowHint": "Registrerade inflöden minus utflöden. Detta är varken kostnaden för kvarvarande andelar eller realiserad vinst.",
   "units": "Registrerade andelar",
-  "manualValuation": "Manuell värdering",
+  "manualValuation": "Senaste manuella värdering",
   "valuationDate": "Värde rapporterat {{date}}",
   "staleValuation": "Transaktioner har registrerats efter värderingen.",
   "partialCapital": "Startkapitalet är inte helt känt. De registrerade beloppen är ofullständiga.",
@@ -96,5 +96,6 @@
   "void": "Makulera",
   "voidHint": "Ursprungsposten bevaras som makulerad. Du kan inte makulera om andelarna då inte räcker till en senare försäljning.",
   "valuationHistory": "Rapporterade värderingar",
-  "noReports": "Inga belopp har rapporterats ännu."
+  "noReports": "Inga belopp har rapporterats ännu.",
+  "plannedContribution": "Planerad insättning för {{month}}"
 }

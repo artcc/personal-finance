@@ -45,8 +45,8 @@
   "emptyTitle": "Ainda não há registos.",
   "emptyFinancing": "Adicione um financiamento e a prestação. Registe a dívida em separado quando souber o montante.",
   "emptyInvestment": "Adicione um instrumento e registe apenas os movimentos realizados.",
-  "plannedMonthly": "Previsto para o mês",
-  "reportedDebt": "Dívida comunicada",
+  "plannedMonthly": "Prestação prevista para {{month}}",
+  "reportedDebt": "Última dívida comunicada",
   "unknown": "Não comunicado",
   "asOf": "À data de",
   "date": "Data",
@@ -60,7 +60,7 @@
   "netCashFlow": "Fluxo líquido registado",
   "cashFlowHint": "Entradas menos saídas registadas. Não é o custo das unidades restantes nem o lucro realizado.",
   "units": "Unidades registadas",
-  "manualValuation": "Avaliação manual",
+  "manualValuation": "Última avaliação manual",
   "valuationDate": "Valor comunicado em {{date}}",
   "staleValuation": "Foram registados movimentos após esta avaliação.",
   "partialCapital": "O capital inicial não é totalmente conhecido. Os montantes registados são parciais.",
@@ -96,5 +96,6 @@
   "void": "Anular",
   "voidHint": "O registo original é mantido como anulado. Não é possível anular se uma venda posterior ficar sem unidades suficientes.",
   "valuationHistory": "Avaliações comunicadas",
-  "noReports": "Ainda não foram comunicados montantes."
+  "noReports": "Ainda não foram comunicados montantes.",
+  "plannedContribution": "Entrega prevista para {{month}}"
 }

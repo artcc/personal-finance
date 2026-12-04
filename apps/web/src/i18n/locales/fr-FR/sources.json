@@ -38,7 +38,7 @@
   "endsOn": "Actif jusqu’au (facultatif)",
   "destination": "Compte de réception ou de paiement",
   "installments": "Échéances annuelles",
-  "installmentHint": "Saisissez chaque échéance. Leur somme doit correspondre au total annuel. Aucun montant n’est présumé mis de côté.",
+  "installmentHint": "Saisissez chaque échéance. Leur somme doit correspondre au total annuel. Aucun montant n’est présumé mis de côté. Si le jour n’existe pas, le dernier jour du mois est retenu. Les dates correspondent à l’année de l’aperçu.",
   "monthNumber": "Mois (1–12)",
   "day": "Jour (1–31)",
   "addInstallment": "Ajouter une échéance",
@@ -81,5 +81,9 @@
     "expectedCash": "Encaissement prévu",
     "taxReserve": "Réserve de TVA",
     "spendableIncome": "Revenu disponible"
-  }
+  },
+  "createOneOff": "Ajouter un revenu ponctuel · {{month}}",
+  "effectiveSince": "En vigueur depuis {{month}}",
+  "editScheduled": "Modifier le changement prévu : {{month}}",
+  "installmentAmount": "Montant de l’échéance"
 }

@@ -1,8 +1,10 @@
 {
   "savedUnallocated": "Unallocated in the saved plan",
   "eyebrow": "Your monthly plan",
-  "title": "Your month at a glance.",
+  "title": "Monthly overview",
   "month": "Month",
+  "changeMonth": "Change month",
+  "year": "Year",
   "status": "Status",
   "draft": "Draft",
   "closed": "Closed",
@@ -58,7 +60,7 @@
   "duePayments": "Scheduled payments",
   "dueHint": "The payment schedule is separate from the planning charge. A provisioned payment is not deducted again.",
   "noPayments": "No payment dates are scheduled this month.",
-  "allocationTitle": "A destination for every amount.",
+  "allocationTitle": "Allocation",
   "allocationHint": "Allocate the expected cash. You can save an incomplete draft; the server calculates the totals when you save.",
   "allocationStatus": "Allocation status",
   "unallocated": "Cash still to allocate",
@@ -131,5 +133,7 @@
   "draftLineHint": "Dashed lines include a draft. Gaps between months are not joined.",
   "budgetTitle": "Monthly breakdown",
   "shortfallChartHint": "There is a shortfall. Amounts are shown without representing a negative balance as a pie slice.",
-  "zeroIncomeChartHint": "There is no positive spendable income. The breakdown is shown as amounts."
+  "zeroIncomeChartHint": "There is no positive spendable income. The breakdown is shown as amounts.",
+  "createdOn": "Created: {{date}}",
+  "closedOn": "Closed: {{date}}"
 }

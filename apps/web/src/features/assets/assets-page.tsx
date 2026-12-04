@@ -15,26 +15,32 @@ import type { Session } from '../auth/session';
 import { AssetEditor } from './asset-editor';
 import { ReportDialog } from './record-dialogs';
 import type { AssetKind, Financing, Investment } from './asset-api';
-import { formatCalendarDate } from '../../i18n/dates';
+import { formatCalendarDate, monthLabel } from '../../i18n/dates';
+import { useWorkspaceMonth, withMonth } from '../finance/workspace-month';
 
 export function AssetsPage({ kind }: { kind: AssetKind }) {
   const { t } = useTranslation(['assets', 'finance']);
   const session = useOutletContext<Session>();
   const context = useFinancialContext(session.user.id);
+  const { month, setMonth } = useWorkspaceMonth();
   const [page, setPage] = useState(1);
   const [q, setQ] = useState('');
   const [editing, setEditing] = useState<{ record: Financing | Investment | null } | null>(null);
   const [reporting, setReporting] = useState<Financing | Investment | null>(null);
   const [sourceId, setSourceId] = useState<string | null>(null);
   const records = useQuery({
-    queryKey: [kind, session.user.id, page, q],
+    queryKey: [kind, session.user.id, page, q, month],
     queryFn: async ({ signal }) => {
-      const options = { signal, params: { query: { page, pageSize: 25, q } } };
+      const options = {
+        signal,
+        params: { query: { page, pageSize: 25, q, ...(month && { month }) } },
+      };
       return kind === 'financing'
         ? requireData(await api.GET('/api/v1/financings', options))
         : requireData(await api.GET('/api/v1/investments', options));
     },
   });
+  const activeMonth = month || records.data?.month || context.data?.month || '';
   return (
     <>
       <header className="financial-page-heading">
@@ -55,6 +61,17 @@ export function AssetsPage({ kind }: { kind: AssetKind }) {
             value={q}
             onChange={(event) => {
               setQ(event.target.value);
+              setPage(1);
+            }}
+          />
+        </Field>
+        <Field id="asset-month" label={t('planning:month')}>
+          <Input
+            id="asset-month"
+            type="month"
+            value={activeMonth}
+            onChange={(event) => {
+              setMonth(event.target.value);
               setPage(1);
             }}
           />
@@ -86,7 +103,7 @@ export function AssetsPage({ kind }: { kind: AssetKind }) {
               {'lender' in record ? (
                 <dl className="asset-values">
                   <div>
-                    <dt>{t('plannedMonthly')}</dt>
+                    <dt>{t('plannedMonthly', { month: monthLabel(records.data.month) })}</dt>
                     <dd>{formatMoney(record.planning.monthlyCharge)}</dd>
                   </div>
                   <div>
@@ -101,6 +118,14 @@ export function AssetsPage({ kind }: { kind: AssetKind }) {
               ) : (
                 <>
                   <dl className="asset-values">
+                    {record.planning && (
+                      <div>
+                        <dt>
+                          {t('plannedContribution', { month: monthLabel(records.data.month) })}
+                        </dt>
+                        <dd>{formatMoney(record.planning.monthlyCharge)}</dd>
+                      </div>
+                    )}
                     <div>
                       <dt>{t('recordedIn')}</dt>
                       <dd>{formatMoney(record.summary.moneyIn)}</dd>
@@ -125,7 +150,7 @@ export function AssetsPage({ kind }: { kind: AssetKind }) {
                 <p className="field-hint">
                   {t(record.planning.active ? 'planLinked' : 'planInactive', {
                     name: record.planning.definition.name,
-                    month: record.planning.definition.effectiveFromMonth,
+                    month: monthLabel(record.planning.definition.effectiveFromMonth),
                   })}
                 </p>
               )}
@@ -155,12 +180,12 @@ export function AssetsPage({ kind }: { kind: AssetKind }) {
                 )}
                 {'summary' in record && (
                   <Button asChild>
-                    <Link to={`/investments/${record.id}`}>{t('movements')}</Link>
+                    <Link to={withMonth(`/investments/${record.id}`, month)}>{t('movements')}</Link>
                   </Button>
                 )}
                 {'lender' in record && (
                   <Button asChild variant="outline">
-                    <Link to={`/financing/${record.id}`}>{t('reports')}</Link>
+                    <Link to={withMonth(`/financing/${record.id}`, month)}>{t('reports')}</Link>
                   </Button>
                 )}
               </div>
@@ -181,7 +206,7 @@ export function AssetsPage({ kind }: { kind: AssetKind }) {
           kind={kind}
           existing={editing.record}
           userId={session.user.id}
-          context={context.data}
+          context={{ month: activeMonth, today: context.data.today }}
           onClose={() => setEditing(null)}
         />
       )}
@@ -199,7 +224,7 @@ export function AssetsPage({ kind }: { kind: AssetKind }) {
           kind="commitments"
           id={sourceId}
           userId={session.user.id}
-          context={context.data}
+          context={{ month: activeMonth, today: context.data.today }}
           onClose={() => setSourceId(null)}
         />
       )}

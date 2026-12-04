@@ -45,8 +45,8 @@
   "emptyTitle": "Noch keine Einträge.",
   "emptyFinancing": "Legen Sie eine Finanzierung mit Rate an. Erfassen Sie die Restschuld separat, sobald sie bekannt ist.",
   "emptyInvestment": "Legen Sie eine Anlage an und erfassen Sie nur tatsächliche Bewegungen.",
-  "plannedMonthly": "Für den Monat geplant",
-  "reportedDebt": "Gemeldete Restschuld",
+  "plannedMonthly": "Geplante Rate für {{month}}",
+  "reportedDebt": "Zuletzt gemeldete Restschuld",
   "unknown": "Nicht angegeben",
   "asOf": "Stand",
   "date": "Datum",
@@ -60,7 +60,7 @@
   "netCashFlow": "Erfasster Nettozufluss",
   "cashFlowHint": "Erfasste Zuflüsse abzüglich Abflüssen. Weder Kosten der verbleibenden Anteile noch realisierter Gewinn.",
   "units": "Erfasste Anteile",
-  "manualValuation": "Manuelle Bewertung",
+  "manualValuation": "Letzte manuelle Bewertung",
   "valuationDate": "Gemeldeter Wert vom {{date}}",
   "staleValuation": "Seit dieser Bewertung wurden Bewegungen erfasst.",
   "partialCapital": "Das Anfangskapital ist nicht vollständig bekannt. Beträge sind nur teilweise erfasst.",
@@ -96,5 +96,6 @@
   "void": "Stornieren",
   "voidHint": "Der ursprüngliche Eintrag bleibt als storniert erhalten. Eine Stornierung ist nicht möglich, wenn danach Anteile für einen späteren Verkauf fehlen.",
   "valuationHistory": "Gemeldete Bewertungen",
-  "noReports": "Bisher wurden keine Beträge gemeldet."
+  "noReports": "Bisher wurden keine Beträge gemeldet.",
+  "plannedContribution": "Geplante Einzahlung für {{month}}"
 }

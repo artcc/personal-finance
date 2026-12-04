@@ -38,7 +38,7 @@
   "endsOn": "Gültig bis (optional)",
   "destination": "Empfangs- oder Zahlungskonto",
   "installments": "Jährliche Teilzahlungen",
-  "installmentHint": "Erfassen Sie jede Teilzahlung. Die Summe muss dem Jahresbetrag entsprechen. Rücklagen werden nicht als vorhanden vorausgesetzt.",
+  "installmentHint": "Erfassen Sie jede Teilzahlung. Die Summe muss dem Jahresbetrag entsprechen. Rücklagen werden nicht als vorhanden vorausgesetzt. Fehlt der Tag im Monat, gilt der letzte Monatstag. Die Daten beziehen sich auf das Vorschaujahr.",
   "monthNumber": "Monat (1–12)",
   "day": "Tag (1–31)",
   "addInstallment": "Teilzahlung hinzufügen",
@@ -81,5 +81,9 @@
     "expectedCash": "Erwarteter Zahlungseingang",
     "taxReserve": "Umsatzsteuerrücklage",
     "spendableIncome": "Verfügbares Einkommen"
-  }
+  },
+  "createOneOff": "Einmalige Einnahme hinzufügen · {{month}}",
+  "effectiveSince": "Gültig ab {{month}}",
+  "editScheduled": "Änderung für {{month}} bearbeiten",
+  "installmentAmount": "Teilzahlungsbetrag"
 }

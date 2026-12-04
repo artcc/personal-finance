@@ -38,7 +38,7 @@
   "endsOn": "Obowiązuje do (opcjonalnie)",
   "destination": "Rachunek do wpływów lub płatności",
   "installments": "Raty w roku",
-  "installmentHint": "Podaj każdą ratę. Ich suma musi odpowiadać kwocie rocznej. Nie zakłada się, że środki zostały już odłożone.",
+  "installmentHint": "Podaj każdą ratę. Ich suma musi odpowiadać kwocie rocznej. Nie zakłada się, że środki zostały już odłożone. Jeśli dzień nie występuje w danym miesiącu, przyjmowany jest jego ostatni dzień. Daty dotyczą roku podglądu.",
   "monthNumber": "Miesiąc (1–12)",
   "day": "Dzień (1–31)",
   "addInstallment": "Dodaj ratę",
@@ -81,5 +81,9 @@
     "expectedCash": "Spodziewany wpływ",
     "taxReserve": "Rezerwa na VAT",
     "spendableIncome": "Dochód do dyspozycji"
-  }
+  },
+  "createOneOff": "Dodaj dochód jednorazowy · {{month}}",
+  "effectiveSince": "Obowiązuje od: {{month}}",
+  "editScheduled": "Edytuj zaplanowaną zmianę · {{month}}",
+  "installmentAmount": "Kwota raty"
 }

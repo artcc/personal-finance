@@ -38,7 +38,7 @@
   "endsOn": "Actief tot (optioneel)",
   "destination": "Ontvangst- of betaalrekening",
   "installments": "Jaarlijkse termijnen",
-  "installmentHint": "Vul elke termijn in. Samen moeten ze het jaarbedrag vormen. Er wordt niet aangenomen dat al geld is gereserveerd.",
+  "installmentHint": "Vul elke termijn in. Samen moeten ze het jaarbedrag vormen. Er wordt niet aangenomen dat al geld is gereserveerd. Bestaat de dag niet, dan geldt de laatste dag van de maand. De datums horen bij het voorbeeldjaar.",
   "monthNumber": "Maand (1–12)",
   "day": "Dag (1–31)",
   "addInstallment": "Termijn toevoegen",
@@ -81,5 +81,9 @@
     "expectedCash": "Verwachte ontvangst",
     "taxReserve": "Btw-reserve",
     "spendableIncome": "Besteedbaar inkomen"
-  }
+  },
+  "createOneOff": "Eenmalige inkomsten toevoegen · {{month}}",
+  "effectiveSince": "Geldig vanaf {{month}}",
+  "editScheduled": "Wijziging voor {{month}} bewerken",
+  "installmentAmount": "Termijnbedrag"
 }

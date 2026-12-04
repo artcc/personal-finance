@@ -139,7 +139,7 @@ export function AllocationEditor({ plan, userId }: { plan: MonthlyPlan; userId: 
       <section className="planning-panel">
         <div className="section-heading">
           <div>
-            <h2>{t('allocationTitle')}</h2>
+            <h2>{t('allocationStatus')}</h2>
             <p>{t('allocationHint')}</p>
           </div>
           <Button
@@ -160,6 +160,9 @@ export function AllocationEditor({ plan, userId }: { plan: MonthlyPlan; userId: 
             <strong>{formatMoney(plan.summary.unallocatedCash)}</strong>
           </span>
         </div>
+        <p className="field-hint" role="status">
+          {t(isDirty ? 'unsavedAllocation' : 'savedAllocation')}
+        </p>
         <form onSubmit={form.handleSubmit((values) => save.mutate(values))} noValidate>
           <fieldset disabled={save.isPending}>
             {rows.fields.map((field, index) => {
@@ -279,9 +282,6 @@ export function AllocationEditor({ plan, userId }: { plan: MonthlyPlan; userId: 
                 <span>{t('savedUnallocated')}</span>
                 <strong>{formatMoney(plan.summary.unallocatedCash)}</strong>
               </div>
-              <p className="field-hint" role="status">
-                {t(form.formState.isDirty ? 'unsavedAllocation' : 'savedAllocation')}
-              </p>
               <Button type="submit" disabled={save.isPending || stale || readOnly}>
                 {t(save.isPending ? 'finance:saving' : 'saveAllocation')}
               </Button>
@@ -324,6 +324,7 @@ export function AllocationEditor({ plan, userId }: { plan: MonthlyPlan; userId: 
       {destinationRow !== null && (
         <AllocationDestination
           userId={userId}
+          month={plan.month}
           initial={form.getValues(`rows.${destinationRow}`)}
           onClose={() => setDestinationRow(null)}
           onApply={(accountId, spaceId, label) => {
@@ -340,11 +341,13 @@ export function AllocationEditor({ plan, userId }: { plan: MonthlyPlan; userId: 
 
 function AllocationDestination({
   userId,
+  month,
   initial,
   onClose,
   onApply,
 }: {
   userId: string;
+  month: string;
   initial: z.output<typeof rowSchema>;
   onClose: () => void;
   onApply: (accountId: string, spaceId: string, label: string) => void;
@@ -357,6 +360,7 @@ function AllocationDestination({
     <ResourceDialog title={t('chooseDestination')} onClose={onClose}>
       <DestinationPicker
         userId={userId}
+        month={month}
         accountId={accountId}
         spaceId={spaceId}
         onAccount={setAccountId}

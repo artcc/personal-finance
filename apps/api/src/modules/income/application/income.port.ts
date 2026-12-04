@@ -10,6 +10,7 @@ export interface IncomeRevisionRecord {
   createdAt: string;
 }
 export interface IncomeRecord {
+  latestEffectiveFromMonth: string;
   id: string;
   version: number;
   archivedFromMonth: string | null;

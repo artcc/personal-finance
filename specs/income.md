@@ -14,3 +14,5 @@ Previewing a definition uses the same [calculation](../apps/api/src/modules/inco
 For example, a base of EUR 1,000 with 21% VAT, 15% withholding and 10% commission yields EUR 960 expected cash, of which EUR 210 is reserved and EUR 750 spendable. Allocate the EUR 960 once, including the reserve.
 
 Monthly and one-off entries have separate lists. A one-off cannot be moved to another month by revising it. A revision cannot precede the latest effective month; a correction in the same month appends a higher version. Historical definitions remain available.
+
+Source responses include `latestEffectiveFromMonth` so callers can distinguish the version shown for a month from the latest editable configuration.

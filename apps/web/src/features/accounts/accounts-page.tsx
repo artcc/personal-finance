@@ -18,6 +18,8 @@ import { Input } from '../../components/ui/input';
 import { ConnectionError, LoadingState } from '../../components/ui/feedback';
 import { Field, FinanceError, Pagination, ResourceDialog } from '../finance/shared';
 import { useFinancialContext } from '../finance/use-financial-context';
+import { useWorkspaceMonth } from '../finance/workspace-month';
+import { monthLabel } from '../../i18n/dates';
 
 type Account = components['schemas']['AccountDto'];
 type Space = components['schemas']['SpaceDto'];
@@ -44,19 +46,26 @@ export function AccountsPage() {
   const { t } = useTranslation(['accounts', 'finance']);
   const session = useOutletContext<Session>();
   const context = useFinancialContext(session.user.id);
+  const { month, setMonth } = useWorkspaceMonth();
   const [page, setPage] = useState(1);
   const [q, setQ] = useState('');
   const [includeArchived, setIncludeArchived] = useState(false);
   const [editing, setEditing] = useState<EditTarget | null>(null);
   const [archiving, setArchiving] = useState<ArchiveTarget | null>(null);
   const accounts = useQuery({
-    queryKey: ['accounts', session.user.id, page, q, includeArchived],
+    queryKey: ['accounts', session.user.id, page, q, includeArchived, month],
     queryFn: async ({ signal }) =>
       requireData(
         await api.GET('/api/v1/accounts', {
           signal,
           params: {
-            query: { page, pageSize: 25, q, includeArchived: includeArchived ? 'true' : 'false' },
+            query: {
+              page,
+              pageSize: 25,
+              q,
+              includeArchived: includeArchived ? 'true' : 'false',
+              ...(month && { month }),
+            },
           },
         }),
       ),
@@ -81,6 +90,17 @@ export function AccountsPage() {
             value={q}
             onChange={(event) => {
               setQ(event.target.value);
+              setPage(1);
+            }}
+          />
+        </Field>
+        <Field id="accounts-month" label={t('planning:month')}>
+          <Input
+            id="accounts-month"
+            type="month"
+            value={month || accounts.data?.month || context.data?.month || ''}
+            onChange={(event) => {
+              setMonth(event.target.value);
               setPage(1);
             }}
           />
@@ -138,7 +158,7 @@ export function AccountsPage() {
         <ArchiveEditor
           target={archiving}
           userId={session.user.id}
-          defaultMonth={context.data?.month ?? accounts.data?.month ?? ''}
+          defaultMonth={month || accounts.data?.month || context.data?.month || ''}
           onClose={() => setArchiving(null)}
         />
       )}
@@ -163,7 +183,7 @@ function AccountCard({
   const [expanded, setExpanded] = useState(false);
   const [page, setPage] = useState(1);
   const spaces = useQuery({
-    queryKey: ['spaces', userId, account.id, page],
+    queryKey: ['spaces', userId, account.id, page, month],
     enabled: expanded,
     queryFn: async ({ signal }) =>
       requireData(
@@ -171,7 +191,7 @@ function AccountCard({
           signal,
           params: {
             path: { id: account.id },
-            query: { page, pageSize: 25, includeArchived: 'true' },
+            query: { page, pageSize: 25, includeArchived: 'true', month },
           },
         }),
       ),
@@ -197,7 +217,7 @@ function AccountCard({
             account.archivedFromMonth <= month
               ? 'finance:archivedFrom'
               : 'finance:archiveScheduled',
-            { month: account.archivedFromMonth },
+            { month: monthLabel(account.archivedFromMonth) },
           )}
         </p>
       )}
@@ -245,7 +265,12 @@ function AccountCard({
                       <strong>{space.name}</strong>
                       {space.archivedFromMonth && (
                         <p className="field-hint">
-                          {t('finance:archivedFrom', { month: space.archivedFromMonth })}
+                          {t(
+                            space.archivedFromMonth <= month
+                              ? 'finance:archivedFrom'
+                              : 'finance:archiveScheduled',
+                            { month: monthLabel(space.archivedFromMonth) },
+                          )}
                         </p>
                       )}
                     </div>

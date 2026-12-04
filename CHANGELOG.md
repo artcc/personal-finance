@@ -25,6 +25,9 @@ All notable changes to this project are documented here, following [Keep a Chang
 - Align sign-in, registration and password recovery forms and clarify how to move between them.
 - Sort the “My account” links, language choices and currencies by their names in the active interface language.
 - Give account pages the same responsive content width as workspace pages.
+- Switch planning months directly beneath the overview, allocation or history title, without relying on browser support for a month input.
+- Keep the selected planning month across workspace pages and use the selected recurrence when adding income. Distinguish the applicable source from scheduled edits and show destination availability for the operation's period.
+- Show localized months, dated payment schedules, creation and closure times, and monthly asset plans separately from reported values. Identify saved allocation totals while editing.
 
 ## [0.0.7] - 2026-12-04
 

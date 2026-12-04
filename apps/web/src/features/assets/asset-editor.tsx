@@ -50,7 +50,7 @@ export function AssetEditor({
   const [search, setSearch] = useState('');
   const canLink = !existing || (kind === 'investments' && existing.planning === null);
   const sources = useQuery({
-    queryKey: ['commitments', userId, 'asset-picker', kind, search],
+    queryKey: ['commitments', userId, 'asset-picker', kind, search, context.month],
     enabled: canLink,
     queryFn: async ({ signal }) =>
       requireData(
@@ -60,6 +60,7 @@ export function AssetEditor({
             query: {
               kind: kind === 'financing' ? 'financing' : 'investment',
               q: search,
+              month: context.month,
               pageSize: 100,
             },
           },
@@ -119,7 +120,7 @@ export function AssetEditor({
       planMode: kind === 'financing' ? 'create' : 'none',
       sourceId: '',
       monthlyAmount: '0',
-      startsOn: context.today,
+      startsOn: context.today.startsWith(context.month) ? context.today : `${context.month}-01`,
       endsOn: '',
       dueDay: '',
       accountId: '',
@@ -341,6 +342,8 @@ export function AssetEditor({
                     </div>
                     <DestinationPicker
                       userId={userId}
+                      month={watched.startsOn?.slice(0, 7) || context.month}
+                      throughMonth={watched.endsOn?.slice(0, 7) || null}
                       accountId={watched.accountId ?? ''}
                       spaceId={watched.spaceId ?? ''}
                       error={form.formState.errors.accountId?.message}

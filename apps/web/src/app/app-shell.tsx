@@ -9,6 +9,7 @@ import { ConnectionError, LoadingState } from '../components/ui/feedback';
 import { logout } from '../features/auth/auth-api';
 import { useSession } from '../features/auth/session';
 import { version } from '../../../../package.json';
+import { useWorkspaceMonth, withMonth } from '../features/finance/workspace-month';
 
 export function AppShell() {
   const { t, i18n } = useTranslation(['shell', 'common', 'preferences']);
@@ -16,7 +17,8 @@ export function AppShell() {
   const drawer = useRef<HTMLDialogElement>(null);
   const main = useRef<HTMLElement>(null);
   const { pathname } = useLocation();
-  const planningMonth = /^\/planning\/(\d{4}-\d{2})(?:\/|$)/.exec(pathname)?.[1];
+  const { month } = useWorkspaceMonth();
+  const planningMonth = /^\/planning\/(\d{4}-\d{2})(?:\/|$)/.exec(pathname)?.[1] ?? month;
   const overviewPath = planningMonth ? `/planning/${planningMonth}` : '/';
   const allocationPath = planningMonth ? `/planning/${planningMonth}/allocation` : '/allocation';
   useEffect(() => {
@@ -32,7 +34,7 @@ export function AppShell() {
     .sort((a, b) => a.title.localeCompare(b.title, i18n.resolvedLanguage));
   const navigation = (mobile = false) => (
     <>
-      <Brand to="/" />
+      <Brand to={overviewPath} />
       <nav aria-label={t('navigation')} className="app-navigation">
         <p className="nav-section-label">{t('workspace')}</p>
         <NavLink to={overviewPath} end onClick={() => drawer.current?.close()}>
@@ -45,7 +47,11 @@ export function AppShell() {
         </NavLink>
         {(['accounts', 'income', 'commitments', 'financing', 'investments'] as const).map(
           (item) => (
-            <NavLink key={item} to={`/${item}`} onClick={() => drawer.current?.close()}>
+            <NavLink
+              key={item}
+              to={withMonth(`/${item}`, planningMonth)}
+              onClick={() => drawer.current?.close()}
+            >
               <Icon name={item} />
               {t(item)}
             </NavLink>

@@ -38,7 +38,7 @@
   "endsOn": "Active until (optional)",
   "destination": "Receiving or payment account",
   "installments": "Annual instalments",
-  "installmentHint": "Enter each instalment. They must add up to the annual total. No money is assumed to have been set aside.",
+  "installmentHint": "Enter each instalment. They must add up to the annual total. No money is assumed to have been set aside. If the day does not exist in a month, the last day is used. Dates shown use the preview year.",
   "monthNumber": "Month (1–12)",
   "day": "Day (1–31)",
   "addInstallment": "Add instalment",
@@ -81,5 +81,9 @@
     "expectedCash": "Expected cash",
     "taxReserve": "VAT reserve",
     "spendableIncome": "Spendable income"
-  }
+  },
+  "createOneOff": "Add one-off income · {{month}}",
+  "effectiveSince": "Effective from {{month}}",
+  "editScheduled": "Edit change for {{month}}",
+  "installmentAmount": "Instalment amount"
 }

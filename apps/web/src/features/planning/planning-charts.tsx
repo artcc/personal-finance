@@ -4,7 +4,7 @@ import { api } from '../../lib/api';
 import { requireData } from '../../lib/api-error';
 import { formatMoney } from '../finance/presentation';
 import type { Money } from '../finance/presentation';
-import { monthLabel } from './planning-api';
+import { monthLabel } from '../../i18n/dates';
 import type { MonthlyPlan, PlanTrend } from './planning-api';
 
 // Geometry only: exact API amounts remain the labels and the financial source of truth.

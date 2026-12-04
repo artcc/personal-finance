@@ -3,19 +3,20 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { Link, NavLink, useNavigate, useOutletContext, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { formatCalendarDate, formatTimestamp } from '../../i18n/dates';
+import { monthPattern, withMonth } from '../finance/workspace-month';
 import { api } from '../../lib/api';
 import { requireData } from '../../lib/api-error';
 import { csrfHeaders } from '../../lib/csrf';
 import type { Session } from '../auth/session';
 import { Button } from '../../components/ui/button';
-import { Input } from '../../components/ui/input';
 import { ConnectionError, LoadingState } from '../../components/ui/feedback';
-import { Field, FinanceError, Pagination } from '../finance/shared';
+import { FinanceError, Pagination } from '../finance/shared';
 import { useFinancialContext } from '../finance/use-financial-context';
 import { formatMoney } from '../finance/presentation';
-import { acceptPlan, monthLabel, monthPattern, useMonthlyPlan } from './planning-api';
+import { acceptPlan, useMonthlyPlan } from './planning-api';
 import type { MonthlyPlan, PlanIncome, PlanCharge } from './planning-api';
 import { PlanningCharts } from './planning-charts';
+import { PlanningMonthPicker } from './planning-month-picker';
 import { AllocationEditor, AllocationGroups } from './allocation-editor';
 import { PlanLifecycleDialog, PlanOverrideDialog, PlanRefreshDialog } from './planning-dialogs';
 
@@ -24,7 +25,7 @@ export function PlanningPage({
 }: {
   view?: 'overview' | 'allocation' | 'history';
 }) {
-  const { t, i18n } = useTranslation(['planning', 'finance']);
+  const { t } = useTranslation(['planning', 'finance']);
   const session = useOutletContext<Session>();
   const context = useFinancialContext(session.user.id);
   const params = useParams<{ month: string }>();
@@ -70,45 +71,30 @@ export function PlanningPage({
                   : 'title',
             )}
           </h1>
-          <p>
-            {monthLabel(month, i18n.resolvedLanguage)} {plan ? `· ${t(plan.state)}` : ''}
-          </p>
-        </div>
-        <div className="plan-header-actions">
-          <Field id="planning-month" label={t('month')}>
-            <Input
-              id="planning-month"
-              type="month"
-              min="1900-01"
-              max="9999-12"
-              value={month}
-              onChange={(event) => {
-                if (monthPattern.test(event.target.value)) {
-                  setLifecycle(null);
-                  setRefresh(false);
-                  navigate(
-                    `/planning/${event.target.value}${view === 'overview' ? '' : `/${view}`}`,
-                  );
-                }
+          <div className="planning-period">
+            <PlanningMonthPicker
+              key={month}
+              month={month}
+              onChange={(next) => {
+                setLifecycle(null);
+                setRefresh(false);
+                navigate(`/planning/${next}${view === 'overview' ? '' : `/${view}`}`);
               }}
             />
-          </Field>
-          {plan &&
+            {plan && <span className="stage-badge">{t(plan.state)}</span>}
+          </div>
+        </div>
+        {plan &&
           view === 'overview' &&
-          plan.state === 'draft' &&
-          BigInt(plan.summary.unallocatedCash.minorUnits) !== 0n ? (
+          (plan.state === 'draft' && BigInt(plan.summary.unallocatedCash.minorUnits) !== 0n ? (
             <Button asChild>
               <Link to={`${path}/allocation`}>{t('reviewAllocation')}</Link>
             </Button>
           ) : (
-            plan &&
-            view === 'overview' && (
-              <Button onClick={() => setLifecycle(plan.state === 'closed' ? 'reopen' : 'close')}>
-                {t(plan.state === 'closed' ? 'reopenAction' : 'closeAction')}
-              </Button>
-            )
-          )}
-        </div>
+            <Button onClick={() => setLifecycle(plan.state === 'closed' ? 'reopen' : 'close')}>
+              {t(plan.state === 'closed' ? 'reopenAction' : 'closeAction')}
+            </Button>
+          ))}
       </header>
       <nav className="planning-tabs" aria-label={t('navigation')}>
         <NavLink to={path} end className={view === 'overview' ? 'active' : ''}>
@@ -131,13 +117,13 @@ export function PlanningPage({
           </Button>
           <ol className="setup-links">
             <li>
-              <Link to="/accounts">{t('setupAccounts')}</Link>
+              <Link to={withMonth('/accounts', month)}>{t('setupAccounts')}</Link>
             </li>
             <li>
-              <Link to="/income">{t('setupIncome')}</Link>
+              <Link to={withMonth('/income', month)}>{t('setupIncome')}</Link>
             </li>
             <li>
-              <Link to="/commitments">{t('setupCommitments')}</Link>
+              <Link to={withMonth('/commitments', month)}>{t('setupCommitments')}</Link>
             </li>
           </ol>
         </section>
@@ -342,8 +328,7 @@ function PlanLines({
           {payments.map((payment, index) => (
             <li key={`${payment.date}-${index}`}>
               <span>
-                {payment.name} ·{' '}
-                {formatCalendarDate(payment.date, i18n.resolvedLanguage)}
+                {payment.name} · {formatCalendarDate(payment.date, i18n.resolvedLanguage)}
               </span>
               <strong>{formatMoney(payment.amount)}</strong>
             </li>
@@ -407,8 +392,17 @@ function PlanHistory({ plan, userId }: { plan: MonthlyPlan; userId: string }) {
                       {t('revisionLabel', { revision: item.revision })} · {t(item.state)}
                     </strong>
                     <p>
-                      <time dateTime={item.createdAt}>{formatTimestamp(item.createdAt)}</time>
+                      <time dateTime={item.createdAt}>
+                        {t('createdOn', { date: formatTimestamp(item.createdAt, true) })}
+                      </time>
                     </p>
+                    {item.closedAt && (
+                      <p>
+                        <time dateTime={item.closedAt}>
+                          {t('closedOn', { date: formatTimestamp(item.closedAt, true) })}
+                        </time>
+                      </p>
+                    )}
                     {item.reopenReason && <p>{item.reopenReason}</p>}
                   </div>
                   <span>{formatMoney(item.availability)}</span>

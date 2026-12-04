@@ -1,4 +1,4 @@
-import { activeLanguage } from '../../i18n/preferences';
+import { monthPattern } from '../finance/workspace-month';
 import { useQuery } from '@tanstack/react-query';
 import type { components } from '@personal-finance/api-client';
 import { api } from '../../lib/api';
@@ -13,7 +13,6 @@ export type PlanIncome = components['schemas']['PlanIncomeDto'];
 export type PlanCharge = components['schemas']['PlanChargeDto'];
 export type PlanAllocationInput = components['schemas']['PlanAllocationInputDto'];
 export type PlanTrend = components['schemas']['PlanTrendDto'];
-export const monthPattern = /^(19\d{2}|[2-9]\d{3})-(0[1-9]|1[0-2])$/;
 export const planKey = (userId: string, month: string) => ['planning', userId, month] as const;
 
 export function useMonthlyPlan(userId: string, month: string) {
@@ -46,12 +45,4 @@ export async function acceptPlan(userId: string, plan: MonthlyPlan): Promise<voi
     queryClient.invalidateQueries({ queryKey: ['plan-trend', userId] }),
     queryClient.invalidateQueries({ queryKey: ['plan-history', userId, plan.id] }),
   ]);
-}
-
-export function monthLabel(month: string, locale: string = activeLanguage()): string {
-  return new Intl.DateTimeFormat(locale, {
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }).format(new Date(`${month}-01T00:00:00Z`));
 }

@@ -30,7 +30,10 @@ describe('SMTP recovery messages', () => {
     ['sv-SE', 'Åtkomst och sessioner', 'Välj ett nytt lösenord'],
   ] as const)('renders both messages in %s', async (locale, settings, resetAction) => {
     const mailer = new RecoveryMailer(env);
-    for (const [purpose, localizedText] of [['verify', settings], ['reset', resetAction]] as const) {
+    for (const [purpose, localizedText] of [
+      ['verify', settings],
+      ['reset', resetAction],
+    ] as const) {
       await mailer.send(recipient, purpose, token, locale);
       expect(sendMail).toHaveBeenLastCalledWith(
         expect.objectContaining({

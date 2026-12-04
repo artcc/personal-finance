@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as preferences from '../src/i18n/preferences';
-import { formatCalendarDate } from '../src/i18n/dates';
+import { formatCalendarDate, installmentCalendarDate, monthLabel } from '../src/i18n/dates';
 import { queryClient, sessionKey } from '../src/app/query-client';
 import { readdirSync, readFileSync } from 'node:fs';
 import {
@@ -77,7 +77,7 @@ describe('English numbers and independent language preferences', () => {
   it('resolves both sign-in screens from the registered application resources', async () => {
     const { default: i18n } = await import('../src/i18n');
     expect(i18n.getFixedT('en-GB', 'auth')('loginAction')).toBe('Sign in');
-    expect(i18n.getFixedT('es-ES', 'auth')('loginAction')).toBe('Entrar');
+    expect(i18n.getFixedT('es-ES', 'auth')('loginAction')).toBe('Iniciar sesión');
     expect(i18n.getFixedT('fr-FR', 'preferences')('title')).toBe('Préférences');
     expect(i18n.getFixedT('en-US', 'sources')('addInstallment')).toBe('Add installment');
     expect(i18n.getFixedT('en-US', 'auth')('loginAction')).toBe('Sign in');
@@ -86,6 +86,18 @@ describe('English numbers and independent language preferences', () => {
     expect(formatCalendarDate('2024-02-29', 'es-ES', 'mdy')).toBe('02/29/2024');
     expect(formatCalendarDate('2024-02-29', 'en-US', 'dmy')).toBe('29/02/2024');
     expect(formatCalendarDate('2024-02-29', 'sv-SE', 'ymd')).toBe('2024-02-29');
+  });
+  it('displays the planning month independently from the calendar date format', () => {
+    expect(monthLabel('2027-01', 'es-ES')).toBe('enero de 2027');
+    expect(monthLabel('2027-01', 'en-GB')).toBe('January 2027');
+  });
+  it('previews valid instalment days and clamps them to the last day of the preview month', () => {
+    expect(installmentCalendarDate('2027', '2', '31')).toBe('2027-02-28');
+    expect(installmentCalendarDate('2028', '2', '31')).toBe('2028-02-29');
+    expect(installmentCalendarDate('2028', '3', '3')).toBe('2028-03-03');
+    expect(installmentCalendarDate('2028', '13', '15')).toBeNull();
+    expect(installmentCalendarDate('', '2', '15')).toBeNull();
+    expect(installmentCalendarDate('2028', '2', '0')).toBeNull();
   });
   it('accepts space-separated thousands without accepting misplaced groups', () => {
     vi.spyOn(preferences, 'numberLocale').mockReturnValue('pl-PL');

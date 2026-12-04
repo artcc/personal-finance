@@ -38,7 +38,7 @@
   "endsOn": "Gäller till (valfritt)",
   "destination": "Mottagar- eller betalkonto",
   "installments": "Årets delbetalningar",
-  "installmentHint": "Ange varje delbetalning. Summan ska motsvara årsbeloppet. Inga pengar antas redan vara avsatta.",
+  "installmentHint": "Ange varje delbetalning. Summan ska motsvara årsbeloppet. Inga pengar antas redan vara avsatta. Om dagen saknas används månadens sista dag. Datumen gäller förhandsvisningens år.",
   "monthNumber": "Månad (1–12)",
   "day": "Dag (1–31)",
   "addInstallment": "Lägg till delbetalning",
@@ -81,5 +81,9 @@
     "expectedCash": "Förväntad inbetalning",
     "taxReserve": "Momsreserv",
     "spendableIncome": "Disponibel inkomst"
-  }
+  },
+  "createOneOff": "Lägg till engångsinkomst · {{month}}",
+  "effectiveSince": "Gäller från {{month}}",
+  "editScheduled": "Redigera ändring för {{month}}",
+  "installmentAmount": "Delbetalningens belopp"
 }
