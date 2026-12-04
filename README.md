@@ -159,7 +159,13 @@ See the [architecture guide](specs/architecture.md) for module boundaries, data 
 
 ## Development
 
-To review changes locally on macOS, follow [Local development with OrbStack](specs/development.md#local-development-with-orbstack). After the one-time Keychain setup, `./run-dev.sh` serves the app at `http://127.0.0.1:5173` with live reload.
+To review changes locally on macOS with OrbStack, first save the development PostgreSQL password in macOS Keychain. Run this command once and enter the password at the prompt:
+
+```sh
+security add-generic-password -U -a postgres -s personal-finance-dev -w
+```
+
+With OrbStack running, start `./run-dev.sh` from the repository root and open `http://127.0.0.1:5173`. See [Local development with OrbStack](specs/development.md#local-development-with-orbstack) for live reload and how to stop the stack.
 
 The workspace requires **Node.js 26.8.2 or newer within 26.x** and **pnpm 12.4.1**. Dependencies are pinned in the manifests and lockfile.
 

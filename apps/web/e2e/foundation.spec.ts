@@ -27,9 +27,12 @@ test('access follows system appearance without reloading on a narrow screen', as
 
 test('links to operator recovery when SMTP is disabled', async ({ page }) => {
   await page.goto('/login');
-  await page.getByRole('link', { name: auth.forgotPassword }).click();
+  await page.getByRole('link', { name: auth.recoveryTitle, exact: true }).click();
+  await expect(page.getByRole('heading', { name: auth.recoveryTitle })).toBeVisible();
   await expect(page.getByText(auth.recoveryHelp)).toBeVisible();
   await expect(page.getByRole('button', { name: auth.requestAction })).toHaveCount(0);
+  await page.getByRole('link', { name: auth.backToLogin, exact: true }).click();
+  await expect(page).toHaveURL('/login');
 });
 
 test('submits the token only with a confirmed new password', async ({ page }) => {
@@ -166,8 +169,19 @@ test('registration checks password confirmation without submitting an account', 
   await page.goto('/register');
   await page.getByLabel(auth.name, { exact: true }).fill('Browser user');
   await page.getByLabel(auth.email, { exact: true }).fill(`${randomUUID()}@example.test`);
-  await page.getByLabel(auth.password, { exact: true }).fill(password);
-  await page.getByLabel(auth.confirmation, { exact: true }).fill('A different long password');
+  const passwordInput = page.getByLabel(auth.password, { exact: true });
+  const confirmationInput = page.getByLabel(auth.confirmation, { exact: true });
+  await passwordInput.fill(password);
+  const toggle = page.locator('button[aria-controls="password"]');
+  await expect(toggle).toHaveAccessibleName(auth.showPassword);
+  await toggle.press('Enter');
+  await expect(passwordInput).toHaveAttribute('type', 'text');
+  await expect(confirmationInput).toHaveAttribute('type', 'password');
+  await expect(toggle).toHaveAccessibleName(auth.hidePassword);
+  await toggle.press('Space');
+  await expect(passwordInput).toHaveAttribute('type', 'password');
+  await expect(passwordInput).toHaveValue(password);
+  await confirmationInput.fill('A different long password');
   await page.getByRole('button', { name: auth.registerAction, exact: true }).click();
   await expect(page.getByText(auth.validation.passwordMismatch)).toBeVisible();
   await expect(page).toHaveURL('/register');

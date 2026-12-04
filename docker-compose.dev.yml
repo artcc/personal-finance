@@ -23,6 +23,8 @@ services:
       dockerfile: infra/docker/Dockerfile
       target: development
     init: true
+    env_file:
+      - .env.dev.example
     environment:
       <<: *postgres
       APP_ORIGIN: http://127.0.0.1:5173

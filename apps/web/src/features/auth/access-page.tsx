@@ -6,8 +6,9 @@ import { useMutation } from '@tanstack/react-query';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../../components/ui/button';
-import { Brand } from '../../components/ui/brand';
+import { AccessLayout } from './access-layout';
 import { Input } from '../../components/ui/input';
+import { PasswordInput } from '../../components/ui/password-input';
 import { ConnectionError, LoadingState } from '../../components/ui/feedback';
 import { ApiError } from '../../lib/api-error';
 import { login, register as registerAccount } from './auth-api';
@@ -60,8 +61,17 @@ export function AccessPage({ mode }: { mode: 'login' | 'register' }) {
       navigate('/', { replace: true });
     },
   });
-  if (session.isPending) return <LoadingState />;
-  if (session.isError) return <ConnectionError retry={() => void session.refetch()} />;
+  const action = t(mode === 'login' ? 'loginAction' : 'registerAction');
+  if (session.isPending || session.isError)
+    return (
+      <AccessLayout title={action} showRegistration={mode === 'login'}>
+        {session.isPending ? (
+          <LoadingState />
+        ) : (
+          <ConnectionError retry={() => void session.refetch()} />
+        )}
+      </AccessLayout>
+    );
   if (session.data) return <Navigate to="/" replace />;
 
   const fieldError = (field: keyof FormInput) => {
@@ -86,139 +96,102 @@ export function AccessPage({ mode }: { mode: 'login' | 'register' }) {
       : 'unexpected';
 
   return (
-    <main className="access-layout">
-      <section className="access-story" aria-labelledby="access-intro">
-        <Brand to="/login" />
-        <div className="access-story-content">
-          <p className="eyebrow">{t('eyebrow')}</p>
-          <h1 id="access-intro">{t('introTitle')}</h1>
-          <p>{t('introDescription')}</p>
-          <div className="access-illustration" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-            <i />
-            <span>↗</span>
+    <AccessLayout title={action} showRegistration={mode === 'login'}>
+      <form
+        onSubmit={form.handleSubmit((values) => mutation.mutate(values))}
+        noValidate
+        aria-busy={mutation.isPending}
+      >
+        <fieldset disabled={mutation.isPending}>
+          {mode === 'register' && (
+            <div className="form-field">
+              <label htmlFor="displayName">{t('name')}</label>
+              <Input
+                id="displayName"
+                required
+                autoComplete="name"
+                maxLength={80}
+                aria-invalid={Boolean(form.formState.errors.displayName)}
+                aria-describedby={
+                  form.formState.errors.displayName ? 'displayName-error' : undefined
+                }
+                {...form.register('displayName')}
+              />
+              {fieldError('displayName')}
+            </div>
+          )}
+          <div className="form-field">
+            <label htmlFor="email">{t('email')}</label>
+            <Input
+              id="email"
+              required
+              type="email"
+              autoComplete="username"
+              autoCapitalize="none"
+              spellCheck={false}
+              maxLength={254}
+              aria-invalid={Boolean(form.formState.errors.email)}
+              aria-describedby={form.formState.errors.email ? 'email-error' : undefined}
+              {...form.register('email')}
+            />
+            {fieldError('email')}
           </div>
-        </div>
-        <p className="access-privacy">{t('privacy')}</p>
-      </section>
-      <section className="access-form-area" aria-labelledby="form-heading">
-        <div className="access-form-card">
-          <p className="section-kicker">
-            {t(mode === 'register' ? 'registerEyebrow' : 'loginEyebrow')}
-          </p>
-          <h2 id="form-heading">{t(mode === 'register' ? 'registerTitle' : 'loginTitle')}</h2>
-          <p className="access-form-description">
-            {t(mode === 'register' ? 'registerDescription' : 'loginDescription')}
-          </p>
-          <form
-            onSubmit={form.handleSubmit((values) => mutation.mutate(values))}
-            noValidate
-            aria-busy={mutation.isPending}
-          >
-            <fieldset disabled={mutation.isPending}>
-              {mode === 'register' && (
-                <div className="form-field">
-                  <label htmlFor="displayName">{t('name')}</label>
-                  <Input
-                    id="displayName"
-                    required
-                    autoComplete="name"
-                    maxLength={80}
-                    aria-invalid={Boolean(form.formState.errors.displayName)}
-                    aria-describedby={
-                      form.formState.errors.displayName ? 'displayName-error' : undefined
-                    }
-                    {...form.register('displayName')}
-                  />
-                  {fieldError('displayName')}
-                </div>
-              )}
-              <div className="form-field">
-                <label htmlFor="email">{t('email')}</label>
-                <Input
-                  id="email"
-                  required
-                  type="email"
-                  autoComplete="username"
-                  autoCapitalize="none"
-                  spellCheck={false}
-                  maxLength={254}
-                  aria-invalid={Boolean(form.formState.errors.email)}
-                  aria-describedby={form.formState.errors.email ? 'email-error' : undefined}
-                  {...form.register('email')}
-                />
-                {fieldError('email')}
-              </div>
-              <div className="form-field">
-                <label htmlFor="password">{t('password')}</label>
-                <Input
-                  id="password"
-                  required
-                  type="password"
-                  autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
-                  maxLength={128}
-                  aria-invalid={Boolean(form.formState.errors.password)}
-                  aria-describedby={
-                    form.formState.errors.password
-                      ? 'password-error'
-                      : mode === 'register'
-                        ? 'password-hint'
-                        : undefined
-                  }
-                  {...form.register('password')}
-                />
-                {mode === 'register' && (
-                  <p id="password-hint" className="field-hint">
-                    {t('passwordHint')}
-                  </p>
-                )}
-                {fieldError('password')}
-              </div>
-              {mode === 'register' && (
-                <div className="form-field">
-                  <label htmlFor="confirmation">{t('confirmation')}</label>
-                  <Input
-                    id="confirmation"
-                    required
-                    type="password"
-                    autoComplete="new-password"
-                    maxLength={128}
-                    aria-invalid={Boolean(form.formState.errors.confirmation)}
-                    aria-describedby={
-                      form.formState.errors.confirmation ? 'confirmation-error' : undefined
-                    }
-                    {...form.register('confirmation')}
-                  />
-                  {fieldError('confirmation')}
-                </div>
-              )}
-              {mutation.isError && (
-                <p className="feedback-banner feedback-banner--error" role="alert">
-                  {t(`errors.${failureKey}`)}
-                </p>
-              )}
-              <Button type="submit" className="access-submit" disabled={mutation.isPending}>
-                {t(
-                  mutation.isPending
-                    ? 'submitting'
-                    : mode === 'register'
-                      ? 'registerAction'
-                      : 'loginAction',
-                )}
-              </Button>
-            </fieldset>
-          </form>
-          <p className="access-switch">
-            {t(mode === 'register' ? 'alreadyRegistered' : 'notRegistered')}{' '}
-            <Link to={mode === 'register' ? '/login' : '/register'}>
-              {t(mode === 'register' ? 'loginAction' : 'registerAction')}
-            </Link>
-          </p>
-          {mode === 'login' && <Link to="/forgot-password">{t('forgotPassword')}</Link>}
-        </div>
-      </section>
-    </main>
+          <div className="form-field">
+            <label htmlFor="password">{t('password')}</label>
+            <PasswordInput
+              id="password"
+              required
+              autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
+              maxLength={128}
+              aria-invalid={Boolean(form.formState.errors.password)}
+              aria-describedby={
+                form.formState.errors.password
+                  ? 'password-error'
+                  : mode === 'register'
+                    ? 'password-hint'
+                    : undefined
+              }
+              {...form.register('password')}
+            />
+            {mode === 'register' && (
+              <p id="password-hint" className="field-hint">
+                {t('passwordHint')}
+              </p>
+            )}
+            {fieldError('password')}
+            {mode === 'login' && (
+              <Link className="access-link" to="/forgot-password">
+                {t('recoveryTitle')}
+              </Link>
+            )}
+          </div>
+          {mode === 'register' && (
+            <div className="form-field">
+              <label htmlFor="confirmation">{t('confirmation')}</label>
+              <PasswordInput
+                id="confirmation"
+                required
+                autoComplete="new-password"
+                maxLength={128}
+                aria-invalid={Boolean(form.formState.errors.confirmation)}
+                aria-describedby={
+                  form.formState.errors.confirmation ? 'confirmation-error' : undefined
+                }
+                {...form.register('confirmation')}
+              />
+              {fieldError('confirmation')}
+            </div>
+          )}
+          {mutation.isError && (
+            <p className="feedback-banner feedback-banner--error" role="alert">
+              {t(`errors.${failureKey}`)}
+            </p>
+          )}
+          <Button type="submit" className="access-submit" disabled={mutation.isPending}>
+            {mutation.isPending ? t('submitting') : action}
+          </Button>
+        </fieldset>
+      </form>
+    </AccessLayout>
   );
 }
