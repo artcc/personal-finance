@@ -1,6 +1,5 @@
 type EmailAction =
-  | { kind: 'code'; value: string }
-  | { kind: 'link'; url: URL; label: string; fallback: string };
+  { kind: 'code'; value: string } | { kind: 'link'; url: URL; label: string; fallback: string };
 
 interface EmailContent {
   locale: string;

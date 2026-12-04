@@ -126,9 +126,7 @@ export function InvestmentMovementsPage() {
                         timeZone: 'UTC',
                       }).format(new Date(`${entry.date}T00:00:00Z`))}
                     </td>
-                    <td data-label={t('movementKind')}>
-                      {t(`movementKinds.${entry.kind}`)}
-                    </td>
+                    <td data-label={t('movementKind')}>{t(`movementKinds.${entry.kind}`)}</td>
                     <td className="amount-column" data-label={t('amount')}>
                       {entry.amount === null ? t('unknown') : formatMoney(entry.amount)}
                     </td>

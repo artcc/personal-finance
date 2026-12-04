@@ -75,6 +75,7 @@ Keep one Markdown file per subject directly under `specs/`. Link every spec here
 - Ask before adding or updating dependencies, even when the technology family was previously agreed.
 - Ask before running tests, builds, linters, type checks, formatters, link checkers, or other validation commands.
 - Propose the smallest relevant check first and describe what it establishes.
+- Before pushing, use the [pre-push skill](.opencode/skills/pre-push/SKILL.md) for the local CI checks. Obtain approval for the sequence if it has not already been requested.
 - Do not run full test suites automatically. Broaden approved checks only when new failures or changes justify it and permission covers the scope.
 - Write meaningful tests for financial rules, persistence invariants, and important journeys. Avoid tests that merely mirror implementation.
 - Document commands only after they exist. See `package.json` and [the development guide](specs/development.md) for the implemented scripts.

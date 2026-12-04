@@ -6,6 +6,10 @@ All notable changes to this project are documented here, following [Keep a Chang
 
 ## [0.0.6] - 2026-12-04
 
+### Added
+
+- A project-local `pre-push` OpenCode skill for running the service-free CI checks before pushing.
+
 ### Changed
 
 - Replace the summation symbol with the Margin mark across the app, project website, favicons, and README.

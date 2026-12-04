@@ -10,6 +10,8 @@ For source development in a provisioned environment, set `DATABASE_URL` to a ded
 
 ## CI
 
+Before pushing, request `@pre-push` in OpenCode to run the [local pre-push workflow](../.opencode/skills/pre-push/SKILL.md). It covers the CI checks that can run with installed dependencies and without external services. It is an agent workflow, not a Git hook.
+
 Pull requests and pushes to `main` run lint, formatting, build, type checks, contract regeneration and migrations. `test:unit` covers calculation, presentation and session rules; `test:http` covers health responses; `test:db` exercises PostgreSQL transactions, ownership, history and portability with a disposable migrated `_test` database. `test:e2e` runs Playwright journeys against the application on desktop and mobile Chromium. CI retains browser evidence before proceeding to the [Compose and image checks](release-images.md#ci-and-release-publication).
 
 ## Account recovery

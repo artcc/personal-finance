@@ -39,12 +39,14 @@ export function AppShell() {
           <Icon name="allocation" />
           {t('allocation')}
         </NavLink>
-        {(['accounts', 'income', 'commitments', 'financing', 'investments'] as const).map((item) => (
-          <NavLink key={item} to={`/${item}`} onClick={() => drawer.current?.close()}>
-            <Icon name={item} />
-            {t(item)}
-          </NavLink>
-        ))}
+        {(['accounts', 'income', 'commitments', 'financing', 'investments'] as const).map(
+          (item) => (
+            <NavLink key={item} to={`/${item}`} onClick={() => drawer.current?.close()}>
+              <Icon name={item} />
+              {t(item)}
+            </NavLink>
+          ),
+        )}
         <p className="nav-section-label nav-section-label--secondary">{t('account')}</p>
         <NavLink to="/settings/preferences" onClick={() => drawer.current?.close()}>
           <Icon name="preferences" />
