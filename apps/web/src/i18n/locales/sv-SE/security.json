@@ -1,7 +1,7 @@
 {
   "eyebrow": "Mitt konto",
   "title": "Åtkomst och sessioner",
-  "description": "Granska ditt konto och hantera åtkomsten till din privata arbetsyta.",
+  "description": "Se var du är inloggad och logga ut från sessioner som du inte längre använder.",
   "identityTitle": "Ditt konto",
   "verificationTitle": "Verifiering av e-postadress",
   "name": "Namn",
@@ -17,7 +17,7 @@
   "logoutAll": "Logga ut överallt",
   "actionError": "Åtgärden misslyckades. Kontrollera anslutningen och försök igen.",
   "confirmTitle": "Logga ut från alla sessioner?",
-  "confirmDescription": "Du behöver logga in igen på alla enheter, även den här. Andra användare påverkas inte.",
+  "confirmDescription": "Du loggas ut från alla enheter, även den här. För att få åtkomst igen behöver du logga in på nytt.",
   "cancel": "Avbryt",
   "confirmAction": "Logga ut överallt"
 }

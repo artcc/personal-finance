@@ -8,11 +8,12 @@ import type { MailDelivery, MailLocale, MailPurpose } from '../application/ident
 const english = {
   verify: {
     subject: 'Verify your Personal Finance email',
-    instruction: 'Enter this code under Access and sessions within one hour.',
+    instruction: 'Go to Access and sessions and enter this code. It expires in one hour.',
   },
   reset: {
     subject: 'Reset your Personal Finance password',
-    instruction: 'Use the link below to choose a new password. It expires in one hour.',
+    instruction:
+      'Choose a new password using the link in this email. The link expires in one hour.',
     label: 'Choose a new password',
     fallback: 'If the button doesn’t work, copy this link into your browser:',
   },
@@ -25,12 +26,13 @@ const copy = {
   'de-DE': {
     verify: {
       subject: 'E-Mail-Adresse für Personal Finance bestätigen',
-      instruction: 'Geben Sie diesen Code innerhalb einer Stunde unter „Zugang und Sitzungen“ ein.',
+      instruction:
+        'Öffnen Sie „Zugang und Sitzungen“ und geben Sie diesen Code ein. Er ist eine Stunde gültig.',
     },
     reset: {
       subject: 'Passwort für Personal Finance zurücksetzen',
       instruction:
-        'Wählen Sie über den folgenden Link ein neues Passwort. Der Link gilt eine Stunde.',
+        'Wählen Sie über den Link in dieser E-Mail ein neues Passwort. Der Link ist eine Stunde gültig.',
       label: 'Neues Passwort wählen',
       fallback:
         'Falls die Schaltfläche nicht funktioniert, kopieren Sie diesen Link in Ihren Browser:',
@@ -40,12 +42,13 @@ const copy = {
   'es-ES': {
     verify: {
       subject: 'Verifica tu correo de Personal Finance',
-      instruction: 'Introduce este código en «Acceso y sesiones» antes de que pase una hora.',
+      instruction: 'Ve a «Acceso y sesiones» e introduce este código. Caduca en una hora.',
     },
     reset: {
       subject: 'Restablece tu contraseña de Personal Finance',
-      instruction: 'Usa el enlace para elegir una contraseña nueva. Caduca en una hora.',
-      label: 'Elegir una contraseña nueva',
+      instruction:
+        'Elige una nueva contraseña con el enlace de este correo. El enlace caduca en una hora.',
+      label: 'Elegir nueva contraseña',
       fallback: 'Si el botón no funciona, copia este enlace en tu navegador:',
     },
     ignore: 'Si no lo has solicitado, puedes ignorar este correo.',
@@ -53,12 +56,12 @@ const copy = {
   'fr-FR': {
     verify: {
       subject: 'Confirmez votre adresse e-mail pour Personal Finance',
-      instruction: 'Saisissez ce code dans « Accès et sessions » dans l’heure qui suit.',
+      instruction: 'Ouvrez « Accès et sessions » et saisissez ce code. Il expire dans une heure.',
     },
     reset: {
       subject: 'Réinitialisez votre mot de passe Personal Finance',
       instruction:
-        'Utilisez le lien ci-dessous pour choisir un nouveau mot de passe. Il est valable une heure.',
+        'Choisissez un nouveau mot de passe à l’aide du lien dans cet e-mail. Le lien expire dans une heure.',
       label: 'Choisir un nouveau mot de passe',
       fallback: 'Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :',
     },
@@ -67,12 +70,12 @@ const copy = {
   'it-IT': {
     verify: {
       subject: 'Verifica il tuo indirizzo email per Personal Finance',
-      instruction: 'Inserisci questo codice in «Accesso e sessioni» entro un’ora.',
+      instruction: 'Apri «Accesso e sessioni» e inserisci questo codice. Scade tra un’ora.',
     },
     reset: {
       subject: 'Reimposta la password di Personal Finance',
       instruction:
-        'Usa il link qui sotto per scegliere una nuova password. Il link è valido per un’ora.',
+        'Scegli una nuova password tramite il link in questa email. Il link scade tra un’ora.',
       label: 'Scegli una nuova password',
       fallback: 'Se il pulsante non funziona, copia questo link nel browser:',
     },
@@ -81,11 +84,13 @@ const copy = {
   'nl-NL': {
     verify: {
       subject: 'Verifieer je e-mailadres voor Personal Finance',
-      instruction: 'Vul deze code binnen een uur in onder ‘Toegang en sessies’.',
+      instruction:
+        'Ga naar ‘Toegang en sessies’ en vul deze code in. De code verloopt over een uur.',
     },
     reset: {
       subject: 'Stel je wachtwoord voor Personal Finance opnieuw in',
-      instruction: 'Kies een nieuw wachtwoord via de onderstaande link. De link is één uur geldig.',
+      instruction:
+        'Kies een nieuw wachtwoord via de link in deze e-mail. De link verloopt over een uur.',
       label: 'Nieuw wachtwoord kiezen',
       fallback: 'Werkt de knop niet? Kopieer dan deze link naar je browser:',
     },
@@ -94,11 +99,11 @@ const copy = {
   'pl-PL': {
     verify: {
       subject: 'Potwierdź adres e-mail w Personal Finance',
-      instruction: 'Wpisz ten kod w sekcji „Dostęp i sesje” w ciągu godziny.',
+      instruction: 'Otwórz sekcję „Dostęp i sesje” i wpisz ten kod. Kod wygaśnie za godzinę.',
     },
     reset: {
       subject: 'Zresetuj hasło do Personal Finance',
-      instruction: 'Użyj poniższego linku, aby ustawić nowe hasło. Link jest ważny przez godzinę.',
+      instruction: 'Ustaw nowe hasło za pomocą linku w tej wiadomości. Link wygaśnie za godzinę.',
       label: 'Ustaw nowe hasło',
       fallback: 'Jeśli przycisk nie działa, skopiuj ten link do przeglądarki:',
     },
@@ -107,12 +112,13 @@ const copy = {
   'pt-PT': {
     verify: {
       subject: 'Verifique o seu endereço de e-mail no Personal Finance',
-      instruction: 'Introduza este código em «Acesso e sessões» no prazo de uma hora.',
+      instruction:
+        'Abra «Acesso e sessões» e introduza este código. O código expira dentro de uma hora.',
     },
     reset: {
       subject: 'Reponha a sua palavra-passe do Personal Finance',
       instruction:
-        'Use a ligação abaixo para escolher uma nova palavra-passe. A ligação é válida durante uma hora.',
+        'Escolha uma nova palavra-passe através da ligação nesta mensagem. A ligação expira dentro de uma hora.',
       label: 'Escolher nova palavra-passe',
       fallback: 'Se o botão não funcionar, copie esta ligação para o seu navegador:',
     },
@@ -121,11 +127,12 @@ const copy = {
   'sv-SE': {
     verify: {
       subject: 'Verifiera din e-postadress för Personal Finance',
-      instruction: 'Ange koden under ”Åtkomst och sessioner” inom en timme.',
+      instruction: 'Öppna ”Åtkomst och sessioner” och ange koden. Den är giltig i en timme.',
     },
     reset: {
       subject: 'Återställ ditt lösenord för Personal Finance',
-      instruction: 'Välj ett nytt lösenord via länken nedan. Länken gäller i en timme.',
+      instruction:
+        'Välj ett nytt lösenord via länken i det här mejlet. Länken är giltig i en timme.',
       label: 'Välj ett nytt lösenord',
       fallback: 'Om knappen inte fungerar kan du kopiera länken till webbläsaren:',
     },

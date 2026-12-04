@@ -4,7 +4,7 @@
   "description": "Todo empieza con una visión clara de lo que quieres organizar.",
   "privateBadge": "Tu cuenta está preparada",
   "emptyTitle": "Prepara los datos de tu próximo mes.",
-  "emptyDescription": "Organiza tus cuentas, ingresos y compromisos en tu espacio privado. El resumen y el reparto mensual se incorporarán en la siguiente fase.",
+  "emptyDescription": "Organiza tus cuentas, ingresos y pagos previstos para preparar el plan del mes.",
   "accountAction": "Revisar mi cuenta",
   "nextTitle": "Tu configuración financiera",
   "nextDescription": "Introduce tus datos y revisa sus importes, fechas y destinos.",
@@ -14,6 +14,6 @@
   "accountsDescription": "Define dónde guardas y repartes el dinero, incluidas las cuentas y sus espacios.",
   "incomeTitle": "Lo que esperas recibir",
   "incomeDescription": "Organiza tu salario y los ingresos profesionales que correspondan a cada mes.",
-  "commitmentsTitle": "Lo que quieres prever",
+  "commitmentsTitle": "Pagos previstos",
   "commitmentsDescription": "Reúne los pagos recurrentes y prepara las provisiones para los gastos anuales."
 }

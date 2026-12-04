@@ -20,6 +20,6 @@
   "eur": "Euro (EUR)",
   "usd": "Dólar dos EUA (USD)",
   "currencyHint": "Escolha a moeda antes de introduzir ou importar dados. Aplica-se a todos os dispositivos.",
-  "currencyLocked": "Este espaço já contém dados. A moeda mantém-se em todos os dispositivos; os montantes não são convertidos.",
+  "currencyLocked": "Já existem dados guardados. Não é possível alterar a moeda nem converter os montantes.",
   "dates": "Formato da data"
 }

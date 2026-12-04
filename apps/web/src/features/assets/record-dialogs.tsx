@@ -30,10 +30,10 @@ export function ReportDialog({
   const { t } = useTranslation(['assets', 'finance']);
   const [expectedVersion] = useState(record.version);
   const schema = z
-    .object({ asOf: z.iso.date({ error: 'invalidDate' }), amount: z.string() })
+    .object({ asOf: z.iso.date({ error: 'invalidRecordDate' }), amount: z.string() })
     .superRefine((value, context) => {
       if (value.asOf > today)
-        context.addIssue({ code: 'custom', path: ['asOf'], message: 'invalidDate' });
+        context.addIssue({ code: 'custom', path: ['asOf'], message: 'invalidRecordDate' });
       try {
         parseMoneyInput(value.amount);
       } catch {
@@ -72,12 +72,16 @@ export function ReportDialog({
       <p className="form-intro">{t(kind === 'financing' ? 'debtHint' : 'valuationHint')}</p>
       <form onSubmit={form.handleSubmit((value) => save.mutate(value))} noValidate>
         <fieldset disabled={save.isPending}>
-          <Field id="report-date" label={t('asOf')} error={form.formState.errors.asOf?.message}>
+          <Field
+            id="report-date"
+            label={t(kind === 'financing' ? 'debtDate' : 'valuationAsOf')}
+            error={form.formState.errors.asOf?.message}
+          >
             <Input id="report-date" type="date" max={today} required {...form.register('asOf')} />
           </Field>
           <Field
             id="report-amount"
-            label={t('amount')}
+            label={t(kind === 'financing' ? 'debtAmount' : 'valuationAmount')}
             error={form.formState.errors.amount?.message}
           >
             <Input

@@ -14,9 +14,19 @@ The [web app](../apps/web/src) follows the system light or dark appearance by de
 
 Password fields are masked by default. Each has a keyboard-accessible eye button to show or hide only that field without submitting the form.
 
-Overview, allocation and history show the selected period once, as a button beneath the title, with the plan state beside it. The button opens a year field and twelve localized month choices. Selecting a month navigates within the current view; dismissing the picker leaves the plan unchanged.
+The sidebar and mobile drawer start with **Monthly plan**, which opens the overview. **Plan setup** groups direct links to Accounts and spaces, Income and Planned payments, in that order. **Financial tracking** groups Financing and Investments. Neither group requires an extra click. **My account** remains separate.
+
+Financial forms distinguish expected income and planned payments (“Pagos previstos” in Spanish) from recorded debt, valuations and transactions. The payment amount label follows the selected frequency; an annual total is distinct from its individual instalments. Destination forms group account and space below the account search and stack them on phones. Financial field hints and validation errors are linked to the corresponding control.
+
+New income defaults to net salary. Its preview shows only the net salary; professional income has its own tax and commission breakdown. A saved salary line with a nonzero reserve still shows the reserve. Empty account lists invite the user to add their first account only when the unfiltered workspace has no accounts, including archived ones. Search results and filtered lists use separate wording. Financing uses instalment and outstanding debt labels; investments use planned contribution, valuation and transaction labels.
+
+Overview, Allocation and Versions are links inside the monthly plan on all screen sizes. The plan stays selected in the main menu across all three views; Versions shows revisions of the selected month. The legacy `/allocation` entry and existing monthly URLs, including `/planning/:month/history`, remain available. The selected period appears once, as a button beneath the title, with the plan state beside it. The button opens a year field and twelve localized month choices. Selecting a month navigates within the current view; dismissing the picker leaves the plan unchanged.
 
 The workspace navigation carries the selected planning month in the URL. Accounts, income, commitments, financing and investments accept `?month=YYYY-MM`; without a selection the server supplies the current month. An income created in the one-off list defaults to one occurrence in the displayed month. Source cards show the applicable revision and identify a later scheduled revision as the edit target. Financial reports and movements still default to the actual planning-zone date.
+
+All workspace month-and-year fields use the same localized month picker, including list filters, effective months, commitment previews and archives. List filters can return to the server's current month. Changing a form's month does not navigate away or submit the form. Changing the effective month of an account or space archive requires a new preview before confirmation.
+
+On Accounts and spaces, Income, Planned payments, Financing and Investments, the name search fills the available toolbar space. The month picker fits its localized selection and shares the adjacent controls' 48 px minimum height. On narrow screens the search takes its own row and the remaining filters wrap below it.
 
 Month labels use the interface language. Calendar dates follow the date preference, while revision creation and closure show local dates and times. Annual instalments use named months and preview the calendar day in the preview year, clamped to month end. The server preview determines whether a payment is due. Destination choices indicate scheduled archives and disable dates that cannot cover the required period. Monthly asset charges are labeled with their month; reported balances and valuations retain their own as-of dates.
 

@@ -1,13 +1,13 @@
 {
   "navigation": "Navigazione principale",
-  "openNavigation": "Apri navigazione",
-  "closeNavigation": "Chiudi navigazione",
+  "openNavigation": "Apri il menu principale",
+  "closeNavigation": "Chiudi il menu principale",
   "workspace": "Il mio spazio",
-  "overview": "Panoramica",
-  "allocation": "Ripartizione",
-  "accounts": "Conti",
+  "monthlyPlan": "Piano mensile",
+  "planSetup": "Configurazione del piano",
+  "financialTracking": "Monitoraggio finanziario",
   "income": "Entrate",
-  "commitments": "Impegni",
+  "commitments": "Pagamenti previsti",
   "financing": "Finanziamenti",
   "investments": "Investimenti",
   "account": "Il mio account",
@@ -16,6 +16,6 @@
   "upcoming": "Prossimamente",
   "logout": "Esci",
   "logoutError": "Impossibile uscire. Controlla la connessione e riprova.",
-  "openProfile": "Apri l’account di {{name}}",
+  "openProfile": "Visualizza il profilo di {{name}}",
   "version": "Versione {{version}}"
 }

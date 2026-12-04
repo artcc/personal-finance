@@ -17,6 +17,7 @@ import { ReportDialog } from './record-dialogs';
 import type { AssetKind, Financing, Investment } from './asset-api';
 import { formatCalendarDate, monthLabel } from '../../i18n/dates';
 import { useWorkspaceMonth, withMonth } from '../finance/workspace-month';
+import { MonthPicker } from '../finance/month-picker';
 
 export function AssetsPage({ kind }: { kind: AssetKind }) {
   const { t } = useTranslation(['assets', 'finance']);
@@ -45,7 +46,6 @@ export function AssetsPage({ kind }: { kind: AssetKind }) {
     <>
       <header className="financial-page-heading">
         <div>
-          <p className="eyebrow">{t('eyebrow')}</p>
           <h1>{t(kind === 'financing' ? 'financingTitle' : 'investmentsTitle')}</h1>
           <p>{t(kind === 'financing' ? 'financingDescription' : 'investmentsDescription')}</p>
         </div>
@@ -65,17 +65,16 @@ export function AssetsPage({ kind }: { kind: AssetKind }) {
             }}
           />
         </Field>
-        <Field id="asset-month" label={t('planning:month')}>
-          <Input
-            id="asset-month"
-            type="month"
-            value={activeMonth}
-            onChange={(event) => {
-              setMonth(event.target.value);
-              setPage(1);
-            }}
-          />
-        </Field>
+        <MonthPicker
+          id="asset-month"
+          fieldLabel={t('planning:month')}
+          month={activeMonth}
+          allowCurrentMonth
+          onChange={(next) => {
+            setMonth(next);
+            setPage(1);
+          }}
+        />
       </div>
       {context.isError && <ConnectionError retry={() => void context.refetch()} />}
       {records.isPending ? (
@@ -84,7 +83,7 @@ export function AssetsPage({ kind }: { kind: AssetKind }) {
         <ConnectionError retry={() => void records.refetch()} />
       ) : records.data.items.length === 0 ? (
         <section className="data-empty">
-          <h2>{t('emptyTitle')}</h2>
+          <h2>{t(kind === 'financing' ? 'noFinancingFound' : 'noInvestmentsFound')}</h2>
           <p>{t(kind === 'financing' ? 'emptyFinancing' : 'emptyInvestment')}</p>
         </section>
       ) : (
@@ -175,7 +174,7 @@ export function AssetsPage({ kind }: { kind: AssetKind }) {
                     disabled={!context.data}
                     onClick={() => setSourceId(record.planning?.id ?? null)}
                   >
-                    {t('editPlan')}
+                    {t(kind === 'financing' ? 'editInstalment' : 'editContribution')}
                   </Button>
                 )}
                 {'summary' in record && (
@@ -243,7 +242,7 @@ function ReportedValue({ record }: { record: Financing | Investment }) {
         <strong>{report ? formatMoney(report.amount) : t('unknown')}</strong>
         {report && (
           <span>
-            {t('asOf')} ·{' '}
+            {t(financing ? 'debtDate' : 'valuationAsOf')} ·{' '}
             <time dateTime={report.asOf}>
               {formatCalendarDate(report.asOf, i18n.resolvedLanguage)}
             </time>

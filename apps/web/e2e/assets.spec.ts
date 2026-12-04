@@ -37,7 +37,7 @@ test('a user records a financing, debt, unit movements, and a manual valuation',
   await expect(page.getByRole('heading', { name: 'Loan fixture', exact: true })).toBeVisible();
   await page.getByRole('button', { name: assets.reportDebt, exact: true }).click();
   dialog = page.getByRole('dialog');
-  await dialog.getByLabel(assets.amount, { exact: true }).fill('950,00');
+  await dialog.getByLabel(assets.debtAmount, { exact: true }).fill('950,00');
   await dialog.getByRole('button', { name: finance.save, exact: true }).click();
   const debtReport = page.locator('dl').filter({
     has: page.getByText(assets.reportedDebt, { exact: true }),
@@ -57,7 +57,7 @@ test('a user records a financing, debt, unit movements, and a manual valuation',
   await page.getByRole('link', { name: assets.movements, exact: true }).click();
   await page.getByRole('button', { name: assets.addMovement, exact: true }).click();
   dialog = page.getByRole('dialog');
-  await dialog.getByLabel(assets.units, { exact: true }).fill('2');
+  await dialog.getByLabel(assets.movementUnits, { exact: true }).fill('2');
   await dialog.getByLabel(assets.amount, { exact: true }).fill('100,00');
   await dialog.getByRole('button', { name: finance.save, exact: true }).click();
   await expect(
@@ -66,7 +66,7 @@ test('a user records a financing, debt, unit movements, and a manual valuation',
   await page.getByRole('button', { name: assets.addMovement, exact: true }).click();
   dialog = page.getByRole('dialog');
   await dialog.getByLabel(assets.movementKind, { exact: true }).selectOption('sell');
-  await dialog.getByLabel(assets.units, { exact: true }).fill('1');
+  await dialog.getByLabel(assets.movementUnits, { exact: true }).fill('1');
   await dialog.getByLabel(assets.amount, { exact: true }).fill('80,00');
   await dialog.getByRole('button', { name: finance.save, exact: true }).click();
   await expect(
@@ -74,7 +74,7 @@ test('a user records a financing, debt, unit movements, and a manual valuation',
   ).toHaveText('1');
   await page.getByRole('button', { name: assets.reportValuation, exact: true }).click();
   dialog = page.getByRole('dialog');
-  await dialog.getByLabel(assets.amount, { exact: true }).fill('130,00');
+  await dialog.getByLabel(assets.valuationAmount, { exact: true }).fill('130,00');
   await dialog.getByRole('button', { name: finance.save, exact: true }).click();
   await expect(dialog).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(

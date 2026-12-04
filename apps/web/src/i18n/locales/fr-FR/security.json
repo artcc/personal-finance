@@ -1,7 +1,7 @@
 {
   "eyebrow": "Mon compte",
   "title": "Accès et sessions",
-  "description": "Consultez votre compte et gérez l’accès à votre espace privé.",
+  "description": "Consultez vos connexions actives et fermez les sessions que vous n’utilisez plus.",
   "identityTitle": "Votre compte",
   "verificationTitle": "Vérification de l’adresse e-mail",
   "name": "Nom",
@@ -12,12 +12,12 @@
   "otherSession": "Autre session",
   "created": "Début : {{date}}",
   "lastSeen": "Dernière activité : {{date}}",
-  "revoke": "Déconnecter",
+  "revoke": "Fermer la session",
   "revokeLabel": "Fermer la session ouverte le {{date}}",
   "logoutAll": "Tout déconnecter",
   "actionError": "Impossible de terminer l’action. Vérifiez votre connexion et réessayez.",
   "confirmTitle": "Fermer toutes les sessions ?",
-  "confirmDescription": "Vous devrez vous reconnecter sur chaque appareil, y compris celui-ci. Les autres utilisateurs ne sont pas concernés.",
+  "confirmDescription": "Vos sessions seront fermées sur tous vos appareils, y compris celui-ci. Pour accéder à votre compte, vous devrez vous identifier à nouveau.",
   "cancel": "Annuler",
-  "confirmAction": "Tout déconnecter"
+  "confirmAction": "Fermer toutes les sessions"
 }

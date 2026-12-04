@@ -3,9 +3,8 @@
   "documentTitle": "Personal Finance · Monatsplanung",
   "skipToContent": "Zum Inhalt springen",
   "retry": "Erneut versuchen",
-  "retrying": "Wird geprüft…",
+  "retrying": "Neuer Versuch läuft…",
   "backHome": "Zur Startseite",
-  "footer": "Ihr persönlicher Bereich für die Monatsplanung.",
-  "loading": "Arbeitsbereich wird vorbereitet…",
+  "loading": "Wird geladen…",
   "connectionError": "Keine Verbindung zum Server. Bitte versuchen Sie es erneut."
 }

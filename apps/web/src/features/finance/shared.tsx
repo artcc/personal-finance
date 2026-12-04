@@ -1,5 +1,5 @@
-import { useEffect, useRef } from 'react';
-import type { ReactNode } from 'react';
+import { cloneElement, useEffect, useRef } from 'react';
+import type { AriaAttributes, ReactElement, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../../components/ui/button';
 import { Icon } from '../../components/ui/icon';
@@ -73,7 +73,7 @@ export function Field({
   label: string;
   error?: string | undefined;
   hint?: string | undefined;
-  children: ReactNode;
+  children: ReactElement<AriaAttributes>;
 }) {
   const { t } = useTranslation('finance');
   const known = [
@@ -82,15 +82,30 @@ export function Field({
     'invalidDecimal',
     'invalidMonth',
     'invalidDate',
+    'invalidRecordDate',
     'invalidDay',
     'invalidInput',
     'accountRequired',
   ];
+  const describedBy = [
+    children.props['aria-describedby'],
+    hint && `${id}-hint`,
+    error && `${id}-error`,
+  ]
+    .filter(Boolean)
+    .join(' ');
   return (
     <div className="form-field">
       <label htmlFor={id}>{label}</label>
-      {children}
-      {hint && <p className="field-hint">{hint}</p>}
+      {cloneElement(children, {
+        'aria-invalid': error ? true : children.props['aria-invalid'],
+        'aria-describedby': describedBy || undefined,
+      })}
+      {hint && (
+        <p id={`${id}-hint`} className="field-hint">
+          {hint}
+        </p>
+      )}
       {error && (
         <p id={`${id}-error`} className="field-error">
           {t(`validation.${known.includes(error) ? error : 'invalidInput'}`)}
@@ -127,6 +142,7 @@ export function ResourceDialog({
       aria-label={title}
       onCancel={(event) => {
         event.preventDefault();
+        event.stopPropagation();
         if (!busy) onClose();
       }}
     >

@@ -262,8 +262,12 @@ export function AssetEditor({
               <Field id="asset-plan-mode" label={t('planningChoice')}>
                 <select id="asset-plan-mode" className="form-input" {...form.register('planMode')}>
                   {kind === 'investments' && <option value="none">{t('noPlan')}</option>}
-                  <option value="create">{t('newPlan')}</option>
-                  <option value="existing">{t('existingPlan')}</option>
+                  <option value="create">
+                    {t(kind === 'financing' ? 'newInstalment' : 'newContribution')}
+                  </option>
+                  <option value="existing">
+                    {t(kind === 'financing' ? 'linkInstalment' : 'linkContribution')}
+                  </option>
                 </select>
               </Field>
               {watched.planMode === 'existing' ? (
@@ -356,7 +360,11 @@ export function AssetEditor({
               <p className="field-hint">{t('noDuplicatePlan')}</p>
             </section>
           )}
-          {existing?.planning && <p className="field-hint">{t('editPlanSeparately')}</p>}
+          {existing?.planning && (
+            <p className="field-hint">
+              {t(kind === 'financing' ? 'editInstalmentHint' : 'editContributionHint')}
+            </p>
+          )}
           {save.isError && <FinanceError error={save.error} />}
           <div className="dialog-actions">
             <Button variant="outline" onClick={onClose}>

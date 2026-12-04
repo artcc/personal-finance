@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { Link, NavLink, useNavigate, useOutletContext, useParams } from 'react-router-dom';
+import { Link, useNavigate, useOutletContext, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { formatCalendarDate, formatTimestamp } from '../../i18n/dates';
-import { monthPattern, withMonth } from '../finance/workspace-month';
+import { monthPattern, useWorkspaceMonth, withMonth } from '../finance/workspace-month';
 import { api } from '../../lib/api';
 import { requireData } from '../../lib/api-error';
 import { csrfHeaders } from '../../lib/csrf';
@@ -16,7 +16,7 @@ import { formatMoney } from '../finance/presentation';
 import { acceptPlan, useMonthlyPlan } from './planning-api';
 import type { MonthlyPlan, PlanIncome, PlanCharge } from './planning-api';
 import { PlanningCharts } from './planning-charts';
-import { PlanningMonthPicker } from './planning-month-picker';
+import { MonthPicker } from '../finance/month-picker';
 import { AllocationEditor, AllocationGroups } from './allocation-editor';
 import { PlanLifecycleDialog, PlanOverrideDialog, PlanRefreshDialog } from './planning-dialogs';
 
@@ -29,7 +29,8 @@ export function PlanningPage({
   const session = useOutletContext<Session>();
   const context = useFinancialContext(session.user.id);
   const params = useParams<{ month: string }>();
-  const month = params.month ?? context.data?.month ?? '';
+  const { month: queryMonth } = useWorkspaceMonth();
+  const month = params.month ?? (queryMonth || context.data?.month || '');
   const navigate = useNavigate();
   const result = useMonthlyPlan(session.user.id, month);
   const [lifecycle, setLifecycle] = useState<'close' | 'reopen' | null>(null);
@@ -61,7 +62,7 @@ export function PlanningPage({
     <>
       <header className="financial-page-heading">
         <div>
-          <p className="eyebrow">{t('eyebrow')}</p>
+          <p className="eyebrow">{t('shell:monthlyPlan')}</p>
           <h1>
             {t(
               view === 'allocation'
@@ -72,7 +73,7 @@ export function PlanningPage({
             )}
           </h1>
           <div className="planning-period">
-            <PlanningMonthPicker
+            <MonthPicker
               key={month}
               month={month}
               onChange={(next) => {
@@ -97,11 +98,15 @@ export function PlanningPage({
           ))}
       </header>
       <nav className="planning-tabs" aria-label={t('navigation')}>
-        <NavLink to={path} end className={view === 'overview' ? 'active' : ''}>
+        <Link to={path} aria-current={view === 'overview' ? 'page' : undefined}>
           {t('overviewTab')}
-        </NavLink>
-        <NavLink to={`${path}/allocation`}>{t('allocationTab')}</NavLink>
-        <NavLink to={`${path}/history`}>{t('historyTab')}</NavLink>
+        </Link>
+        <Link to={`${path}/allocation`} aria-current={view === 'allocation' ? 'page' : undefined}>
+          {t('allocationTab')}
+        </Link>
+        <Link to={`${path}/history`} aria-current={view === 'history' ? 'page' : undefined}>
+          {t('historyTab')}
+        </Link>
       </nav>
       {result.isPending ? (
         <LoadingState />
@@ -267,10 +272,15 @@ function PlanLines({
               <h3>{line.name}</h3>
               <p>{t('sourceRevision', { version: line.sourceVersion })}</p>
               <p>
-                {t('receiptAndReserve', {
-                  cash: formatMoney(line.expectedCash),
-                  reserve: formatMoney(line.taxReserve),
-                })}
+                {t(
+                  line.kind === 'professional' || BigInt(line.taxReserve.minorUnits) !== 0n
+                    ? 'receiptAndReserve'
+                    : 'receiptOnly',
+                  {
+                    cash: formatMoney(line.expectedCash),
+                    reserve: formatMoney(line.taxReserve),
+                  },
+                )}
               </p>
               {line.overrideReason && (
                 <p className="override-note">{t('adjusted', { reason: line.overrideReason })}</p>
@@ -375,8 +385,7 @@ function PlanHistory({ plan, userId }: { plan: MonthlyPlan; userId: string }) {
   });
   return (
     <>
-      <section className="planning-panel">
-        <h2>{t('historyTitle')}</h2>
+      <section className="planning-panel" aria-label={t('historyTitle')}>
         <p className="field-hint">{t('historyHint')}</p>
         {history.isPending ? (
           <LoadingState />

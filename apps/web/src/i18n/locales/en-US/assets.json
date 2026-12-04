@@ -1,4 +1,12 @@
 {
-  "financingDescription": "Payment schedules and reported debt. No amortization estimates.",
-  "cashFlowHint": "Recorded inflows minus outflows. This is neither the cost of the remaining units nor realized profit."
+  "financingDescription": "View the planned installment for each financing agreement and record the outstanding debt when you know the amount.",
+  "paymentPlan": "Financing installment",
+  "newInstalment": "Create a monthly installment",
+  "linkInstalment": "Link a planned installment",
+  "monthlyPayment": "Monthly installment",
+  "editInstalment": "Edit installment",
+  "editInstalmentHint": "Use “Edit installment” to change the amount or dates. Closed plans stay as they are.",
+  "emptyFinancing": "Add a financing agreement and enter its installment. Record the outstanding debt separately when you know the amount.",
+  "plannedMonthly": "Installment planned for {{month}}",
+  "debtHint": "Enter how much you still owed on that date. The plan doesn’t calculate the debt from planned installments."
 }

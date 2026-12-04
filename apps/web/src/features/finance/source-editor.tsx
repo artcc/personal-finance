@@ -11,6 +11,7 @@ import {
   monthLabel,
 } from '../../i18n/dates';
 import { monthPattern } from './workspace-month';
+import { MonthPicker } from './month-picker';
 import type { components } from '@personal-finance/api-client';
 import { api } from '../../lib/api';
 import { ApiError, requireData } from '../../lib/api-error';
@@ -433,16 +434,10 @@ function SourceForm({
       | 'withholdingRate'
       | 'commissionRate'
       | 'amount',
+    label = t(`sources:${name}`),
   ) => (
-    <Field id={name} label={t(`sources:${name}`)} error={form.formState.errors[name]?.message}>
-      <Input
-        id={name}
-        inputMode="decimal"
-        maxLength={32}
-        aria-invalid={Boolean(form.formState.errors[name])}
-        aria-describedby={form.formState.errors[name] ? `${name}-error` : undefined}
-        {...form.register(name)}
-      />
+    <Field id={name} label={label} error={form.formState.errors[name]?.message}>
+      <Input id={name} inputMode="decimal" maxLength={32} {...form.register(name)} />
     </Field>
   );
   const ready = reviewed !== null && reviewed.signature === signature;
@@ -457,7 +452,7 @@ function SourceForm({
     title =
       !readOnly && existing.latestEffectiveFromMonth > context.month
         ? t('sources:editScheduled', { month: monthLabel(existing.latestEffectiveFromMonth) })
-        : t('sources:editTitle');
+        : existing.revision.input.name;
   } else if (
     kind === 'income' &&
     values.recurrence === 'once' &&
@@ -483,14 +478,7 @@ function SourceForm({
                 label={t('sources:name')}
                 error={form.formState.errors.name?.message}
               >
-                <Input
-                  id="source-name"
-                  required
-                  maxLength={120}
-                  aria-invalid={Boolean(form.formState.errors.name)}
-                  aria-describedby={form.formState.errors.name ? 'source-name-error' : undefined}
-                  {...form.register('name')}
-                />
+                <Input id="source-name" required maxLength={120} {...form.register('name')} />
               </Field>
               {kind === 'income' ? (
                 <>
@@ -591,7 +579,14 @@ function SourceForm({
                       </Field>
                     </fieldset>
                   </div>
-                  {numeric('amount')}
+                  {numeric(
+                    'amount',
+                    t(
+                      values.frequency === 'annual'
+                        ? 'sources:annualAmount'
+                        : 'sources:monthlyAmount',
+                    ),
+                  )}
                   {values.frequency === 'monthly' && (
                     <Field
                       id="due-day"
@@ -610,22 +605,20 @@ function SourceForm({
                 </>
               )}
               <h3 className="form-section-heading">{t('sources:validity')}</h3>
+              <MonthPicker
+                id="effective-month"
+                fieldLabel={t('effectiveMonth')}
+                error={form.formState.errors.effectiveFromMonth?.message}
+                disabled={existing !== null && kind === 'income' && values.recurrence === 'once'}
+                month={values.effectiveFromMonth ?? ''}
+                onChange={(next) =>
+                  form.setValue('effectiveFromMonth', next, {
+                    shouldDirty: true,
+                    shouldValidate: true,
+                  })
+                }
+              />
               <div className="field-grid">
-                <Field
-                  id="effective-month"
-                  label={t('effectiveMonth')}
-                  error={form.formState.errors.effectiveFromMonth?.message}
-                >
-                  <Input
-                    id="effective-month"
-                    type="month"
-                    required
-                    readOnly={
-                      existing !== null && kind === 'income' && values.recurrence === 'once'
-                    }
-                    {...form.register('effectiveFromMonth')}
-                  />
-                </Field>
                 <Field
                   id="starts-on"
                   label={t('sources:startsOn')}
@@ -744,13 +737,15 @@ function SourceForm({
             <aside className="source-preview">
               <p className="eyebrow">{t('sources:serverPreview')}</p>
               {kind === 'commitments' && (
-                <Field
+                <MonthPicker
                   id="preview-month"
-                  label={t('sources:previewMonth')}
+                  fieldLabel={t('sources:previewMonth')}
                   error={form.formState.errors.previewMonth?.message}
-                >
-                  <Input id="preview-month" type="month" {...form.register('previewMonth')} />
-                </Field>
+                  month={values.previewMonth ?? ''}
+                  onChange={(next) =>
+                    form.setValue('previewMonth', next, { shouldDirty: true, shouldValidate: true })
+                  }
+                />
               )}
               <Button
                 variant="outline"
@@ -767,16 +762,13 @@ function SourceForm({
                   {t('sources:previewStale')}
                 </p>
               )}
-              {ready && reviewed && <PreviewSummary result={reviewed.result} />}
+              {ready && reviewed && (
+                <PreviewSummary result={reviewed.result} salary={values.incomeKind === 'salary'} />
+              )}
               <p className="field-hint preview-explanation">{t('sources:previewHint')}</p>
             </aside>
           </div>
-          {save.isError && (
-            <>
-              <FinanceError error={save.error} />
-              <p className="field-hint">{t('sources:conflictHint')}</p>
-            </>
-          )}
+          {save.isError && <FinanceError error={save.error} />}
         </fieldset>
         {readOnly && <p className="record-status">{t('sources:readOnly')}</p>}
         <div className="dialog-actions">
@@ -796,8 +788,17 @@ function SourceForm({
   );
 }
 
-function PreviewSummary({ result }: { result: PreviewResult }) {
+function PreviewSummary({ result, salary }: { result: PreviewResult; salary: boolean }) {
   const { t, i18n } = useTranslation('sources');
+  if (salary && 'expectedCash' in result)
+    return (
+      <dl className="preview-values">
+        <div>
+          <dt>{t('netSalary')}</dt>
+          <dd>{formatMoney(result.expectedCash)}</dd>
+        </div>
+      </dl>
+    );
   if ('expectedCash' in result)
     return (
       <dl className="preview-values">

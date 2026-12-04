@@ -1,7 +1,7 @@
 {
   "eyebrow": "Mijn account",
   "title": "Toegang en sessies",
-  "description": "Bekijk je account en beheer de toegang tot je werkruimte.",
+  "description": "Bekijk waar je bent ingelogd en beëindig de sessies die je niet meer gebruikt.",
   "identityTitle": "Je account",
   "verificationTitle": "E-mailadres verifiëren",
   "name": "Naam",
@@ -17,7 +17,7 @@
   "logoutAll": "Overal uitloggen",
   "actionError": "De actie is mislukt. Controleer je verbinding en probeer het opnieuw.",
   "confirmTitle": "Alle sessies beëindigen?",
-  "confirmDescription": "Je moet op elk apparaat opnieuw inloggen, ook op dit apparaat. Andere gebruikers ondervinden geen gevolgen.",
+  "confirmDescription": "Je wordt op alle apparaten uitgelogd, ook op dit apparaat. Om weer toegang te krijgen, moet je opnieuw inloggen.",
   "cancel": "Annuleren",
   "confirmAction": "Overal uitloggen"
 }

@@ -1,13 +1,13 @@
 {
   "navigation": "Nawigacja główna",
-  "openNavigation": "Otwórz nawigację",
-  "closeNavigation": "Zamknij nawigację",
+  "openNavigation": "Otwórz menu główne",
+  "closeNavigation": "Zamknij menu główne",
   "workspace": "Mój obszar roboczy",
-  "overview": "Przegląd",
-  "allocation": "Podział środków",
-  "accounts": "Rachunki",
+  "monthlyPlan": "Plan miesięczny",
+  "planSetup": "Konfiguracja planu",
+  "financialTracking": "Monitorowanie finansów",
   "income": "Dochody",
-  "commitments": "Zobowiązania",
+  "commitments": "Planowane płatności",
   "financing": "Finansowanie",
   "investments": "Inwestycje",
   "account": "Moje konto",
@@ -16,6 +16,6 @@
   "upcoming": "Wkrótce",
   "logout": "Wyloguj się",
   "logoutError": "Nie udało się wylogować. Sprawdź połączenie i spróbuj ponownie.",
-  "openProfile": "Otwórz konto: {{name}}",
+  "openProfile": "Pokaż profil: {{name}}",
   "version": "Wersja {{version}}"
 }

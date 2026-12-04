@@ -115,7 +115,7 @@ export function InvestmentMovementsPage() {
                   <th>{t('date')}</th>
                   <th>{t('movementKind')}</th>
                   <th className="amount-column">{t('amount')}</th>
-                  {record.mode === 'units' && <th>{t('units')}</th>}
+                  {record.mode === 'units' && <th>{t('movementUnits')}</th>}
                   <th>{t('status')}</th>
                   <th>{t('actions')}</th>
                 </tr>
@@ -131,7 +131,7 @@ export function InvestmentMovementsPage() {
                       {entry.amount === null ? t('unknown') : formatMoney(entry.amount)}
                     </td>
                     {record.mode === 'units' && (
-                      <td data-label={t('units')}>
+                      <td data-label={t('movementUnits')}>
                         {entry.quantity === null ? t('unknown') : decimalInput(entry.quantity)}
                       </td>
                     )}
@@ -226,7 +226,7 @@ function MovementEditor({
   const [expectedVersion] = useState(record.version);
   const schema = z
     .object({
-      date: z.iso.date({ error: 'invalidDate' }),
+      date: z.iso.date({ error: 'invalidRecordDate' }),
       kind: z.enum(['opening', 'contribution', 'withdrawal', 'buy', 'sell']),
       quantity: z.string(),
       amount: z.string(),
@@ -236,7 +236,7 @@ function MovementEditor({
     })
     .superRefine((value, context) => {
       if (value.date > today)
-        context.addIssue({ code: 'custom', path: ['date'], message: 'invalidDate' });
+        context.addIssue({ code: 'custom', path: ['date'], message: 'invalidRecordDate' });
       if (units)
         try {
           parseDecimalInput(value.quantity);
@@ -328,7 +328,7 @@ function MovementEditor({
           {units && (
             <Field
               id="movement-quantity"
-              label={t('units')}
+              label={t('movementUnits')}
               error={form.formState.errors.quantity?.message}
             >
               <Input
@@ -490,8 +490,10 @@ export function AmountReports({
       <table className="asset-table">
         <thead>
           <tr>
-            <th>{t('asOf')}</th>
-            <th className="amount-column">{t('amount')}</th>
+            <th>{t(kind === 'financing' ? 'debtDate' : 'valuationAsOf')}</th>
+            <th className="amount-column">
+              {t(kind === 'financing' ? 'debtAmount' : 'valuationAmount')}
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -503,7 +505,9 @@ export function AmountReports({
           ))}
         </tbody>
       </table>
-      {reports.data.total === 0 && <p className="field-hint">{t('noReports')}</p>}
+      {reports.data.total === 0 && (
+        <p className="field-hint">{t(kind === 'financing' ? 'noDebtReports' : 'noValuations')}</p>
+      )}
       <Pagination
         page={page}
         pageSize={reports.data.pageSize}

@@ -19,6 +19,7 @@ import { ConnectionError, LoadingState } from '../../components/ui/feedback';
 import { Field, FinanceError, Pagination, ResourceDialog } from '../finance/shared';
 import { useFinancialContext } from '../finance/use-financial-context';
 import { useWorkspaceMonth } from '../finance/workspace-month';
+import { MonthPicker } from '../finance/month-picker';
 import { monthLabel } from '../../i18n/dates';
 
 type Account = components['schemas']['AccountDto'];
@@ -70,11 +71,24 @@ export function AccountsPage() {
         }),
       ),
   });
+  const activeMonth = month || accounts.data?.month || context.data?.month || '';
+  const checkFirstAccount = !q && !month && !includeArchived && accounts.data?.total === 0;
+  const allAccounts = useQuery({
+    queryKey: ['accounts', session.user.id, 'including-archived-count'],
+    enabled: checkFirstAccount,
+    queryFn: async ({ signal }) =>
+      requireData(
+        await api.GET('/api/v1/accounts', {
+          signal,
+          params: { query: { pageSize: 1, includeArchived: 'true' } },
+        }),
+      ).total,
+  });
+  const firstAccount = checkFirstAccount && allAccounts.isSuccess && allAccounts.data === 0;
   return (
     <>
       <header className="financial-page-heading">
         <div>
-          <p className="eyebrow">{t('eyebrow')}</p>
           <h1>{t('title')}</h1>
           <p>{t('description')}</p>
         </div>
@@ -94,17 +108,16 @@ export function AccountsPage() {
             }}
           />
         </Field>
-        <Field id="accounts-month" label={t('planning:month')}>
-          <Input
-            id="accounts-month"
-            type="month"
-            value={month || accounts.data?.month || context.data?.month || ''}
-            onChange={(event) => {
-              setMonth(event.target.value);
-              setPage(1);
-            }}
-          />
-        </Field>
+        <MonthPicker
+          id="accounts-month"
+          fieldLabel={t('planning:month')}
+          month={activeMonth}
+          allowCurrentMonth
+          onChange={(next) => {
+            setMonth(next);
+            setPage(1);
+          }}
+        />
         <label className="checkbox-field">
           <input
             type="checkbox"
@@ -117,14 +130,14 @@ export function AccountsPage() {
           {t('finance:includeArchived')}
         </label>
       </div>
-      {accounts.isPending ? (
+      {accounts.isPending || (checkFirstAccount && allAccounts.isFetching) ? (
         <LoadingState />
       ) : accounts.isError ? (
         <ConnectionError retry={() => void accounts.refetch()} />
       ) : accounts.data.items.length === 0 ? (
         <section className="data-empty">
-          <h2>{t('emptyTitle')}</h2>
-          <p>{t('emptyDescription')}</p>
+          <h2>{t(firstAccount ? 'firstAccountTitle' : 'noAccountsFound')}</h2>
+          <p>{t(firstAccount ? 'firstAccountHint' : 'noAccountsHint')}</p>
           <Button onClick={() => setEditing({ kind: 'account', account: null })}>
             {t('createAccount')}
           </Button>
@@ -158,7 +171,7 @@ export function AccountsPage() {
         <ArchiveEditor
           target={archiving}
           userId={session.user.id}
-          defaultMonth={month || accounts.data?.month || context.data?.month || ''}
+          defaultMonth={activeMonth}
           onClose={() => setArchiving(null)}
         />
       )}
@@ -384,14 +397,7 @@ function AccountEditor({
       <form onSubmit={form.handleSubmit((values) => save.mutate(values))} noValidate>
         <fieldset disabled={save.isPending}>
           <Field id="resource-name" label={t('name')} error={form.formState.errors.name?.message}>
-            <Input
-              id="resource-name"
-              required
-              maxLength={120}
-              aria-invalid={Boolean(form.formState.errors.name)}
-              aria-describedby={form.formState.errors.name ? 'resource-name-error' : undefined}
-              {...form.register('name')}
-            />
+            <Input id="resource-name" required maxLength={120} {...form.register('name')} />
           </Field>
           {target.kind === 'account' && (
             <>
@@ -484,18 +490,16 @@ function ArchiveEditor({
       busy={preview.isPending || archive.isPending}
     >
       <p className="form-intro">{t('archiveDescription')}</p>
-      <Field id="archive-month" label={t('finance:effectiveMonth')}>
-        <Input
-          id="archive-month"
-          type="month"
-          disabled={preview.isPending || archive.isPending}
-          value={month}
-          onChange={(event) => {
-            setMonth(event.target.value);
-            setReviewed(null);
-          }}
-        />
-      </Field>
+      <MonthPicker
+        id="archive-month"
+        fieldLabel={t('finance:effectiveMonth')}
+        disabled={preview.isPending || archive.isPending}
+        month={month}
+        onChange={(next) => {
+          setMonth(next);
+          setReviewed(null);
+        }}
+      />
       {(preview.isError || archive.isError) && (
         <FinanceError error={preview.error ?? archive.error} />
       )}

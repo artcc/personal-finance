@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useMutation } from '@tanstack/react-query';
-import { NavLink, Navigate, Outlet, useLocation } from 'react-router-dom';
+import { Link, NavLink, Navigate, Outlet, useLocation, useMatch } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../components/ui/button';
 import { Brand } from '../components/ui/brand';
@@ -9,7 +9,12 @@ import { ConnectionError, LoadingState } from '../components/ui/feedback';
 import { logout } from '../features/auth/auth-api';
 import { useSession } from '../features/auth/session';
 import { version } from '../../../../package.json';
-import { useWorkspaceMonth, withMonth } from '../features/finance/workspace-month';
+import { monthPattern, useWorkspaceMonth, withMonth } from '../features/finance/workspace-month';
+
+const workspaceGroups = [
+  { label: 'planSetup', items: ['accounts', 'income', 'commitments'] },
+  { label: 'financialTracking', items: ['financing', 'investments'] },
+] as const;
 
 export function AppShell() {
   const { t, i18n } = useTranslation(['shell', 'common', 'preferences']);
@@ -18,9 +23,12 @@ export function AppShell() {
   const main = useRef<HTMLElement>(null);
   const { pathname } = useLocation();
   const { month } = useWorkspaceMonth();
-  const planningMonth = /^\/planning\/(\d{4}-\d{2})(?:\/|$)/.exec(pathname)?.[1] ?? month;
+  const planRoute = useMatch('/planning/:month/*');
+  const allocationRoute = useMatch('/allocation');
+  const routeMonth = planRoute?.params.month ?? '';
+  const planningMonth = monthPattern.test(routeMonth) ? routeMonth : month;
+  const inMonthlyPlan = pathname === '/' || Boolean(planRoute || allocationRoute);
   const overviewPath = planningMonth ? `/planning/${planningMonth}` : '/';
-  const allocationPath = planningMonth ? `/planning/${planningMonth}/allocation` : '/allocation';
   useEffect(() => {
     main.current?.focus();
   }, [pathname, session.data?.user.id]);
@@ -37,26 +45,29 @@ export function AppShell() {
       <Brand to={overviewPath} />
       <nav aria-label={t('navigation')} className="app-navigation">
         <p className="nav-section-label">{t('workspace')}</p>
-        <NavLink to={overviewPath} end onClick={() => drawer.current?.close()}>
+        <Link
+          to={overviewPath}
+          aria-current={inMonthlyPlan ? 'location' : undefined}
+          onClick={() => drawer.current?.close()}
+        >
           <Icon name="overview" />
-          {t('overview')}
-        </NavLink>
-        <NavLink to={allocationPath} onClick={() => drawer.current?.close()}>
-          <Icon name="allocation" />
-          {t('allocation')}
-        </NavLink>
-        {(['accounts', 'income', 'commitments', 'financing', 'investments'] as const).map(
-          (item) => (
-            <NavLink
-              key={item}
-              to={withMonth(`/${item}`, planningMonth)}
-              onClick={() => drawer.current?.close()}
-            >
-              <Icon name={item} />
-              {t(item)}
-            </NavLink>
-          ),
-        )}
+          {t('monthlyPlan')}
+        </Link>
+        {workspaceGroups.map(({ label, items }) => (
+          <div className="workspace-nav-group" role="group" aria-label={t(label)} key={label}>
+            <p className="nav-section-label">{t(label)}</p>
+            {items.map((item) => (
+              <NavLink
+                key={item}
+                to={withMonth(`/${item}`, planningMonth)}
+                onClick={() => drawer.current?.close()}
+              >
+                <Icon name={item} />
+                {t(item === 'accounts' ? 'accounts:title' : item)}
+              </NavLink>
+            ))}
+          </div>
+        ))}
         <p className="nav-section-label nav-section-label--secondary">{t('account')}</p>
         {accountLinks.map(({ item, title }) => (
           <NavLink key={item} to={`/settings/${item}`} onClick={() => drawer.current?.close()}>
@@ -110,7 +121,8 @@ export function AppShell() {
               <Icon name="menu" />
             </Button>
             <span className="workspace-breadcrumb">
-              {t('workspace')} · {session.data.user.currency}
+              {t(pathname.startsWith('/settings/') ? 'account' : 'workspace')} ·{' '}
+              {session.data.user.currency}
             </span>
             <NavLink
               to="/settings/security"

@@ -1,7 +1,7 @@
 {
   "eyebrow": "Moje konto",
   "title": "Dostęp i sesje",
-  "description": "Sprawdź dane konta i zarządzaj dostępem do prywatnego obszaru roboczego.",
+  "description": "Sprawdź, gdzie masz aktywne sesje, i zakończ te, których już nie używasz.",
   "identityTitle": "Twoje konto",
   "verificationTitle": "Weryfikacja adresu e-mail",
   "name": "Imię i nazwisko",
@@ -12,12 +12,12 @@
   "otherSession": "Inna sesja",
   "created": "Początek: {{date}}",
   "lastSeen": "Ostatnia aktywność: {{date}}",
-  "revoke": "Wyloguj",
+  "revoke": "Zakończ sesję",
   "revokeLabel": "Zakończ sesję rozpoczętą {{date}}",
   "logoutAll": "Wyloguj ze wszystkich urządzeń",
   "actionError": "Nie udało się wykonać działania. Sprawdź połączenie i spróbuj ponownie.",
   "confirmTitle": "Wylogować ze wszystkich sesji?",
-  "confirmDescription": "Konieczne będzie ponowne zalogowanie na każdym urządzeniu, również tym. Nie wpłynie to na innych użytkowników.",
+  "confirmDescription": "Twoje sesje zakończą się na wszystkich urządzeniach, również na tym. Aby wrócić na konto, zaloguj się ponownie.",
   "cancel": "Anuluj",
-  "confirmAction": "Wyloguj ze wszystkich urządzeń"
+  "confirmAction": "Zakończ wszystkie sesje"
 }

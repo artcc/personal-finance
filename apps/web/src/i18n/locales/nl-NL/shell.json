@@ -1,13 +1,13 @@
 {
   "navigation": "Hoofdnavigatie",
-  "openNavigation": "Navigatie openen",
-  "closeNavigation": "Navigatie sluiten",
+  "openNavigation": "Hoofdmenu openen",
+  "closeNavigation": "Hoofdmenu sluiten",
   "workspace": "Mijn werkruimte",
-  "overview": "Overzicht",
-  "allocation": "Verdeling",
-  "accounts": "Rekeningen",
+  "monthlyPlan": "Maandplan",
+  "planSetup": "Planinstellingen",
+  "financialTracking": "Financieel overzicht",
   "income": "Inkomsten",
-  "commitments": "Verplichtingen",
+  "commitments": "Geplande betalingen",
   "financing": "Financieringen",
   "investments": "Beleggingen",
   "account": "Mijn account",
@@ -16,6 +16,6 @@
   "upcoming": "Binnenkort beschikbaar",
   "logout": "Uitloggen",
   "logoutError": "Uitloggen is mislukt. Controleer je verbinding en probeer het opnieuw.",
-  "openProfile": "Account van {{name}} openen",
+  "openProfile": "Profiel van {{name}} bekijken",
   "version": "Versie {{version}}"
 }

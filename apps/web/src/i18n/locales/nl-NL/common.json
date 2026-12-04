@@ -3,9 +3,8 @@
   "documentTitle": "Personal Finance · Maandplanning",
   "skipToContent": "Naar inhoud",
   "retry": "Opnieuw proberen",
-  "retrying": "Controleren…",
+  "retrying": "Opnieuw proberen…",
   "backHome": "Naar de startpagina",
-  "footer": "Je eigen ruimte voor maandplanning.",
-  "loading": "Werkruimte voorbereiden…",
+  "loading": "Laden…",
   "connectionError": "Geen verbinding met de server. Probeer het opnieuw."
 }

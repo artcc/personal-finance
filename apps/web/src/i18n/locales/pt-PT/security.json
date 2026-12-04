@@ -1,7 +1,7 @@
 {
   "eyebrow": "A minha conta",
   "title": "Acesso e sessões",
-  "description": "Consulte a sua conta e gira o acesso ao seu espaço privado.",
+  "description": "Veja onde iniciou sessão e termine as sessões que já não utiliza.",
   "identityTitle": "A sua conta",
   "verificationTitle": "Verificação do endereço de e-mail",
   "name": "Nome",
@@ -17,7 +17,7 @@
   "logoutAll": "Terminar todas as sessões",
   "actionError": "Não foi possível concluir a ação. Verifique a ligação e tente novamente.",
   "confirmTitle": "Terminar todas as sessões?",
-  "confirmDescription": "Terá de voltar a iniciar sessão em todos os dispositivos, incluindo este. Os outros utilizadores não são afetados.",
+  "confirmDescription": "A sua sessão será terminada em todos os dispositivos, incluindo este. Para voltar a entrar, terá de se identificar novamente.",
   "cancel": "Cancelar",
   "confirmAction": "Terminar todas as sessões"
 }

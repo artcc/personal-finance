@@ -133,6 +133,7 @@ export function PreferencesPage() {
           <select
             className="form-input"
             id="numbers"
+            aria-describedby="number-example"
             value={numbers}
             onChange={(event) => {
               const value = event.target.value as LocalePreference;
@@ -145,7 +146,7 @@ export function PreferencesPage() {
             <option value="es-ES">{t('comma')}</option>
             <option value="fr-FR">{t('spaceGrouping')}</option>
           </select>
-          <p className="field-hint" aria-live="polite">
+          <p id="number-example" className="field-hint" aria-live="polite">
             {t('example', {
               value: new Intl.NumberFormat(numberLocale(), { useGrouping: 'always' }).format(
                 12345.67,
@@ -158,6 +159,7 @@ export function PreferencesPage() {
           <select
             className="form-input"
             id="dates"
+            aria-describedby="date-example"
             value={dates}
             onChange={(event) => {
               const value = event.target.value as DateOrder;
@@ -172,7 +174,7 @@ export function PreferencesPage() {
               </option>
             ))}
           </select>
-          <p className="field-hint" aria-live="polite">
+          <p id="date-example" className="field-hint" aria-live="polite">
             {t('example', { value: formatCalendarDate('2026-12-31') })}
           </p>
         </div>

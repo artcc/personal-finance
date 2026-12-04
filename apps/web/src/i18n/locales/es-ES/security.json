@@ -2,7 +2,7 @@
   "verificationTitle": "Verificación del correo",
   "eyebrow": "Mi cuenta",
   "title": "Acceso y sesiones",
-  "description": "Consulta tu identidad y controla el acceso a tu espacio privado.",
+  "description": "Consulta dónde has iniciado sesión y cierra las sesiones que ya no uses.",
   "identityTitle": "Tu cuenta",
   "name": "Nombre",
   "email": "Correo electrónico",
@@ -12,12 +12,12 @@
   "otherSession": "Otra sesión",
   "created": "Iniciada el {{date}}",
   "lastSeen": "Última actividad: {{date}}",
-  "revoke": "Cerrar",
+  "revoke": "Cerrar sesión",
   "revokeLabel": "Cerrar la sesión iniciada el {{date}}",
   "logoutAll": "Cerrar todas las sesiones",
   "actionError": "No se ha podido completar la acción. Comprueba la conexión y vuelve a intentarlo.",
   "confirmTitle": "¿Cerrar todas tus sesiones?",
-  "confirmDescription": "Tendrás que volver a entrar en todos los dispositivos, incluido este. Las cuentas de otros usuarios no se verán afectadas.",
+  "confirmDescription": "Se cerrará tu sesión en todos los dispositivos, incluido este. Para volver a entrar, necesitarás identificarte de nuevo.",
   "cancel": "Cancelar",
-  "confirmAction": "Cerrar todas"
+  "confirmAction": "Cerrar todas las sesiones"
 }

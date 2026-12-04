@@ -72,6 +72,11 @@ test('prepare, allocate, close, and reopen a month while preserving its closed v
   await page.getByRole('button', { name: planning.prepare, exact: true }).click();
   await expect(page.locator('.plan-hero-amount')).toContainText('900,00');
   await page.getByRole('link', { name: planning.reviewAllocation, exact: true }).first().click();
+  const views = page.getByRole('navigation', { name: planning.navigation });
+  await expect(views.getByRole('link', { name: planning.allocationTab })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
   const currentResponse = await page.request.get(
     `${baseURL}/api/v1/monthly-plans?month=${context.month}`,
   );
@@ -133,6 +138,10 @@ test('prepare, allocate, close, and reopen a month while preserving its closed v
     .getByRole('navigation', { name: planning.navigation })
     .getByRole('link', { name: planning.historyTab, exact: true })
     .click();
+  await expect(views.getByRole('link', { name: planning.historyTab })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
   await page
     .locator('.plan-history-list li')
     .filter({ hasText: planning.closed })

@@ -1,7 +1,7 @@
 {
   "eyebrow": "Mein Konto",
   "title": "Zugang und Sitzungen",
-  "description": "Kontodaten einsehen und Zugriff auf den privaten Arbeitsbereich verwalten.",
+  "description": "Hier sehen Sie, wo Sie angemeldet sind. Beenden Sie Sitzungen, die Sie nicht mehr nutzen.",
   "identityTitle": "Ihr Konto",
   "verificationTitle": "E-Mail-Bestätigung",
   "name": "Name",
@@ -12,12 +12,12 @@
   "otherSession": "Andere Sitzung",
   "created": "Beginn: {{date}}",
   "lastSeen": "Zuletzt aktiv: {{date}}",
-  "revoke": "Abmelden",
+  "revoke": "Sitzung beenden",
   "revokeLabel": "Am {{date}} begonnene Sitzung beenden",
   "logoutAll": "Überall abmelden",
   "actionError": "Aktion fehlgeschlagen. Prüfen Sie die Verbindung und versuchen Sie es erneut.",
   "confirmTitle": "Alle Sitzungen beenden?",
-  "confirmDescription": "Sie müssen sich auf jedem Gerät erneut anmelden, auch auf diesem. Andere Benutzer sind nicht betroffen.",
+  "confirmDescription": "Sie werden auf allen Geräten abgemeldet, auch auf diesem. Um wieder auf Ihr Konto zuzugreifen, müssen Sie sich erneut anmelden.",
   "cancel": "Abbrechen",
-  "confirmAction": "Überall abmelden"
+  "confirmAction": "Alle Sitzungen beenden"
 }

@@ -21,7 +21,7 @@ describe('SMTP recovery messages', () => {
     ['de-DE', 'Zugang und Sitzungen', 'Neues Passwort wählen'],
     ['en-GB', 'Access and sessions', 'Choose a new password'],
     ['en-US', 'Access and sessions', 'Choose a new password'],
-    ['es-ES', 'Acceso y sesiones', 'Elegir una contraseña nueva'],
+    ['es-ES', 'Acceso y sesiones', 'Elegir nueva contraseña'],
     ['fr-FR', 'Accès et sessions', 'Choisir un nouveau mot de passe'],
     ['it-IT', 'Accesso e sessioni', 'Scegli una nuova password'],
     ['nl-NL', 'Toegang en sessies', 'Nieuw wachtwoord kiezen'],

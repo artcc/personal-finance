@@ -20,6 +20,6 @@
   "eur": "Euro (EUR)",
   "usd": "US-Dollar (USD)",
   "currencyHint": "Wählen Sie die Währung vor der Eingabe oder dem Import von Daten. Sie gilt auf allen Geräten.",
-  "currencyLocked": "Dieser Arbeitsbereich enthält bereits Daten. Die Währung ist auf allen Geräten festgelegt; Beträge werden nicht umgerechnet.",
+  "currencyLocked": "Es sind bereits Daten gespeichert. Die Währung lässt sich nicht mehr ändern und die Beträge lassen sich nicht umrechnen.",
   "dates": "Datumsformat"
 }

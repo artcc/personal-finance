@@ -3,9 +3,8 @@
   "documentTitle": "Personal Finance · Planification mensuelle",
   "skipToContent": "Aller au contenu",
   "retry": "Réessayer",
-  "retrying": "Vérification…",
+  "retrying": "Nouvelle tentative…",
   "backHome": "Retour à l’accueil",
-  "footer": "Votre espace de planification mensuelle.",
-  "loading": "Préparation de votre espace…",
+  "loading": "Chargement…",
   "connectionError": "Connexion au serveur impossible. Veuillez réessayer."
 }

@@ -1,8 +1,14 @@
 {
-  "commitmentsDescription": "Organize recurring payments and annual provisions by date and destination.",
+  "incomeDescription": "Enter how much you expect to receive and whether it’s monthly or a one-time payment.",
+  "commitmentsDescription": "Plan your bills, installments and contributions. For an annual payment, enter the total and when each installment is due.",
   "installments": "Annual installments",
-  "installmentHint": "Enter each installment. They must add up to the annual total. No money is assumed to have been set aside. If the day does not exist in a month, the last day is used. Dates shown use the preview year.",
+  "installmentHint": "Installments must add up to the annual amount. Dates are shown for the forecast year. If a day doesn’t exist in a month, the plan uses the last day of that month. It doesn’t assume you’ve already saved the money.",
+  "noDuplicateCharge": "The plan already counts the amount you set aside each month. It doesn’t deduct it again when an installment is due.",
+  "createOneOff": "Add one-time income · {{month}}",
   "addInstallment": "Add installment",
   "removeInstallment": "Remove installment {{index}}",
+  "kinds": {
+    "financing": "Financing installment"
+  },
   "installmentAmount": "Installment amount"
 }

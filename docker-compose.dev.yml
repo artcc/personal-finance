@@ -39,6 +39,8 @@ services:
         condition: service_healthy
     develop:
       watch:
+        - action: rebuild
+          path: ./package.json
         - action: sync
           path: ./apps/web/src
           target: /workspace/apps/web/src

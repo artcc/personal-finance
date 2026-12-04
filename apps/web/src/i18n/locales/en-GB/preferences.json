@@ -20,6 +20,6 @@
   "eur": "Euro (EUR)",
   "usd": "US dollar (USD)",
   "currencyHint": "Choose the currency before entering or importing financial data. It applies on all your devices.",
-  "currencyLocked": "This workspace already contains data. Its currency is fixed across all your devices; amounts are never converted.",
+  "currencyLocked": "You already have saved data. You can’t change the currency or convert the amounts.",
   "dates": "Date format"
 }

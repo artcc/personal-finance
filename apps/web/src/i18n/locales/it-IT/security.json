@@ -1,7 +1,7 @@
 {
   "eyebrow": "Il mio account",
   "title": "Accesso e sessioni",
-  "description": "Controlla l’account e gestisci l’accesso al tuo spazio privato.",
+  "description": "Controlla dove hai effettuato l’accesso e chiudi le sessioni che non usi più.",
   "identityTitle": "Il tuo account",
   "verificationTitle": "Verifica dell’indirizzo email",
   "name": "Nome",
@@ -12,12 +12,12 @@
   "otherSession": "Altra sessione",
   "created": "Inizio: {{date}}",
   "lastSeen": "Ultima attività: {{date}}",
-  "revoke": "Disconnetti",
+  "revoke": "Chiudi sessione",
   "revokeLabel": "Termina la sessione iniziata il {{date}}",
   "logoutAll": "Esci da tutti i dispositivi",
   "actionError": "Impossibile completare l’operazione. Controlla la connessione e riprova.",
   "confirmTitle": "Uscire da tutte le sessioni?",
-  "confirmDescription": "Dovrai accedere di nuovo su ogni dispositivo, incluso questo. Gli altri utenti non saranno interessati.",
+  "confirmDescription": "Le tue sessioni verranno chiuse su tutti i dispositivi, incluso questo. Per rientrare dovrai accedere di nuovo.",
   "cancel": "Annulla",
-  "confirmAction": "Esci da tutti i dispositivi"
+  "confirmAction": "Chiudi tutte le sessioni"
 }

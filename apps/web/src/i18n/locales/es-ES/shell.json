@@ -1,13 +1,13 @@
 {
   "navigation": "Navegación principal",
-  "openNavigation": "Abrir navegación",
-  "closeNavigation": "Cerrar navegación",
+  "openNavigation": "Abrir menú principal",
+  "closeNavigation": "Cerrar menú principal",
   "workspace": "Mi espacio",
-  "overview": "Resumen",
-  "allocation": "Reparto",
-  "accounts": "Cuentas",
+  "monthlyPlan": "Plan mensual",
+  "planSetup": "Configuración del plan",
+  "financialTracking": "Seguimiento financiero",
   "income": "Ingresos",
-  "commitments": "Compromisos",
+  "commitments": "Pagos previstos",
   "financing": "Financiaciones",
   "investments": "Inversiones",
   "account": "Mi cuenta",
@@ -16,6 +16,6 @@
   "upcoming": "Próximamente",
   "logout": "Cerrar sesión",
   "logoutError": "No se ha podido cerrar la sesión. Comprueba la conexión y vuelve a intentarlo.",
-  "openProfile": "Ver la cuenta de {{name}}",
+  "openProfile": "Ver el perfil de {{name}}",
   "version": "Versión {{version}}"
 }

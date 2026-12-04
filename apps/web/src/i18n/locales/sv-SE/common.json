@@ -3,9 +3,8 @@
   "documentTitle": "Personal Finance · Månadsplanering",
   "skipToContent": "Hoppa till innehållet",
   "retry": "Försök igen",
-  "retrying": "Kontrollerar…",
+  "retrying": "Försöker igen…",
   "backHome": "Till startsidan",
-  "footer": "Din plats för månadsplanering.",
-  "loading": "Förbereder arbetsytan…",
+  "loading": "Läser in…",
   "connectionError": "Det gick inte att ansluta till servern. Försök igen."
 }

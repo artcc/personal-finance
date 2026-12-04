@@ -20,6 +20,6 @@
   "eur": "Euro (EUR)",
   "usd": "Amerikansk dollar (USD)",
   "currencyHint": "Välj valuta innan du lägger in eller importerar uppgifter. Valutan gäller på alla dina enheter.",
-  "currencyLocked": "Arbetsytan innehåller redan uppgifter. Valutan är låst på alla enheter och belopp räknas inte om.",
+  "currencyLocked": "Det finns redan sparade uppgifter. Det går inte att byta valuta eller räkna om beloppen till en annan valuta.",
   "dates": "Datumformat"
 }

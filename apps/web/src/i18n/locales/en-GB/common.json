@@ -3,9 +3,8 @@
   "documentTitle": "Personal Finance · Monthly planning",
   "skipToContent": "Skip to content",
   "retry": "Try again",
-  "retrying": "Checking…",
+  "retrying": "Trying again…",
   "backHome": "Back to home",
-  "footer": "Your personal space for monthly planning.",
-  "loading": "Preparing your workspace…",
+  "loading": "Loading…",
   "connectionError": "Could not connect to the server. Please try again."
 }

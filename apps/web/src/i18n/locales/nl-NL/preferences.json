@@ -20,6 +20,6 @@
   "eur": "Euro (EUR)",
   "usd": "Amerikaanse dollar (USD)",
   "currencyHint": "Kies de valuta voordat je gegevens invoert of importeert. De keuze geldt voor al je apparaten.",
-  "currencyLocked": "Deze werkruimte bevat al gegevens. De valuta ligt vast op al je apparaten; bedragen worden niet omgerekend.",
+  "currencyLocked": "Er zijn al gegevens opgeslagen. Je kunt de valuta niet meer wijzigen of de bedragen omrekenen.",
   "dates": "Datumnotatie"
 }

@@ -3,9 +3,8 @@
   "documentTitle": "Personal Finance · Planeamento mensal",
   "skipToContent": "Saltar para o conteúdo",
   "retry": "Tentar novamente",
-  "retrying": "A verificar…",
+  "retrying": "A tentar novamente…",
   "backHome": "Voltar à página inicial",
-  "footer": "O seu espaço de planeamento mensal.",
-  "loading": "A preparar o seu espaço…",
+  "loading": "A carregar…",
   "connectionError": "Não foi possível estabelecer ligação ao servidor. Tente novamente."
 }

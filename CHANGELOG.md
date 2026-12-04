@@ -4,6 +4,20 @@ All notable changes to this project are documented here, following [Keep a Chang
 
 ## [Unreleased]
 
+## [0.0.9] - 2026-12-04
+
+### Changed
+
+- Open Monthly plan from the sidebar or mobile menu, then switch between Overview, Allocation and Versions for the selected month. Existing plan links still work.
+- Find Accounts and spaces, Income and Planned payments under Plan setup, and Financing and Investments under Financial tracking. My account stays separate.
+- Choose a localized month and year across workspace filters, source editors and archive dialogs without relying on browser month-input support.
+- Financial forms distinguish forecasts from recorded transactions and label monthly and annual amounts separately. Related account and space fields sit together, and field errors and hints are linked to their controls.
+- Salary previews show net pay without invoice or VAT lines. All supported languages now distinguish planned payments, monthly availability, outstanding debt and recorded investment values, and use context-specific empty states.
+
+### Fixed
+
+- The local Compose Watch app rebuilds when the root project version changes so the sidebar no longer keeps the previous build's version.
+
 ## [0.0.8] - 2026-12-04
 
 ### Added

@@ -1,7 +1,7 @@
 {
   "eyebrow": "My account",
   "title": "Access and sessions",
-  "description": "Review your account and manage access to your private workspace.",
+  "description": "See where you’re signed in and end any sessions you no longer use.",
   "identityTitle": "Your account",
   "verificationTitle": "Email verification",
   "name": "Name",
@@ -17,7 +17,7 @@
   "logoutAll": "Sign out everywhere",
   "actionError": "Could not complete the action. Check your connection and try again.",
   "confirmTitle": "Sign out of all sessions?",
-  "confirmDescription": "You will need to sign in again on every device, including this one. Other users are unaffected.",
+  "confirmDescription": "You’ll be signed out on every device, including this one. You’ll need to sign in again to access your account.",
   "cancel": "Cancel",
   "confirmAction": "Sign out everywhere"
 }

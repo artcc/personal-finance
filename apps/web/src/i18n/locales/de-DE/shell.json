@@ -1,13 +1,13 @@
 {
   "navigation": "Hauptnavigation",
-  "openNavigation": "Navigation öffnen",
-  "closeNavigation": "Navigation schließen",
+  "openNavigation": "Hauptmenü öffnen",
+  "closeNavigation": "Hauptmenü schließen",
   "workspace": "Mein Arbeitsbereich",
-  "overview": "Übersicht",
-  "allocation": "Verteilung",
-  "accounts": "Konten",
+  "monthlyPlan": "Monatsplan",
+  "planSetup": "Plan einrichten",
+  "financialTracking": "Finanzübersicht",
   "income": "Einnahmen",
-  "commitments": "Verpflichtungen",
+  "commitments": "Geplante Zahlungen",
   "financing": "Finanzierungen",
   "investments": "Anlagen",
   "account": "Mein Konto",
@@ -16,6 +16,6 @@
   "upcoming": "Demnächst",
   "logout": "Abmelden",
   "logoutError": "Abmeldung fehlgeschlagen. Prüfen Sie die Verbindung und versuchen Sie es erneut.",
-  "openProfile": "Konto von {{name}} öffnen",
+  "openProfile": "Profil von {{name}} anzeigen",
   "version": "Version {{version}}"
 }

@@ -28,7 +28,7 @@ On macOS, start OrbStack with its `orbstack` Docker context and Docker Compose 2
 
 OrbStack shows the two development containers as `personal-finance-dev-app` and `personal-finance-dev-database`. The script uses the development Compose project, independently of the release `.env`. PostgreSQL keeps its data in a separate named volume. Only Vite publishes a host port, bound to loopback; `/api` requests go through Vite. At startup the app applies migrations and generates the Prisma client, the OpenAPI contract and the web client inside the container.
 
-Compose Watch syncs web source, static assets, `index.html` and API source edits into the running container. Vite reloads the frontend; the API recompiles and restarts. After changes to dependencies, Prisma migrations or schema, shared packages, configuration, or the API contract consumed by the web client, stop with `Ctrl-C` and rerun `./run-dev.sh`. Stopping keeps local accounts and data for the next run.
+Compose Watch syncs web source, static assets, `index.html` and API source edits into the running container. Vite reloads the frontend; the API recompiles and restarts. A change to the root `package.json` rebuilds the development app so the version shown below Sign out matches the project manifest. After other changes to dependencies, Prisma migrations or schema, shared packages, configuration, or the API contract consumed by the web client, stop with `Ctrl-C` and rerun `./run-dev.sh`. Stopping keeps local accounts and data for the next run.
 
 ## CI
 

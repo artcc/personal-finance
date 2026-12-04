@@ -1,13 +1,13 @@
 {
   "navigation": "Main navigation",
-  "openNavigation": "Open navigation",
-  "closeNavigation": "Close navigation",
+  "openNavigation": "Open main menu",
+  "closeNavigation": "Close main menu",
   "workspace": "My workspace",
-  "overview": "Overview",
-  "allocation": "Allocation",
-  "accounts": "Accounts",
+  "monthlyPlan": "Monthly plan",
+  "planSetup": "Plan setup",
+  "financialTracking": "Financial tracking",
   "income": "Income",
-  "commitments": "Commitments",
+  "commitments": "Planned payments",
   "financing": "Financing",
   "investments": "Investments",
   "account": "My account",
@@ -16,6 +16,6 @@
   "upcoming": "Coming soon",
   "logout": "Sign out",
   "logoutError": "Could not sign out. Check your connection and try again.",
-  "openProfile": "Open account for {{name}}",
+  "openProfile": "View {{name}}’s profile",
   "version": "Version {{version}}"
 }

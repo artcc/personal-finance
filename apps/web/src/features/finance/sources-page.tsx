@@ -19,6 +19,7 @@ import type { CommitmentRecord, IncomeRecord, SourceKind } from './source-editor
 import { formatMoney } from './presentation';
 import { z } from 'zod';
 import { useWorkspaceMonth } from './workspace-month';
+import { MonthPicker } from './month-picker';
 import { monthLabel } from '../../i18n/dates';
 
 const filterKindSchema = z.enum([
@@ -88,6 +89,17 @@ export function SourcesPage({ kind }: { kind: SourceKind }) {
     },
   });
   const activeMonth = month || rows.data?.month || context.data?.month || '';
+  const filtered = Boolean(
+    q || accountId || filterKind !== 'all' || recurrence === 'once' || includeArchived,
+  );
+  const emptyTitle =
+    kind === 'income'
+      ? filtered
+        ? 'noIncomeFound'
+        : 'noIncomeThisMonth'
+      : filtered
+        ? 'noPaymentsFound'
+        : 'noPaymentsThisMonth';
   const createLabel =
     kind === 'income' && recurrence === 'once' && activeMonth
       ? t('createOneOff', { month: monthLabel(activeMonth) })
@@ -96,7 +108,6 @@ export function SourcesPage({ kind }: { kind: SourceKind }) {
     <>
       <header className="financial-page-heading">
         <div>
-          <p className="eyebrow">{t('eyebrow')}</p>
           <h1>{t(kind === 'income' ? 'incomeTitle' : 'commitmentsTitle')}</h1>
           <p>{t(kind === 'income' ? 'incomeDescription' : 'commitmentsDescription')}</p>
         </div>
@@ -116,17 +127,16 @@ export function SourcesPage({ kind }: { kind: SourceKind }) {
             }}
           />
         </Field>
-        <Field id="source-month" label={t('planning:month')}>
-          <Input
-            id="source-month"
-            type="month"
-            value={activeMonth}
-            onChange={(event) => {
-              setMonth(event.target.value);
-              setPage(1);
-            }}
-          />
-        </Field>
+        <MonthPicker
+          id="source-month"
+          fieldLabel={t('planning:month')}
+          month={activeMonth}
+          allowCurrentMonth
+          onChange={(next) => {
+            setMonth(next);
+            setPage(1);
+          }}
+        />
         {kind === 'income' && (
           <Field id="income-recurrence-filter" label={t('recurrence')}>
             <select
@@ -239,8 +249,16 @@ export function SourcesPage({ kind }: { kind: SourceKind }) {
         <ConnectionError retry={() => void rows.refetch()} />
       ) : rows.data.items.length === 0 ? (
         <section className="data-empty">
-          <h2>{t('emptyTitle')}</h2>
-          <p>{t('emptyDescription')}</p>
+          <h2>{t(emptyTitle)}</h2>
+          <p>
+            {t(
+              filtered
+                ? 'noResultsHint'
+                : kind === 'income'
+                  ? 'firstIncomeHint'
+                  : 'firstPaymentHint',
+            )}
+          </p>
           <Button disabled={!context.data} onClick={() => setEditing({ id: null })}>
             {createLabel}
           </Button>
@@ -379,15 +397,13 @@ function SourceArchive({
       busy={archive.isPending}
     >
       <p className="form-intro">{t('archiveHint')}</p>
-      <Field id="source-archive-month" label={t('finance:effectiveMonth')}>
-        <Input
-          id="source-archive-month"
-          type="month"
-          disabled={archive.isPending}
-          value={fromMonth}
-          onChange={(event) => setFromMonth(event.target.value)}
-        />
-      </Field>
+      <MonthPicker
+        id="source-archive-month"
+        fieldLabel={t('finance:effectiveMonth')}
+        disabled={archive.isPending}
+        month={fromMonth}
+        onChange={setFromMonth}
+      />
       {archive.isError && <FinanceError error={archive.error} />}
       <div className="dialog-actions">
         <Button variant="outline" disabled={archive.isPending} onClick={onClose}>

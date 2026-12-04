@@ -192,7 +192,7 @@ export function AllocationEditor({ plan, userId }: { plan: MonthlyPlan; userId: 
                   {['commitment', 'tax_reserve'].includes(purpose) && (
                     <Field
                       id={`funding-source-${index}`}
-                      label={t('fundingSource')}
+                      label={t(purpose === 'tax_reserve' ? 'relatedIncome' : 'plannedPayment')}
                       error={form.formState.errors.rows?.[index]?.sourceLineId?.message}
                     >
                       <select
@@ -209,15 +209,21 @@ export function AllocationEditor({ plan, userId }: { plan: MonthlyPlan; userId: 
                       </select>
                     </Field>
                   )}
-                  <div className="allocation-destination">
-                    <span className="field-hint">{t('destination')}</span>
-                    <Button variant="outline" onClick={() => setDestinationRow(index)}>
+                  <Field
+                    id={`allocation-destination-${index}`}
+                    label={t('destination')}
+                    error={form.formState.errors.rows?.[index]?.accountId?.message}
+                  >
+                    <Button
+                      id={`allocation-destination-${index}`}
+                      variant="outline"
+                      aria-haspopup="dialog"
+                      aria-label={`${t('destination')}: ${current.destinationLabel || t('chooseDestination')}`}
+                      onClick={() => setDestinationRow(index)}
+                    >
                       {current.destinationLabel || t('chooseDestination')}
                     </Button>
-                    {form.formState.errors.rows?.[index]?.accountId && (
-                      <p className="field-error">{t('finance:validation.accountRequired')}</p>
-                    )}
-                  </div>
+                  </Field>
                   <Field
                     id={`allocation-amount-${index}`}
                     label={t('amount')}

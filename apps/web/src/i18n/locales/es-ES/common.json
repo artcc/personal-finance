@@ -2,10 +2,9 @@
   "appName": "Finanzas personales",
   "documentTitle": "Finanzas personales · Planificación mensual",
   "skipToContent": "Saltar al contenido",
-  "retry": "Volver a comprobar",
-  "retrying": "Comprobando…",
+  "retry": "Reintentar",
+  "retrying": "Reintentando…",
   "backHome": "Volver al inicio",
-  "footer": "Tu espacio personal para planificar con claridad.",
-  "loading": "Preparando tu espacio…",
+  "loading": "Cargando…",
   "connectionError": "No hemos podido conectar con el servidor. Vuelve a intentarlo."
 }

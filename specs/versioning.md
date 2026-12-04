@@ -12,6 +12,8 @@ Publishing requires no manual tag or release. A subsequent commit with the same 
 
 OpenAPI `info.version` is read from `apps/api/package.json`; there is no separate value to edit.
 
+The web sidebar and mobile menu display the root manifest version included in the running frontend. A released web image keeps its build's version even if another release is available.
+
 ## Compatibility versions
 
 The HTTP route prefix (`/api/v1`) identifies the API contract clients use. The financial JSON `formatVersion` (`1`) identifies the file schema the importer understands. An application release alone changes neither value. Review them separately when changing API or file compatibility. Third-party dependencies and base images also retain their own versions.

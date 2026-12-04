@@ -1,13 +1,13 @@
 {
   "navigation": "Huvudmeny",
-  "openNavigation": "Öppna menyn",
-  "closeNavigation": "Stäng menyn",
+  "openNavigation": "Öppna huvudmenyn",
+  "closeNavigation": "Stäng huvudmenyn",
   "workspace": "Min arbetsyta",
-  "overview": "Översikt",
-  "allocation": "Fördelning",
-  "accounts": "Konton",
+  "monthlyPlan": "Månadsplan",
+  "planSetup": "Planinställningar",
+  "financialTracking": "Ekonomisk uppföljning",
   "income": "Inkomster",
-  "commitments": "Åtaganden",
+  "commitments": "Planerade betalningar",
   "financing": "Finansiering",
   "investments": "Investeringar",
   "account": "Mitt konto",
@@ -16,6 +16,6 @@
   "upcoming": "Kommer snart",
   "logout": "Logga ut",
   "logoutError": "Det gick inte att logga ut. Kontrollera anslutningen och försök igen.",
-  "openProfile": "Öppna kontot för {{name}}",
+  "openProfile": "Visa profilen för {{name}}",
   "version": "Version {{version}}"
 }

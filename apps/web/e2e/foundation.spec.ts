@@ -6,6 +6,7 @@ import common from '../src/i18n/locales/es-ES/common.json' with { type: 'json' }
 import auth from '../src/i18n/locales/es-ES/auth.json' with { type: 'json' };
 import shell from '../src/i18n/locales/es-ES/shell.json' with { type: 'json' };
 import planning from '../src/i18n/locales/es-ES/planning.json' with { type: 'json' };
+import accounts from '../src/i18n/locales/es-ES/accounts.json' with { type: 'json' };
 import security from '../src/i18n/locales/es-ES/security.json' with { type: 'json' };
 
 const password = 'A browser example password 42';
@@ -157,6 +158,21 @@ test('registration, session persistence, mobile navigation, and logout protect t
   await page.screenshot({ path: testInfo.outputPath('workspace.png'), fullPage: true });
   if (isMobile) await page.getByRole('button', { name: shell.openNavigation }).click();
   const menu = page.locator(isMobile ? '.mobile-drawer' : '.desktop-sidebar');
+  await expect(menu.getByRole('group', { name: shell.planSetup }).getByRole('link')).toHaveText([
+    accounts.title,
+    shell.income,
+    shell.commitments,
+  ]);
+  await expect(
+    menu.getByRole('group', { name: shell.financialTracking }).getByRole('link'),
+  ).toHaveText([shell.financing, shell.investments]);
+  await expect(menu.getByRole('link', { name: shell.monthlyPlan })).toHaveAttribute(
+    'aria-current',
+    'location',
+  );
+  await expect(menu.getByRole('link', { name: planning.allocationTab, exact: true })).toHaveCount(
+    0,
+  );
   await expect(menu.getByText(shell.version.replace('{{version}}', project.version))).toBeVisible();
   await page.getByRole('link', { name: shell.security, exact: true }).click();
   await expect(page.getByRole('heading', { name: security.currentSession })).toBeVisible();

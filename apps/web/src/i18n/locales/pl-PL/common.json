@@ -3,9 +3,8 @@
   "documentTitle": "Personal Finance · Planowanie miesięczne",
   "skipToContent": "Przejdź do treści",
   "retry": "Spróbuj ponownie",
-  "retrying": "Sprawdzanie…",
+  "retrying": "Ponawianie próby…",
   "backHome": "Wróć na stronę główną",
-  "footer": "Twoja przestrzeń do planowania miesiąca.",
-  "loading": "Przygotowywanie obszaru roboczego…",
+  "loading": "Wczytywanie…",
   "connectionError": "Nie udało się połączyć z serwerem. Spróbuj ponownie."
 }

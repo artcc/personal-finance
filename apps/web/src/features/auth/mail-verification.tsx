@@ -36,7 +36,11 @@ export function MailVerification({ verified }: { verified: boolean }) {
         {t('sendCode')}
       </Button>
       {request.isSuccess && <p role="status">{t('codeSent')}</p>}
-      {request.isError && <p role="alert">{t(recoveryError(request.error))}</p>}
+      {request.isError && (
+        <p className="feedback-banner feedback-banner--error" role="alert">
+          {t(recoveryError(request.error))}
+        </p>
+      )}
       <form onSubmit={form.handleSubmit(() => confirm.mutate())}>
         <div className="form-field">
           <label htmlFor="mail-code">{t('mailCode')}</label>
@@ -49,7 +53,11 @@ export function MailVerification({ verified }: { verified: boolean }) {
             {...form.register('code')}
           />
         </div>
-        {confirm.isError && <p role="alert">{t(recoveryError(confirm.error))}</p>}
+        {confirm.isError && (
+          <p className="feedback-banner feedback-banner--error" role="alert">
+            {t(recoveryError(confirm.error))}
+          </p>
+        )}
         <Button type="submit" disabled={confirm.isPending}>
           {t('verifyAction')}
         </Button>

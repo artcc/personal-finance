@@ -362,7 +362,7 @@
   font-size: 14px;
   min-height: 44px;
 }
-.planning-tabs a.active {
+.planning-tabs a[aria-current='page'] {
   background: var(--card);
   color: var(--accent-ink);
   box-shadow:
@@ -688,14 +688,7 @@
   justify-self: end;
   align-self: end;
 }
-.allocation-destination {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  gap: 8px;
-  min-width: 0;
-}
-.allocation-destination button {
+.allocation-edit-row .form-field > button {
   white-space: normal;
   overflow-wrap: anywhere;
   text-align: left;
@@ -1265,10 +1258,14 @@ fieldset {
   font-size: 14px;
   font-weight: 600;
 }
+.form-input,
+.form-field > button[aria-haspopup='dialog'],
+.checkbox-field {
+  min-height: 48px;
+}
 .form-input {
   min-width: 0;
   width: 100%;
-  min-height: 48px;
   border: 1px solid var(--input);
   border-radius: 10px;
   background: var(--card);
@@ -1276,8 +1273,15 @@ fieldset {
   color: var(--foreground);
   font-size: 16px;
 }
-.form-input[aria-invalid='true'] {
+.form-input[aria-invalid='true'],
+.form-field > button[aria-invalid='true'] {
   border-color: var(--danger);
+}
+textarea.form-input {
+  resize: vertical;
+}
+.form-input[inputmode='decimal'] {
+  font-variant-numeric: tabular-nums;
 }
 .form-input:disabled {
   background: var(--muted);
@@ -1377,10 +1381,17 @@ fieldset {
   margin-bottom: 36px;
   gap: 8px;
 }
-.app-navigation {
+.app-navigation,
+.workspace-nav-group {
   display: flex;
   flex-direction: column;
   gap: 4px;
+}
+.workspace-nav-group {
+  margin-top: 12px;
+}
+.workspace-nav-group .nav-section-label {
+  margin-bottom: 0;
 }
 .nav-section-label {
   color: var(--muted-foreground);
@@ -1393,7 +1404,7 @@ fieldset {
 .nav-section-label--secondary {
   margin-top: 28px;
 }
-.app-navigation > a,
+.app-navigation a,
 .nav-future {
   display: flex;
   gap: 12px;
@@ -1403,7 +1414,7 @@ fieldset {
   padding: 10px 12px;
   font-size: 14px;
 }
-.app-navigation a.active {
+.app-navigation a[aria-current] {
   background: var(--accent-surface);
   color: var(--accent-ink);
   font-weight: 650;
@@ -1667,6 +1678,7 @@ fieldset {
 .dialog-actions {
   margin-top: 24px;
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 12px;
 }
@@ -1736,16 +1748,17 @@ dialog::backdrop {
   border-radius: 14px;
   margin-bottom: 24px;
 }
-.data-toolbar .form-field {
-  flex: 1;
-  min-width: 180px;
+.data-toolbar > .form-field {
+  max-width: 100%;
   margin: 0;
+}
+.data-toolbar > .form-field:has(input[type='search']) {
+  flex: 1 1 180px;
 }
 .checkbox-field {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 48px;
   font-size: 13px;
   color: var(--muted-foreground);
 }
@@ -2205,8 +2218,8 @@ body:has(.resource-dialog[open]) {
   .data-toolbar {
     padding: 16px;
   }
-  .data-toolbar .form-field {
-    min-width: 100%;
+  .data-toolbar > .form-field:has(input[type='search']) {
+    flex-basis: 100%;
   }
   .account-card {
     padding: 20px;
@@ -2320,9 +2333,6 @@ body:has(.resource-dialog[open]) {
   }
   .session-list li > button {
     align-self: stretch;
-  }
-  .dialog-actions {
-    flex-wrap: wrap;
   }
 }
 
