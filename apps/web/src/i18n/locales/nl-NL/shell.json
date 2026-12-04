@@ -1,0 +1,21 @@
+{
+  "navigation": "Hoofdnavigatie",
+  "openNavigation": "Navigatie openen",
+  "closeNavigation": "Navigatie sluiten",
+  "workspace": "Mijn werkruimte",
+  "overview": "Overzicht",
+  "allocation": "Verdeling",
+  "accounts": "Rekeningen",
+  "income": "Inkomsten",
+  "commitments": "Verplichtingen",
+  "financing": "Financieringen",
+  "investments": "Beleggingen",
+  "account": "Mijn account",
+  "security": "Toegang en sessies",
+  "data": "Exporteren en importeren",
+  "upcoming": "Binnenkort beschikbaar",
+  "logout": "Uitloggen",
+  "logoutError": "Uitloggen is mislukt. Controleer je verbinding en probeer het opnieuw.",
+  "openProfile": "Account van {{name}} openen",
+  "version": "Versie {{version}}"
+}

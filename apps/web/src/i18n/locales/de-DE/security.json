@@ -1,0 +1,23 @@
+{
+  "eyebrow": "Mein Konto",
+  "title": "Zugang und Sitzungen",
+  "description": "Kontodaten einsehen und Zugriff auf den privaten Arbeitsbereich verwalten.",
+  "identityTitle": "Ihr Konto",
+  "verificationTitle": "E-Mail-Bestätigung",
+  "name": "Name",
+  "email": "E-Mail-Adresse",
+  "sessionsTitle": "Aktive Sitzungen",
+  "sessionsDescription": "Die letzten 50 aktiven Sitzungen werden angezeigt.",
+  "currentSession": "Diese Sitzung",
+  "otherSession": "Andere Sitzung",
+  "created": "Beginn: {{date}}",
+  "lastSeen": "Zuletzt aktiv: {{date}}",
+  "revoke": "Abmelden",
+  "revokeLabel": "Am {{date}} begonnene Sitzung beenden",
+  "logoutAll": "Überall abmelden",
+  "actionError": "Aktion fehlgeschlagen. Prüfen Sie die Verbindung und versuchen Sie es erneut.",
+  "confirmTitle": "Alle Sitzungen beenden?",
+  "confirmDescription": "Sie müssen sich auf jedem Gerät erneut anmelden, auch auf diesem. Andere Benutzer sind nicht betroffen.",
+  "cancel": "Abbrechen",
+  "confirmAction": "Überall abmelden"
+}

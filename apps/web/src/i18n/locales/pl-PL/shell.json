@@ -1,0 +1,21 @@
+{
+  "navigation": "Nawigacja główna",
+  "openNavigation": "Otwórz nawigację",
+  "closeNavigation": "Zamknij nawigację",
+  "workspace": "Mój obszar roboczy",
+  "overview": "Przegląd",
+  "allocation": "Podział środków",
+  "accounts": "Rachunki",
+  "income": "Dochody",
+  "commitments": "Zobowiązania",
+  "financing": "Finansowanie",
+  "investments": "Inwestycje",
+  "account": "Moje konto",
+  "security": "Dostęp i sesje",
+  "data": "Eksport i import",
+  "upcoming": "Wkrótce",
+  "logout": "Wyloguj się",
+  "logoutError": "Nie udało się wylogować. Sprawdź połączenie i spróbuj ponownie.",
+  "openProfile": "Otwórz konto: {{name}}",
+  "version": "Wersja {{version}}"
+}

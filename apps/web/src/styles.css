@@ -1430,6 +1430,13 @@ fieldset {
 .sidebar-footer button {
   width: 100%;
 }
+.sidebar-version {
+  display: block;
+  margin-top: 8px;
+  text-align: center;
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+}
 .workspace-header {
   min-height: 64px;
   padding: 0 40px;

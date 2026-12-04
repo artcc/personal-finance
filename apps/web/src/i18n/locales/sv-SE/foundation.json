@@ -1,0 +1,23 @@
+{
+  "badge": "Appens grundfunktioner",
+  "eyebrow": "En månad i taget",
+  "heading": "En tydligare bild av din ekonomi.",
+  "description": "Arbetsytan samlar inkomster, åtaganden och fördelningar.",
+  "connectionTitle": "API-anslutning",
+  "connectionDescription": "Kontrollen använder klienten som genererats från API-kontraktet.",
+  "connectionPending": "Kontrollerar anslutningen",
+  "connectionSuccess": "Ansluten till API:et",
+  "connectionError": "Anslutningen misslyckades",
+  "connectionErrorHint": "Kontrollera att API:et är tillgängligt och försök igen.",
+  "connectionSuccessHint": "Webbappen når API:et. Databasanslutningen kontrolleras separat.",
+  "scopeTitle": "Det väsentliga",
+  "scopeDescription": "Planera månaden utan att registrera varje köp.",
+  "planningTitle": "Månadsplanering",
+  "planningDescription": "Inkomster, åtaganden och tillgängliga medel med tydliga beräkningar.",
+  "allocationTitle": "Fördelning mellan konton",
+  "allocationDescription": "Ge varje belopp ett mål utan att räkna en utgift två gånger.",
+  "historyTitle": "Bevarad historik",
+  "historyDescription": "Senare ändringar påverkar inte avslutade månader.",
+  "upcoming": "Kommande etapper",
+  "noFinancialData": "Inloggning och ekonomihantering är inte tillgängliga i den här förhandsvisningen."
+}

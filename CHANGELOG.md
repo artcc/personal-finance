@@ -4,8 +4,13 @@ All notable changes to this project are documented here, following [Keep a Chang
 
 ## [Unreleased]
 
+## [0.0.8] - 2026-12-04
+
 ### Added
 
+- Add US English, French (France), Italian, German, Portuguese (Portugal), Dutch, Polish and Swedish alongside UK English and Spanish. Verification and password reset emails follow the active interface language.
+- Choose a date format independently of language and number format. Financial inputs now also accept space-separated thousands in locales that use them.
+- See the current project version below Sign out in the sidebar and mobile menu.
 - Run the app locally on macOS with OrbStack, live source reload and a persistent development database using `./run-dev.sh`.
 - Show or hide individual password fields when signing in, creating an account or resetting a password.
 - Choose an automatic, light or dark theme under **My account → Preferences**, alongside separate language, number format and workspace settings.
@@ -18,7 +23,8 @@ All notable changes to this project are documented here, following [Keep a Chang
 ### Changed
 
 - Align sign-in, registration and password recovery forms and clarify how to move between them.
-- Sort the “My account” navigation links alphabetically in the selected interface language.
+- Sort the “My account” links, language choices and currencies by their names in the active interface language.
+- Give account pages the same responsive content width as workspace pages.
 
 ## [0.0.7] - 2026-12-04
 

@@ -23,7 +23,7 @@ import type { Environment } from '../../../shared/environment.js';
 import { HttpErrorDto } from '../../../shared/http-error.dto.js';
 import { IdentityService } from '../application/identity.service.js';
 import { RecoveryService } from '../application/recovery.service.js';
-import type { SessionRecord } from '../application/identity.ports.js';
+import { mailLocales, type SessionRecord } from '../application/identity.ports.js';
 import { CurrentSession, Public } from './access.js';
 import {
   ActiveSessionDto,
@@ -45,7 +45,7 @@ import {
 } from './auth.validation.js';
 import { clearSessionCookie, writeSessionCookie } from './session-cookie.js';
 
-const mailLanguage = z.strictObject({ locale: z.enum(['en-GB', 'es-ES']) });
+const mailLanguage = z.strictObject({ locale: z.enum(mailLocales) });
 const mailToken = z.strictObject({ token: z.string().regex(/^[A-Za-z0-9_-]{43}$/) });
 
 function currentSessionDto(session: SessionRecord): CurrentSessionDto {

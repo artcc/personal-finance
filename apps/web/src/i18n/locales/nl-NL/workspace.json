@@ -1,0 +1,19 @@
+{
+  "eyebrow": "Je financiële werkruimte",
+  "welcome": "Hallo, {{name}}.",
+  "description": "Een overzicht van je financiële planning.",
+  "privateBadge": "Je account is klaar",
+  "emptyTitle": "Bereid je volgende maand voor.",
+  "emptyDescription": "Orden de rekeningen, inkomsten en verplichtingen voor je maandplan.",
+  "accountAction": "Mijn account bekijken",
+  "nextTitle": "Je financiële instellingen",
+  "nextDescription": "Vul je gegevens in en controleer bedragen, datums en bestemmingen.",
+  "upcoming": "Beschikbaar",
+  "openModule": "Module openen",
+  "accountsTitle": "Je rekeningen",
+  "accountsDescription": "Stel rekeningen en potjes in voor je geld.",
+  "incomeTitle": "Verwachte inkomsten",
+  "incomeDescription": "Orden het loon en de zakelijke inkomsten die je elke maand verwacht.",
+  "commitmentsTitle": "Geplande verplichtingen",
+  "commitmentsDescription": "Bundel periodieke rekeningen en jaarlijkse reserveringen."
+}

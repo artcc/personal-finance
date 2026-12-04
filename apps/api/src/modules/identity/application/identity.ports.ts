@@ -3,7 +3,19 @@ export const PASSWORD_HASHER = Symbol('PASSWORD_HASHER');
 export const TOKEN_CODEC = Symbol('TOKEN_CODEC');
 export const IDENTITY_CLOCK = Symbol('IDENTITY_CLOCK');
 export const RECOVERY_MAILER = Symbol('RECOVERY_MAILER');
-export type MailLocale = 'en-GB' | 'es-ES';
+export const mailLocales = [
+  'de-DE',
+  'en-GB',
+  'en-US',
+  'es-ES',
+  'fr-FR',
+  'it-IT',
+  'nl-NL',
+  'pl-PL',
+  'pt-PT',
+  'sv-SE',
+] as const;
+export type MailLocale = (typeof mailLocales)[number];
 export type MailPurpose = 'verify' | 'reset';
 export interface MailDelivery {
   send(email: string, purpose: MailPurpose, token: string, locale: MailLocale): Promise<void>;

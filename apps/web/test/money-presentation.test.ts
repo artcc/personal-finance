@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as preferences from '../src/i18n/preferences';
+import { formatCalendarDate } from '../src/i18n/dates';
 import { queryClient, sessionKey } from '../src/app/query-client';
 import { readdirSync, readFileSync } from 'node:fs';
 import {
@@ -41,7 +42,7 @@ describe('Exact Spanish financial input and presentation', () => {
 
 describe('English numbers and independent language preferences', () => {
   afterEach(() => vi.restoreAllMocks());
-  it('ships matching namespaces, messages and interpolation variables in both languages', () => {
+  it('ships every namespace, message and interpolation variable in each full translation', () => {
     const root = new URL('../src/i18n/locales/', import.meta.url);
     const namespaces = (locale: string) => readdirSync(new URL(`${locale}/`, root)).sort();
     const signature = (value: unknown): unknown => {
@@ -54,17 +55,19 @@ describe('English numbers and independent language preferences', () => {
         Object.entries(value).map(([key, message]) => [key, signature(message)]),
       );
     };
-    expect(namespaces('en-GB')).toEqual(namespaces('es-ES'));
-    for (const file of namespaces('es-ES')) {
-      const read = (locale: string) =>
-        signature(JSON.parse(readFileSync(new URL(`${locale}/${file}`, root), 'utf8')));
-      expect(read('en-GB'), file).toEqual(read('es-ES'));
+    for (const locale of preferences.locales.filter((locale) => locale !== 'en-US')) {
+      expect(namespaces(locale)).toEqual(namespaces('en-GB'));
+      for (const file of namespaces(locale)) {
+        const read = (language: string) =>
+          signature(JSON.parse(readFileSync(new URL(`${language}/${file}`, root), 'utf8')));
+        expect(read(locale), `${locale}/${file}`).toMatchObject(read('en-GB') as object);
+      }
     }
   });
   it('uses the first supported language, defaulting to English', () => {
-    expect(preferences.detectLanguage(['fr-CA', 'es-MX', 'en-US'])).toBe('es-ES');
-    expect(preferences.detectLanguage(['en-US', 'es-ES'])).toBe('en-GB');
-    expect(preferences.detectLanguage(['fr'])).toBe('en-GB');
+    expect(preferences.detectLanguage(['fr-CA', 'es-MX', 'en-US'])).toBe('fr-FR');
+    expect(preferences.detectLanguage(['en-US', 'es-ES'])).toBe('en-US');
+    expect(preferences.detectLanguage(['ja', 'pl'])).toBe('pl-PL');
     expect(preferences.detectLanguage([])).toBe('en-GB');
     expect(preferences.cookiePreference('pf_language=es-ES; pf_numbers=en-GB', 'numbers')).toBe(
       'en-GB',
@@ -75,7 +78,19 @@ describe('English numbers and independent language preferences', () => {
     const { default: i18n } = await import('../src/i18n');
     expect(i18n.getFixedT('en-GB', 'auth')('loginAction')).toBe('Sign in');
     expect(i18n.getFixedT('es-ES', 'auth')('loginAction')).toBe('Entrar');
-    expect(i18n.getFixedT('fr', 'preferences')('title')).toBe('Preferences');
+    expect(i18n.getFixedT('fr-FR', 'preferences')('title')).toBe('Préférences');
+    expect(i18n.getFixedT('en-US', 'sources')('addInstallment')).toBe('Add installment');
+    expect(i18n.getFixedT('en-US', 'auth')('loginAction')).toBe('Sign in');
+  });
+  it('keeps the calendar day when its display order changes independently of language', () => {
+    expect(formatCalendarDate('2024-02-29', 'es-ES', 'mdy')).toBe('02/29/2024');
+    expect(formatCalendarDate('2024-02-29', 'en-US', 'dmy')).toBe('29/02/2024');
+    expect(formatCalendarDate('2024-02-29', 'sv-SE', 'ymd')).toBe('2024-02-29');
+  });
+  it('accepts space-separated thousands without accepting misplaced groups', () => {
+    vi.spyOn(preferences, 'numberLocale').mockReturnValue('pl-PL');
+    expect(parseDecimalInput('12\u00a0345,67')).toBe('12345.67');
+    expect(() => parseDecimalInput('12 34,67')).toThrow('invalidDecimal');
   });
   it('parses the chosen punctuation exactly without accepting mixed conventions', () => {
     vi.spyOn(preferences, 'numberLocale').mockReturnValue('en-GB');

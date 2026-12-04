@@ -1,0 +1,21 @@
+{
+  "navigation": "Navegação principal",
+  "openNavigation": "Abrir navegação",
+  "closeNavigation": "Fechar navegação",
+  "workspace": "O meu espaço",
+  "overview": "Resumo",
+  "allocation": "Distribuição",
+  "accounts": "Contas",
+  "income": "Rendimentos",
+  "commitments": "Compromissos",
+  "financing": "Financiamentos",
+  "investments": "Investimentos",
+  "account": "A minha conta",
+  "security": "Acesso e sessões",
+  "data": "Exportar e importar",
+  "upcoming": "Em breve",
+  "logout": "Terminar sessão",
+  "logoutError": "Não foi possível terminar sessão. Verifique a ligação e tente novamente.",
+  "openProfile": "Abrir a conta de {{name}}",
+  "version": "Versão {{version}}"
+}

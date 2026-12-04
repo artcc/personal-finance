@@ -7,19 +7,19 @@
   "darkTheme": "Oscuro",
   "languageAndFormat": "Idioma y formato",
   "workspaceSettings": "Espacio financiero",
-  "browserHint": "El tema, el idioma y el formato se guardan en este navegador.",
+  "browserHint": "El tema, el idioma y los formatos de números y fechas se guardan en este navegador.",
   "language": "Idioma",
   "browser": "Automático (navegador)",
-  "english": "English",
-  "spanish": "Español",
   "numbers": "Formato de números",
   "followLanguage": "Según el idioma",
   "point": "1,234.56 (punto decimal)",
   "comma": "1.234,56 (coma decimal)",
+  "spaceGrouping": "1 234,56 (espacio entre millares)",
   "example": "Ejemplo: {{value}}",
   "currency": "Moneda del espacio financiero",
   "eur": "Euro (EUR)",
   "usd": "Dólar estadounidense (USD)",
   "currencyHint": "Elige la moneda antes de introducir o importar datos. Se aplicará en todos tus dispositivos.",
-  "currencyLocked": "El espacio ya contiene datos. Su moneda se conserva en todos tus dispositivos; no se convierten importes."
+  "currencyLocked": "El espacio ya contiene datos. Su moneda se conserva en todos tus dispositivos; no se convierten importes.",
+  "dates": "Formato de fecha"
 }

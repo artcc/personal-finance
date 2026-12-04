@@ -1,0 +1,23 @@
+{
+  "badge": "Base dell’applicazione",
+  "eyebrow": "Un mese alla volta",
+  "heading": "Una panoramica delle tue finanze",
+  "description": "Il tuo spazio riunisce entrate, impegni e ripartizioni.",
+  "connectionTitle": "Connessione API",
+  "connectionDescription": "La verifica usa il client generato dal contratto dell’API.",
+  "connectionPending": "Verifica della connessione",
+  "connectionSuccess": "Connessione all’API riuscita",
+  "connectionError": "Connessione non riuscita",
+  "connectionErrorHint": "Verifica che l’API sia disponibile e riprova.",
+  "connectionSuccessHint": "L’app web raggiunge l’API. La connessione al database è verificata separatamente.",
+  "scopeTitle": "L’essenziale",
+  "scopeDescription": "Pianifica il mese senza registrare ogni acquisto.",
+  "planningTitle": "Pianificazione mensile",
+  "planningDescription": "Entrate, impegni e disponibilità con calcoli trasparenti.",
+  "allocationTitle": "Ripartizione tra conti",
+  "allocationDescription": "Assegna ogni importo senza contare due volte una spesa.",
+  "historyTitle": "Cronologia conservata",
+  "historyDescription": "Le modifiche future non alterano i mesi chiusi.",
+  "upcoming": "Prossime fasi",
+  "noFinancialData": "L’accesso e la gestione finanziaria non sono disponibili in questa anteprima."
+}

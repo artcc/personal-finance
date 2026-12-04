@@ -1,0 +1,6 @@
+{
+  "errors": {
+    "invalidSchedule": "Check the payment dates and add the installments for this annual commitment.",
+    "installmentTotal": "Installments must add up exactly to the annual amount."
+  }
+}

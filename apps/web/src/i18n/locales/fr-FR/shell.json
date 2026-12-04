@@ -1,0 +1,21 @@
+{
+  "navigation": "Navigation principale",
+  "openNavigation": "Ouvrir la navigation",
+  "closeNavigation": "Fermer la navigation",
+  "workspace": "Mon espace",
+  "overview": "Vue d’ensemble",
+  "allocation": "Répartition",
+  "accounts": "Comptes",
+  "income": "Revenus",
+  "commitments": "Engagements",
+  "financing": "Financements",
+  "investments": "Investissements",
+  "account": "Mon compte",
+  "security": "Accès et sessions",
+  "data": "Exporter et importer",
+  "upcoming": "Bientôt disponible",
+  "logout": "Se déconnecter",
+  "logoutError": "Déconnexion impossible. Vérifiez votre connexion et réessayez.",
+  "openProfile": "Ouvrir le compte de {{name}}",
+  "version": "Version {{version}}"
+}

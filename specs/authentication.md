@@ -79,13 +79,13 @@ Health endpoints remain public and contain no financial data. Controllers requir
 
 Verification and reset use a 32-byte random token stored as a SHA-256 digest on the credential. An unverified account can only use its code in an authenticated verification request; verified accounts can only use tokens for reset. Tokens expire after one hour, are replaced on resend (once per five minutes per account) and are consumed with a conditional database write. Reset links carry the token in a URL fragment; opening a link does not consume it. Recovery routes limit each operation to 10 attempts per IP per 15 minutes. An installation with mail disabled retains operator recovery only.
 
-Verification and reset emails share a lightweight HTML layout with a plain-text alternative in the requested language (`en-GB` or `es-ES`). Verification displays a copyable code. The reset email includes an action button and the same visible URL for manual use. Neither message needs remote images or fonts.
+Verification and reset emails share a lightweight HTML layout with a plain-text alternative. Both requests require `locale`, one of the ten [interface locales](interface.md). The web sends the active language at the time of the request, including when it is detected automatically before sign-in. The subject, instructions and actions use that language in both message formats. Verification displays a copyable code. The reset email includes an action button and the same visible URL for manual use. Neither message needs remote images or fonts.
 
 ## Error codes
 
 `INVALID_AUTH_INPUT`, `INVALID_CREDENTIALS`, `REGISTRATION_FAILED`, `AUTH_REQUIRED`, `ORIGIN_REJECTED`, `CSRF_REJECTED`, `AUTH_RATE_LIMITED`, `AUTH_BUSY`, `SESSION_NOT_FOUND`.
 
-HTTP status: invalid fields or `INVALID_MAIL_TOKEN` 422; authentication 401; Origin/CSRF or `RECOVERY_DISABLED` 403; out-of-scope session 404; registration conflict 409; throttling/hashing capacity 429. Unexpected infrastructure errors use the safe 500 envelope. The web localizes the public error code in English or Spanish.
+HTTP status: invalid fields or `INVALID_MAIL_TOKEN` 422; authentication 401; Origin/CSRF or `RECOVERY_DISABLED` 403; out-of-scope session 404; registration conflict 409; throttling/hashing capacity 429. Unexpected infrastructure errors use the safe 500 envelope. The web localizes the public error code in the active interface language.
 
 ## Acceptance coverage
 

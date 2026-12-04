@@ -1,0 +1,19 @@
+{
+  "eyebrow": "Ihr finanzieller Arbeitsbereich",
+  "welcome": "Hallo, {{name}}.",
+  "description": "Überblick über Ihre Finanzplanung.",
+  "privateBadge": "Ihr Konto ist bereit",
+  "emptyTitle": "Den nächsten Monat vorbereiten.",
+  "emptyDescription": "Ordnen Sie Konten, Einnahmen und Verpflichtungen für Ihren Monatsplan.",
+  "accountAction": "Mein Konto prüfen",
+  "nextTitle": "Finanzeinrichtung",
+  "nextDescription": "Geben Sie Ihre Daten ein und prüfen Sie Beträge, Daten und Ziele.",
+  "upcoming": "Verfügbar",
+  "openModule": "Modul öffnen",
+  "accountsTitle": "Ihre Konten",
+  "accountsDescription": "Richten Sie Konten und Unterbereiche für Ihr Geld ein.",
+  "incomeTitle": "Erwartete Einnahmen",
+  "incomeDescription": "Ordnen Sie die monatlich erwarteten Gehalts- und Berufseinkünfte.",
+  "commitmentsTitle": "Geplante Verpflichtungen",
+  "commitmentsDescription": "Bündeln Sie regelmäßige Rechnungen und jährliche Rücklagen."
+}

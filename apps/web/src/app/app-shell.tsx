@@ -8,6 +8,7 @@ import { Icon } from '../components/ui/icon';
 import { ConnectionError, LoadingState } from '../components/ui/feedback';
 import { logout } from '../features/auth/auth-api';
 import { useSession } from '../features/auth/session';
+import { version } from '../../../../package.json';
 
 export function AppShell() {
   const { t, i18n } = useTranslation(['shell', 'common', 'preferences']);
@@ -69,6 +70,7 @@ export function AppShell() {
         >
           {t('logout')}
         </Button>
+        <small className="sidebar-version">{t('version', { version })}</small>
       </div>
     </>
   );

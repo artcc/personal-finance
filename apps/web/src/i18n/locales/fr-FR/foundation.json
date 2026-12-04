@@ -1,0 +1,23 @@
+{
+  "badge": "Socle de l’application",
+  "eyebrow": "Un mois à la fois",
+  "heading": "Vos finances en un coup d’œil",
+  "description": "Votre espace regroupe revenus, engagements et répartitions.",
+  "connectionTitle": "Connexion à l’API",
+  "connectionDescription": "Cette vérification utilise le client généré à partir du contrat de l’API.",
+  "connectionPending": "Vérification de la connexion",
+  "connectionSuccess": "Connexion à l’API établie",
+  "connectionError": "Échec de la connexion",
+  "connectionErrorHint": "Vérifiez la disponibilité de l’API et réessayez.",
+  "connectionSuccessHint": "L’application web peut joindre l’API. La connexion à la base de données est vérifiée séparément.",
+  "scopeTitle": "L’essentiel",
+  "scopeDescription": "Planifiez votre mois sans saisir chaque achat.",
+  "planningTitle": "Planification mensuelle",
+  "planningDescription": "Revenus, engagements et disponibilité avec des calculs transparents.",
+  "allocationTitle": "Répartition par compte",
+  "allocationDescription": "Affectez chaque montant sans compter deux fois une dépense.",
+  "historyTitle": "Historique conservé",
+  "historyDescription": "Les changements futurs ne modifient pas les mois clôturés.",
+  "upcoming": "Prochaines étapes",
+  "noFinancialData": "L’accès et la gestion financière ne sont pas disponibles dans cet aperçu."
+}

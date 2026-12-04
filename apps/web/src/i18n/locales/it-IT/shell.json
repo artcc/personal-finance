@@ -1,0 +1,21 @@
+{
+  "navigation": "Navigazione principale",
+  "openNavigation": "Apri navigazione",
+  "closeNavigation": "Chiudi navigazione",
+  "workspace": "Il mio spazio",
+  "overview": "Panoramica",
+  "allocation": "Ripartizione",
+  "accounts": "Conti",
+  "income": "Entrate",
+  "commitments": "Impegni",
+  "financing": "Finanziamenti",
+  "investments": "Investimenti",
+  "account": "Il mio account",
+  "security": "Accesso e sessioni",
+  "data": "Esporta e importa",
+  "upcoming": "Prossimamente",
+  "logout": "Esci",
+  "logoutError": "Impossibile uscire. Controlla la connessione e riprova.",
+  "openProfile": "Apri l’account di {{name}}",
+  "version": "Versione {{version}}"
+}

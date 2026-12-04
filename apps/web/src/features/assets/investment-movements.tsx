@@ -22,7 +22,8 @@ import {
 } from '../finance/presentation';
 import type { Session } from '../auth/session';
 import type { Investment, Movement, AssetKind } from './asset-api';
-import { refreshAssets, formatReportedDate } from './asset-api';
+import { refreshAssets } from './asset-api';
+import { formatCalendarDate } from '../../i18n/dates';
 import { ReportDialog } from './record-dialogs';
 
 export function InvestmentMovementsPage() {
@@ -121,10 +122,7 @@ export function InvestmentMovementsPage() {
                 {entries.data.items.map((entry) => (
                   <tr key={entry.id}>
                     <td data-label={t('date')}>
-                      {new Intl.DateTimeFormat(i18n.resolvedLanguage, {
-                        dateStyle: 'medium',
-                        timeZone: 'UTC',
-                      }).format(new Date(`${entry.date}T00:00:00Z`))}
+                      {formatCalendarDate(entry.date, i18n.resolvedLanguage)}
                     </td>
                     <td data-label={t('movementKind')}>{t(`movementKinds.${entry.kind}`)}</td>
                     <td className="amount-column" data-label={t('amount')}>
@@ -497,7 +495,7 @@ export function AmountReports({
         <tbody>
           {reports.data.items.map((item) => (
             <tr key={item.id}>
-              <td>{formatReportedDate(item.asOf, i18n.resolvedLanguage)}</td>
+              <td>{formatCalendarDate(item.asOf, i18n.resolvedLanguage)}</td>
               <td className="amount-column">{formatMoney(item.amount)}</td>
             </tr>
           ))}

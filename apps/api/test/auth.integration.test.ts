@@ -97,7 +97,7 @@ describe('Registration and private session boundaries', () => {
     try {
       const email = `${randomUUID()}@example.test`;
       const account = result(await post('register', { email, password, displayName: 'Recovery' }));
-      const locale = 'es-ES';
+      const locale = 'pt-PT';
       expect(account.session.user.emailVerified).toBe(false);
       for (const address of [email, `${randomUUID()}@example.test`]) {
         expect((await post('forgot-password', { email: address, locale })).statusCode).toBe(204);
@@ -112,6 +112,7 @@ describe('Registration and private session boundaries', () => {
       expect((await post('forgot-password', { email, locale })).statusCode).toBe(204);
       expect((await post('forgot-password', { email, locale })).statusCode).toBe(204);
       expect(send.mock.calls.map((call) => call[1])).toEqual(['verify', 'reset']);
+      expect(send.mock.calls.map((call) => call[3])).toEqual([locale, locale]);
       const token = send.mock.calls[1]![2];
       const credentials = app.get(DatabaseService).client.credential;
       const where = { email };

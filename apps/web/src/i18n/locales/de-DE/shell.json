@@ -1,0 +1,21 @@
+{
+  "navigation": "Hauptnavigation",
+  "openNavigation": "Navigation öffnen",
+  "closeNavigation": "Navigation schließen",
+  "workspace": "Mein Arbeitsbereich",
+  "overview": "Übersicht",
+  "allocation": "Verteilung",
+  "accounts": "Konten",
+  "income": "Einnahmen",
+  "commitments": "Verpflichtungen",
+  "financing": "Finanzierungen",
+  "investments": "Anlagen",
+  "account": "Mein Konto",
+  "security": "Zugang und Sitzungen",
+  "data": "Export und Import",
+  "upcoming": "Demnächst",
+  "logout": "Abmelden",
+  "logoutError": "Abmeldung fehlgeschlagen. Prüfen Sie die Verbindung und versuchen Sie es erneut.",
+  "openProfile": "Konto von {{name}} öffnen",
+  "version": "Version {{version}}"
+}

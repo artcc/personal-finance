@@ -16,5 +16,6 @@
   "upcoming": "Coming soon",
   "logout": "Sign out",
   "logoutError": "Could not sign out. Check your connection and try again.",
-  "openProfile": "Open account for {{name}}"
+  "openProfile": "Open account for {{name}}",
+  "version": "Version {{version}}"
 }

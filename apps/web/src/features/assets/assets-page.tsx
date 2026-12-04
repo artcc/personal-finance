@@ -15,7 +15,7 @@ import type { Session } from '../auth/session';
 import { AssetEditor } from './asset-editor';
 import { ReportDialog } from './record-dialogs';
 import type { AssetKind, Financing, Investment } from './asset-api';
-import { formatReportedDate } from './asset-api';
+import { formatCalendarDate } from '../../i18n/dates';
 
 export function AssetsPage({ kind }: { kind: AssetKind }) {
   const { t } = useTranslation(['assets', 'finance']);
@@ -220,7 +220,7 @@ function ReportedValue({ record }: { record: Financing | Investment }) {
           <span>
             {t('asOf')} ·{' '}
             <time dateTime={report.asOf}>
-              {formatReportedDate(report.asOf, i18n.resolvedLanguage)}
+              {formatCalendarDate(report.asOf, i18n.resolvedLanguage)}
             </time>
           </span>
         )}

@@ -1,0 +1,23 @@
+{
+  "eyebrow": "A minha conta",
+  "title": "Acesso e sessões",
+  "description": "Consulte a sua conta e gira o acesso ao seu espaço privado.",
+  "identityTitle": "A sua conta",
+  "verificationTitle": "Verificação do endereço de e-mail",
+  "name": "Nome",
+  "email": "Endereço de e-mail",
+  "sessionsTitle": "Sessões ativas",
+  "sessionsDescription": "São apresentadas as 50 sessões ativas mais recentes.",
+  "currentSession": "Esta sessão",
+  "otherSession": "Outra sessão",
+  "created": "Início: {{date}}",
+  "lastSeen": "Última atividade: {{date}}",
+  "revoke": "Terminar sessão",
+  "revokeLabel": "Terminar a sessão iniciada em {{date}}",
+  "logoutAll": "Terminar todas as sessões",
+  "actionError": "Não foi possível concluir a ação. Verifique a ligação e tente novamente.",
+  "confirmTitle": "Terminar todas as sessões?",
+  "confirmDescription": "Terá de voltar a iniciar sessão em todos os dispositivos, incluindo este. Os outros utilizadores não são afetados.",
+  "cancel": "Cancelar",
+  "confirmAction": "Terminar todas as sessões"
+}

@@ -1,0 +1,19 @@
+{
+  "eyebrow": "Votre espace financier",
+  "welcome": "Bonjour, {{name}}.",
+  "description": "Vue d’ensemble des éléments à organiser.",
+  "privateBadge": "Votre compte est prêt",
+  "emptyTitle": "Préparez le mois prochain.",
+  "emptyDescription": "Organisez les comptes, revenus et engagements de votre plan mensuel.",
+  "accountAction": "Consulter mon compte",
+  "nextTitle": "Configuration financière",
+  "nextDescription": "Saisissez vos données et vérifiez les montants, dates et destinations.",
+  "upcoming": "Disponible",
+  "openModule": "Ouvrir le module",
+  "accountsTitle": "Vos comptes",
+  "accountsDescription": "Configurez les comptes et les espaces où répartir votre argent.",
+  "incomeTitle": "Revenus prévus",
+  "incomeDescription": "Organisez le salaire et les revenus professionnels attendus chaque mois.",
+  "commitmentsTitle": "Engagements prévus",
+  "commitmentsDescription": "Regroupez factures récurrentes et provisions annuelles."
+}

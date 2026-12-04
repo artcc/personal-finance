@@ -1,0 +1,11 @@
+{
+  "appName": "Personal Finance",
+  "documentTitle": "Personal Finance · Planification mensuelle",
+  "skipToContent": "Aller au contenu",
+  "retry": "Réessayer",
+  "retrying": "Vérification…",
+  "backHome": "Retour à l’accueil",
+  "footer": "Votre espace de planification mensuelle.",
+  "loading": "Préparation de votre espace…",
+  "connectionError": "Connexion au serveur impossible. Veuillez réessayer."
+}

@@ -16,5 +16,6 @@
   "upcoming": "Próximamente",
   "logout": "Cerrar sesión",
   "logoutError": "No se ha podido cerrar la sesión. Comprueba la conexión y vuelve a intentarlo.",
-  "openProfile": "Ver la cuenta de {{name}}"
+  "openProfile": "Ver la cuenta de {{name}}",
+  "version": "Versión {{version}}"
 }

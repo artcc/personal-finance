@@ -1,0 +1,23 @@
+{
+  "badge": "Base da aplicação",
+  "eyebrow": "Um mês de cada vez",
+  "heading": "Uma visão geral do seu dinheiro",
+  "description": "O seu espaço reúne rendimentos, compromissos e distribuições.",
+  "connectionTitle": "Ligação à API",
+  "connectionDescription": "Esta verificação usa o cliente gerado a partir do contrato da API.",
+  "connectionPending": "A verificar a ligação",
+  "connectionSuccess": "Ligação à API estabelecida",
+  "connectionError": "Falha na ligação",
+  "connectionErrorHint": "Verifique se a API está disponível e tente novamente.",
+  "connectionSuccessHint": "A aplicação web consegue aceder à API. A ligação à base de dados é verificada em separado.",
+  "scopeTitle": "O essencial",
+  "scopeDescription": "Planeie o mês sem registar cada compra.",
+  "planningTitle": "Planeamento mensal",
+  "planningDescription": "Rendimentos, compromissos e disponibilidade com cálculos transparentes.",
+  "allocationTitle": "Distribuição por conta",
+  "allocationDescription": "Atribua um destino a cada montante sem contar duas vezes uma despesa.",
+  "historyTitle": "Histórico preservado",
+  "historyDescription": "As alterações futuras não modificam os meses encerrados.",
+  "upcoming": "Próximas fases",
+  "noFinancialData": "O acesso e a gestão financeira não estão disponíveis nesta pré-visualização."
+}

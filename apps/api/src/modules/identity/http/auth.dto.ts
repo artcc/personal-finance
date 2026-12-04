@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { mailLocales, type MailLocale } from '../application/identity.ports.js';
 
 export class LoginDto {
   @ApiProperty({ type: String, format: 'email', maxLength: 254 })
@@ -54,7 +55,7 @@ export class RecoverySettingsDto {
 }
 
 export class MailLanguageDto {
-  @ApiProperty({ type: String, enum: ['en-GB', 'es-ES'] }) locale!: 'en-GB' | 'es-ES';
+  @ApiProperty({ type: String, enum: [...mailLocales] }) locale!: MailLocale;
 }
 
 export class ForgotPasswordDto extends MailLanguageDto {

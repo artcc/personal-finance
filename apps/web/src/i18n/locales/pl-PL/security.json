@@ -1,0 +1,23 @@
+{
+  "eyebrow": "Moje konto",
+  "title": "Dostęp i sesje",
+  "description": "Sprawdź dane konta i zarządzaj dostępem do prywatnego obszaru roboczego.",
+  "identityTitle": "Twoje konto",
+  "verificationTitle": "Weryfikacja adresu e-mail",
+  "name": "Imię i nazwisko",
+  "email": "Adres e-mail",
+  "sessionsTitle": "Aktywne sesje",
+  "sessionsDescription": "Wyświetlono maksymalnie 50 ostatnich aktywnych sesji.",
+  "currentSession": "Bieżąca sesja",
+  "otherSession": "Inna sesja",
+  "created": "Początek: {{date}}",
+  "lastSeen": "Ostatnia aktywność: {{date}}",
+  "revoke": "Wyloguj",
+  "revokeLabel": "Zakończ sesję rozpoczętą {{date}}",
+  "logoutAll": "Wyloguj ze wszystkich urządzeń",
+  "actionError": "Nie udało się wykonać działania. Sprawdź połączenie i spróbuj ponownie.",
+  "confirmTitle": "Wylogować ze wszystkich sesji?",
+  "confirmDescription": "Konieczne będzie ponowne zalogowanie na każdym urządzeniu, również tym. Nie wpłynie to na innych użytkowników.",
+  "cancel": "Anuluj",
+  "confirmAction": "Wyloguj ze wszystkich urządzeń"
+}

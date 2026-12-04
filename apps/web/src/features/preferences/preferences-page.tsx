@@ -4,14 +4,20 @@ import { useOutletContext } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   activeLanguage,
+  dateOrders,
+  datePreference,
+  locales,
   numberLocale,
   preference,
   savePreference,
+  saveDatePreference,
   saveTheme,
   themePreference,
   type LocalePreference,
+  type DateOrder,
   type ThemePreference,
 } from '../../i18n/preferences';
+import { formatCalendarDate } from '../../i18n/dates';
 import { api } from '../../lib/api';
 import { requireData, requireSuccess } from '../../lib/api-error';
 import { csrfHeaders } from '../../lib/csrf';
@@ -26,7 +32,24 @@ export function PreferencesPage() {
   const client = useQueryClient();
   const [language, setLanguage] = useState(() => preference('language'));
   const [numbers, setNumbers] = useState(() => preference('numbers'));
+  const [dates, setDates] = useState(datePreference);
   const [theme, setTheme] = useState(themePreference);
+  const localeName = i18n.resolvedLanguage ?? activeLanguage();
+  const collator = new Intl.Collator(localeName);
+  const languageNames = new Intl.DisplayNames(localeName, {
+    type: 'language',
+    languageDisplay: 'standard',
+  });
+  const languageOptions = locales
+    .map((locale) => {
+      const name = languageNames.of(locale) ?? locale;
+      return { locale, label: name.charAt(0).toLocaleUpperCase(localeName) + name.slice(1) };
+    })
+    .sort((a, b) => collator.compare(a.label, b.label));
+  const currencyOptions = [
+    { value: 'EUR', label: t('eur') },
+    { value: 'USD', label: t('usd') },
+  ].sort((a, b) => collator.compare(a.label, b.label));
   const currency = useQuery({
     queryKey: ['workspace-currency', session.user.id],
     staleTime: 0,
@@ -98,12 +121,11 @@ export function PreferencesPage() {
             }}
           >
             <option value="auto">{t('browser')}</option>
-            <option value="en-GB" lang="en">
-              {t('english')}
-            </option>
-            <option value="es-ES" lang="es">
-              {t('spanish')}
-            </option>
+            {languageOptions.map(({ locale, label }) => (
+              <option key={locale} value={locale}>
+                {label}
+              </option>
+            ))}
           </select>
         </div>
         <div className="form-field">
@@ -121,6 +143,7 @@ export function PreferencesPage() {
             <option value="auto">{t('followLanguage')}</option>
             <option value="en-GB">{t('point')}</option>
             <option value="es-ES">{t('comma')}</option>
+            <option value="fr-FR">{t('spaceGrouping')}</option>
           </select>
           <p className="field-hint" aria-live="polite">
             {t('example', {
@@ -128,6 +151,29 @@ export function PreferencesPage() {
                 12345.67,
               ),
             })}
+          </p>
+        </div>
+        <div className="form-field">
+          <label htmlFor="dates">{t('dates')}</label>
+          <select
+            className="form-input"
+            id="dates"
+            value={dates}
+            onChange={(event) => {
+              const value = event.target.value as DateOrder;
+              saveDatePreference(value);
+              setDates(value);
+            }}
+          >
+            <option value="auto">{t('followLanguage')}</option>
+            {dateOrders.map((order) => (
+              <option key={order} value={order}>
+                {formatCalendarDate('2026-12-31', localeName, order)}
+              </option>
+            ))}
+          </select>
+          <p className="field-hint" aria-live="polite">
+            {t('example', { value: formatCalendarDate('2026-12-31') })}
           </p>
         </div>
       </section>
@@ -148,8 +194,11 @@ export function PreferencesPage() {
               aria-describedby="currency-hint"
               onChange={(event) => change.mutate(event.target.value as Session['user']['currency'])}
             >
-              <option value="EUR">{t('eur')}</option>
-              <option value="USD">{t('usd')}</option>
+              {currencyOptions.map(({ value, label }) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
             </select>
             <p className="field-hint" id="currency-hint">
               {t(currency.data.editable ? 'currencyHint' : 'currencyLocked')}

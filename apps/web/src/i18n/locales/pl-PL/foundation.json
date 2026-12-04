@@ -1,0 +1,23 @@
+{
+  "badge": "Podstawy aplikacji",
+  "eyebrow": "Miesiąc po miesiącu",
+  "heading": "Przejrzysty obraz Twoich finansów.",
+  "description": "Obszar roboczy łączy dochody, zobowiązania i podział środków.",
+  "connectionTitle": "Połączenie z API",
+  "connectionDescription": "Sprawdzenie wykorzystuje klienta wygenerowanego z kontraktu API.",
+  "connectionPending": "Sprawdzanie połączenia",
+  "connectionSuccess": "Połączono z API",
+  "connectionError": "Połączenie nie powiodło się",
+  "connectionErrorHint": "Sprawdź dostępność API i spróbuj ponownie.",
+  "connectionSuccessHint": "Aplikacja ma dostęp do API. Połączenie z bazą danych jest sprawdzane osobno.",
+  "scopeTitle": "Najważniejsze funkcje",
+  "scopeDescription": "Zaplanuj miesiąc bez zapisywania każdego zakupu.",
+  "planningTitle": "Planowanie miesięczne",
+  "planningDescription": "Dochody, zobowiązania i dostępne środki z przejrzystymi obliczeniami.",
+  "allocationTitle": "Podział między rachunki",
+  "allocationDescription": "Przypisz kwoty do celów bez podwójnego liczenia wydatków.",
+  "historyTitle": "Zachowana historia",
+  "historyDescription": "Późniejsze zmiany nie wpływają na zamknięte miesiące.",
+  "upcoming": "Następne etapy",
+  "noFinancialData": "Logowanie i zarządzanie finansami nie są dostępne w tym podglądzie."
+}

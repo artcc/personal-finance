@@ -13,18 +13,26 @@ export function workspaceCurrency(): Money['currency'] {
 
 // Validate grouping before removing separators. Never guess whether 1,234 means a fraction.
 function numericParts(value: string, digits: number, error: string) {
-  const english = numberLocale() === 'en-GB';
-  const [whole = '', fraction, ...extra] = value.trim().split(english ? '.' : ',');
-  const grouped = english ? /^[1-9]\d{0,2}(,\d{3})+$/ : /^[1-9]\d{0,2}(\.\d{3})+$/;
+  const locale = numberLocale();
+  const [whole = '', fraction, ...extra] = value.trim().split(decimalMark());
+  const group = new Intl.NumberFormat(locale)
+    .formatToParts(12345)
+    .find((part) => part.type === 'group')?.value;
+  const groups = group ? whole.split(group.trim() ? group : /[ \u00a0\u202f]/) : [whole];
+  const validWhole =
+    groups.length === 1
+      ? /^\d+$/.test(whole)
+      : /^[1-9]\d{0,2}$/.test(groups[0] ?? '') &&
+        groups.slice(1).every((part) => /^\d{3}$/.test(part));
   if (
-    (!/^\d+$/.test(whole) && !grouped.test(whole)) ||
+    !validWhole ||
     extra.length ||
     (fraction !== undefined && (!/^\d+$/.test(fraction) || fraction.length > digits))
   )
     throw new Error(error);
-  return { whole: whole.replaceAll(english ? ',' : '.', ''), fraction: fraction ?? '' };
+  return { whole: groups.join(''), fraction: fraction ?? '' };
 }
-const decimalMark = () => (numberLocale() === 'es-ES' ? ',' : '.');
+const decimalMark = () => (numberLocale().startsWith('en') ? '.' : ',');
 export function parseMoneyInput(value: string): Money {
   const { whole, fraction } = numericParts(value, 2, 'invalidMoney');
   const minorUnits = (BigInt(whole) * 100n + BigInt(fraction.padEnd(2, '0'))).toString();

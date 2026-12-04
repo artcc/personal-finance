@@ -1,0 +1,19 @@
+{
+  "eyebrow": "Twój finansowy obszar roboczy",
+  "welcome": "Witaj, {{name}}.",
+  "description": "Przegląd finansów do zaplanowania.",
+  "privateBadge": "Twoje konto jest gotowe",
+  "emptyTitle": "Przygotuj następny miesiąc.",
+  "emptyDescription": "Uporządkuj rachunki, dochody i zobowiązania w planie miesiąca.",
+  "accountAction": "Sprawdź moje konto",
+  "nextTitle": "Konfiguracja finansów",
+  "nextDescription": "Wprowadź dane i sprawdź kwoty, daty i miejsca docelowe.",
+  "upcoming": "Dostępne",
+  "openModule": "Otwórz moduł",
+  "accountsTitle": "Twoje rachunki",
+  "accountsDescription": "Skonfiguruj rachunki i przegródki na swoje środki.",
+  "incomeTitle": "Spodziewane dochody",
+  "incomeDescription": "Uporządkuj spodziewane miesięczne wynagrodzenie i dochody z działalności.",
+  "commitmentsTitle": "Planowane zobowiązania",
+  "commitmentsDescription": "Połącz regularne opłaty i rezerwy roczne."
+}

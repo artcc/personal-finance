@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Link, NavLink, useNavigate, useOutletContext, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { formatCalendarDate, formatTimestamp } from '../../i18n/dates';
 import { api } from '../../lib/api';
 import { requireData } from '../../lib/api-error';
 import { csrfHeaders } from '../../lib/csrf';
@@ -342,10 +343,7 @@ function PlanLines({
             <li key={`${payment.date}-${index}`}>
               <span>
                 {payment.name} ·{' '}
-                {new Intl.DateTimeFormat(i18n.resolvedLanguage, {
-                  dateStyle: 'medium',
-                  timeZone: 'UTC',
-                }).format(new Date(`${payment.date}T00:00:00Z`))}
+                {formatCalendarDate(payment.date, i18n.resolvedLanguage)}
               </span>
               <strong>{formatMoney(payment.amount)}</strong>
             </li>
@@ -366,8 +364,7 @@ function PlanLines({
 }
 
 function PlanHistory({ plan, userId }: { plan: MonthlyPlan; userId: string }) {
-  const { t, i18n } = useTranslation('planning');
-  const date = new Intl.DateTimeFormat(i18n.resolvedLanguage, { dateStyle: 'medium' });
+  const { t } = useTranslation('planning');
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<number | null>(null);
   const history = useQuery({
@@ -410,7 +407,7 @@ function PlanHistory({ plan, userId }: { plan: MonthlyPlan; userId: string }) {
                       {t('revisionLabel', { revision: item.revision })} · {t(item.state)}
                     </strong>
                     <p>
-                      <time dateTime={item.createdAt}>{date.format(new Date(item.createdAt))}</time>
+                      <time dateTime={item.createdAt}>{formatTimestamp(item.createdAt)}</time>
                     </p>
                     {item.reopenReason && <p>{item.reopenReason}</p>}
                   </div>

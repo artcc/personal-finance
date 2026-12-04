@@ -1,0 +1,7 @@
+{
+  "commitmentsDescription": "Organize recurring payments and annual provisions by date and destination.",
+  "installments": "Annual installments",
+  "installmentHint": "Enter each installment. They must add up to the annual total. No money is assumed to have been set aside.",
+  "addInstallment": "Add installment",
+  "removeInstallment": "Remove installment {{index}}"
+}

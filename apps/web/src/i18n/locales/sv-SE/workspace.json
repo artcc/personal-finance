@@ -1,0 +1,19 @@
+{
+  "eyebrow": "Din ekonomiska arbetsyta",
+  "welcome": "Hej, {{name}}.",
+  "description": "En översikt över din ekonomiska planering.",
+  "privateBadge": "Ditt konto är klart",
+  "emptyTitle": "Förbered nästa månad.",
+  "emptyDescription": "Ordna konton, inkomster och åtaganden för din månadsplan.",
+  "accountAction": "Granska mitt konto",
+  "nextTitle": "Dina ekonomiska inställningar",
+  "nextDescription": "Ange dina uppgifter och granska belopp, datum och mål.",
+  "upcoming": "Tillgänglig",
+  "openModule": "Öppna modul",
+  "accountsTitle": "Dina konton",
+  "accountsDescription": "Skapa konton och kontofack för dina pengar.",
+  "incomeTitle": "Förväntade inkomster",
+  "incomeDescription": "Ordna den lön och de verksamhetsinkomster du väntar dig varje månad.",
+  "commitmentsTitle": "Planerade åtaganden",
+  "commitmentsDescription": "Samla återkommande räkningar och årliga avsättningar."
+}

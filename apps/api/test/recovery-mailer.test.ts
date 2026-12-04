@@ -17,6 +17,33 @@ describe('SMTP recovery messages', () => {
   const recipient = 'user@example.test';
   const token = 'a'.repeat(43);
 
+  it.each([
+    ['de-DE', 'Zugang und Sitzungen', 'Neues Passwort wählen'],
+    ['en-GB', 'Access and sessions', 'Choose a new password'],
+    ['en-US', 'Access and sessions', 'Choose a new password'],
+    ['es-ES', 'Acceso y sesiones', 'Elegir una contraseña nueva'],
+    ['fr-FR', 'Accès et sessions', 'Choisir un nouveau mot de passe'],
+    ['it-IT', 'Accesso e sessioni', 'Scegli una nuova password'],
+    ['nl-NL', 'Toegang en sessies', 'Nieuw wachtwoord kiezen'],
+    ['pl-PL', 'Dostęp i sesje', 'Ustaw nowe hasło'],
+    ['pt-PT', 'Acesso e sessões', 'Escolher nova palavra-passe'],
+    ['sv-SE', 'Åtkomst och sessioner', 'Välj ett nytt lösenord'],
+  ] as const)('renders both messages in %s', async (locale, settings, resetAction) => {
+    const mailer = new RecoveryMailer(env);
+    for (const [purpose, localizedText] of [['verify', settings], ['reset', resetAction]] as const) {
+      await mailer.send(recipient, purpose, token, locale);
+      expect(sendMail).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          text: expect.stringContaining(localizedText),
+          html: expect.stringContaining(localizedText),
+        }),
+      );
+      expect(sendMail).toHaveBeenLastCalledWith(
+        expect.objectContaining({ html: expect.stringContaining(`<html lang="${locale}">`) }),
+      );
+    }
+  });
+
   it('requires STARTTLS and sends a reset link on the configured origin', async () => {
     await new RecoveryMailer(env).send(recipient, 'reset', token, 'es-ES');
     expect(nodemailer.createTransport).toHaveBeenLastCalledWith(

@@ -1,0 +1,23 @@
+{
+  "badge": "Anwendungsgrundlage",
+  "eyebrow": "Monat für Monat",
+  "heading": "Ihre Finanzen im Überblick",
+  "description": "Ihr Arbeitsbereich bündelt Einnahmen, Verpflichtungen und Verteilungen.",
+  "connectionTitle": "API-Verbindung",
+  "connectionDescription": "Diese Prüfung nutzt den aus dem API-Vertrag generierten Client.",
+  "connectionPending": "Verbindung wird geprüft",
+  "connectionSuccess": "Mit der API verbunden",
+  "connectionError": "Verbindung fehlgeschlagen",
+  "connectionErrorHint": "Prüfen Sie die Erreichbarkeit der API und versuchen Sie es erneut.",
+  "connectionSuccessHint": "Die Webanwendung erreicht die API. Die Datenbankverbindung wird separat geprüft.",
+  "scopeTitle": "Das Wesentliche",
+  "scopeDescription": "Planen Sie den Monat, ohne jeden Einkauf zu erfassen.",
+  "planningTitle": "Monatsplanung",
+  "planningDescription": "Einnahmen, Verpflichtungen und verfügbare Mittel mit nachvollziehbaren Berechnungen.",
+  "allocationTitle": "Verteilung auf Konten",
+  "allocationDescription": "Weisen Sie jeden Betrag zu, ohne Ausgaben doppelt zu zählen.",
+  "historyTitle": "Gesicherter Verlauf",
+  "historyDescription": "Spätere Änderungen wirken sich nicht auf abgeschlossene Monate aus.",
+  "upcoming": "Nächste Schritte",
+  "noFinancialData": "Zugang und Finanzverwaltung sind in dieser Vorschau nicht verfügbar."
+}

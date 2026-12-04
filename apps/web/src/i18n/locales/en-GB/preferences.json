@@ -7,19 +7,19 @@
   "darkTheme": "Dark",
   "languageAndFormat": "Language and format",
   "workspaceSettings": "Financial workspace",
-  "browserHint": "Theme, language and number format are saved in this browser.",
+  "browserHint": "Theme, language, number format and date format are saved in this browser.",
   "language": "Language",
   "browser": "Automatic (browser)",
-  "english": "English",
-  "spanish": "Español",
   "numbers": "Number format",
   "followLanguage": "Match language",
   "point": "1,234.56 (decimal point)",
   "comma": "1.234,56 (decimal comma)",
+  "spaceGrouping": "1 234,56 (spaces between thousands)",
   "example": "Example: {{value}}",
   "currency": "Workspace currency",
   "eur": "Euro (EUR)",
   "usd": "US dollar (USD)",
   "currencyHint": "Choose the currency before entering or importing financial data. It applies on all your devices.",
-  "currencyLocked": "This workspace already contains data. Its currency is fixed across all your devices; amounts are never converted."
+  "currencyLocked": "This workspace already contains data. Its currency is fixed across all your devices; amounts are never converted.",
+  "dates": "Date format"
 }

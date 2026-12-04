@@ -1,0 +1,23 @@
+{
+  "eyebrow": "Mitt konto",
+  "title": "Åtkomst och sessioner",
+  "description": "Granska ditt konto och hantera åtkomsten till din privata arbetsyta.",
+  "identityTitle": "Ditt konto",
+  "verificationTitle": "Verifiering av e-postadress",
+  "name": "Namn",
+  "email": "E-postadress",
+  "sessionsTitle": "Aktiva sessioner",
+  "sessionsDescription": "Dina 50 senaste aktiva sessioner visas.",
+  "currentSession": "Den här sessionen",
+  "otherSession": "Annan session",
+  "created": "Startade {{date}}",
+  "lastSeen": "Senast aktiv: {{date}}",
+  "revoke": "Logga ut",
+  "revokeLabel": "Avsluta sessionen som startade {{date}}",
+  "logoutAll": "Logga ut överallt",
+  "actionError": "Åtgärden misslyckades. Kontrollera anslutningen och försök igen.",
+  "confirmTitle": "Logga ut från alla sessioner?",
+  "confirmDescription": "Du behöver logga in igen på alla enheter, även den här. Andra användare påverkas inte.",
+  "cancel": "Avbryt",
+  "confirmAction": "Logga ut överallt"
+}

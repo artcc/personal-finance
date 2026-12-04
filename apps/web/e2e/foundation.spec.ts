@@ -1,6 +1,7 @@
 import { expect, test } from './fixtures';
 import type { Page } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
+import project from '../../../package.json' with { type: 'json' };
 import common from '../src/i18n/locales/es-ES/common.json' with { type: 'json' };
 import auth from '../src/i18n/locales/es-ES/auth.json' with { type: 'json' };
 import shell from '../src/i18n/locales/es-ES/shell.json' with { type: 'json' };
@@ -113,6 +114,8 @@ test('browser-local preferences survive reload independently of the workspace cu
   await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark');
   await page.locator('#numbers').selectOption('es-ES');
   await expect(page.getByText('Example: 12.345,67')).toBeVisible();
+  await page.locator('#dates').selectOption('ymd');
+  await expect(page.getByText('Example: 2026-12-31')).toBeVisible();
   await page.locator('#currency').selectOption('USD');
   await expect(page.locator('.workspace-breadcrumb')).toContainText('USD');
   await page.reload();
@@ -122,6 +125,7 @@ test('browser-local preferences survive reload independently of the workspace cu
   await theme.selectOption('auto');
   await expect(page.locator('html')).toHaveCSS('color-scheme', 'light');
   await expect(page.locator('#numbers')).toHaveValue('es-ES');
+  await expect(page.locator('#dates')).toHaveValue('ymd');
   await expect(page.locator('#currency')).toHaveValue('USD');
   await page.locator('#language').selectOption('auto');
   await expect(page.locator('html')).toHaveAttribute('lang', 'es-ES');
@@ -148,6 +152,8 @@ test('registration, session persistence, mobile navigation, and logout protect t
   );
   await page.screenshot({ path: testInfo.outputPath('workspace.png'), fullPage: true });
   if (isMobile) await page.getByRole('button', { name: shell.openNavigation }).click();
+  const menu = page.locator(isMobile ? '.mobile-drawer' : '.desktop-sidebar');
+  await expect(menu.getByText(shell.version.replace('{{version}}', project.version))).toBeVisible();
   await page.getByRole('link', { name: shell.security, exact: true }).click();
   await expect(page.getByRole('heading', { name: security.currentSession })).toBeVisible();
   await closeAllSessions(page);

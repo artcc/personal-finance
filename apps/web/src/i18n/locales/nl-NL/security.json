@@ -1,0 +1,23 @@
+{
+  "eyebrow": "Mijn account",
+  "title": "Toegang en sessies",
+  "description": "Bekijk je account en beheer de toegang tot je werkruimte.",
+  "identityTitle": "Je account",
+  "verificationTitle": "E-mailadres verifiëren",
+  "name": "Naam",
+  "email": "E-mailadres",
+  "sessionsTitle": "Actieve sessies",
+  "sessionsDescription": "Je ziet de 50 meest recente actieve sessies.",
+  "currentSession": "Deze sessie",
+  "otherSession": "Andere sessie",
+  "created": "Gestart op {{date}}",
+  "lastSeen": "Laatst actief: {{date}}",
+  "revoke": "Uitloggen",
+  "revokeLabel": "Sessie van {{date}} beëindigen",
+  "logoutAll": "Overal uitloggen",
+  "actionError": "De actie is mislukt. Controleer je verbinding en probeer het opnieuw.",
+  "confirmTitle": "Alle sessies beëindigen?",
+  "confirmDescription": "Je moet op elk apparaat opnieuw inloggen, ook op dit apparaat. Andere gebruikers ondervinden geen gevolgen.",
+  "cancel": "Annuleren",
+  "confirmAction": "Overal uitloggen"
+}

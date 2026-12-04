@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { formatCalendarDate } from '../../i18n/dates';
 import type { components } from '@personal-finance/api-client';
 import { api } from '../../lib/api';
 import { ApiError, requireData } from '../../lib/api-error';
@@ -768,10 +769,7 @@ function PreviewSummary({ result }: { result: PreviewResult }) {
         {result.duePayments.map((payment, index) => (
           <li key={`${payment.date}-${index}`}>
             <span>
-              {new Intl.DateTimeFormat(i18n.resolvedLanguage, {
-                dateStyle: 'medium',
-                timeZone: 'UTC',
-              }).format(new Date(`${payment.date}T00:00:00Z`))}
+              {formatCalendarDate(payment.date, i18n.resolvedLanguage)}
             </span>
             <strong>{formatMoney(payment.amount)}</strong>
           </li>

@@ -1,0 +1,23 @@
+{
+  "badge": "Basis van de toepassing",
+  "eyebrow": "Maand voor maand",
+  "heading": "Meer inzicht in je geld.",
+  "description": "Je werkruimte brengt inkomsten, verplichtingen en verdelingen samen.",
+  "connectionTitle": "API-verbinding",
+  "connectionDescription": "Deze controle gebruikt de client die uit het API-contract is gegenereerd.",
+  "connectionPending": "Verbinding controleren",
+  "connectionSuccess": "Verbonden met de API",
+  "connectionError": "Verbinding mislukt",
+  "connectionErrorHint": "Controleer of de API beschikbaar is en probeer het opnieuw.",
+  "connectionSuccessHint": "De webapp kan de API bereiken. De databaseverbinding wordt afzonderlijk gecontroleerd.",
+  "scopeTitle": "Wat telt",
+  "scopeDescription": "Plan je maand zonder elke aankoop te registreren.",
+  "planningTitle": "Maandplanning",
+  "planningDescription": "Inkomsten, verplichtingen en beschikbare middelen met inzichtelijke berekeningen.",
+  "allocationTitle": "Verdeling over rekeningen",
+  "allocationDescription": "Geef elk bedrag een bestemming zonder een uitgave dubbel te tellen.",
+  "historyTitle": "Bewaarde geschiedenis",
+  "historyDescription": "Latere wijzigingen veranderen afgesloten maanden niet.",
+  "upcoming": "Volgende fasen",
+  "noFinancialData": "Toegang en financieel beheer zijn niet beschikbaar in deze voorvertoning."
+}

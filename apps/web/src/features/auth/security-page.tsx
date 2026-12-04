@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useOutletContext } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { formatTimestamp } from '../../i18n/dates';
 import { Button } from '../../components/ui/button';
 import { Icon } from '../../components/ui/icon';
 import { ConnectionError, LoadingState } from '../../components/ui/feedback';
@@ -12,7 +13,7 @@ import { logout, revokeSession } from './auth-api';
 import { MailVerification } from './mail-verification';
 
 export function SecurityPage() {
-  const { t, i18n } = useTranslation('security');
+  const { t } = useTranslation('security');
   const session = useOutletContext<Session>();
   const confirmation = useRef<HTMLDialogElement>(null);
   const sessions = useQuery({
@@ -21,11 +22,7 @@ export function SecurityPage() {
   });
   const revoke = useMutation({ mutationFn: revokeSession });
   const logoutAll = useMutation({ mutationFn: () => logout(true) });
-  const date = (value: string) =>
-    new Intl.DateTimeFormat(i18n.resolvedLanguage, {
-      dateStyle: 'medium',
-      timeStyle: 'short',
-    }).format(new Date(value));
+  const date = (value: string) => formatTimestamp(value, true);
   return (
     <>
       <header className="private-page-heading">

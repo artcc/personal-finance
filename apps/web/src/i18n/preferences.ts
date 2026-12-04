@@ -1,18 +1,37 @@
-export type Locale = 'en-GB' | 'es-ES';
+export const locales = [
+  'de-DE',
+  'en-GB',
+  'en-US',
+  'es-ES',
+  'fr-FR',
+  'it-IT',
+  'nl-NL',
+  'pl-PL',
+  'pt-PT',
+  'sv-SE',
+] as const;
+export type Locale = (typeof locales)[number];
 export type LocalePreference = Locale | 'auto';
 type Preference = 'language' | 'numbers';
+export const dateOrders = ['dmy', 'mdy', 'ymd'] as const;
+export type DateOrder = (typeof dateOrders)[number] | 'auto';
 export type ThemePreference = 'auto' | 'light' | 'dark';
 
 export function detectLanguage(languages: readonly string[]): Locale {
   for (const language of languages) {
-    const base = language.toLowerCase().split('-')[0];
-    if (base === 'es') return 'es-ES';
-    if (base === 'en') return 'en-GB';
+    try {
+      const { language: base, region } = new Intl.Locale(language);
+      const exact = locales.find((locale) => locale === `${base}-${region}`);
+      const match = exact ?? locales.find((locale) => locale.startsWith(`${base}-`));
+      if (match) return match;
+    } catch {
+      // Ignore malformed browser tags and continue with the next preference.
+    }
   }
   return 'en-GB';
 }
 
-function cookieValue(cookies: string, name: Preference | 'theme') {
+function cookieValue(cookies: string, name: Preference | 'theme' | 'dates') {
   const prefix = `pf_${name}=`;
   return cookies
     .split(';')
@@ -23,10 +42,18 @@ function cookieValue(cookies: string, name: Preference | 'theme') {
 
 export function cookiePreference(cookies: string, name: Preference): LocalePreference {
   const value = cookieValue(cookies, name);
-  return value === 'es-ES' || value === 'en-GB' ? value : 'auto';
+  return locales.find((locale) => locale === value) ?? 'auto';
 }
 
 const cookies = typeof document === 'undefined' ? '' : document.cookie;
+const storedDateOrder = cookieValue(cookies, 'dates');
+let dates: DateOrder = dateOrders.find((order) => order === storedDateOrder) ?? 'auto';
+export const datePreference = () => dates;
+
+export function saveDatePreference(value: DateOrder) {
+  dates = value;
+  writeCookie('dates', value);
+}
 const storedTheme = cookieValue(cookies, 'theme');
 let theme: ThemePreference =
   storedTheme === 'light' || storedTheme === 'dark' ? storedTheme : 'auto';
@@ -54,7 +81,7 @@ export function savePreference(name: Preference, value: LocalePreference) {
   writeCookie(name, value);
 }
 
-function writeCookie(name: Preference | 'theme', value: LocalePreference | ThemePreference) {
+function writeCookie(name: Preference | 'theme' | 'dates', value: string) {
   document.cookie = `pf_${name}=${value}; Path=/; Max-Age=${value === 'auto' ? 0 : 31536000}; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`;
 }
 
