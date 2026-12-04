@@ -165,7 +165,7 @@ To review changes locally on macOS with OrbStack, first save the development Pos
 security add-generic-password -U -a postgres -s personal-finance-dev -w
 ```
 
-With OrbStack running, start `./run-dev.sh` from the repository root and open `http://127.0.0.1:5173`. See [Local development with OrbStack](specs/development.md#local-development-with-orbstack) for live reload and how to stop the stack.
+With OrbStack running, start `./run-dev.sh` from the repository root and open Vite's **Local** URL, `http://localhost:5173`. See [Local development with OrbStack](specs/development.md#local-development-with-orbstack) for live reload and how to stop the stack.
 
 The workspace requires **Node.js 26.8.2 or newer within 26.x** and **pnpm 12.4.1**. Dependencies are pinned in the manifests and lockfile.
 

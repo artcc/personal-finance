@@ -12,6 +12,7 @@ All notable changes to this project are documented here, following [Keep a Chang
 ### Fixed
 
 - Start the API server alongside the TypeScript watcher so the local web app can connect while developing.
+- Accept Vite's advertised `http://localhost:5173` origin for sign-in and registration in the OrbStack development stack.
 
 ### Changed
 

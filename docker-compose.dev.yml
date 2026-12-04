@@ -7,6 +7,7 @@ x-postgres: &postgres
 
 services:
   database:
+    container_name: personal-finance-dev-database
     image: postgres:18.6-alpine
     environment: *postgres
     volumes:
@@ -18,6 +19,7 @@ services:
       retries: 10
 
   app:
+    container_name: personal-finance-dev-app
     build:
       context: .
       dockerfile: infra/docker/Dockerfile
@@ -27,7 +29,7 @@ services:
       - .env.dev.example
     environment:
       <<: *postgres
-      APP_ORIGIN: http://127.0.0.1:5173
+      APP_ORIGIN: http://localhost:5173
       DEV_WEB_HOST: 0.0.0.0
     command: ['sh', 'infra/docker/database-env.sh', 'sh', '-ec', 'pnpm db:migrate && exec pnpm dev']
     ports:

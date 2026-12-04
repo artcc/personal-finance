@@ -24,9 +24,9 @@ On macOS, start OrbStack with its `orbstack` Docker context and Docker Compose 2
    ./run-dev.sh
    ```
 
-3. When Vite is ready and the API is listening, open **<http://127.0.0.1:5173>** and register a local account. Use this exact address for session origin checks.
+3. When Vite is ready and the API is listening, open its **Local** URL, **<http://localhost:5173>**, and register a local account. This is the browser origin accepted by the development stack. Using `127.0.0.1` or Vite's container **Network** URL changes the origin and prevents sign-in.
 
-The script uses the development Compose project, independently of the release `.env`. PostgreSQL keeps its data in a separate named volume. Only Vite publishes a host port, bound to loopback; `/api` requests go through Vite. At startup the app applies migrations and generates the Prisma client, the OpenAPI contract and the web client inside the container.
+OrbStack shows the two development containers as `personal-finance-dev-app` and `personal-finance-dev-database`. The script uses the development Compose project, independently of the release `.env`. PostgreSQL keeps its data in a separate named volume. Only Vite publishes a host port, bound to loopback; `/api` requests go through Vite. At startup the app applies migrations and generates the Prisma client, the OpenAPI contract and the web client inside the container.
 
 Compose Watch syncs web source, static assets, `index.html` and API source edits into the running container. Vite reloads the frontend; the API recompiles and restarts. After changes to dependencies, Prisma migrations or schema, shared packages, configuration, or the API contract consumed by the web client, stop with `Ctrl-C` and rerun `./run-dev.sh`. Stopping keeps local accounts and data for the next run.
 
