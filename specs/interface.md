@@ -1,6 +1,6 @@
 # Application interface
 
-The [web app](../apps/web/src) uses the system light or dark appearance automatically. Shared tokens define backgrounds, text, controls, focus, chart series and status colors. Serif page titles establish hierarchy; numeric values use tabular figures. Icons supplement text. Navigation becomes a drawer on narrow screens.
+The [web app](../apps/web/src) follows the system light or dark appearance by default, including live system changes. A browser can override it with a fixed light or dark theme under **My account → Preferences → Appearance**. The choice applies immediately and persists across reloads and sign-in. Shared tokens define backgrounds, text, controls, focus, chart series and status colors. Serif page titles establish hierarchy; numeric values use tabular figures. Icons supplement text. Navigation becomes a drawer on narrow screens.
 
 | Screen | Information and actions |
 | --- | --- |
@@ -9,9 +9,11 @@ The [web app](../apps/web/src) uses the system light or dark appearance automati
 | Allocation and history | Group saved allocations by account and identify nested spaces. Distinguish pending edits from saved amounts. Show dated revisions and read-only closed snapshots. |
 | Accounts, income and commitments | Search and filter records, show destinations and comparable amounts, and keep edit, revision, archive and preview actions in context. |
 | Financing and investments | Display the latest reported value with its date; show unknown explicitly. Keep planning links distinct from reported debt, valuations and actual movements. On narrow screens movement rows carry field labels. |
-| Preferences and security | Language and number format are independent browser preferences. Workspace currency is a financial setting. Show identity, mailbox verification, active sessions and revocation actions. |
+| Preferences and security | Group settings by appearance, language and number format, and financial workspace. Theme, language and number format are independent browser preferences; currency belongs to the workspace. Security shows identity, mailbox verification, active sessions and revocation actions. |
 | Data transfer | Separate export from file selection, import preview and explicit confirmation. Show validation failures without exposing internal errors. |
 
 Password fields are masked by default. Each has a keyboard-accessible eye button to show or hide only that field without submitting the form.
+
+The “My account” links in the sidebar and mobile drawer are sorted alphabetically by their visible titles in the active interface language. Account pages use the same content width and responsive side padding as workspace pages; individual form fields can be narrower.
 
 Use English (`en-GB`) and Spanish (`es-ES`) resources for visible copy and accessible names. Automatic language selection uses supported browser languages with English fallback. Preserve user-entered names. Controls must remain keyboard accessible, keep visible focus, and communicate errors, status and unavailable actions without relying on color alone.

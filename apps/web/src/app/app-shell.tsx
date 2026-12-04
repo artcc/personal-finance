@@ -10,7 +10,7 @@ import { logout } from '../features/auth/auth-api';
 import { useSession } from '../features/auth/session';
 
 export function AppShell() {
-  const { t } = useTranslation(['shell', 'common']);
+  const { t, i18n } = useTranslation(['shell', 'common', 'preferences']);
   const session = useSession();
   const drawer = useRef<HTMLDialogElement>(null);
   const main = useRef<HTMLElement>(null);
@@ -26,6 +26,9 @@ export function AppShell() {
   if (session.isError) return <ConnectionError retry={() => void session.refetch()} />;
   if (!session.data) return <Navigate to="/login" replace />;
   const name = session.data.user.displayName;
+  const accountLinks = (['preferences', 'security', 'data'] as const)
+    .map((item) => ({ item, title: t(item === 'preferences' ? 'preferences:title' : item) }))
+    .sort((a, b) => a.title.localeCompare(b.title, i18n.resolvedLanguage));
   const navigation = (mobile = false) => (
     <>
       <Brand to="/" />
@@ -48,21 +51,14 @@ export function AppShell() {
           ),
         )}
         <p className="nav-section-label nav-section-label--secondary">{t('account')}</p>
-        <NavLink to="/settings/preferences" onClick={() => drawer.current?.close()}>
-          <Icon name="preferences" />
-          {t('preferences:title')}
-        </NavLink>
-        <NavLink to="/settings/security" onClick={() => drawer.current?.close()}>
-          <Icon name="security" />
-          {t('security')}
-        </NavLink>
-        <NavLink to="/settings/data" onClick={() => drawer.current?.close()}>
-          <Icon name="data" />
-          {t('data')}
-        </NavLink>
+        {accountLinks.map(({ item, title }) => (
+          <NavLink key={item} to={`/settings/${item}`} onClick={() => drawer.current?.close()}>
+            <Icon name={item} />
+            {title}
+          </NavLink>
+        ))}
       </nav>
       <div className="sidebar-footer">
-        <p>{t('privateSpace')}</p>
         <Button
           variant="outline"
           disabled={signOut.isPending}

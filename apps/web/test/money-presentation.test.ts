@@ -75,7 +75,7 @@ describe('English numbers and independent language preferences', () => {
     const { default: i18n } = await import('../src/i18n');
     expect(i18n.getFixedT('en-GB', 'auth')('loginAction')).toBe('Sign in');
     expect(i18n.getFixedT('es-ES', 'auth')('loginAction')).toBe('Entrar');
-    expect(i18n.getFixedT('fr', 'preferences')('title')).toBe('Language and format');
+    expect(i18n.getFixedT('fr', 'preferences')('title')).toBe('Preferences');
   });
   it('parses the chosen punctuation exactly without accepting mixed conventions', () => {
     vi.spyOn(preferences, 'numberLocale').mockReturnValue('en-GB');

@@ -7,7 +7,10 @@ import {
   numberLocale,
   preference,
   savePreference,
+  saveTheme,
+  themePreference,
   type LocalePreference,
+  type ThemePreference,
 } from '../../i18n/preferences';
 import { api } from '../../lib/api';
 import { requireData, requireSuccess } from '../../lib/api-error';
@@ -23,6 +26,7 @@ export function PreferencesPage() {
   const client = useQueryClient();
   const [language, setLanguage] = useState(() => preference('language'));
   const [numbers, setNumbers] = useState(() => preference('numbers'));
+  const [theme, setTheme] = useState(themePreference);
   const currency = useQuery({
     queryKey: ['workspace-currency', session.user.id],
     staleTime: 0,
@@ -58,8 +62,28 @@ export function PreferencesPage() {
         <h1>{t('title')}</h1>
       </header>
       <section className="planning-panel settings-panel">
-        <h2>{t('browserSettings')}</h2>
+        <h2>{t('appearance')}</h2>
         <p className="form-intro">{t('browserHint')}</p>
+        <div className="form-field">
+          <label htmlFor="theme">{t('theme')}</label>
+          <select
+            className="form-input"
+            id="theme"
+            value={theme}
+            onChange={(event) => {
+              const value = event.target.value as ThemePreference;
+              saveTheme(value);
+              setTheme(value);
+            }}
+          >
+            <option value="auto">{t('systemTheme')}</option>
+            <option value="light">{t('lightTheme')}</option>
+            <option value="dark">{t('darkTheme')}</option>
+          </select>
+        </div>
+      </section>
+      <section className="planning-panel settings-panel">
+        <h2>{t('languageAndFormat')}</h2>
         <div className="form-field">
           <label htmlFor="language">{t('language')}</label>
           <select
@@ -108,7 +132,7 @@ export function PreferencesPage() {
         </div>
       </section>
       <section className="planning-panel settings-panel">
-        <h2>{t('shell:workspace')}</h2>
+        <h2>{t('workspaceSettings')}</h2>
         {currency.isPending ? (
           <LoadingState />
         ) : currency.isError ? (

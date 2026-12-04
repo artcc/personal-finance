@@ -8,6 +8,7 @@ All notable changes to this project are documented here, following [Keep a Chang
 
 - Run the app locally on macOS with OrbStack, live source reload and a persistent development database using `./run-dev.sh`.
 - Show or hide individual password fields when signing in, creating an account or resetting a password.
+- Choose an automatic, light or dark theme under **My account → Preferences**, alongside separate language, number format and workspace settings.
 
 ### Fixed
 
@@ -17,6 +18,7 @@ All notable changes to this project are documented here, following [Keep a Chang
 ### Changed
 
 - Align sign-in, registration and password recovery forms and clarify how to move between them.
+- Sort the “My account” navigation links alphabetically in the selected interface language.
 
 ## [0.0.7] - 2026-12-04
 

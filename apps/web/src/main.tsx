@@ -19,6 +19,7 @@ import { PreferencesPage } from './features/preferences/preferences-page';
 import { SourcesPage } from './features/finance/sources-page';
 import { queryClient } from './app/query-client';
 import i18n from './i18n';
+import { applyTheme } from './i18n/preferences';
 import './styles.css';
 
 function updateDocumentLanguage() {
@@ -26,6 +27,8 @@ function updateDocumentLanguage() {
   document.title = i18n.t('documentTitle');
 }
 updateDocumentLanguage();
+applyTheme();
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
 i18n.on('languageChanged', updateDocumentLanguage);
 
 const router = createBrowserRouter([

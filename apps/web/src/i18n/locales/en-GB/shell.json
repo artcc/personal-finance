@@ -14,7 +14,6 @@
   "security": "Access and sessions",
   "data": "Export and import",
   "upcoming": "Coming soon",
-  "privateSpace": "A private space just for you.",
   "logout": "Sign out",
   "logoutError": "Could not sign out. Check your connection and try again.",
   "openProfile": "Open account for {{name}}"

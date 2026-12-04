@@ -76,7 +76,7 @@ Each registered user has an independent financial workspace, and compatible JSON
 - Verify your email in **Security** to enable self-service password recovery when the operator has configured SMTP. See [email setup and operator recovery](specs/development.md#account-recovery).
 - Export financial records as application JSON.
 - Preview and import a compatible file into an empty workspace with the same currency. The import validates relationships and saves all records together.
-- Use English or Spanish with browser detection and English fallback. Under **Language and format**, override the language or numeric separators for this browser, and choose EUR or USD before entering financial data.
+- Under **My account → Preferences**, choose the theme (automatic, light or dark), language and number format for this browser. Workspace currency (EUR or USD) is separate and can be set before entering financial data.
 
 Personal Finance focuses on monthly planning. Financial records are entered manually or imported from a compatible application export; it does not synchronize bank accounts or track individual everyday purchases. Investment movements and valuations are recorded explicitly, without automatic market prices or realized-profit calculations.
 

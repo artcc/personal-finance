@@ -42,36 +42,34 @@
   color: var(--foreground);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    --background: #10191d;
-    --foreground: #edf3f4;
-    --card: #19262b;
-    --muted: #23343a;
-    --muted-foreground: #b3c5ca;
-    --primary: #76dbca;
-    --primary-foreground: #092b27;
-    --border: #35474e;
-    --input: #81989f;
-    --ring: #9ac5ff;
-    --danger: #ffaba0;
-    --accent-surface: #183a35;
-    --accent-ink: #a4eadb;
-    --accent-border: #356459;
-    --danger-surface: #422827;
-    --danger-border: #80504c;
-    --warning: #ffd18a;
-    --warning-surface: #382f20;
-    --warning-border: #705b36;
-    --info: #bfdcf3;
-    --info-surface: #243746;
-    --chart-costs: #8fb8da;
-    --chart-provisions: #dfb465;
-    --chart-investment: #bca3d8;
-    --backdrop: rgb(2 8 11 / 72%);
-    --panel-shadow: 0 2px 8px rgb(0 0 0 / 15%);
-  }
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --background: #10191d;
+  --foreground: #edf3f4;
+  --card: #19262b;
+  --muted: #23343a;
+  --muted-foreground: #b3c5ca;
+  --primary: #76dbca;
+  --primary-foreground: #092b27;
+  --border: #35474e;
+  --input: #81989f;
+  --ring: #9ac5ff;
+  --danger: #ffaba0;
+  --accent-surface: #183a35;
+  --accent-ink: #a4eadb;
+  --accent-border: #356459;
+  --danger-surface: #422827;
+  --danger-border: #80504c;
+  --warning: #ffd18a;
+  --warning-surface: #382f20;
+  --warning-border: #705b36;
+  --info: #bfdcf3;
+  --info-surface: #243746;
+  --chart-costs: #8fb8da;
+  --chart-provisions: #dfb465;
+  --chart-investment: #bca3d8;
+  --backdrop: rgb(2 8 11 / 72%);
+  --panel-shadow: 0 2px 8px rgb(0 0 0 / 15%);
 }
 
 .data-transfer-grid {
@@ -1429,11 +1427,6 @@ fieldset {
   margin-top: auto;
   padding-top: 32px;
 }
-.sidebar-footer p {
-  font-size: 12px;
-  color: var(--muted-foreground);
-  margin-bottom: 12px;
-}
 .sidebar-footer button {
   width: 100%;
 }
@@ -1586,11 +1579,6 @@ fieldset {
   grid-template-columns: 1fr 1fr;
   gap: 24px;
   margin: 24px 0 16px;
-}
-.settings-panel,
-.security-profile,
-.sessions-panel {
-  max-width: 54rem;
 }
 .settings-panel .form-field,
 .mail-verification form {

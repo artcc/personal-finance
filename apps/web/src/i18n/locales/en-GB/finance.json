@@ -70,6 +70,6 @@
     "importNotEmpty": "This workspace already contains financial data. Import cannot merge or replace it.",
     "importChanged": "This file has changed since review. Review it again before importing.",
     "currencyLocked": "The currency cannot change because this workspace already contains data.",
-    "dataCurrencyMismatch": "The file currency does not match this workspace. Before importing, select the file currency under Language and format in an empty workspace."
+  "dataCurrencyMismatch": "The file currency does not match this workspace. Before importing, select the file currency under Preferences in an empty workspace."
   }
 }
