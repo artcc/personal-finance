@@ -4,6 +4,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../../components/ui/button';
+import { Brand } from '../../components/ui/brand';
 import { Input } from '../../components/ui/input';
 import { ConnectionError, LoadingState } from '../../components/ui/feedback';
 import { revalidateAfterPasswordReset } from '../../app/query-client';
@@ -39,6 +40,7 @@ function RecoveryForm({ token }: { token: string | undefined }) {
   return (
     <main className="access-form-area recovery-page">
       <section className="access-form-card">
+        <Brand to="/login" />
         <h1>{t(reset ? 'resetTitle' : 'forgotPassword')}</h1>
         {settings.isPending ? (
           <LoadingState />

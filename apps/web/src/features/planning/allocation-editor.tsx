@@ -275,6 +275,10 @@ export function AllocationEditor({ plan, userId }: { plan: MonthlyPlan; userId: 
             )}
             {form.formState.errors.rows?.root && <p className="field-error">{t('oneRemainder')}</p>}
             <div className="allocation-save-row">
+              <div className="saved-allocation-total">
+                <span>{t('savedUnallocated')}</span>
+                <strong>{formatMoney(plan.summary.unallocatedCash)}</strong>
+              </div>
               <p className="field-hint" role="status">
                 {t(form.formState.isDirty ? 'unsavedAllocation' : 'savedAllocation')}
               </p>
@@ -389,7 +393,10 @@ export function AllocationGroups({ plan }: { plan: MonthlyPlan }) {
           </p>
           <ul>
             {group.allocations.map((row) => (
-              <li key={row.id}>
+              <li
+                key={row.id}
+                className={row.destination.spaceName ? 'allocation-space' : undefined}
+              >
                 <div>
                   <span>{row.destination.spaceName ?? t('directAccount')}</span>
                   <small>

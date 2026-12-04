@@ -1,5 +1,6 @@
 {
   "title": "Language and format",
+  "browserSettings": "This browser",
   "browserHint": "Language and number format are saved in this browser, including for sign-in.",
   "language": "Language",
   "browser": "Automatic (browser)",

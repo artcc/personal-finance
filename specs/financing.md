@@ -1,10 +1,10 @@
 # Financing
 
-Status: phase-6 implementation present; runtime verification pending in CI. Keep the experience close to a simple financial worksheet.
+Implementation: [financing module](../apps/api/src/modules/financing) and [planning-source links](../apps/api/src/shared/infrastructure/planning-link.ts).
 
 ## Scope
 
-- A financing record has a name, lender, optional original principal, and one monthly commitment.
+- A financing record has a name, optional lender, optional original principal, and one monthly commitment.
 - Create the commitment in the same transaction or link an existing, unlinked financing commitment belonging to the same user.
 - Display payment configuration from the commitment revision effective in the requested month. Scheduling a later revision does not replace the current month's payment or create a second charge.
 - Record remaining debt explicitly as an amount and calendar date. A newer report at the same date supersedes the displayed value without deleting the older report.
@@ -25,7 +25,7 @@ One financing list with direct create/edit and debt-report dialogs. Show the con
 - A user cannot read or link another user's source/financing.
 - A linked source cannot change to a non-financing category.
 - Reporting debt does not alter payment configuration or closed plans.
-- Later dates, followed by record version, determine the latest displayed report.
+- The latest as-of date wins; the report sequence breaks ties on that date.
 
 ## Implemented surface
 

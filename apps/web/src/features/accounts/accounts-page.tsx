@@ -13,6 +13,7 @@ import { api } from '../../lib/api';
 import { ApiError, requireData, requireSuccess } from '../../lib/api-error';
 import { csrfHeaders } from '../../lib/csrf';
 import { Button } from '../../components/ui/button';
+import { Icon } from '../../components/ui/icon';
 import { Input } from '../../components/ui/input';
 import { ConnectionError, LoadingState } from '../../components/ui/feedback';
 import { Field, FinanceError, Pagination, ResourceDialog } from '../finance/shared';
@@ -179,7 +180,7 @@ function AccountCard({
     <article className="account-card">
       <div className="account-card-heading">
         <span className="account-emblem" aria-hidden="true">
-          ▤
+          <Icon name="accounts" />
         </span>
         <div>
           <h2>{account.name}</h2>

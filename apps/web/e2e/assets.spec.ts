@@ -39,7 +39,10 @@ test('a user records a financing, debt, unit movements, and a manual valuation',
   dialog = page.getByRole('dialog');
   await dialog.getByLabel(assets.amount, { exact: true }).fill('950,00');
   await dialog.getByRole('button', { name: finance.save, exact: true }).click();
-  await expect(page.locator('.asset-values')).toContainText('950,00');
+  const debtReport = page.locator('dl').filter({
+    has: page.getByText(assets.reportedDebt, { exact: true }),
+  });
+  await expect(debtReport.getByRole('definition')).toContainText('950,00');
 
   await page.goto('/investments');
   await page.getByRole('button', { name: assets.createInvestment, exact: true }).click();

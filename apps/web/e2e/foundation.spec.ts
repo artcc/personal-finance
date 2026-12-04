@@ -9,6 +9,22 @@ import security from '../src/i18n/locales/es-ES/security.json' with { type: 'jso
 
 const password = 'A browser example password 42';
 
+test('access follows system appearance without reloading on a narrow screen', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/login');
+  const field = page.getByLabel(auth.email, { exact: true });
+  await field.fill('reader@example.test');
+  const lightSurface = await field.evaluate((input) => getComputedStyle(input).backgroundColor);
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(field).toHaveCSS('color-scheme', 'dark');
+  await expect(field).not.toHaveCSS('background-color', lightSurface);
+  await expect(field).toHaveValue('reader@example.test');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expect(field).toHaveCSS('background-color', lightSurface);
+});
+
 test('links to operator recovery when SMTP is disabled', async ({ page }) => {
   await page.goto('/login');
   await page.getByRole('link', { name: auth.forgotPassword }).click();

@@ -1,6 +1,6 @@
 # Compatible Financial JSON Export and Import
 
-Status: implementation present; current functional verification pending in CI. The owner explicitly requested JSON export/import only and excluded backup tooling and deployment actions from this task.
+Implementation: [document schema](../apps/api/src/modules/data-portability/application/document.ts) and [export, remapping and transactional import](../apps/api/src/modules/data-portability/infrastructure).
 
 ## User workflow
 
@@ -48,7 +48,7 @@ Passwords, credentials, session tokens, CSRF tokens, and authentication tables a
 
 Files are limited to 32 MiB and 50,000 total financial rows. Oversized data is rejected rather than truncated. The import transaction has a bounded 60-second timeout; other financial writes retain their existing timeout. No server-side export files, upload archive, or background worker is created.
 
-## Acceptance evidence to obtain in CI
+## Acceptance criteria
 
 - Export/import round-trip preserves exact amounts and closed-month summaries.
 - Authentication data and other users' financial data never appear in an export.
@@ -56,5 +56,3 @@ Files are limited to 32 MiB and 50,000 total financial rows. Oversized data is r
 - Unknown versions, malformed relationships, altered computed totals, changed previews, and nonempty destinations are rejected.
 - A failure while inserting a later collection rolls back earlier collections.
 - Browser download, file review, confirmation, and resulting account access work on desktop/mobile.
-
-Only owner-authorized format/lint checks run locally. No test or runtime success is implied by this specification.

@@ -6,6 +6,7 @@ import { useMutation } from '@tanstack/react-query';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../../components/ui/button';
+import { Brand } from '../../components/ui/brand';
 import { Input } from '../../components/ui/input';
 import { ConnectionError, LoadingState } from '../../components/ui/feedback';
 import { ApiError } from '../../lib/api-error';
@@ -87,10 +88,7 @@ export function AccessPage({ mode }: { mode: 'login' | 'register' }) {
   return (
     <main className="access-layout">
       <section className="access-story" aria-labelledby="access-intro">
-        <Link className="brand" to="/login">
-          <span className="brand-mark" aria-hidden="true" />
-          {t('common:appName')}
-        </Link>
+        <Brand to="/login" />
         <div className="access-story-content">
           <p className="eyebrow">{t('eyebrow')}</p>
           <h1 id="access-intro">{t('introTitle')}</h1>

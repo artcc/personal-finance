@@ -1,5 +1,6 @@
 {
   "title": "Idioma y formato",
+  "browserSettings": "Este navegador",
   "browserHint": "Estas preferencias de idioma y formato se guardan en este navegador, también para el inicio de sesión.",
   "language": "Idioma",
   "browser": "Automático (navegador)",

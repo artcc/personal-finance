@@ -5,7 +5,7 @@ Personal Finance uses one `MAJOR.MINOR.PATCH` version for the whole application.
 ## Preparing a release
 
 1. Set `version` to the same value in `package.json`, `apps/api/package.json`, `apps/web/package.json`, and `packages/api-client/package.json`.
-2. Record the changes in `CHANGELOG.md` under `## [MAJOR.MINOR.PATCH] - YYYY-MM-DD`. For example, `## [0.0.2] - 2026-12-03`.
+2. Promote the reviewed `Unreleased` entries following [changelog management](changelog.md#preparing-and-publishing-a-release).
 3. Merge or push those changes to `main`. After CI passes, the [release workflow](release-images.md#ci-and-release-publication) creates the Git tag (for example, `v0.0.2`) on the tested commit, builds the images, and publishes the GitHub release with the changelog notes and deployment files. The template pins `IMAGE_TAG` to the release tag; `latest` is a moving image alias.
 
 Publishing requires no manual tag or release. A subsequent commit with the same version runs CI without replacing the release. If publication fails after the tag is created, rerun the original CI run for that commit.

@@ -1,0 +1,15 @@
+# Accounts and spaces
+
+An account is a destination for planned cash. It has a name, optional institution and display reference, and the workspace currency. An account can contain up to 100 named spaces. Allocating directly to an account is distinct from allocating to a space under that account. Neither is a bank balance.
+
+Account lists are scoped to the current user, searchable by name, institution or reference, and paginated (25 by default, maximum 100). Space lists belong to one account and are searchable by name. Both use a selected month and exclude archived destinations by default.
+
+## Currency
+
+The currency setting exposes the current denomination and whether the workspace is empty. A change to EUR or USD requires the expected current currency. A stale denomination or a change in a nonempty workspace is rejected. No exchange rate or conversion is applied.
+
+## Archiving
+
+Preview an archive for a specific month before confirming. The preview identifies affected spaces, the count of blocking references and up to 20 reference details. Confirmation rechecks references, the expected version and the exact set of affected space IDs in one transaction. A referenced destination cannot be archived while it is still needed. Creating, editing or archiving a space changes the parent version.
+
+Archiving takes effect for the chosen month and later. It retains the records and does not change destination labels in stored plan snapshots. See the [accounts module](../apps/api/src/modules/accounts) and [workspace currency settings](../apps/api/src/shared/infrastructure/workspace-settings.ts).

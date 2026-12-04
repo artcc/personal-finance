@@ -3,6 +3,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { useOutletContext } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../../components/ui/button';
+import { Icon } from '../../components/ui/icon';
 import { ConnectionError, LoadingState } from '../../components/ui/feedback';
 import { api } from '../../lib/api';
 import { requireData } from '../../lib/api-error';
@@ -44,7 +45,10 @@ export function SecurityPage() {
             <dd>{session.user.email}</dd>
           </div>
         </dl>
-        <MailVerification key={session.sessionId} verified={session.user.emailVerified} />
+        <section className="mail-verification">
+          <h3>{t('verificationTitle')}</h3>
+          <MailVerification key={session.sessionId} verified={session.user.emailVerified} />
+        </section>
       </section>
       <section className="sessions-panel" aria-labelledby="sessions-heading">
         <div className="section-heading">
@@ -71,7 +75,7 @@ export function SecurityPage() {
               <li key={item.id}>
                 <div className="session-item-main">
                   <span className="session-icon" aria-hidden="true">
-                    ◇
+                    <Icon name="security" />
                   </span>
                   <div>
                     <h3>{t(item.current ? 'currentSession' : 'otherSession')}</h3>

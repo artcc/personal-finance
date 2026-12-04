@@ -29,7 +29,7 @@ docker compose up -d --wait --remove-orphans
 docker compose ps
 ```
 
-In the dedicated `personal-finance` project, `--remove-orphans` also removes the retired, stopped `migrate` container from `v0.0.1`; it does not remove the database volume. The new image recognizes `DATABASE_URL` from older installations. Changing a password in `.env` does not change it in an initialized PostgreSQL database.
+Use `--remove-orphans` only in the dedicated Compose project. It removes containers no longer defined by that project but retains the database volume. Changing a password in `.env` does not change it in an initialized PostgreSQL database.
 
 If startup fails, use `docker compose ps --all` and `docker compose logs --tail=80 api database`. A migration failure prevents the API from serving traffic. Resolve the cause and restart; do not delete the volume or reset migrations. Reverting an image does not revert SQL changes: a rollback requires a compatible schema or restoration of a pre-upgrade backup. A financial JSON export does not include credentials or sessions.
 
@@ -42,5 +42,3 @@ If startup fails, use `docker compose ps --all` and `docker compose logs --tail=
 - After both manifests exist, the workflow attaches `docker-compose.yaml` and the version-pinned `env.example` to a draft, then publishes it with notes from the matching changelog section. Only tag creation and release publication need `contents: write`.
 - A serialized promotion checks GitHub's current latest release before assigning both `latest` tags. Retrying an older release will not intentionally promote it. GHCR updates tags per image, not atomically across two packages; wait for the full release workflow before updating, or use the release's version pin. A failed promotion can be retried.
 - The package-writing jobs authenticate with `GITHUB_TOKEN`. Public repository visibility does not grant anonymous GHCR pulls: configure package visibility separately or use a read-only registry credential on the deployment host.
-
-The original [v0.0.1 publication](https://github.com/artcc/personal-finance/actions/runs/34897204585) used native runners after an emulated ARM64 Prisma generation failure. That release has versioned images, the original one-shot migration service and no deployment-file assets or `latest` alias from its workflow. Rerunning that historical workflow does not apply the new delivery process.

@@ -56,9 +56,10 @@ export function PreferencesPage() {
       <header className="private-page-heading">
         <p className="eyebrow">{t('shell:account')}</p>
         <h1>{t('title')}</h1>
-        <p>{t('browserHint')}</p>
       </header>
-      <section className="planning-panel">
+      <section className="planning-panel settings-panel">
+        <h2>{t('browserSettings')}</h2>
+        <p className="form-intro">{t('browserHint')}</p>
         <div className="form-field">
           <label htmlFor="language">{t('language')}</label>
           <select
@@ -105,6 +106,9 @@ export function PreferencesPage() {
             })}
           </p>
         </div>
+      </section>
+      <section className="planning-panel settings-panel">
+        <h2>{t('shell:workspace')}</h2>
         {currency.isPending ? (
           <LoadingState />
         ) : currency.isError ? (

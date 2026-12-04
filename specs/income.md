@@ -1,0 +1,16 @@
+# Income sources
+
+An income source belongs to one user and has a name, destination, recurrence (monthly or once) and effective-dated definitions. A definition has an effective month, a start date and an optional inclusive end date. A one-off definition must be active in its effective month. A monthly source active for part of a month contributes its full configured amount; there is no daily proration.
+
+| Input | Expected cash | Tax reserve | Spendable income |
+| --- | --- | --- | --- |
+| Salary | Entered net salary | Zero | Net salary |
+| Professional | Base + VAT − withholding − commission | VAT | Expected cash − VAT |
+
+Salary does not accept a professional base, hours, hourly rate or nonzero tax/commission rates. Professional income accepts either a fixed base or hourly rate × hours. For hourly input, round the product to cents first. Calculate VAT, withholding and commission separately on that base, rounding each to cents. Reject a negative expected receipt; spendable income can be negative.
+
+Previewing a definition uses the same [calculation](../apps/api/src/modules/income/domain/income.ts) as saving it. Revisions and archives are version-checked. A new definition affects selection for applicable months; it does not change a generated snapshot without an explicit draft refresh.
+
+For example, a base of EUR 1,000 with 21% VAT, 15% withholding and 10% commission yields EUR 960 expected cash, of which EUR 210 is reserved and EUR 750 spendable. Allocate the EUR 960 once, including the reserve.
+
+Monthly and one-off entries have separate lists. A one-off cannot be moved to another month by revising it. A revision cannot precede the latest effective month; a correction in the same month appends a higher version. Historical definitions remain available.

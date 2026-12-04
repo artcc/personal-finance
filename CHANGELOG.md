@@ -7,6 +7,10 @@ All notable changes to this project are documented here, following [Keep a Chang
 ### Changed
 
 - Replace the summation symbol with the Margin mark across the app, project website, favicons, and README.
+- Use a shared HTML layout for email verification and password resets, with localized plain-text alternatives.
+- Follow system light and dark appearance throughout the web app, use drawer navigation on narrow tablets, and improve metric, movement and dialog layouts on phones.
+- Put monthly availability and allocation before charts, distinguish reported asset values from planned amounts, and simplify access to installation and releases on the project website.
+- Index the current specifications in `AGENTS.md`, including how contributors maintain the changelog and prepare release notes.
 
 ## [0.0.5] - 2026-12-03
 

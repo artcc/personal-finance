@@ -3,6 +3,7 @@
   "title": "Access and sessions",
   "description": "Review your account and manage access to your private workspace.",
   "identityTitle": "Your account",
+  "verificationTitle": "Email verification",
   "name": "Name",
   "email": "Email address",
   "sessionsTitle": "Active sessions",

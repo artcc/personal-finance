@@ -3,6 +3,8 @@ import { useMutation } from '@tanstack/react-query';
 import { NavLink, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../components/ui/button';
+import { Brand } from '../components/ui/brand';
+import { Icon } from '../components/ui/icon';
 import { ConnectionError, LoadingState } from '../components/ui/feedback';
 import { logout } from '../features/auth/auth-api';
 import { useSession } from '../features/auth/session';
@@ -26,40 +28,34 @@ export function AppShell() {
   const name = session.data.user.displayName;
   const navigation = (mobile = false) => (
     <>
-      <LinkBrand />
+      <Brand to="/" />
       <nav aria-label={t('navigation')} className="app-navigation">
         <p className="nav-section-label">{t('workspace')}</p>
         <NavLink to={overviewPath} end onClick={() => drawer.current?.close()}>
-          <span aria-hidden="true">▦</span>
+          <Icon name="overview" />
           {t('overview')}
         </NavLink>
         <NavLink to={allocationPath} onClick={() => drawer.current?.close()}>
-          <span aria-hidden="true">⇄</span>
+          <Icon name="allocation" />
           {t('allocation')}
         </NavLink>
-        {(['accounts', 'income', 'commitments'] as const).map((item) => (
+        {(['accounts', 'income', 'commitments', 'financing', 'investments'] as const).map((item) => (
           <NavLink key={item} to={`/${item}`} onClick={() => drawer.current?.close()}>
-            <span aria-hidden="true">◦</span>
-            {t(item)}
-          </NavLink>
-        ))}
-        {(['financing', 'investments'] as const).map((item) => (
-          <NavLink to={`/${item}`} onClick={() => drawer.current?.close()} key={item}>
-            <span aria-hidden="true">◦</span>
+            <Icon name={item} />
             {t(item)}
           </NavLink>
         ))}
         <p className="nav-section-label nav-section-label--secondary">{t('account')}</p>
         <NavLink to="/settings/preferences" onClick={() => drawer.current?.close()}>
-          <span aria-hidden="true">◎</span>
+          <Icon name="preferences" />
           {t('preferences:title')}
         </NavLink>
         <NavLink to="/settings/security" onClick={() => drawer.current?.close()}>
-          <span aria-hidden="true">◇</span>
+          <Icon name="security" />
           {t('security')}
         </NavLink>
         <NavLink to="/settings/data" onClick={() => drawer.current?.close()}>
-          <span aria-hidden="true">⇅</span>
+          <Icon name="data" />
           {t('data')}
         </NavLink>
       </nav>
@@ -92,7 +88,7 @@ export function AppShell() {
           onClick={() => drawer.current?.close()}
           aria-label={t('closeNavigation')}
         >
-          ×
+          <Icon name="close" />
         </Button>
         {navigation(true)}
       </dialog>
@@ -105,7 +101,7 @@ export function AppShell() {
               onClick={() => drawer.current?.showModal()}
               aria-label={t('openNavigation')}
             >
-              ☰
+              <Icon name="menu" />
             </Button>
             <span className="workspace-breadcrumb">
               {t('workspace')} · {session.data.user.currency}
@@ -135,15 +131,5 @@ export function AppShell() {
         </main>
       </div>
     </div>
-  );
-}
-
-function LinkBrand() {
-  const { t } = useTranslation('common');
-  return (
-    <NavLink className="brand" to="/">
-      <span className="brand-mark" aria-hidden="true" />
-      {t('appName')}
-    </NavLink>
   );
 }

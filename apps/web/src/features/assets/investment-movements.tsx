@@ -111,8 +111,8 @@ export function InvestmentMovementsPage() {
                 <tr>
                   <th>{t('date')}</th>
                   <th>{t('movementKind')}</th>
+                  <th className="amount-column">{t('amount')}</th>
                   {record.mode === 'units' && <th>{t('units')}</th>}
-                  <th>{t('amount')}</th>
                   <th>{t('status')}</th>
                   <th>{t('actions')}</th>
                 </tr>
@@ -128,18 +128,18 @@ export function InvestmentMovementsPage() {
                     </td>
                     <td data-label={t('movementKind')}>
                       {t(`movementKinds.${entry.kind}`)}
-                      {entry.note && <small>{entry.note}</small>}
+                    </td>
+                    <td className="amount-column" data-label={t('amount')}>
+                      {entry.amount === null ? t('unknown') : formatMoney(entry.amount)}
                     </td>
                     {record.mode === 'units' && (
                       <td data-label={t('units')}>
                         {entry.quantity === null ? t('unknown') : decimalInput(entry.quantity)}
                       </td>
                     )}
-                    <td data-label={t('amount')}>
-                      {entry.amount === null ? t('unknown') : formatMoney(entry.amount)}
-                    </td>
                     <td data-label={t('status')}>
                       {t(entry.voidedAt ? 'voided' : entry.replacesId ? 'corrected' : 'recorded')}
+                      {entry.note && <small>{entry.note}</small>}
                       {entry.voidReason && <small>{entry.voidReason}</small>}
                     </td>
                     <td data-label={t('actions')}>
@@ -493,14 +493,14 @@ export function AmountReports({
         <thead>
           <tr>
             <th>{t('asOf')}</th>
-            <th>{t('amount')}</th>
+            <th className="amount-column">{t('amount')}</th>
           </tr>
         </thead>
         <tbody>
           {reports.data.items.map((item) => (
             <tr key={item.id}>
               <td>{formatReportedDate(item.asOf, i18n.resolvedLanguage)}</td>
-              <td>{formatMoney(item.amount)}</td>
+              <td className="amount-column">{formatMoney(item.amount)}</td>
             </tr>
           ))}
         </tbody>

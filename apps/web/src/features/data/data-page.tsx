@@ -10,6 +10,7 @@ import { clearPrivateQueries, queryClient } from '../../app/query-client';
 import { sessionKey } from '../auth/session';
 import type { Session } from '../auth/session';
 import { Button } from '../../components/ui/button';
+import { Icon } from '../../components/ui/icon';
 import { Field, FinanceError } from '../finance/shared';
 
 const maximumBytes = 32 * 1024 * 1024;
@@ -127,6 +128,9 @@ export function DataPage() {
       </header>
       <div className="data-transfer-grid">
         <section className="planning-panel">
+          <span className="account-emblem">
+            <Icon name="data" />
+          </span>
           <h2>{t('exportTitle')}</h2>
           <p className="form-intro">{t('exportHint')}</p>
           <Button disabled={download.isPending} onClick={() => download.mutate()}>
@@ -136,6 +140,9 @@ export function DataPage() {
           <p className="field-hint data-transfer-note">{t('credentialsExcluded')}</p>
         </section>
         <section className="planning-panel">
+          <span className="account-emblem">
+            <Icon name="income" />
+          </span>
           <h2>{t('importTitle')}</h2>
           <p className="form-intro">{t('importHint')}</p>
           <Field id="json-file" label={t('file')} hint={t('fileLimit')}>

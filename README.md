@@ -177,13 +177,14 @@ Code and documentation are written in English. Application text lives in English
 | --- | --- |
 | [Changelog](CHANGELOG.md) | Notable changes by version |
 | [Product overview](specs/product.md) | Purpose, capabilities, and financial workflow |
-| [Feature specifications](specs/specs/README.md) | Accounts, income, commitments, planning, financing, and investments |
-| [JSON portability](specs/specs/data-portability.md) | Export format, import behavior, and compatibility rules |
+| [Specification index](AGENTS.md#specifications) | Current specifications by subject |
+| [JSON portability](specs/data-portability.md) | Export format, import behavior, and compatibility rules |
 | [Architecture](specs/architecture.md) | Modules, layers, persistence, and consistency |
 | [Development](specs/development.md) | Local setup, scripts, generation, and CI |
 | [Docker deployment](specs/release-images.md) | Image delivery, Compose configuration, and migrations |
 | [Project versioning](specs/versioning.md) | Release checklist and API and file compatibility versions |
-| [UI/UX direction](specs/design/ui-ux.md) | Design language, interaction, and accessibility |
+| [Changelog management](specs/changelog.md) | Unreleased entries, categories and release notes |
+| [Application interface](specs/interface.md) | Design language, interaction, and accessibility |
 
 The standalone project website lives in [`docs/`](docs/). Open `docs/index.html` directly in a browser to view it; its HTML, CSS, JavaScript, and assets require no build step.
 
@@ -191,7 +192,7 @@ The standalone project website lives in [`docs/`](docs/). Open `docs/index.html`
 
 Contributions are welcome. Use [GitHub Issues](https://github.com/artcc/personal-finance/issues) to report a bug or discuss a feature, and open a pull request for focused changes.
 
-Before working on the code, read the [project guidelines](AGENTS.md), [architecture](specs/architecture.md), and the relevant [feature specification](specs/specs/README.md). Keep financial calculations exact, preserve user isolation and historical records, and include meaningful tests for changes to financial behavior. Please use synthetic data when sharing examples or reproductions.
+Before working on the code, read the [project guidelines](AGENTS.md), [architecture](specs/architecture.md), and the relevant [specification](AGENTS.md#specifications). Keep the spec and implementation in sync, preserve exact calculations, user isolation and historical records, and include meaningful tests for changes to financial behavior. Please use synthetic data when sharing examples or reproductions.
 
 ## License
 

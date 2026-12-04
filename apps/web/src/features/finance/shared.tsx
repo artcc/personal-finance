@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../../components/ui/button';
+import { Icon } from '../../components/ui/icon';
 import { ApiError } from '../../lib/api-error';
 
 export function FinanceError({ error }: { error: unknown }) {
@@ -132,7 +133,7 @@ export function ResourceDialog({
       <header className="resource-dialog-heading">
         <h2>{title}</h2>
         <Button variant="outline" disabled={busy} onClick={onClose} aria-label={t('close')}>
-          ×
+          <Icon name="close" />
         </Button>
       </header>
       {children}

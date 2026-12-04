@@ -18,7 +18,7 @@ import type { AssetKind, Financing, Investment } from './asset-api';
 import { formatReportedDate } from './asset-api';
 
 export function AssetsPage({ kind }: { kind: AssetKind }) {
-  const { t, i18n } = useTranslation(['assets', 'finance']);
+  const { t } = useTranslation(['assets', 'finance']);
   const session = useOutletContext<Session>();
   const context = useFinancialContext(session.user.id);
   const [page, setPage] = useState(1);
@@ -82,24 +82,13 @@ export function AssetsPage({ kind }: { kind: AssetKind }) {
                     : [record.platform, record.ticker].filter(Boolean).join(' · ')}
                 </p>
               </header>
+              <ReportedValue record={record} />
               {'lender' in record ? (
                 <dl className="asset-values">
                   <div>
                     <dt>{t('plannedMonthly')}</dt>
                     <dd>{formatMoney(record.planning.monthlyCharge)}</dd>
                   </div>
-                  <div>
-                    <dt>{t('reportedDebt')}</dt>
-                    <dd>
-                      {record.latestDebt ? formatMoney(record.latestDebt.amount) : t('unknown')}
-                    </dd>
-                  </div>
-                  {record.latestDebt && (
-                    <div>
-                      <dt>{t('asOf')}</dt>
-                      <dd>{formatReportedDate(record.latestDebt.asOf, i18n.resolvedLanguage)}</dd>
-                    </div>
-                  )}
                   <div>
                     <dt>{t('originalPrincipal')}</dt>
                     <dd>
@@ -126,26 +115,7 @@ export function AssetsPage({ kind }: { kind: AssetKind }) {
                         <dd>{decimalInput(record.summary.units)}</dd>
                       </div>
                     )}
-                    <div>
-                      <dt>{t('manualValuation')}</dt>
-                      <dd>
-                        {record.latestValuation
-                          ? formatMoney(record.latestValuation.amount)
-                          : t('unknown')}
-                      </dd>
-                    </div>
                   </dl>
-                  {record.latestValuation && (
-                    <p className="field-hint">
-                      {t('valuationDate', {
-                        date: formatReportedDate(
-                          record.latestValuation.asOf,
-                          i18n.resolvedLanguage,
-                        ),
-                      })}
-                    </p>
-                  )}
-                  {record.valuationStale && <p className="record-status">{t('staleValuation')}</p>}
                   {record.summary.openingCapitalUnknown && (
                     <p className="field-hint">{t('partialCapital')}</p>
                   )}
@@ -234,5 +204,28 @@ export function AssetsPage({ kind }: { kind: AssetKind }) {
         />
       )}
     </>
+  );
+}
+
+function ReportedValue({ record }: { record: Financing | Investment }) {
+  const { t, i18n } = useTranslation('assets');
+  const financing = 'lender' in record;
+  const report = financing ? record.latestDebt : record.latestValuation;
+  return (
+    <dl className="reported-value">
+      <dt>{t(financing ? 'reportedDebt' : 'manualValuation')}</dt>
+      <dd>
+        <strong>{report ? formatMoney(report.amount) : t('unknown')}</strong>
+        {report && (
+          <span>
+            {t('asOf')} ·{' '}
+            <time dateTime={report.asOf}>
+              {formatReportedDate(report.asOf, i18n.resolvedLanguage)}
+            </time>
+          </span>
+        )}
+        {!financing && record.valuationStale && <small>{t('staleValuation')}</small>}
+      </dd>
+    </dl>
   );
 }

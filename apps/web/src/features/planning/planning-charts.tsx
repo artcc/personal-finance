@@ -128,10 +128,10 @@ function BudgetChart({ summary }: { summary: MonthlyPlan['summary'] }) {
   const income = BigInt(summary.spendableIncome.minorUnits);
   const available = BigInt(summary.plannedAvailability.minorUnits);
   const values: Array<{ key: string; amount: Money; color: string }> = [
-    { key: 'costs', amount: summary.monthlyCosts, color: '#526e87' },
-    { key: 'provisions', amount: summary.annualProvisions, color: '#ad8437' },
-    { key: 'investment', amount: summary.plannedInvestment, color: '#80739c' },
-    { key: 'availability', amount: summary.plannedAvailability, color: '#0f766e' },
+    { key: 'costs', amount: summary.monthlyCosts, color: 'var(--chart-costs)' },
+    { key: 'provisions', amount: summary.annualProvisions, color: 'var(--chart-provisions)' },
+    { key: 'investment', amount: summary.plannedInvestment, color: 'var(--chart-investment)' },
+    { key: 'availability', amount: summary.plannedAvailability, color: 'var(--primary)' },
   ];
   let offset = 0;
   const slices = values.map((value) => {

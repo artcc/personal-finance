@@ -22,6 +22,7 @@
   "shortfall": "Déficit previsto",
   "availabilityHint": "Ingreso utilizable menos costes, provisiones e inversión prevista. No es un saldo bancario.",
   "expectedCash": "Cobro esperado",
+  "savedUnallocated": "Sin repartir en el plan guardado",
   "taxReserve": "Reserva fiscal",
   "spendableIncome": "Ingreso utilizable",
   "costs": "Costes mensuales",

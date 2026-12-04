@@ -1,6 +1,6 @@
 # Registration, Authentication, and Private Sessions
 
-Status: phase-3 implementation specification. User registration and independent accounts are owner-approved. Security values below are explicit implementation defaults, not financial policy decisions.
+Implementation: [identity module](../apps/api/src/modules/identity), [HTTP configuration](../apps/api/src/bootstrap.ts) and [authentication screens](../apps/web/src/features/auth).
 
 ## User journeys
 
@@ -13,7 +13,7 @@ Status: phase-3 implementation specification. User registration and independent 
 
 ## Data model
 
-- `User`: UUID, created timestamp; preserved phase-2 identity rows and ignored legacy marker.
+- `User`: independent workspace identity and currency.
 - `Credential`: one per user; unique normalized email, display name, encoded password hash, credential version, audit timestamps.
 - `Session`: UUID, user credential relation, unique token digest, random CSRF token, credential-version snapshot, creation/last-seen/idle/absolute expiry, optional revocation timestamp.
 
@@ -45,7 +45,7 @@ The browser receives public identity/session DTOs only. Password hashes, token d
 ## Origin, CSRF, and abuse controls
 
 - `APP_ORIGIN` is a single canonical origin. Production requires HTTPS; development/test allow loopback HTTP.
-- Require exact matching `Origin` and JSON content type for registration/login and authenticated mutations. Missing/mismatched Origin is rejected, including cross-site logout and login CSRF attempts.
+- Mutations require the exact configured `Origin`. The content type must be `application/json` except for DELETE requests. Missing or mismatched origins are rejected.
 - Authenticated mutations require `X-CSRF-Token` matching the current session's random token, compared in constant time.
 - GET session returns the CSRF token only to a browser already presenting its session cookie. Do not enable cross-origin credentialed API access.
 - Access responses use `Cache-Control: no-store`.
@@ -71,7 +71,7 @@ The browser receives public identity/session DTOs only. Password hashes, token d
 | `POST /api/v1/auth/logout` | Authenticated; Origin, JSON, CSRF | Revoke current session and clear cookie |
 | `POST /api/v1/auth/logout-all` | Authenticated; Origin, JSON, CSRF | Revoke all sessions for the current user and clear cookie |
 
-Health endpoints remain public and contain no user/financial data. All other controller routes require authentication by default unless explicitly marked public. Future financial controllers inherit that default and still require user-scoped queries.
+Health endpoints remain public and contain no financial data. Controllers require authentication unless explicitly marked public. Financial operations also check resource ownership.
 
 ## Recovery
 
@@ -79,11 +79,13 @@ Health endpoints remain public and contain no user/financial data. All other con
 
 Verification and reset use a 32-byte random token stored as a SHA-256 digest on the credential. An unverified account can only use its code in an authenticated verification request; verified accounts can only use tokens for reset. Tokens expire after one hour, are replaced on resend (once per five minutes per account) and are consumed with a conditional database write. Reset links carry the token in a URL fragment; opening a link does not consume it. Recovery routes limit each operation to 10 attempts per IP per 15 minutes. An installation with mail disabled retains operator recovery only.
 
+Verification and reset emails share a lightweight HTML layout with a plain-text alternative in the requested language (`en-GB` or `es-ES`). Verification displays a copyable code. The reset email includes an action button and the same visible URL for manual use. Neither message needs remote images or fonts.
+
 ## Error codes
 
 `INVALID_AUTH_INPUT`, `INVALID_CREDENTIALS`, `REGISTRATION_FAILED`, `AUTH_REQUIRED`, `ORIGIN_REJECTED`, `CSRF_REJECTED`, `AUTH_RATE_LIMITED`, `AUTH_BUSY`, `SESSION_NOT_FOUND`.
 
-HTTP status: invalid fields 422; authentication 401; Origin/CSRF 403; out-of-scope session 404; registration conflict 409; throttling/hashing capacity 429. Unexpected infrastructure errors use the existing safe 500 envelope. Field copy and all frontend text are Spanish i18n resources.
+HTTP status: invalid fields or `INVALID_MAIL_TOKEN` 422; authentication 401; Origin/CSRF or `RECOVERY_DISABLED` 403; out-of-scope session 404; registration conflict 409; throttling/hashing capacity 429. Unexpected infrastructure errors use the safe 500 envelope. The web localizes the public error code in English or Spanish.
 
 ## Acceptance coverage
 
@@ -98,4 +100,4 @@ HTTP status: invalid fields 422; authentication 401; Origin/CSRF 403; out-of-sco
 - A delayed unauthorized response from a previous session must not clear a newer session. Switching users also discards open private forms.
 - Register/login forms retain non-secret input after errors, clear passwords on success, support password managers, keyboard access, and mobile layouts.
 
-Tests are authored for CI. No local compilation, database mutation, code generation, or test execution is authorized by this specification.
+Code issuance precedes SMTP delivery. An immediate verification resend can therefore return 204 without sending a second message, including after a delivery failure. The public forgot-password flow does not disclose whether the address is eligible. See [account recovery configuration](development.md#account-recovery).

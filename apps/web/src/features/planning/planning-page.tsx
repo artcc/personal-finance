@@ -128,11 +128,17 @@ export function PlanningPage({
           <Button disabled={create.isPending} onClick={() => create.mutate()}>
             {t(create.isPending ? 'preparing' : 'prepare')}
           </Button>
-          <div className="setup-links">
-            <Link to="/accounts">{t('setupAccounts')}</Link>
-            <Link to="/income">{t('setupIncome')}</Link>
-            <Link to="/commitments">{t('setupCommitments')}</Link>
-          </div>
+          <ol className="setup-links">
+            <li>
+              <Link to="/accounts">{t('setupAccounts')}</Link>
+            </li>
+            <li>
+              <Link to="/income">{t('setupIncome')}</Link>
+            </li>
+            <li>
+              <Link to="/commitments">{t('setupCommitments')}</Link>
+            </li>
+          </ol>
         </section>
       ) : (
         <>
@@ -146,19 +152,11 @@ export function PlanningPage({
           )}
           {view === 'overview' ? (
             <>
-              <PlanSummaryView plan={plan} />
-              <div className="plan-toolbar">
-                <p>{t('savedSnapshotHint')}</p>
-                {plan.state === 'draft' && (
-                  <Button variant="outline" onClick={() => setRefresh(true)}>
-                    {t('refreshAction')}
-                  </Button>
-                )}
-              </div>
-              <PlanningCharts plan={plan} userId={session.user.id} />
               <div className="plan-overview-columns">
-                <PlanLines key={plan.id} plan={plan} userId={session.user.id} />
-                <section className="planning-panel">
+                <div>
+                  <PlanSummaryView plan={plan} />
+                </div>
+                <section className="planning-panel allocation-overview">
                   <h2>{t('allocationStatus')}</h2>
                   <dl className="preview-values">
                     <div>
@@ -180,6 +178,16 @@ export function PlanningPage({
                   </Button>
                 </section>
               </div>
+              <div className="plan-toolbar">
+                <p>{t('savedSnapshotHint')}</p>
+                {plan.state === 'draft' && (
+                  <Button variant="outline" onClick={() => setRefresh(true)}>
+                    {t('refreshAction')}
+                  </Button>
+                )}
+              </div>
+              <PlanningCharts plan={plan} userId={session.user.id} />
+              <PlanLines key={plan.id} plan={plan} userId={session.user.id} />
             </>
           ) : view === 'allocation' ? (
             <AllocationEditor key={plan.id} plan={plan} userId={session.user.id} />
@@ -358,7 +366,8 @@ function PlanLines({
 }
 
 function PlanHistory({ plan, userId }: { plan: MonthlyPlan; userId: string }) {
-  const { t } = useTranslation('planning');
+  const { t, i18n } = useTranslation('planning');
+  const date = new Intl.DateTimeFormat(i18n.resolvedLanguage, { dateStyle: 'medium' });
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<number | null>(null);
   const history = useQuery({
@@ -395,11 +404,14 @@ function PlanHistory({ plan, userId }: { plan: MonthlyPlan; userId: string }) {
           <>
             <ul className="plan-history-list">
               {history.data.items.map((item) => (
-                <li key={item.revision}>
+                <li key={item.revision} aria-current={selected === item.revision || undefined}>
                   <div>
                     <strong>
                       {t('revisionLabel', { revision: item.revision })} · {t(item.state)}
                     </strong>
+                    <p>
+                      <time dateTime={item.createdAt}>{date.format(new Date(item.createdAt))}</time>
+                    </p>
                     {item.reopenReason && <p>{item.reopenReason}</p>}
                   </div>
                   <span>{formatMoney(item.availability)}</span>

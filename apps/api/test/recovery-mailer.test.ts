@@ -32,6 +32,7 @@ describe('SMTP recovery messages', () => {
         to: recipient,
         from: env.SMTP_FROM,
         text: expect.stringContaining(`${env.APP_ORIGIN}/reset-password#${token}`),
+        html: expect.stringContaining(`href="${env.APP_ORIGIN}/reset-password#${token}"`),
       }),
     );
   });
@@ -47,10 +48,27 @@ describe('SMTP recovery messages', () => {
       expect.objectContaining({ port: 465, secure: true }),
     );
     expect(sendMail).toHaveBeenLastCalledWith(
-      expect.objectContaining({ text: expect.stringContaining(token) }),
+      expect.objectContaining({
+        text: expect.stringContaining(token),
+        html: expect.stringContaining(`>${token}</code>`),
+      }),
     );
     expect(sendMail).toHaveBeenLastCalledWith(
-      expect.objectContaining({ text: expect.not.stringContaining('/reset-password') }),
+      expect.objectContaining({
+        text: expect.not.stringContaining('/reset-password'),
+        html: expect.not.stringContaining('/reset-password'),
+      }),
+    );
+  });
+
+  it('escapes code content only in the HTML alternative', async () => {
+    await new RecoveryMailer(env).send(recipient, 'verify', '<code>&', 'es-ES');
+    expect(sendMail).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        subject: 'Verifica tu correo de Personal Finance',
+        html: expect.stringContaining('&lt;code&gt;&amp;</code>'),
+        text: expect.stringContaining('<code>&'),
+      }),
     );
   });
 });

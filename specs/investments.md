@@ -1,6 +1,6 @@
 # Investment Movements and Manual Valuations
 
-Status: owner-approved simplified phase-6 scope implemented; runtime verification pending in CI. No FIFO, commissions, cost basis, or automatic realized profit.
+Implementation: [investments module](../apps/api/src/modules/investments), particularly the [movement rules](../apps/api/src/modules/investments/domain/movements.ts).
 
 ## Instrument
 
@@ -15,7 +15,7 @@ The linked contribution shown for a month uses the commitment revision effective
 
 ## Movements
 
-- A dated opening record may establish reported units and/or contributed capital before the recorded movement history. An unknown opening amount remains null and makes capital totals explicitly partial.
+- An opening in contributions mode requires an amount and no quantity. An opening in units mode requires a quantity; its amount may be null, in which case reported capital is partial.
 - Only one active opening record is allowed. It represents the start of its reported day and must precede the rest of the recorded history.
 - Unit purchases and sales require positive quantities. A sale cannot exceed recorded units at its date. Quantities use exact eight-place arithmetic; dates and an operation's original ordering sequence define chronology.
 - Contributions/withdrawals record positive workspace-currency amounts. Withdrawals can exceed prior contributions, so cash-flow totals are not treated as cost basis or profit.

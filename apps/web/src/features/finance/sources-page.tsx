@@ -9,6 +9,7 @@ import { queryClient } from '../../app/query-client';
 import type { Session } from '../auth/session';
 import { Input } from '../../components/ui/input';
 import { Button } from '../../components/ui/button';
+import { Icon } from '../../components/ui/icon';
 import { ConnectionError, LoadingState } from '../../components/ui/feedback';
 import { Field, FinanceError, Pagination, ResourceDialog } from './shared';
 import { useFinancialContext } from './use-financial-context';
@@ -254,7 +255,7 @@ export function SourcesPage({ kind }: { kind: SourceKind }) {
               <article className="source-card" key={row.id}>
                 <div className="source-card-main">
                   <span className="account-emblem" aria-hidden="true">
-                    {income ? '↙' : '◷'}
+                    <Icon name={income ? 'income' : 'commitments'} />
                   </span>
                   <div>
                     <h2>{row.revision.input.name}</h2>
