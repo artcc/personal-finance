@@ -4,6 +4,12 @@ All notable changes to this project are documented here, following [Keep a Chang
 
 ## [Unreleased]
 
+## [0.0.7] - 2026-12-04
+
+### Changed
+
+- Require the Compose installation and restart checks to pass on both `linux/amd64` and `linux/arm64` before publishing a release.
+
 ## [0.0.6] - 2026-12-04
 
 ### Added

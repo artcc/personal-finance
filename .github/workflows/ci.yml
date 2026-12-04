@@ -63,9 +63,17 @@ jobs:
           retention-days: 7
 
   images:
-    name: Release Compose installation and restart
+    name: Release Compose installation and restart (${{ matrix.arch }})
     needs: checks
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-latest
+          - arch: arm64
+            runner: ubuntu-26.04-arm
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
     defaults:
       run:
@@ -85,22 +93,22 @@ jobs:
           context: .
           file: infra/docker/Dockerfile
           target: api
-          platforms: linux/amd64
+          platforms: linux/${{ matrix.arch }}
           push: false
           load: true
           tags: ghcr.io/artcc/personal-finance-api:ci
-          cache-from: type=gha,scope=build-api
-          cache-to: type=gha,mode=max,scope=build-api
+          cache-from: type=gha,scope=build-api-${{ matrix.arch }}
+          cache-to: type=gha,mode=max,scope=build-api-${{ matrix.arch }}
       - uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a # v7.3.0
         with:
           context: .
           file: infra/docker/Dockerfile
           target: web
-          platforms: linux/amd64
+          platforms: linux/${{ matrix.arch }}
           load: true
           tags: ghcr.io/artcc/personal-finance-web:ci
-          cache-from: type=gha,scope=build-web
-          cache-to: type=gha,mode=max,scope=build-web
+          cache-from: type=gha,scope=build-web-${{ matrix.arch }}
+          cache-to: type=gha,mode=max,scope=build-web-${{ matrix.arch }}
       - name: Install using the release files
         run: |
           mkdir "$RUNNER_TEMP/installation"
