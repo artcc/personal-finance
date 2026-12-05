@@ -12,10 +12,11 @@ import { Button } from '../../components/ui/button';
 import { ConnectionError, LoadingState } from '../../components/ui/feedback';
 import { Pagination } from '../finance/shared';
 import { useFinancialContext } from '../finance/use-financial-context';
-import { formatMoney } from '../finance/presentation';
+import { formatMoneyShare, formatMoney, type Money } from '../finance/presentation';
 import type { components } from '@personal-finance/api-client';
 import { BudgetChart, PlanningCharts } from './planning-charts';
 import { MonthPicker } from '../finance/month-picker';
+import { WeeklyPayments } from './weekly-payments';
 type Overview = Pick<
   components['schemas']['MonthOverviewDto'],
   'summary' | 'incomes' | 'charges' | 'groups' | 'month'
@@ -93,6 +94,9 @@ export function PlanningPage({ view = 'overview' }: { view?: 'overview' | 'histo
             <section className="data-empty">
               <h2>{t('emptyTitle')}</h2>
             </section>
+          )}
+          {plan.weeklyPayments && (
+            <WeeklyPayments key={plan.weeklyPayments.start} week={plan.weeklyPayments} />
           )}
           <PlanSummaryView plan={plan} monthlyExpenses={plan.fixedExpenses} />
           <BudgetChart summary={plan.summary} />
@@ -213,12 +217,24 @@ function PlanSummaryView({
   monthlyExpenses?: Overview['summary']['monthlyCosts'];
 }) {
   const { t, i18n } = useTranslation('planning');
-  const metrics = monthlyExpenses
+  const { spendableIncome, plannedInvestment } = plan.summary;
+  const metrics: { label: string; value: Money; share?: string | null }[] = monthlyExpenses
     ? sortByLabel(
         [
-          { label: t('totalIncome'), value: plan.summary.spendableIncome },
-          { label: t('monthlyExpenses'), value: monthlyExpenses },
-          { label: t('totalInvestment'), value: plan.summary.plannedInvestment },
+          { label: t('totalIncome'), value: spendableIncome },
+          {
+            label: t('monthlyExpenses'),
+            value: monthlyExpenses,
+            share: formatMoneyShare(monthlyExpenses, spendableIncome),
+          },
+          {
+            label: t('totalInvestment'),
+            value: plannedInvestment,
+            share:
+              plannedInvestment.minorUnits === '0'
+                ? null
+                : formatMoneyShare(plannedInvestment, spendableIncome),
+          },
         ],
         i18n.language,
       )
@@ -246,6 +262,9 @@ function PlanSummaryView({
           <section key={item.label}>
             <h3>{item.label}</h3>
             <strong>{formatMoney(item.value)}</strong>
+            {item.share && (
+              <p className="metric-share">{t('shareOfIncome', { share: item.share })}</p>
+            )}
           </section>
         ))}
       </div>

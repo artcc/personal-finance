@@ -13,5 +13,10 @@ export const paymentCategories = [
   'taxes',
   'subscriptions',
   'savings',
+  'school',
+  'loans',
+  'electronics',
+  'telecom',
+  'vehicleMaintenance',
   'other',
 ] as const satisfies readonly PaymentCategory[];

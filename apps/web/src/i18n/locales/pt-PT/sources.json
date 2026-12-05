@@ -1,4 +1,6 @@
 {
+  "categoryBreakdown": "Distribuição por categoria",
+  "showAllCategories": "Ver todas as categorias",
   "incomeTitle": "Rendimentos",
   "commitmentsTitle": "Pagamentos",
   "incomeDescription": "Rendimentos mensais, anuais e pontuais.",
@@ -90,6 +92,11 @@
   "perYear": "{{amount}}/ano",
   "monthlyShare": "Parcela mensal: {{amount}}",
   "categories": {
+    "school": "Escola",
+    "loans": "Empréstimos e financiamento",
+    "electronics": "Tecnologia e eletrónica",
+    "telecom": "Telefone e internet",
+    "vehicleMaintenance": "Veículos e manutenção",
     "housing": "Habitação",
     "utilities": "Serviços essenciais",
     "groceries": "Alimentação",

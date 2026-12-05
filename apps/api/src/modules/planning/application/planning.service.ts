@@ -1,5 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { validMonth } from '../../../shared/domain/calendar.js';
+import { FinancialClock } from '../../../shared/application/financial-clock.js';
+import { planningWeek, weeklyPayments } from '../domain/weekly-payments.js';
 import type { Money } from '../../../shared/domain/money.js';
 import { PLANNING_STORE } from './planning.port.js';
 import type { PlanningStore, StoredPlan, PlanView, PlanningWork } from './planning.port.js';
@@ -15,7 +17,13 @@ import {
   sourceKind,
   suggestAllocations,
 } from '../domain/plan.js';
-import type { AllocationInput, PlanDestination, PlanInputs, PlanSnapshot } from '../domain/plan.js';
+import type {
+  AllocationInput,
+  ChargeLine,
+  PlanDestination,
+  PlanInputs,
+  PlanSnapshot,
+} from '../domain/plan.js';
 
 export interface RefreshPreview {
   expectedVersion: number;
@@ -88,7 +96,10 @@ async function saveDraft(
 
 @Injectable()
 export class PlanningService {
-  constructor(@Inject(PLANNING_STORE) private readonly store: PlanningStore) {}
+  constructor(
+    @Inject(PLANNING_STORE) private readonly store: PlanningStore,
+    @Inject(FinancialClock) private readonly clock: FinancialClock,
+  ) {}
 
   overview(userId: string, month: string) {
     validMonth(month);
@@ -98,7 +109,23 @@ export class PlanningService {
       const totals = closed
         ? monthlyOverview(saved.snapshot, saved.snapshot.overrides)
         : monthlyOverview(await work.inputs(month));
-      return { month, ...totals, closed, savedPlanId: saved?.id ?? null };
+      const current = this.clock.context();
+      const overview = { month, ...totals, closed, savedPlanId: saved?.id ?? null };
+      if (month !== current.month) return { ...overview, weeklyPayments: null };
+      const week = planningWeek(current.today);
+      const adjacentMonth = [week.start, week.end]
+        .map((date) => date.slice(0, 7))
+        .find((value) => value !== month);
+      let charges: Pick<ChargeLine, 'name' | 'duePayments'>[] = totals.charges;
+      if (adjacentMonth) {
+        const adjacent = await work.byMonth(adjacentMonth);
+        const scheduled =
+          adjacent?.state === 'closed'
+            ? adjacent.snapshot.charges
+            : await work.scheduledCharges(adjacentMonth);
+        charges = [...charges, ...scheduled];
+      }
+      return { ...overview, weeklyPayments: weeklyPayments(week, charges) };
     });
   }
 

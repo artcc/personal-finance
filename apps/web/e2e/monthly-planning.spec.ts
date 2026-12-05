@@ -16,6 +16,10 @@ test('the overview reads configured income and payments without saving a monthly
   await page.getByLabel(auth.confirmation, { exact: true }).fill('A monthly planning password 42');
   await page.getByRole('button', { name: auth.registerAction, exact: true }).click();
   await expect(page.getByRole('heading', { name: planning.emptyTitle })).toBeVisible();
+  const agenda = page
+    .locator('details')
+    .filter({ has: page.getByText(planning.weeklyPayments, { exact: true }) });
+  await expect(agenda).toHaveCount(0);
   await expect(page.getByText(planning.zeroIncomeChartHint)).toBeVisible();
   await expect(page.getByRole('group', { name: planning.chartType })).toHaveCount(0);
   if (!baseURL) throw new Error('Missing browser base URL');
@@ -108,7 +112,9 @@ test('the overview reads configured income and payments without saving a monthly
           name: `${name} annual`,
           frequency: 'annual',
           amount,
-          installments: [{ month: Number(context.month.slice(5)), day: 1, amount }],
+          installments: [
+            { month: Number(context.month.slice(5)), day: Number(context.today.slice(8)), amount },
+          ],
         },
       },
     });
@@ -117,7 +123,19 @@ test('the overview reads configured income and payments without saving a monthly
 
   await page.reload();
   await expect(page.locator('.plan-hero-amount')).toContainText('840,00');
+  const agendaSummary = agenda.locator('summary');
+  await expect(agendaSummary).toContainText('360,00');
+  await expect(agendaSummary).toContainText(planning.today);
+  await expect(agenda.getByRole('list')).toBeHidden();
+  await agendaSummary.press('Enter');
+  await expect(agenda.getByRole('listitem')).toHaveCount(2);
+  await expect(agenda.getByRole('listitem').filter({ hasText: 'Bills annual' })).toContainText(
+    '240,00',
+  );
+  await agendaSummary.press('Space');
+  await expect(agenda.getByRole('list')).toBeHidden();
   const metrics = page.locator('.plan-metrics');
+  await expect(metrics.locator('.metric-share')).toHaveText([/58\s*% de tus ingresos/]);
   await expect(metrics.getByRole('heading')).toHaveText([
     planning.monthlyExpenses,
     planning.totalIncome,

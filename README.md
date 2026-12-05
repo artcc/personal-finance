@@ -43,6 +43,7 @@ Personal Finance answers two questions: **How much is available this month?** an
 
 - Compare total spendable income, monthly expenses and planned investment beneath **Available this month**.
 - Switch between a ring and horizontal bars to explore the breakdown. When the month has a shortfall or no positive spendable income, the overview shows exact amounts instead.
+- In the current month, expand **Payments this week** above availability to see what is scheduled from Monday to Sunday. The weekly total does not reduce availability again.
 - Open **Versions** for a month with saved revisions to inspect its sources, scheduled due dates and history. Viewing an overview does not create or overwrite a plan.
 
 ### Accounts, income, and commitments
@@ -53,6 +54,7 @@ Personal Finance answers two questions: **How much is available this month?** an
 - Record professional-income tax and commission components. In either income list, **Total income** shows the spendable income for the selected month and filters.
 - Manage fixed costs, subscriptions, installment schedules, and annual provisions.
 - Filter payments by frequency and category. **Monthly** totals the month's payments; **Annual** separates the configured annual total from this month's provision; **All** combines monthly payments and provisions on the same monthly basis.
+- Expand **Breakdown by category** to compare payments across the filtered view. Select a category to see its payments, or clear the category to return to the full list.
 - Change future inputs while preserving the source details used by earlier plans.
 
 ### Financing and investments

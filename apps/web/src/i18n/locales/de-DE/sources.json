@@ -1,4 +1,6 @@
 {
+  "categoryBreakdown": "Aufschlüsselung nach Kategorie",
+  "showAllCategories": "Alle Kategorien anzeigen",
   "incomeTitle": "Einnahmen",
   "commitmentsTitle": "Zahlungen",
   "incomeDescription": "Monatliche, jährliche und einmalige Einnahmen.",
@@ -90,6 +92,11 @@
   "perYear": "{{amount}}/Jahr",
   "monthlyShare": "Monatsanteil: {{amount}}",
   "categories": {
+    "school": "Schule",
+    "loans": "Kredite und Finanzierung",
+    "electronics": "Technik und Elektronik",
+    "telecom": "Telefon und Internet",
+    "vehicleMaintenance": "Fahrzeug und Wartung",
     "housing": "Wohnen",
     "utilities": "Versorgung",
     "groceries": "Lebensmittel",

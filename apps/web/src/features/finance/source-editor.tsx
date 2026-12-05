@@ -506,6 +506,7 @@ function SourceForm({
                     <Select
                       id="receipt-month"
                       {...form.register('receiptMonth')}
+                      preserveOrder
                       options={months}
                     />
                   </Field>
@@ -677,6 +678,7 @@ function SourceForm({
                           id={`installment-month-${index}`}
                           {...form.register(`installments.${index}.month`)}
                           placeholder="—"
+                          preserveOrder
                           options={months}
                         />
                       </Field>

@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { FinancialClock } from '../dist/shared/application/financial-clock.js';
 import { createApplication } from '../dist/bootstrap.js';
 import { readEnvironment } from '../dist/shared/environment.js';
 import { DatabaseService } from '../dist/shared/database.service.js';
@@ -7,6 +8,7 @@ import type { CurrentSessionDto } from '../dist/modules/identity/http/auth.dto.j
 import type { AccountDto } from '../dist/modules/accounts/http/accounts.dto.js';
 import type { CommitmentRecordDto } from '../dist/modules/commitments/http/commitments.dto.js';
 import type {
+  MonthOverviewDto,
   MonthlyPlanDto,
   PlanRefreshPreviewDto,
 } from '../dist/modules/planning/http/planning.dto.js';
@@ -120,6 +122,56 @@ afterAll(async () => {
 });
 
 describe('Transactional monthly planning', () => {
+  it('uses each month’s effective schedule across New Year without changing availability', async () => {
+    const december = {
+      ...cost.revision.input,
+      effectiveFromMonth: '2026-12',
+      dueDay: 31,
+      amount: money(4000n),
+    };
+    const created = await request('POST', 'commitments', { input: december });
+    expect(created.statusCode).toBe(201);
+    const source = created.json<CommitmentRecordDto>();
+    expect(
+      (
+        await request('POST', `commitments/${source.id}/revisions`, {
+          expectedVersion: source.version,
+          input: { ...december, effectiveFromMonth: '2027-01', dueDay: 1, amount: money(6000n) },
+        })
+      ).statusCode,
+    ).toBe(201);
+    const clock = vi.spyOn(running.app.get(FinancialClock), 'context');
+    try {
+      for (const today of ['2026-12-31', '2027-01-01']) {
+        const month = today.slice(0, 7);
+        clock.mockReturnValue({ month, today });
+        const overview = await request('GET', `monthly-plans/overview?month=${month}`);
+        expect(overview.statusCode).toBe(200);
+        expect(overview.json<MonthOverviewDto>()).toMatchObject({
+          savedPlanId: null,
+          summary: { plannedAvailability: money(month === '2026-12' ? 86000n : 84000n) },
+          weeklyPayments: {
+            total: money(10000n),
+            payments: [
+              { date: '2026-12-31', amount: money(4000n) },
+              { date: '2027-01-01', amount: money(6000n) },
+            ],
+          },
+        });
+        expect(
+          (
+            await request('GET', `monthly-plans/overview?month=${month}`, null, second)
+          ).json<MonthOverviewDto>().weeklyPayments,
+        ).toBeNull();
+      }
+      expect(
+        (await request('GET', 'monthly-plans/overview?month=2026-12')).json<MonthOverviewDto>()
+          .weeklyPayments,
+      ).toBeNull();
+    } finally {
+      clock.mockRestore();
+    }
+  });
   it('generates one identity under concurrent requests and preserves it on retries', async () => {
     const results = await Promise.all([
       request('POST', 'monthly-plans', { month: '2026-10' }),

@@ -17,7 +17,11 @@ import type {
   PlanTrendItem,
 } from '../application/planning.port.js';
 import { snapshotSchema, summarySchema } from '../application/planning.schemas.js';
-import { readPlanningInputs, readPlanDestinations } from './planning-inputs.js';
+import {
+  readPlanningInputs,
+  readPlanDestinations,
+  readProjectedCommitments,
+} from './planning-inputs.js';
 
 function stored(plan: MonthlyPlan, revision: MonthlyPlanRevision): StoredPlan {
   if (revision.state !== 'draft' && revision.state !== 'closed')
@@ -72,6 +76,13 @@ export class PrismaPlanningStore implements PlanningStore {
           return plan ? byId(plan.id) : null;
         },
         inputs: (month) => readPlanningInputs(transaction, userId, month),
+        scheduledCharges: async (month) =>
+          (await readProjectedCommitments(transaction, userId, month)).map(
+            ({ revision, projection }) => ({
+              name: revision.name,
+              duePayments: projection.duePayments,
+            }),
+          ),
         destinations: (month) => readPlanDestinations(transaction, userId, month),
         create: async (snapshot, summary) => {
           const plan = await transaction.monthlyPlan.create({

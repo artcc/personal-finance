@@ -42,6 +42,35 @@ export async function readPlanDestinations(
   return destinations;
 }
 
+function effectiveRevision(month: string) {
+  return {
+    where: { effectiveFromMonth: { lte: month } },
+    orderBy: [{ effectiveFromMonth: 'desc' as const }, { version: 'desc' as const }],
+    take: 1,
+  };
+}
+
+export async function readProjectedCommitments(
+  transaction: FinancialTransaction,
+  userId: string,
+  month: string,
+) {
+  const sources = await transaction.commitmentSource.findMany({
+    where: { userId, OR: [{ archivedFromMonth: null }, { archivedFromMonth: { gt: month } }] },
+    orderBy: { id: 'asc' },
+    select: { revisions: effectiveRevision(month) },
+  });
+  return sources.flatMap(({ revisions }) => {
+    const revision = revisions[0];
+    if (!revision) return [];
+    if (revision.calculationVersion !== 'commitment-v1')
+      throw new PlanError('INVALID_PLANNING_SOURCE');
+    const input = commitmentDefinitionSchema.parse(revision.input);
+    const projection = projectCommitment(input, month);
+    return projection.active ? [{ revision, input, projection }] : [];
+  });
+}
+
 export async function readPlanningInputs(
   transaction: FinancialTransaction,
   userId: string,
@@ -55,11 +84,6 @@ export async function readPlanningInputs(
     if (!found) throw new PlanError('INVALID_PLANNING_SOURCE');
     return found;
   };
-  const revisionSelection = {
-    where: { effectiveFromMonth: { lte: month } },
-    orderBy: [{ effectiveFromMonth: 'desc' as const }, { version: 'desc' as const }],
-    take: 1,
-  };
   const incomeSources = await transaction.incomeSource.findMany({
     where: {
       userId,
@@ -69,12 +93,7 @@ export async function readPlanningInputs(
       ],
     },
     orderBy: { id: 'asc' },
-    select: { id: true, revisions: revisionSelection },
-  });
-  const commitmentSources = await transaction.commitmentSource.findMany({
-    where: { userId, OR: [{ archivedFromMonth: null }, { archivedFromMonth: { gt: month } }] },
-    orderBy: { id: 'asc' },
-    include: { revisions: revisionSelection },
+    select: { id: true, revisions: effectiveRevision(month) },
   });
   const incomes: IncomeLine[] = [];
   const charges: ChargeLine[] = [];
@@ -101,17 +120,14 @@ export async function readPlanningInputs(
       commission: money(revision.commissionCents),
     });
   }
-  for (const source of commitmentSources) {
-    const revision = source.revisions[0];
-    if (!revision) continue;
-    const input = commitmentDefinitionSchema.parse(revision.input);
-    if (revision.calculationVersion !== 'commitment-v1')
-      throw new PlanError('INVALID_PLANNING_SOURCE');
-    const projection = projectCommitment(input, month);
-    if (!projection.active) continue;
+  for (const { revision, input, projection } of await readProjectedCommitments(
+    transaction,
+    userId,
+    month,
+  )) {
     charges.push({
-      id: `charge:${source.id}`,
-      sourceId: source.id,
+      id: `charge:${revision.sourceId}`,
+      sourceId: revision.sourceId,
       sourceRevisionId: revision.id,
       sourceVersion: revision.version,
       name: revision.name,

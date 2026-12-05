@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { money } from '../src/shared/domain/money.js';
+import { planningWeek, weeklyPayments } from '../src/modules/planning/domain/weekly-payments.js';
 import {
   assertClosable,
   calculatePlan,
@@ -83,6 +84,26 @@ function discretionary(
 }
 
 describe('Monthly plan financial invariants', () => {
+  it('uses the entire Monday–Sunday week across a year boundary, including both endpoints', () => {
+    const week = planningWeek('2027-01-01');
+    expect(week).toEqual({ today: '2027-01-01', start: '2026-12-28', end: '2027-01-03' });
+    for (const date of [week.start, week.end]) {
+      expect(planningWeek(date)).toMatchObject({ start: week.start, end: week.end });
+    }
+    const entries = [
+      { date: '2027-01-04', amount: money(2000n) },
+      { date: week.end, amount: money(12000n) },
+      { date: '2026-12-27', amount: money(1000n) },
+      { date: week.start, amount: money(1n) },
+      { date: week.end, amount: money(0n) },
+    ];
+    const calendar = weeklyPayments(week, [{ name: 'Instalment', duePayments: entries }]);
+    expect(calendar?.payments.map((payment) => payment.date)).toEqual([week.start, week.end]);
+    expect(calendar?.total).toEqual(money(12001n));
+    expect(
+      weeklyPayments(planningWeek('2027-02-01'), [{ name: 'Instalment', duePayments: entries }]),
+    ).toBeNull();
+  });
   it('groups fixed charges and provisions by destination without charging the annual bill twice', () => {
     const data = inputs();
     const result = monthlyOverview(data);

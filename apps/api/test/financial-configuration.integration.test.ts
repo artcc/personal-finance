@@ -365,6 +365,27 @@ describe('User-scoped financial configuration and transactions', () => {
     expect(commitment).toMatchObject({ accountName: account.name, spaceName: space.name });
   });
 
+  it('keeps the all-category comparison private even when the selected category is empty', async () => {
+    const path = 'commitments?month=2026-11&frequency=annual&category=housing';
+    const own = await request('GET', path);
+    expect(own.statusCode).toBe(200);
+    expect(own.json<CommitmentsPageDto>()).toMatchObject({
+      items: [],
+      total: 0,
+      totals: { annualAmount: money(0n) },
+      categoryBreakdown: {
+        total: money(10000n),
+        categories: [{ category: 'other', amount: money(10000n), monthlyProvision: money(833n) }],
+      },
+    });
+    const other = await request('GET', path, null, second);
+    expect(other.statusCode).toBe(200);
+    expect(other.json<CommitmentsPageDto>().categoryBreakdown).toEqual({
+      total: money(0n),
+      categories: [],
+    });
+  });
+
   it('requires future references to be reassigned before archiving their account and spaces', async () => {
     const firstPreview = (
       await request('POST', `accounts/${account.id}/archive-preview`, {

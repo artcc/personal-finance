@@ -38,6 +38,21 @@ test('a user configures an account, salary, and annual commitment without a prev
   await page.goto('/accounts?month=2031-12');
   const picker = page.getByRole('dialog', { name: planning.changeMonth });
   await page.locator('#accounts-month').click();
+  const months = [
+    'enero',
+    'febrero',
+    'marzo',
+    'abril',
+    'mayo',
+    'junio',
+    'julio',
+    'agosto',
+    'septiembre',
+    'octubre',
+    'noviembre',
+    'diciembre',
+  ];
+  await expect(picker.locator('.planning-month-grid button')).toHaveText(months);
   await picker.getByLabel(planning.year).fill('2032');
   await picker.getByRole('button', { name: 'enero', exact: true }).click();
   await expect(page).toHaveURL('/accounts?month=2032-01');
@@ -172,6 +187,7 @@ test('a user configures an account, salary, and annual commitment without a prev
     .selectOption({ label: 'Planning account' });
   await dialog.getByLabel(finance.space, { exact: true }).selectOption({ label: 'Savings space' });
   await dialog.getByRole('button', { name: sources.addInstallment, exact: true }).click();
+  await expect(dialog.locator('#installment-month-0 option')).toHaveText(['—', ...months]);
   await dialog.locator('#installment-month-0').selectOption('11');
   await dialog.getByLabel(sources.day, { exact: true }).fill('20');
   await dialog.locator('#installment-amount-0').fill('120,00');
@@ -203,6 +219,7 @@ test('a user configures an account, salary, and annual commitment without a prev
   await page.getByRole('button', { name: sources.createCommitment, exact: true }).click();
   await expect(dialog.getByLabel(sources.frequency, { exact: true })).toHaveValue('monthly');
   await dialog.getByLabel(sources.name, { exact: true }).fill('Monthly fixture');
+  await dialog.getByLabel(sources.category, { exact: true }).selectOption('utilities');
   await dialog.locator('#amount').fill('15,00');
   await dialog
     .getByLabel(finance.account, { exact: true })
@@ -215,12 +232,39 @@ test('a user configures an account, salary, and annual commitment without a prev
   await expect(monthlyPayment).toBeVisible();
   await expect(payment).toBeVisible();
   await expect(totals).toContainText('25,00');
+  const breakdown = page
+    .locator('details')
+    .filter({ has: page.getByText(sources.categoryBreakdown, { exact: true }) });
+  await expect(breakdown.getByRole('list')).toBeHidden();
+  await breakdown.locator('summary').press('Enter');
+  const categoryRows = breakdown.getByRole('listitem');
+  await expect(categoryRows).toContainText([
+    sources.categories.utilities,
+    sources.categories.insurance,
+  ]);
+  const insurance = categoryRows.getByRole('button', {
+    name: new RegExp(sources.categories.insurance),
+  });
+  await expect(insurance).toContainText(/40\s*%/);
+  await insurance.press('Enter');
+  await expect(page.getByLabel(sources.category, { exact: true })).toHaveValue('insurance');
+  await expect(monthlyPayment).toHaveCount(0);
+  await expect(payment).toBeVisible();
+  await expect(totals).toContainText('10,00');
+  await expect(insurance).toHaveAttribute('aria-pressed', 'true');
+  await expect(insurance).toContainText(/40\s*%/);
+  await breakdown.getByRole('button', { name: sources.showAllCategories }).click();
+  await expect(monthlyPayment).toBeVisible();
   await page.getByRole('button', { name: sources.monthly, exact: true }).click();
   await expect(totals.locator('strong')).toHaveCount(1);
   await expect(totals).toContainText('15,00');
+  await expect(categoryRows).toHaveCount(1);
+  await expect(categoryRows.first()).toContainText(/100\s*%/);
   await page.getByRole('button', { name: sources.annual, exact: true }).click();
   await expect(payment).toBeVisible();
   await expect(monthlyPayment).toHaveCount(0);
+  await expect(insurance).toContainText('120,00');
+  await expect(insurance.locator('small')).toContainText('10,00');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,
   );

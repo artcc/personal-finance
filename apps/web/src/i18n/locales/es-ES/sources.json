@@ -1,4 +1,6 @@
 {
+  "categoryBreakdown": "Desglose por categoría",
+  "showAllCategories": "Ver todas las categorías",
   "incomeTitle": "Ingresos",
   "commitmentsTitle": "Pagos",
   "incomeDescription": "Configura tus ingresos mensuales, anuales o puntuales.",
@@ -90,6 +92,11 @@
   "perYear": "{{amount}}/año",
   "monthlyShare": "Parte mensual: {{amount}}",
   "categories": {
+    "school": "Colegio",
+    "loans": "Préstamos y financiación",
+    "electronics": "Tecnología y electrónica",
+    "telecom": "Telefonía e internet",
+    "vehicleMaintenance": "Vehículo y mantenimiento",
     "housing": "Vivienda",
     "utilities": "Suministros",
     "groceries": "Alimentación",

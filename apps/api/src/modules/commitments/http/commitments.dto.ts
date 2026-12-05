@@ -85,7 +85,25 @@ export class PaymentTotalsDto {
   @ApiProperty({ type: MoneyDto }) monthlyProvision!: MoneyDto;
   @ApiProperty({ type: MoneyDto }) monthlyCharge!: MoneyDto;
 }
+export class PaymentCategorySubtotalDto {
+  @ApiProperty({ type: String, enum: [...paymentCategories] }) category!: NonNullable<
+    CommitmentDefinition['category']
+  >;
+  @ApiProperty({ type: MoneyDto }) amount!: MoneyDto;
+  @ApiProperty({ type: MoneyDto }) monthlyProvision!: MoneyDto;
+}
+export class PaymentCategoryBreakdownDto {
+  @ApiProperty({ type: MoneyDto }) total!: MoneyDto;
+  @ApiProperty({ type: PaymentCategorySubtotalDto, isArray: true })
+  categories!: PaymentCategorySubtotalDto[];
+}
 export class CommitmentsPageDto extends PageDto {
+  @ApiProperty({
+    type: PaymentCategoryBreakdownDto,
+    description:
+      'Before pagination, across all categories, respecting the other filters. Annual uses configured annual amounts; monthly and unfiltered frequency use monthly charges.',
+  })
+  categoryBreakdown!: PaymentCategoryBreakdownDto;
   @ApiProperty({ type: PaymentTotalsDto }) totals!: PaymentTotalsDto;
   @ApiProperty({ type: CommitmentRecordDto, isArray: true }) items!: CommitmentRecordDto[];
 }

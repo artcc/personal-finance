@@ -45,6 +45,16 @@ export class PlanDueDto {
   @ApiProperty({ type: String, format: 'date' }) date!: string;
   @ApiProperty({ type: () => MoneyDto }) amount!: MoneyDto;
 }
+export class ScheduledPaymentDto extends PlanDueDto {
+  @ApiProperty({ type: String }) name!: string;
+}
+export class WeeklyPaymentsDto {
+  @ApiProperty({ type: String, format: 'date' }) today!: string;
+  @ApiProperty({ type: String, format: 'date' }) start!: string;
+  @ApiProperty({ type: String, format: 'date' }) end!: string;
+  @ApiProperty({ type: () => MoneyDto }) total!: MoneyDto;
+  @ApiProperty({ type: ScheduledPaymentDto, isArray: true }) payments!: ScheduledPaymentDto[];
+}
 export class PlanChargeDto extends PlanSourceDto {
   @ApiProperty({ type: String }) kind!: string;
   @ApiProperty({ type: String, enum: ['cost', 'provision', 'investment'] }) bucket!:
@@ -136,6 +146,13 @@ export class MonthOverviewDto extends PickType(MonthlyPlanDto, [
       'One nonzero planned amount per direct account or space, excluding account subtotals.',
   })
   transfers!: PlannedTransferDto[];
+  @ApiProperty({
+    type: () => WeeklyPaymentsDto,
+    nullable: true,
+    description:
+      'Scheduled payments for the current planning-zone week (Monday to Sunday), ordered by date. Null for other months or an empty week. Informational only.',
+  })
+  weeklyPayments!: WeeklyPaymentsDto | null;
   @ApiProperty({ type: () => OverviewSummaryDto }) summary!: OverviewSummaryDto;
   @ApiProperty({ type: () => MoneyDto }) fixedExpenses!: MoneyDto;
   @ApiProperty({ type: Boolean }) closed!: boolean;

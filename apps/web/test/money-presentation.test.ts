@@ -11,6 +11,7 @@ import { queryClient, sessionKey } from '../src/app/query-client';
 import { readdirSync, readFileSync } from 'node:fs';
 import {
   decimalInput,
+  formatMoneyShare,
   formatMoney,
   parseDecimalInput,
   parseMoneyInput,
@@ -35,6 +36,14 @@ describe('Exact Spanish financial input and presentation', () => {
     );
     expect(formatMoney({ currency: 'EUR', minorUnits: '-1' })).toContain('-0,01');
   });
+  it('rounds income shares to one decimal, including shortfalls, and omits undefined shares', () => {
+    const eur = (minorUnits: string) => ({ currency: 'EUR' as const, minorUnits });
+    expect(formatMoneyShare(eur('116000'), eur('200000'))).toMatch(/^58\s*%$/);
+    expect(formatMoneyShare(eur('1'), eur('16'))).toMatch(/^6,3\s*%$/);
+    expect(formatMoneyShare(eur('115'), eur('100'))).toMatch(/^115\s*%$/);
+    expect(formatMoneyShare(eur('100'), eur('0'))).toBeNull();
+    expect(formatMoneyShare(eur('100'), eur('-50'))).toBeNull();
+  });
   it('converts percentage inputs to exact API fractions', () => {
     expect(parseDecimalInput('21', true)).toBe('0.21');
     expect(parseDecimalInput('0,000001', true)).toBe('0.00000001');
@@ -54,11 +63,15 @@ describe('English numbers and independent language preferences', () => {
     ];
     expect(sortByLabel(choices, 'sv-SE')).toEqual(choices);
     expect(sortByLabel(choices, 'de-DE')).toEqual([choices[1], choices[0]]);
-    expect(sortByLabel(monthOptions('es-ES'), 'es-ES')[0]).toEqual({ value: 4, label: 'abril' });
-    expect(
-      sortByLabel(monthOptions('en-GB'), 'en-GB').find((month) => month.label === 'December')
-        ?.value,
-    ).toBe(12);
+  });
+  it('keeps localized month choices in calendar order', () => {
+    for (const locale of preferences.locales) {
+      expect(monthOptions(locale).map(({ value }) => value)).toEqual([
+        1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12,
+      ]);
+    }
+    expect(monthOptions('es-ES')[0]?.label).toBe('enero');
+    expect(monthOptions('en-GB')[11]?.label).toBe('December');
   });
   afterEach(() => vi.restoreAllMocks());
   it('ships every namespace, message and interpolation variable in each full translation', () => {

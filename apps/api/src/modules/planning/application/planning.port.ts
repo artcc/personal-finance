@@ -1,5 +1,6 @@
 import type {
   PlanInputs,
+  ChargeLine,
   PlanSnapshot,
   PlanSummary,
   PlanValues,
@@ -37,6 +38,7 @@ export interface PlanningWork {
   byMonth(month: string): Promise<StoredPlan | null>;
   byId(id: string, revision?: number): Promise<StoredPlan | null>;
   inputs(month: string): Promise<PlanInputs>;
+  scheduledCharges(month: string): Promise<Pick<ChargeLine, 'name' | 'duePayments'>[]>;
   destinations(month: string): Promise<PlanDestination[]>;
   create(snapshot: PlanSnapshot, summary: PlanSummary): Promise<StoredPlan>;
   save(

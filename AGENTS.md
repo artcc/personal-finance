@@ -69,7 +69,7 @@ Keep one Markdown file per subject directly under `specs/`. Link every spec here
 - Include empty, loading, error, read-only, and negative-availability states where relevant.
 - Preserve keyboard access, visible focus, accessible labels, and textual meaning independent of color.
 - Format values using locale-aware presentation. Do not expose backend errors or raw exception messages as user copy.
-- Always sort option choices alphabetically by the displayed label using the active interface locale. Use the shared `Select` component for dropdowns and `sortByLabel` for custom option controls. Keep the stored values and defaults independent of display order.
+- Show month choices in calendar order (January to December). Sort other option choices alphabetically by the displayed label using the active interface locale. Use the shared `Select` component for dropdowns and `sortByLabel` for alphabetically ordered custom controls. Keep the stored values and defaults independent of display order.
 
 ## Dependencies and validation
 

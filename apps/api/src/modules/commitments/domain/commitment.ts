@@ -19,6 +19,11 @@ export const paymentCategories = [
   'taxes',
   'subscriptions',
   'savings',
+  'school',
+  'loans',
+  'electronics',
+  'telecom',
+  'vehicleMaintenance',
   'other',
 ] as const;
 export type PaymentCategory = (typeof paymentCategories)[number];

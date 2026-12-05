@@ -1,4 +1,9 @@
 {
+  "shareOfIncome": "{{share}} van je inkomen",
+  "weeklyPayments": "Betalingen deze week",
+  "paymentCount_one": "{{count}} betaling",
+  "paymentCount_other": "{{count}} betalingen",
+  "today": "Vandaag",
   "changeMonth": "Maand wijzigen",
   "year": "Jaar",
   "eyebrow": "Maandplan",

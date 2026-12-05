@@ -67,6 +67,17 @@ export function formatMoney(value: Money, locale = numberLocale()): string {
     .join('');
 }
 
+export function formatMoneyShare(amount: Money, basis: Money): string | null {
+  const total = BigInt(basis.minorUnits);
+  if (total <= 0n) return null;
+  // One thousandth of the total is one tenth of a percentage point.
+  const thousandths = (BigInt(amount.minorUnits) * 1000n + total / 2n) / total;
+  return new Intl.NumberFormat(numberLocale(), {
+    style: 'percent',
+    maximumFractionDigits: 1,
+  }).format(`${thousandths}e-3` as `${number}`);
+}
+
 export function parseDecimalInput(value: string, percent = false): string {
   const { whole, fraction } = numericParts(value, 8, 'invalidDecimal');
   const scale = fraction.length + (percent ? 2 : 0);

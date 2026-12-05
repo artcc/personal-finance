@@ -4,6 +4,8 @@
 
 The three overview cards reconcile to planned availability: total income is spendable income after tax reserves, monthly expenses are monthly costs plus the month's annual provisions, and total investment is the month's planned contributions. An annual payment due in the selected month is not added again.
 
+`weeklyPayments` is null outside the current planning-zone month or when no positive payment is scheduled in the current Monday–Sunday week. Otherwise it includes the planning date, inclusive week bounds, dated payments in chronological order and their exact total. Weeks spanning two months use each month's applicable sources or closed snapshot. Amounts come from the payment schedule, including annual instalments, not planning charges or provisions. The agenda does not change availability, transfers or saved revisions.
+
 The overview's `transfers` list shows one nonzero total per destination, grouped by account ID and optional space ID. Direct account amounts exclude transfers to spaces. Expanding a destination shows only the nonzero monthly costs, annual provisions, planned investment contributions and positive tax reserves included in its total. Each line uses the source title and effective amount for the selected month, including applicable overrides.
 
 For example, a space with a monthly bill of EUR 30 and an annual bill of EUR 240 shows a single EUR 50 transfer in each active month, including the month when the annual bill is due. Bills assigned directly to the parent account or to a different space appear on their own destination rows.

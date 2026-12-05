@@ -1,4 +1,9 @@
 {
+  "shareOfIncome": "{{share}} de vos revenus",
+  "weeklyPayments": "Paiements de la semaine",
+  "paymentCount_one": "{{count}} paiement",
+  "paymentCount_other": "{{count}} paiements",
+  "today": "Aujourd’hui",
   "changeMonth": "Changer de mois",
   "year": "Année",
   "eyebrow": "Plan mensuel",

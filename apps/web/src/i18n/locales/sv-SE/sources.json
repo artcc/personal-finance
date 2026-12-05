@@ -1,4 +1,6 @@
 {
+  "categoryBreakdown": "Fördelning per kategori",
+  "showAllCategories": "Visa alla kategorier",
   "incomeTitle": "Inkomster",
   "commitmentsTitle": "Betalningar",
   "incomeDescription": "Månatliga, årliga och enstaka inkomster.",
@@ -90,6 +92,11 @@
   "perYear": "{{amount}}/år",
   "monthlyShare": "Månadsandel: {{amount}}",
   "categories": {
+    "school": "Skola",
+    "loans": "Lån och finansiering",
+    "electronics": "Teknik och elektronik",
+    "telecom": "Telefoni och internet",
+    "vehicleMaintenance": "Fordon och underhåll",
     "housing": "Boende",
     "utilities": "El och vatten",
     "groceries": "Livsmedel",

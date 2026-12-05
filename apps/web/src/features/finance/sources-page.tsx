@@ -1,7 +1,9 @@
 import { Select } from '../../components/ui/select';
+import type { components } from '@personal-finance/api-client';
 import { RecordActions } from '../finance/record-actions';
 import { RecordDisplay } from './record-display';
 import { SectionTotals } from './section-totals';
+import { PaymentCategoryBreakdown } from './payment-category-breakdown';
 import { RecordHeading } from './record-image';
 import { sourceOrders, useRecordFilter, useRecordView } from './use-record-view';
 import { useState } from 'react';
@@ -82,20 +84,24 @@ export function SourcesPage({ kind }: { kind: SourceKind }) {
   });
   const [editing, setEditing] = useState<{ id: string | null } | null>(null);
   const [archiving, setArchiving] = useState<IncomeRecord | CommitmentRecord | null>(null);
-  const rows = useQuery({
-    queryKey: [
-      kind,
-      session.user.id,
-      page,
-      month,
-      q,
-      includeArchived,
-      recurrence,
-      filterKind,
-      accountId,
-      order,
-      ...(kind === 'commitments' ? [frequency, category] : []),
-    ],
+  const breakdownScope = [
+    kind,
+    session.user.id,
+    month,
+    q,
+    includeArchived,
+    recurrence,
+    filterKind,
+    accountId,
+    ...(kind === 'commitments' ? [frequency] : []),
+  ];
+  const rows = useQuery<components['schemas']['IncomePageDto' | 'CommitmentsPageDto']>({
+    queryKey: [...breakdownScope, page, order, category],
+    // Keep only the comparison visible while its filtered list is loading.
+    placeholderData: (previous, query) =>
+      kind === 'commitments' && breakdownScope.every((value, i) => value === query?.queryKey[i])
+        ? previous
+        : undefined,
     queryFn: async ({ signal }) => {
       const query = {
         page,
@@ -126,7 +132,12 @@ export function SourcesPage({ kind }: { kind: SourceKind }) {
     },
   });
   const activeMonth = month || rows.data?.month || context.data?.month || '';
-  const totals = rows.isSuccess && rows.data.total > 0 ? rows.data.totals : null;
+  const totals =
+    rows.isSuccess && !rows.isPlaceholderData && rows.data.total > 0 ? rows.data.totals : null;
+  function selectCategory(next: PaymentCategory | '') {
+    setCategory(next);
+    setPage(1);
+  }
   const filtered = Boolean(
     q ||
     accountId ||
@@ -211,8 +222,9 @@ export function SourcesPage({ kind }: { kind: SourceKind }) {
               id="payment-category-filter"
               value={category}
               onChange={(event) => {
-                setCategory(paymentCategories.find((value) => value === event.target.value) ?? '');
-                setPage(1);
+                selectCategory(
+                  paymentCategories.find((value) => value === event.target.value) ?? '',
+                );
               }}
               options={[
                 { value: '', label: t('allCategories') },
@@ -350,7 +362,17 @@ export function SourcesPage({ kind }: { kind: SourceKind }) {
           ]}
         />
       )}
-      {rows.isPending ? (
+      {kind === 'commitments' && (
+        <PaymentCategoryBreakdown
+          breakdown={
+            rows.data && 'categoryBreakdown' in rows.data ? rows.data.categoryBreakdown : undefined
+          }
+          frequency={frequency}
+          selected={category}
+          onSelect={selectCategory}
+        />
+      )}
+      {rows.isPending || rows.isPlaceholderData ? (
         <LoadingState />
       ) : rows.isError ? (
         <ConnectionError retry={() => void rows.refetch()} />
@@ -468,7 +490,7 @@ export function SourcesPage({ kind }: { kind: SourceKind }) {
           })}
         </div>
       )}
-      {rows.data && (
+      {rows.data && !rows.isPlaceholderData && (
         <Pagination
           page={page}
           pageSize={rows.data.pageSize}

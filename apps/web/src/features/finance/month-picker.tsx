@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { monthLabel, monthOptions } from '../../i18n/dates';
-import { sortByLabel } from '../../i18n/options';
 import { Field, ResourceDialog } from './shared';
 import { monthPattern } from './workspace-month';
 
@@ -70,7 +69,7 @@ export function MonthPicker({
               />
             </Field>
             <div className="planning-month-grid">
-              {sortByLabel(monthOptions(locale), i18n.language).map(({ value, label }) => {
+              {monthOptions(locale).map(({ value, label }) => {
                 const next = `${year}-${String(value).padStart(2, '0')}`;
                 return (
                   <Button

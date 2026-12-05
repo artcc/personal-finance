@@ -4,6 +4,19 @@ All notable changes to this project are documented here, following [Keep a Chang
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-05
+
+### Added
+
+- The current monthly overview shows this week's scheduled payments above availability. Expand the banner to see dates and amounts, including instalments due across a month boundary, without deducting them again.
+- Monthly expenses and planned investment show their share of spendable income. The investment percentage appears only when a contribution is planned.
+- Expand the category breakdown in Payments to compare amounts and their shares, then select a category to inspect its payments without losing the comparison.
+- Five new payment categories: School, Loans and financing, Technology and electronics, Phone and internet, and Vehicle and maintenance.
+
+### Changed
+
+- Month pickers and annual receipt and instalment month dropdowns show January through December in calendar order in every language.
+
 ## [0.1.0] - 2026-12-05
 
 ### Added

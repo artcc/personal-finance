@@ -1,4 +1,6 @@
 {
+  "categoryBreakdown": "Ripartizione per categoria",
+  "showAllCategories": "Mostra tutte le categorie",
   "incomeTitle": "Entrate",
   "commitmentsTitle": "Pagamenti",
   "incomeDescription": "Entrate mensili, annuali o una tantum.",
@@ -90,6 +92,11 @@
   "perYear": "{{amount}}/anno",
   "monthlyShare": "Quota mensile: {{amount}}",
   "categories": {
+    "school": "Scuola",
+    "loans": "Prestiti e finanziamenti",
+    "electronics": "Tecnologia ed elettronica",
+    "telecom": "Telefonia e internet",
+    "vehicleMaintenance": "Veicoli e manutenzione",
     "housing": "Casa",
     "utilities": "Utenze",
     "groceries": "Alimentari",

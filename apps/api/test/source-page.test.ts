@@ -56,6 +56,16 @@ describe('Payment frequencies and categories', () => {
       false,
     );
   });
+  it('filters each new descriptive category independently of the financial kind', () => {
+    const categories = ['school', 'loans', 'electronics', 'telecom', 'vehicleMaintenance'];
+    const payments = categories.map((category) => record(category, { ...legacy, category }));
+    for (const category of categories) {
+      const page = paymentPage(payments, paymentListSchema.parse({ category, kind: 'fixed' }));
+      expect(page.items.map(({ id }) => id)).toEqual([category]);
+      expect(page.categoryBreakdown.categories).toHaveLength(categories.length);
+      expect(page.totals.monthlyCharge).toEqual(money(1000n));
+    }
+  });
   it('filters before pagination and sorts annual payments by total even when inactive', () => {
     const monthly = record('a', {
       ...legacy,
@@ -84,6 +94,13 @@ describe('Payment frequencies and categories', () => {
     expect(page).toEqual({
       items: [larger],
       total: 2,
+      categoryBreakdown: {
+        total: money(48000n),
+        categories: [
+          { category: 'insurance', amount: money(36000n), monthlyProvision: money(1000n) },
+          { category: 'other', amount: money(12000n), monthlyProvision: money(1000n) },
+        ],
+      },
       totals: {
         annualAmount: money(36000n),
         monthlyProvision: money(1000n),
@@ -97,6 +114,47 @@ describe('Payment frequencies and categories', () => {
       monthlyProvision: money(1000n),
       monthlyPayments: money(12000n),
       monthlyCharge: money(13000n),
+    });
+    expect(all.categoryBreakdown).toEqual({
+      total: money(13000n),
+      categories: [
+        { category: 'insurance', amount: money(13000n), monthlyProvision: money(1000n) },
+      ],
+    });
+  });
+  it('keeps the comparison when a category has no matches, without including other accounts, names or kinds', () => {
+    const monthly = { ...legacy, name: 'Monthly bill', frequency: 'monthly', installments: [] };
+    const records = [
+      record('a', monthly),
+      record('b', { ...monthly, category: 'utilities', amount: money(500n) }),
+      record('c', {
+        ...monthly,
+        category: 'housing',
+        destination: { accountId: '00000000-0000-4000-8000-000000000002', spaceId: null },
+      }),
+      record('d', { ...monthly, kind: 'subscription' }),
+      record('e', { ...monthly, name: 'Different' }),
+      record('f', { ...legacy, name: 'Annual bill' }),
+    ];
+    const result = paymentPage(
+      records,
+      paymentListSchema.parse({
+        category: 'insurance',
+        frequency: 'monthly',
+        accountId: legacy.destination.accountId,
+        q: 'BILL',
+        kind: 'fixed',
+        pageSize: 1,
+      }),
+    );
+    expect(result.items).toEqual([]);
+    expect(result.totals.monthlyCharge).toEqual(money(0n));
+    expect(result.categoryBreakdown).toEqual({
+      total: money(12500n),
+      categories: [
+        { category: 'other', amount: money(12000n), monthlyProvision: money(0n) },
+        { category: 'utilities', amount: money(500n), monthlyProvision: money(0n) },
+      ],
     });
   });
 });

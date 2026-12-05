@@ -1,4 +1,6 @@
 {
+  "categoryBreakdown": "Verdeling per categorie",
+  "showAllCategories": "Alle categorieën tonen",
   "incomeTitle": "Inkomsten",
   "commitmentsTitle": "Betalingen",
   "incomeDescription": "Maandelijkse, jaarlijkse en eenmalige inkomsten.",
@@ -90,6 +92,11 @@
   "perYear": "{{amount}}/jaar",
   "monthlyShare": "Maandaandeel: {{amount}}",
   "categories": {
+    "school": "School",
+    "loans": "Leningen en financiering",
+    "electronics": "Technologie en elektronica",
+    "telecom": "Telefonie en internet",
+    "vehicleMaintenance": "Voertuigen en onderhoud",
     "housing": "Wonen",
     "utilities": "Nutsvoorzieningen",
     "groceries": "Boodschappen",

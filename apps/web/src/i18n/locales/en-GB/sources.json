@@ -1,4 +1,6 @@
 {
+  "categoryBreakdown": "Breakdown by category",
+  "showAllCategories": "Show all categories",
   "incomeTitle": "Income",
   "commitmentsTitle": "Payments",
   "incomeDescription": "Monthly, annual and one-off income.",
@@ -90,6 +92,11 @@
   "perYear": "{{amount}}/year",
   "monthlyShare": "Monthly share: {{amount}}",
   "categories": {
+    "school": "School",
+    "loans": "Loans and financing",
+    "electronics": "Technology and electronics",
+    "telecom": "Phone and internet",
+    "vehicleMaintenance": "Vehicle and maintenance",
     "housing": "Housing",
     "utilities": "Utilities",
     "groceries": "Groceries",
