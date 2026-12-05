@@ -107,5 +107,10 @@
   "valuationHistory": "Valorisations déclarées",
   "noDebtReports": "Vous n’avez pas encore enregistré de montant restant dû.",
   "noValuations": "Vous n’avez pas encore enregistré de valorisation.",
-  "plannedContribution": "Versement prévu : {{month}}"
+  "plannedContribution": "Versement prévu : {{month}}",
+  "openingAmount": "Capital déjà versé à ce jour",
+  "openingHint": "Ce montant sera enregistré comme solde initial. Vérifiez-le, corrigez-le ou laissez le champ vide.",
+  "useEstimate": "Utiliser le montant prévu à ce jour",
+  "addContribution": "Ajouter un versement",
+  "plannedThroughMonth": "Versements prévus cumulés à fin {{month}}"
 }

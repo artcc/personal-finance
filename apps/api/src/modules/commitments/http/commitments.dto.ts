@@ -68,6 +68,8 @@ export class CommitmentRevisionDto extends CommitmentWriteDto {
   @ApiProperty({ type: String, format: 'date-time' }) createdAt!: string;
 }
 export class CommitmentRecordDto {
+  @ApiProperty({ type: String }) accountName!: string;
+  @ApiProperty({ type: String, nullable: true }) spaceName!: string | null;
   @ApiProperty({ type: String }) latestEffectiveFromMonth!: string;
   @ApiProperty({ type: String, enum: ['financing', 'investment'], nullable: true }) managedKind!:
     'financing' | 'investment' | null;

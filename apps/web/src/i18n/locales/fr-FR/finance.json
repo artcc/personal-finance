@@ -66,7 +66,7 @@
     "insufficientUnits": "La vente dépasse les parts disponibles à cette date. Vérifiez montants et ordre des opérations.",
     "invalidOpening": "Une seule position initiale peut être active. Elle doit être la première opération de l’historique. Vérifiez la date ou corrigez la position initiale existante.",
     "invalidDataFile": "Format incorrect ou incohérence entre données, devise ou références. Aucune donnée importée.",
-    "incompatibleDataFile": "Ce JSON n’est pas un export compatible de l’application.",
+    "incompatibleDataFile": "Ce fichier n’est pas un export compatible de l’application.",
     "dataFileTooLarge": "Le fichier est trop volumineux ou contient trop d’enregistrements. Aucune donnée n’a été importée.",
     "importNotEmpty": "L’espace contient déjà des données. L’import ne peut ni les fusionner ni les remplacer.",
     "importChanged": "Le fichier a changé depuis sa vérification. Vérifiez-le à nouveau avant l’import.",
@@ -93,5 +93,7 @@
   "options": "Options",
   "optionsFor": "Options pour {{name}}",
   "removeImage": "Retirer l’image",
-  "invalidImage": "Choisissez une image PNG, JPG ou WebP de 4 Mio maximum."
+  "invalidImage": "Impossible de traiter cette image. Essayez une autre image.",
+  "imageTooLarge": "L’image dépasse la limite de 4 Mio.",
+  "imageFormat": "Format non pris en charge. Choisissez une image PNG, JPG ou WebP."
 }

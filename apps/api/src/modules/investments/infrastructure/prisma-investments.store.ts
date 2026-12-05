@@ -11,18 +11,24 @@ import {
   sqlDate,
 } from '../../../shared/infrastructure/financial-write.js';
 import type { FinancialTransaction } from '../../../shared/infrastructure/financial-write.js';
-import { createPlanningLink, linkedPlan } from '../../../shared/infrastructure/planning-link.js';
+import {
+  createPlanningLink,
+  describeLinkedPlan,
+} from '../../../shared/infrastructure/planning-link.js';
 import type { PlanningLinkInput } from '../../../shared/application/planning-link.js';
 import type { ListInput } from '../../../shared/application/financial-input.js';
+import { commitmentDefinitionSchema } from '../../../shared/application/financial-input.js';
 import {
   investmentMetadataSchema,
   type InvestmentListInput,
   movementSchema,
 } from '../../../shared/application/asset-input.js';
 import { InvestmentError, summarizeMovements, validateMovement } from '../domain/movements.js';
-import type { InvestmentMode, Movement, MovementInput } from '../domain/movements.js';
+import type { Movement, MovementInput } from '../domain/movements.js';
+import { plannedContributions } from '../domain/contribution-schedule.js';
 import type {
   InvestmentMetadata,
+  InvestmentCreate,
   InvestmentRecord,
   InvestmentsStore,
 } from '../application/investments.port.js';
@@ -67,6 +73,26 @@ async function record(
   const latestValuation = value
     ? { id: value.id, asOf: calendarDate(value.asOf), amount: money(value.amountCents) }
     : null;
+  const source = row.planningSourceId
+    ? await transaction.commitmentSource.findFirstOrThrow({
+        where: { userId: row.userId, id: row.planningSourceId },
+        select: {
+          id: true,
+          version: true,
+          archivedFromMonth: true,
+          revisions: {
+            select: { input: true },
+            orderBy: [{ effectiveFromMonth: 'desc' }, { version: 'desc' }],
+          },
+        },
+      })
+    : null;
+  const revisions =
+    source?.revisions.map((revision) => commitmentDefinitionSchema.parse(revision.input)) ?? [];
+  const effective =
+    revisions.find((revision) => revision.effectiveFromMonth <= month) ?? revisions[0];
+  if (source && !effective) throw new FinancialError('COMMITMENT_NOT_FOUND');
+  const planning = source && effective ? describeLinkedPlan(source, effective, month) : null;
   return {
     ...investmentMetadataSchema.parse({
       name: row.name,
@@ -85,8 +111,9 @@ async function record(
       summary.lastMovementDate &&
       latestValuation.asOf < summary.lastMovementDate,
     ),
-    planning: row.planningSourceId
-      ? await linkedPlan(transaction, row.userId, row.planningSourceId, month)
+    planning,
+    plannedThroughMonth: planning
+      ? plannedContributions(revisions, month, planning.archivedFromMonth)
       : null,
   };
 }
@@ -140,10 +167,18 @@ export class PrismaInvestmentsStore implements InvestmentsStore {
   }
   create(
     userId: string,
-    input: InvestmentMetadata & { mode: InvestmentMode; planning: PlanningLinkInput | null },
+    input: InvestmentCreate,
     month: string,
+    today: string,
   ): Promise<InvestmentRecord> {
     return financialWrite(this.database, userId, async (transaction) => {
+      if (input.openingAmount) {
+        validateMovement(
+          input.mode,
+          { kind: 'opening', amount: input.openingAmount, quantity: null, date: today, note: null },
+          today,
+        );
+      }
       const link = input.planning
         ? await createPlanningLink(transaction, userId, 'investment', input.planning, month)
         : null;
@@ -162,6 +197,24 @@ export class PrismaInvestmentsStore implements InvestmentsStore {
         planningSourceId: row.planningSourceId,
         mode: row.mode,
       });
+      if (input.openingAmount) {
+        const entry = await transaction.investmentEntry.create({
+          data: {
+            investmentId: row.id,
+            userId,
+            sequence: row.version,
+            orderSequence: 0,
+            date: sqlDate(today),
+            kind: 'opening',
+            amountCents: BigInt(input.openingAmount.minorUnits),
+          },
+        });
+        await financialEvent(transaction, userId, 'investment', row.id, 'movement-recorded', {
+          entryId: entry.id,
+          previousId: null,
+          reason: null,
+        });
+      }
       return record(transaction, row, month);
     });
   }

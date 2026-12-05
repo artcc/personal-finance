@@ -2,7 +2,7 @@ import { Select } from '../../components/ui/select';
 import { RecordActions } from '../finance/record-actions';
 import { RecordDisplay } from './record-display';
 import { RecordEmblem } from './record-image';
-import { sourceOrders, useRecordView } from './use-record-view';
+import { sourceOrders, useRecordFilter, useRecordView } from './use-record-view';
 import { useState } from 'react';
 import { sortByLabel } from '../../i18n/options';
 import { useMutation, useQuery } from '@tanstack/react-query';
@@ -33,6 +33,9 @@ import {
   type PaymentFrequency,
 } from './payment-categories';
 
+const paymentFrequencies = ['monthly', 'annual', 'all'] as const satisfies readonly (
+  PaymentFrequency | 'all'
+)[];
 const filterKindSchema = z.enum([
   'all',
   'salary',
@@ -55,7 +58,11 @@ export function SourcesPage({ kind }: { kind: SourceKind }) {
   const [q, setQ] = useState('');
   const [includeArchived, setIncludeArchived] = useState(false);
   const [recurrence, setRecurrence] = useState<'monthly' | 'once'>('monthly');
-  const [frequency, setFrequency] = useState<PaymentFrequency>('monthly');
+  const [frequency, setFrequency] = useRecordFilter(
+    kind === 'commitments' ? 'payment_frequency' : null,
+    paymentFrequencies,
+    'monthly',
+  );
   const [category, setCategory] = useState<PaymentCategory | ''>('');
   const [filterKind, setFilterKind] = useState<z.output<typeof filterKindSchema>>('all');
   const [accountId, setAccountId] = useState('');
@@ -107,7 +114,11 @@ export function SourcesPage({ kind }: { kind: SourceKind }) {
         await api.GET('/api/v1/commitments', {
           signal,
           params: {
-            query: { ...query, frequency, ...(category && { category }) },
+            query: {
+              ...query,
+              ...(frequency !== 'all' && { frequency }),
+              ...(category && { category }),
+            },
           },
         }),
       );
@@ -127,7 +138,7 @@ export function SourcesPage({ kind }: { kind: SourceKind }) {
       ? filtered
         ? 'noIncomeFound'
         : 'noIncomeThisMonth'
-      : filtered
+      : filtered || frequency === 'all'
         ? 'noPaymentsFound'
         : frequency === 'annual'
           ? 'noAnnualPayments'
@@ -150,7 +161,10 @@ export function SourcesPage({ kind }: { kind: SourceKind }) {
       {kind === 'commitments' && (
         <div role="group" aria-label={t('frequency')} className="view-switch section-filter-switch">
           {sortByLabel(
-            (['monthly', 'annual'] as const).map((value) => ({ value, label: t(value) })),
+            paymentFrequencies.map((value) => ({
+              value,
+              label: t(value === 'all' ? 'allPayments' : value),
+            })),
             i18n.language,
           ).map(({ value, label }) => (
             <Button
@@ -358,11 +372,23 @@ export function SourcesPage({ kind }: { kind: SourceKind }) {
                   )}
                   <div>
                     <h2>{row.revision.input.name}</h2>
+                    {!income && (
+                      <p className="payment-destination">
+                        {[row.accountName, row.spaceName].filter(Boolean).join(' / ')}
+                      </p>
+                    )}
                     <p>
-                      {label} · {income && <>{t(row.recurrence)} · </>}
-                      {t('effectiveSince', {
-                        month: monthLabel(row.revision.input.effectiveFromMonth),
-                      })}
+                      {label}
+                      {income && (
+                        <>
+                          {' · '}
+                          {t(row.recurrence)}
+                          {' · '}
+                          {t('effectiveSince', {
+                            month: monthLabel(row.revision.input.effectiveFromMonth),
+                          })}
+                        </>
+                      )}
                       {(order === 'dateAsc' || order === 'dateDesc') && (
                         <>
                           {' '}
@@ -426,9 +452,12 @@ export function SourcesPage({ kind }: { kind: SourceKind }) {
           kind={kind}
           id={editing.id}
           recurrence={recurrence}
-          paymentDefaults={{ frequency, category: category || 'other' }}
+          paymentDefaults={{
+            frequency: frequency === 'all' ? 'monthly' : frequency,
+            category: category || 'other',
+          }}
           onPaymentSaved={(savedFrequency) => {
-            setFrequency(savedFrequency);
+            if (frequency !== 'all') setFrequency(savedFrequency);
             setPage(1);
           }}
           userId={session.user.id}

@@ -14,12 +14,6 @@ export function RecordEmblem({ image, icon }: EmblemProps) {
 }
 
 async function thumbnail(file: File): Promise<string> {
-  if (
-    !['image/png', 'image/jpeg', 'image/webp'].includes(file.type) ||
-    file.size > 4 * 1024 * 1024
-  ) {
-    throw new Error('Invalid image');
-  }
   const url = URL.createObjectURL(file);
   try {
     const source = new Image();
@@ -51,7 +45,7 @@ export function RecordImageField({
 }) {
   const { t } = useTranslation('finance');
   const id = useId();
-  const [invalid, setInvalid] = useState(false);
+  const [error, setError] = useState<'imageTooLarge' | 'imageFormat' | 'invalidImage' | null>(null);
   return (
     <div className="form-field">
       <label htmlFor={id}>{label}</label>
@@ -61,18 +55,26 @@ export function RecordImageField({
           id={id}
           type="file"
           accept="image/png,image/jpeg,image/webp"
-          aria-invalid={invalid}
-          aria-describedby={invalid ? `${id}-error` : undefined}
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? `${id}-error` : undefined}
           onChange={async (event) => {
             const file = event.target.files?.[0];
             event.target.value = '';
             if (!file) return;
+            if (file.size > 4 * 1024 * 1024) {
+              setError('imageTooLarge');
+              return;
+            }
+            if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+              setError('imageFormat');
+              return;
+            }
             onBusy(true);
-            setInvalid(false);
+            setError(null);
             try {
               onChange(await thumbnail(file));
             } catch {
-              setInvalid(true);
+              setError('invalidImage');
             } finally {
               onBusy(false);
             }
@@ -82,7 +84,7 @@ export function RecordImageField({
           <Button
             variant="outline"
             onClick={() => {
-              setInvalid(false);
+              setError(null);
               onChange(null);
             }}
           >
@@ -90,9 +92,9 @@ export function RecordImageField({
           </Button>
         )}
       </div>
-      {invalid && (
+      {error && (
         <p className="field-error" id={`${id}-error`} role="alert">
-          {t('invalidImage')}
+          {t(error)}
         </p>
       )}
     </div>

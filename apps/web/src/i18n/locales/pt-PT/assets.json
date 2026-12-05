@@ -107,5 +107,10 @@
   "valuationHistory": "Avaliações comunicadas",
   "noDebtReports": "Ainda não registou o montante em dívida.",
   "noValuations": "Ainda não registou nenhuma avaliação.",
-  "plannedContribution": "Entrega prevista para {{month}}"
+  "plannedContribution": "Entrega prevista para {{month}}",
+  "openingAmount": "Capital já investido até hoje",
+  "openingHint": "Ao guardar, este montante fica registado como saldo inicial. Confirme-o, corrija-o ou deixe o campo vazio.",
+  "useEstimate": "Usar o montante previsto até hoje",
+  "addContribution": "Adicionar contribuição",
+  "plannedThroughMonth": "Contribuições previstas até ao fim de {{month}}"
 }

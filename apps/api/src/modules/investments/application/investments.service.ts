@@ -1,7 +1,8 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { INVESTMENTS_STORE } from './investments.port.js';
-import type { InvestmentsStore, InvestmentMetadata } from './investments.port.js';
-import type { InvestmentMode, MovementInput } from '../domain/movements.js';
+import type { InvestmentsStore, InvestmentCreate, InvestmentMetadata } from './investments.port.js';
+import type { MovementInput } from '../domain/movements.js';
+import { openingEstimate, type MonthlySchedule } from '../domain/contribution-schedule.js';
 import type { PlanningLinkInput } from '../../../shared/application/planning-link.js';
 import type { ListInput } from '../../../shared/application/financial-input.js';
 import type { InvestmentListInput } from '../../../shared/application/asset-input.js';
@@ -28,11 +29,12 @@ export class InvestmentsService {
   detail(userId: string, id: string) {
     return this.store.detail(userId, id, this.clock.context().month);
   }
-  create(
-    userId: string,
-    input: InvestmentMetadata & { mode: InvestmentMode; planning: PlanningLinkInput | null },
-  ) {
-    return this.store.create(userId, input, this.clock.context().month);
+  estimate(input: MonthlySchedule) {
+    return openingEstimate(input, this.clock.context().today);
+  }
+  create(userId: string, input: InvestmentCreate) {
+    const { today, month } = this.clock.context();
+    return this.store.create(userId, input, month, today);
   }
   update(
     userId: string,

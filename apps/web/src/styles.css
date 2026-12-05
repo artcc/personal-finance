@@ -1789,6 +1789,8 @@ dialog::backdrop {
   min-height: 160px;
 }
 .space-list {
+  display: grid;
+  gap: 8px;
   list-style: none;
   padding: 0;
   margin: 0;
@@ -1799,10 +1801,9 @@ dialog::backdrop {
   justify-content: space-between;
   align-items: center;
   gap: 16px;
-  padding: 16px 0;
-  padding-inline-start: 14px;
-  border-inline-start: 2px solid var(--accent-border);
-  border-top: 1px solid var(--border);
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
 }
 .space-list strong {
   font-size: 14px;
@@ -1898,12 +1899,7 @@ body:has(.resource-dialog[open]) {
   margin-top: 20px;
 }
 .source-list {
-  display: flex;
-  flex-direction: column;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  box-shadow: var(--panel-shadow);
+  display: grid;
 }
 .record-display,
 .record-order,
@@ -1927,12 +1923,10 @@ body:has(.resource-dialog[open]) {
   max-width: 100%;
 }
 .account-grid.records--list,
-.asset-grid.records--list {
+.asset-grid.records--list,
+.source-list.records--list {
   grid-template-columns: minmax(0, 1fr);
-  gap: 0;
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  background: var(--card);
+  gap: 12px;
 }
 .records--list .account-card,
 .records--list .asset-card {
@@ -1941,14 +1935,6 @@ body:has(.resource-dialog[open]) {
   flex-wrap: wrap;
   gap: 8px 16px;
   padding: 12px 16px;
-  border: 0;
-  border-radius: inherit;
-}
-.records--list .account-card + .account-card,
-.records--list .asset-card + .asset-card {
-  border-top: 1px solid var(--border);
-  border-top-left-radius: 0;
-  border-top-right-radius: 0;
 }
 .records--list .account-card-heading {
   align-items: center;
@@ -2024,6 +2010,7 @@ body:has(.resource-dialog[open]) {
 .records--list .source-card {
   padding: 12px 16px;
   gap: 8px 16px;
+  box-shadow: var(--panel-shadow);
 }
 .records--list .source-card-main h2,
 .records--list .account-card h2 {
@@ -2033,33 +2020,17 @@ body:has(.resource-dialog[open]) {
   font-size: 17px;
 }
 .source-list.records--cards {
-  display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
   gap: 16px;
-  background: transparent;
-  border: 0;
-  box-shadow: none;
 }
 .records--cards .source-card {
   display: flex;
   flex-direction: column;
   align-items: stretch;
   justify-content: space-between;
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  background: var(--card);
 }
 .records--cards .source-card-value {
   text-align: start;
-}
-.records--cards .space-list {
-  display: grid;
-  gap: 8px;
-}
-.records--cards .space-list li {
-  padding: 12px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
 }
 .source-card {
   display: grid;
@@ -2067,9 +2038,9 @@ body:has(.resource-dialog[open]) {
   gap: 24px;
   align-items: center;
   padding: 24px;
-}
-.source-card + .source-card {
-  border-top: 1px solid var(--border);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
 }
 .source-card-main {
   display: flex;
@@ -2085,6 +2056,10 @@ body:has(.resource-dialog[open]) {
   color: var(--muted-foreground);
   font-size: 12px;
   margin-top: 6px;
+}
+.source-card-main .payment-destination {
+  color: var(--foreground);
+  overflow-wrap: anywhere;
 }
 .source-card-value {
   text-align: right;

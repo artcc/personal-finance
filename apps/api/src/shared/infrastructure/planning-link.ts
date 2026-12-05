@@ -32,12 +32,19 @@ export async function linkedPlan(
     });
     revision = effective ?? latest;
   }
-  const definition = commitmentDefinitionSchema.parse(revision.input);
+  return describeLinkedPlan(source, commitmentDefinitionSchema.parse(revision.input), month);
+}
+
+export function describeLinkedPlan(
+  source: { id: string; version: number; archivedFromMonth: string | null },
+  definition: LinkedPlan['definition'],
+  month: string,
+): LinkedPlan {
   const projection = projectCommitment(definition, month);
   const active =
     projection.active && (!source.archivedFromMonth || month < source.archivedFromMonth);
   return {
-    id,
+    id: source.id,
     version: source.version,
     definition,
     archivedFromMonth: source.archivedFromMonth,

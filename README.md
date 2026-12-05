@@ -28,7 +28,7 @@
 
 Personal Finance brings your income, commitments, accounts, financing, and investments into one monthly view. Understand what is available, decide where it should go, and keep a clear record of your plans over time.
 
-Each registered user has an independent financial workspace, and compatible JSON export/import lets you move your financial records between installations.
+Each registered user has an independent financial workspace. A portable ZIP lets you move your financial records and saved images between installations.
 
 > [!IMPORTANT]
 > **For personal use on a private network.** Run Personal Finance on your own local server with Docker Compose. Do not expose it to the public internet through port forwarding, a public reverse proxy, or a public tunnel. If you need access away from home, connect to your network through a private VPN.
@@ -75,8 +75,8 @@ Each registered user has an independent financial workspace, and compatible JSON
 - Keep each user's accounts, plans, and financial records private to that user.
 - Under **My account → Access and sessions**, review active sessions or sign out on other devices. You can also permanently delete your account, financial records and sessions by confirming with your current password.
 - Verify your email in **Access and sessions** to enable self-service password recovery when the operator has configured SMTP. See [email setup and operator recovery](specs/development.md#account-recovery).
-- Under **My account → Data**, export financial records as application JSON, including saved account and income thumbnails.
-- Preview and import a compatible file into an empty workspace with the same currency. The import validates relationships and saves all records together.
+- Under **My account → Data**, download a ZIP containing `data.json` and the saved account and income thumbnails as PNG files.
+- Preview and import the ZIP or an earlier application JSON export into an empty workspace with the same currency. Import restores each image to its record, validates relationships and saves all records together.
 - To start over, confirm **Delete all financial data** in **Data**. This clears even closed plans and history, but keeps your sign-in account. Export a copy first if you want to keep those records.
 - Under **My account → Preferences**, choose the theme, interface language, number format and date format for this browser. Workspace currency (EUR or USD) is separate and can be set before entering financial data.
 
@@ -188,7 +188,7 @@ Code and documentation are written in English. Application text lives in i18n re
 | [Changelog](CHANGELOG.md) | Notable changes by version |
 | [Product overview](specs/product.md) | Purpose, capabilities, and financial workflow |
 | [Specification index](AGENTS.md#specifications) | Current specifications by subject |
-| [JSON portability](specs/data-portability.md) | Export format, import behavior, and compatibility rules |
+| [Data portability](specs/data-portability.md) | ZIP layout, import behavior, and JSON compatibility |
 | [Architecture](specs/architecture.md) | Modules, layers, persistence, and consistency |
 | [Development](specs/development.md) | Local setup, scripts, generation, and CI |
 | [Docker deployment](specs/release-images.md) | Image delivery, Compose configuration, and migrations |

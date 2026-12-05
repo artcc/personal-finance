@@ -13,6 +13,8 @@ export const locales = [
 export type Locale = (typeof locales)[number];
 export type LocalePreference = Locale | 'auto';
 type Preference = 'language' | 'numbers';
+export type RecordFilter = 'payment_frequency' | 'investment_kind';
+type PreferenceCookie = Preference | RecordFilter | 'theme' | 'dates' | 'record_view';
 export const dateOrders = ['dmy', 'mdy', 'ymd'] as const;
 export type DateOrder = (typeof dateOrders)[number] | 'auto';
 export type ThemePreference = 'auto' | 'light' | 'dark';
@@ -31,7 +33,7 @@ export function detectLanguage(languages: readonly string[]): Locale {
   return 'en-GB';
 }
 
-function cookieValue(cookies: string, name: Preference | 'theme' | 'dates' | 'record_view') {
+function cookieValue(cookies: string, name: PreferenceCookie) {
   const prefix = `pf_${name}=`;
   return cookies
     .split(';')
@@ -89,7 +91,20 @@ export function saveRecordView(value: RecordView) {
   writeCookie('record_view', value);
 }
 
-function writeCookie(name: Preference | 'theme' | 'dates' | 'record_view', value: string) {
+export function recordFilterPreference<T extends string>(
+  name: RecordFilter,
+  choices: readonly T[],
+  fallback: T,
+) {
+  const stored = cookieValue(document.cookie, name);
+  return choices.find((choice) => choice === stored) ?? fallback;
+}
+
+export function saveRecordFilter(name: RecordFilter, value: string) {
+  writeCookie(name, value);
+}
+
+function writeCookie(name: PreferenceCookie, value: string) {
   document.cookie = `pf_${name}=${value}; Path=/; Max-Age=${value === 'auto' ? 0 : 31536000}; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`;
 }
 

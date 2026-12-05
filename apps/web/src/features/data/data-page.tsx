@@ -13,11 +13,7 @@ import { Button } from '../../components/ui/button';
 import { Icon } from '../../components/ui/icon';
 import { Field, FinanceError, ResourceDialog } from '../finance/shared';
 
-const maximumBytes = 32 * 1024 * 1024;
 type Preview = components['schemas']['ImportPreviewDto'];
-function jsonObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
 
 export function DataPage() {
   const { t } = useTranslation('data');
@@ -36,13 +32,17 @@ export function DataPage() {
     queryClient.getQueryData<Session | null>(sessionKey)?.user.id === session.user.id;
   const download = useMutation({
     gcTime: 0,
-    mutationFn: async () => requireData(await api.GET('/api/v1/data/export', { parseAs: 'blob' })),
+    mutationFn: async () => {
+      const json = requireData(await api.GET('/api/v1/data/export', { parseAs: 'blob' }));
+      const { createFinancialArchive } = await import('./financial-archive');
+      return createFinancialArchive(json);
+    },
     onSuccess: (blob) => {
       if (!sameUser()) return;
       const url = URL.createObjectURL(blob);
       const anchor = window.document.createElement('a');
       anchor.href = url;
-      anchor.download = 'personal-finance.json';
+      anchor.download = 'personal-finance.zip';
       window.document.body.append(anchor);
       anchor.click();
       anchor.remove();
@@ -132,14 +132,10 @@ export function DataPage() {
     restore.reset();
     setFileName(file?.name ?? '');
     if (!file) return;
-    if (file.size > maximumBytes) {
-      setFileError(new ApiError('DATA_FILE_TOO_LARGE'));
-      return;
-    }
     setLoadingFile(true);
     try {
-      const parsed: unknown = JSON.parse(await file.text());
-      if (!jsonObject(parsed)) throw new ApiError('INVALID_DATA_FILE');
+      const { readFinancialFile } = await import('./financial-archive');
+      const parsed = await readFinancialFile(file);
       if (selection.current === generation) setDocument(parsed);
     } catch (error) {
       if (selection.current === generation)
@@ -173,12 +169,12 @@ export function DataPage() {
           </span>
           <h2>{t('importTitle')}</h2>
           <p className="form-intro">{t('importHint')}</p>
-          <Field id="json-file" label={t('file')} hint={t('fileLimit')}>
+          <Field id="financial-file" label={t('file')} hint={t('fileLimit')}>
             <input
               ref={input}
-              id="json-file"
+              id="financial-file"
               type="file"
-              accept=".json,application/json"
+              accept=".zip,application/zip,.json,application/json"
               disabled={busy}
               onChange={(event) => {
                 remove.reset();

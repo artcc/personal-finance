@@ -66,7 +66,7 @@
     "insufficientUnits": "Der Verkauf übersteigt den verfügbaren Bestand am Stichtag. Prüfen Sie Beträge und Reihenfolge der Einträge.",
     "invalidOpening": "Es kann nur einen aktiven Anfangsbestand geben. Er muss der erste Eintrag im Bewegungsverlauf sein. Prüfen Sie das Datum oder korrigieren Sie den vorhandenen Anfangsbestand.",
     "invalidDataFile": "Ungültiges Format oder inkonsistente Einträge, Währung oder Verweise. Es wurde nichts importiert.",
-    "incompatibleDataFile": "Diese JSON-Datei ist kein kompatibler Anwendungsexport.",
+    "incompatibleDataFile": "Diese Datei ist kein kompatibler Anwendungsexport.",
     "dataFileTooLarge": "Die Datei ist zu groß oder enthält zu viele Einträge. Es wurden keine Daten importiert.",
     "importNotEmpty": "Der Arbeitsbereich enthält Daten. Der Import kann sie weder zusammenführen noch ersetzen.",
     "importChanged": "Die Datei wurde seit der Prüfung geändert. Prüfen Sie sie vor dem Import erneut.",
@@ -93,5 +93,7 @@
   "options": "Optionen",
   "optionsFor": "Optionen für {{name}}",
   "removeImage": "Bild entfernen",
-  "invalidImage": "Wähle ein PNG-, JPG- oder WebP-Bild mit maximal 4 MiB."
+  "invalidImage": "Das Bild konnte nicht verarbeitet werden. Versuche ein anderes Bild.",
+  "imageTooLarge": "Das Bild überschreitet die Grenze von 4 MiB.",
+  "imageFormat": "Nicht unterstütztes Format. Wähle ein PNG-, JPG- oder WebP-Bild."
 }

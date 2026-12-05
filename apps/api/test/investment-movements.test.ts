@@ -5,6 +5,62 @@ import {
   validateMovement,
 } from '../src/modules/investments/domain/movements.js';
 import type { Movement } from '../src/modules/investments/domain/movements.js';
+import {
+  openingEstimate,
+  plannedContributions,
+} from '../src/modules/investments/domain/contribution-schedule.js';
+import type { CommitmentDefinition } from '../src/modules/commitments/domain/commitment.js';
+
+describe('Scheduled investment contributions', () => {
+  const plan: CommitmentDefinition = {
+    name: 'Monthly contribution',
+    kind: 'investment',
+    frequency: 'monthly',
+    amount: money(1234n),
+    startsOn: '2024-01-20',
+    endsOn: null,
+    effectiveFromMonth: '2024-01',
+    dueDay: 31,
+    destination: { accountId: 'account', spaceId: null },
+    installments: [],
+  };
+  it('only suggests instalments due by today, clamping the due day in short months', () => {
+    expect(openingEstimate(plan, '2024-02-28')).toEqual(money(1234n));
+    expect(openingEstimate(plan, '2024-02-29')).toEqual(money(2468n));
+    expect(openingEstimate({ ...plan, endsOn: '2024-02-27' }, '2024-03-31')).toEqual(money(1234n));
+    expect(openingEstimate({ ...plan, dueDay: 10 }, '2024-02-09')).toEqual(money(0n));
+    expect(openingEstimate({ ...plan, dueDay: null }, '2024-02-01')).toEqual(money(2468n));
+    expect(openingEstimate(plan, '2023-12-31')).toEqual(money(0n));
+  });
+  it('uses the effective revision for each month and stops before archive', () => {
+    const revisions = [
+      { ...plan, effectiveFromMonth: '2024-06', amount: money(500n) },
+      { ...plan, effectiveFromMonth: '2024-02', amount: money(2000n) },
+      { ...plan, effectiveFromMonth: '2024-02', amount: money(1000n) },
+      plan,
+    ];
+    expect(plannedContributions(revisions, '2024-01', null)).toEqual(money(1234n));
+    expect(plannedContributions(revisions, '2024-08', '2024-04')).toEqual(money(5234n));
+    expect(plannedContributions(revisions, '2023-12', null)).toEqual(money(0n));
+  });
+  it('counts annual instalments on their due dates including December across year boundaries', () => {
+    const annual: CommitmentDefinition = {
+      ...plan,
+      frequency: 'annual',
+      dueDay: null,
+      installments: [{ month: 12, day: 31, amount: money(1234n) }],
+    };
+    expect(plannedContributions([annual], '2026-01', null)).toEqual(money(2468n));
+    expect(plannedContributions([{ ...annual, endsOn: '2025-12-30' }], '2026-01', null)).toEqual(
+      money(1234n),
+    );
+  });
+  it('keeps records readable when a projection exceeds the supported money range', () => {
+    expect(
+      plannedContributions([{ ...plan, amount: money(999999999999999n) }], '2024-02', null),
+    ).toBeNull();
+  });
+});
 
 function entry(
   id: string,

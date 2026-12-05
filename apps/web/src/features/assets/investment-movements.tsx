@@ -220,15 +220,17 @@ export function InvestmentMovementsPage() {
   );
 }
 
-function MovementEditor({
+export function MovementEditor({
   record,
   existing,
+  contributionOnly = false,
   userId,
   today,
   onClose,
 }: {
   record: Investment;
   existing: Movement | null;
+  contributionOnly?: boolean;
   userId: string;
   today: string;
   onClose: () => void;
@@ -313,7 +315,7 @@ function MovementEditor({
     : (['contribution', 'withdrawal', 'opening'] as const);
   return (
     <ResourceDialog
-      title={t(existing ? 'correctMovement' : 'addMovement')}
+      title={t(contributionOnly ? 'addContribution' : existing ? 'correctMovement' : 'addMovement')}
       busy={save.isPending}
       onClose={onClose}
     >
@@ -322,19 +324,21 @@ function MovementEditor({
           <Field id="movement-date" label={t('date')} error={form.formState.errors.date?.message}>
             <Input id="movement-date" type="date" max={today} {...form.register('date')} />
           </Field>
-          <fieldset disabled={existing?.kind === 'opening'}>
-            <Field id="movement-kind" label={t('movementKind')}>
-              <Select
-                id="movement-kind"
-                {...form.register('kind')}
-                options={kinds
-                  .filter(
-                    (value) => !existing || existing.kind === 'opening' || value !== 'opening',
-                  )
-                  .map((value) => ({ value, label: t(`movementKinds.${value}`) }))}
-              />
-            </Field>
-          </fieldset>
+          {!contributionOnly && (
+            <fieldset disabled={existing?.kind === 'opening'}>
+              <Field id="movement-kind" label={t('movementKind')}>
+                <Select
+                  id="movement-kind"
+                  {...form.register('kind')}
+                  options={kinds
+                    .filter(
+                      (value) => !existing || existing.kind === 'opening' || value !== 'opening',
+                    )
+                    .map((value) => ({ value, label: t(`movementKinds.${value}`) }))}
+                />
+              </Field>
+            </fieldset>
+          )}
           {units && (
             <Field
               id="movement-quantity"

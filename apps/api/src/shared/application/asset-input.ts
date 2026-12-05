@@ -35,9 +35,19 @@ export const investmentMetadataSchema = z
   })
   .strict();
 export const investmentCreateSchema = investmentMetadataSchema.extend({
+  openingAmount: moneySchema.optional(),
   mode: z.enum(['contributions', 'units']),
   planning: planningLinkSchema.nullable(),
 });
+export const openingEstimateSchema = z
+  .object({
+    amount: moneySchema,
+    startsOn: z.iso.date(),
+    endsOn: z.iso.date().nullable(),
+    dueDay: z.number().int().min(1).max(31).nullable(),
+  })
+  .strict()
+  .refine((value) => !value.endsOn || value.endsOn >= value.startsOn);
 export const investmentListSchema = listSchema.extend({
   kind: investmentMetadataSchema.shape.kind.optional(),
 });

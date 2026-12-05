@@ -66,7 +66,7 @@
     "insufficientUnits": "Sprzedaż przekracza liczbę jednostek dostępnych w tym dniu. Sprawdź kwoty i kolejność wpisów.",
     "invalidOpening": "Tylko jedna pozycja początkowa może być aktywna. Musi być pierwszą operacją w historii. Sprawdź datę lub skoryguj istniejącą pozycję początkową.",
     "invalidDataFile": "Nieprawidłowy format lub niespójne dane, waluta albo powiązania. Niczego nie zaimportowano.",
-    "incompatibleDataFile": "Ten plik JSON nie jest zgodnym eksportem aplikacji.",
+    "incompatibleDataFile": "Ten plik nie jest zgodnym eksportem aplikacji.",
     "dataFileTooLarge": "Plik przekracza limit rozmiaru lub liczby wpisów. Nie zaimportowano żadnych danych.",
     "importNotEmpty": "Obszar zawiera już dane finansowe. Import nie może ich scalić ani zastąpić.",
     "importChanged": "Plik zmienił się od sprawdzenia. Sprawdź go ponownie przed importem.",
@@ -93,5 +93,7 @@
   "options": "Opcje",
   "optionsFor": "Opcje dla {{name}}",
   "removeImage": "Usuń obraz",
-  "invalidImage": "Wybierz obraz PNG, JPG lub WebP o rozmiarze do 4 MiB."
+  "invalidImage": "Nie udało się przetworzyć obrazu. Spróbuj użyć innego.",
+  "imageTooLarge": "Obraz przekracza limit 4 MiB.",
+  "imageFormat": "Nieobsługiwany format. Wybierz obraz PNG, JPG lub WebP."
 }

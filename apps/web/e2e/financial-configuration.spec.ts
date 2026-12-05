@@ -34,6 +34,24 @@ test('a user configures an account, salary, and annual commitment without a prev
   const imageField = dialog.getByLabel(accounts.image);
   const preview = dialog.locator('.record-image');
   await expect(preview.locator('svg')).toBeVisible();
+  await imageField.setInputFiles({
+    name: 'large.png',
+    mimeType: 'image/png',
+    buffer: Buffer.alloc(4 * 1024 * 1024 + 1),
+  });
+  await expect(dialog.getByRole('alert')).toHaveText(finance.imageTooLarge);
+  await imageField.setInputFiles({
+    name: 'notes.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('notes'),
+  });
+  await expect(dialog.getByRole('alert')).toHaveText(finance.imageFormat);
+  await imageField.setInputFiles({
+    name: 'damaged.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from('not a PNG'),
+  });
+  await expect(dialog.getByRole('alert')).toHaveText(finance.invalidImage);
   const imageFile = {
     name: 'account.png',
     mimeType: 'image/png',
@@ -52,10 +70,24 @@ test('a user configures an account, salary, and annual commitment without a prev
   await expect(dialog).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Planning account', exact: true })).toBeVisible();
   await expect(page.locator('.account-card .record-image img')).toBeVisible();
-  await page
-    .getByRole('button', { name: accounts.spacesCount_other.replace('{{count}}', '0') })
-    .click();
+  const emptySpaces = page.getByRole('button', {
+    name: accounts.spacesCount_other.replace('{{count}}', '0'),
+  });
+  await expect(emptySpaces).toHaveAttribute('aria-expanded', 'false');
+  await emptySpaces.click();
+  await page.getByRole('button', { name: accounts.createSpace }).click();
+  await dialog.getByLabel(accounts.name, { exact: true }).fill('Savings space');
+  await dialog.getByRole('button', { name: finance.save, exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByText('Savings space', { exact: true })).toBeVisible();
+  const spaceToggle = page.getByRole('button', {
+    name: accounts.spacesCount_one.replace('{{count}}', '1'),
+  });
+  await spaceToggle.click();
   await page.getByLabel(finance.display.order).selectOption('titleDesc');
+  await expect(spaceToggle).toHaveAttribute('aria-expanded', 'false');
+  await spaceToggle.click();
   await expect(page.getByRole('heading', { name: accounts.spacesTitle })).toBeVisible();
   await page.getByRole('button', { name: finance.display.cards, exact: true }).click();
   await expect(page.locator('.records--cards .record-image img')).toBeVisible();
@@ -122,6 +154,7 @@ test('a user configures an account, salary, and annual commitment without a prev
   await dialog
     .getByLabel(finance.account, { exact: true })
     .selectOption({ label: 'Planning account' });
+  await dialog.getByLabel(finance.space, { exact: true }).selectOption({ label: 'Savings space' });
   await dialog.getByRole('button', { name: sources.addInstallment, exact: true }).click();
   await dialog.locator('#installment-month-0').selectOption('11');
   await dialog.getByLabel(sources.day, { exact: true }).fill('20');
@@ -134,6 +167,10 @@ test('a user configures an account, salary, and annual commitment without a prev
   await expect(dialog).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Annual fixture', exact: true })).toBeVisible();
   const payment = page.getByRole('article').filter({ hasText: 'Annual fixture' });
+  await expect(
+    payment.getByText('Planning account / Savings space', { exact: true }),
+  ).toBeVisible();
+  await expect(payment.getByText(sources.categories.insurance, { exact: true })).toBeVisible();
   await expect(payment.locator('.source-card-value strong')).toContainText('120,00');
   await expect(payment.locator('.source-card-value span')).toContainText('10,00');
   await page.getByLabel(sources.category, { exact: true }).selectOption('other');
@@ -142,8 +179,26 @@ test('a user configures an account, salary, and annual commitment without a prev
   await expect(payment).toBeVisible();
   await page.getByRole('button', { name: sources.monthly, exact: true }).click();
   await expect(page.getByRole('heading', { name: sources.noPaymentsFound })).toBeVisible();
+  const allPayments = page.getByRole('button', { name: sources.allPayments, exact: true });
+  await allPayments.click();
+  await expect(payment).toBeVisible();
+  await page.getByRole('button', { name: sources.createCommitment, exact: true }).click();
+  await expect(dialog.getByLabel(sources.frequency, { exact: true })).toHaveValue('monthly');
+  await dialog.getByLabel(sources.name, { exact: true }).fill('Monthly fixture');
+  await dialog.locator('#amount').fill('15,00');
+  await dialog
+    .getByLabel(finance.account, { exact: true })
+    .selectOption({ label: 'Planning account' });
+  await dialog.getByRole('button', { name: finance.save, exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  const monthlyPayment = page.getByRole('heading', { name: 'Monthly fixture', exact: true });
+  await page.reload();
+  await expect(allPayments).toHaveAttribute('aria-pressed', 'true');
+  await expect(monthlyPayment).toBeVisible();
+  await expect(payment).toBeVisible();
   await page.getByRole('button', { name: sources.annual, exact: true }).click();
   await expect(payment).toBeVisible();
+  await expect(monthlyPayment).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,
   );

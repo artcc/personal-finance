@@ -107,5 +107,10 @@
   "valuationHistory": "Zgłoszone wyceny",
   "noDebtReports": "Nie ma jeszcze wpisu o kwocie pozostałej do spłaty.",
   "noValuations": "Nie ma jeszcze zapisanej wyceny.",
-  "plannedContribution": "Planowana wpłata · {{month}}"
+  "plannedContribution": "Planowana wpłata · {{month}}",
+  "openingAmount": "Kapitał wpłacony do dziś",
+  "openingHint": "Po zapisaniu kwota zostanie ujęta jako saldo początkowe. Sprawdź ją, popraw lub pozostaw pole puste.",
+  "useEstimate": "Użyj kwoty planowanej do dziś",
+  "addContribution": "Dodaj wpłatę",
+  "plannedThroughMonth": "Planowane wpłaty do końca miesiąca {{month}}"
 }

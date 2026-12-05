@@ -107,5 +107,10 @@
   "valuationHistory": "Reported valuations",
   "noDebtReports": "You haven’t recorded the outstanding debt yet.",
   "noValuations": "You haven’t recorded any valuations yet.",
-  "plannedContribution": "Contribution planned for {{month}}"
+  "plannedContribution": "Contribution planned for {{month}}",
+  "openingAmount": "Capital already contributed as of today",
+  "openingHint": "Saving records this amount as your opening position. Check or edit it, or leave it blank to skip.",
+  "useEstimate": "Use the planned amount through today",
+  "addContribution": "Add contribution",
+  "plannedThroughMonth": "Planned contributions through the end of {{month}}"
 }

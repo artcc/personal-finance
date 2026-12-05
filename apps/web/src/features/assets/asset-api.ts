@@ -3,6 +3,12 @@ import { queryClient } from '../../app/query-client';
 
 export type Financing = components['schemas']['FinancingDto'];
 export type Investment = components['schemas']['InvestmentDto'];
+export const investmentKinds = [
+  'fund',
+  'pension',
+  'crypto',
+  'other',
+] as const satisfies readonly Investment['kind'][];
 export type Movement = components['schemas']['MovementDto'];
 export type AssetKind = 'financing' | 'investments';
 export async function refreshAssets(userId: string): Promise<void> {

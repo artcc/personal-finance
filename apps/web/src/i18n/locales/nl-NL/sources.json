@@ -85,6 +85,7 @@
   "receiptMonth": "Maand van ontvangst",
   "recurring": "Terugkerend",
   "category": "Categorie",
+  "allPayments": "Alle",
   "allCategories": "Alle categorieën",
   "perYear": "{{amount}}/jaar",
   "monthlyShare": "Maandaandeel: {{amount}}",

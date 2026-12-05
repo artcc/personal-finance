@@ -1,4 +1,4 @@
-# Compatible Financial JSON Export and Import
+# Financial ZIP and JSON portability
 
 The Data page also lets the signed-in user permanently clear their financial workspace. Cancelling leaves it intact. Confirmation removes all financial records, including closed plans and financial events, in one transaction under the workspace write lock. A financial change since the deletion preview requires a fresh confirmation. The user, currency and sessions remain, and the empty workspace can accept an import.
 
@@ -6,12 +6,18 @@ Implementation: [document schema](../apps/api/src/modules/data-portability/appli
 
 ## User workflow
 
-1. Open `/settings/data` and download the current user's financial JSON file.
-2. Select an application-generated JSON file in an empty financial workspace.
+1. Open `/settings/data` and download `personal-finance.zip` for the current user.
+2. Select an application-generated ZIP or an earlier JSON export in an empty financial workspace with the same currency.
 3. Review its compatibility, models, relationships, and record counts.
 4. Explicitly confirm import. All records are inserted in one transaction, or none are.
 
 There is no spreadsheet/CSV import, data merge, overwrite, credential restore, or public file-hosting step. Authentication accounts remain independent from imported financial records.
+
+## ZIP file layout
+
+The browser packages the API export without changing its financial values. The root `data.json` includes `archiveVersion: 1` alongside the financial `formatVersion: 1`. Account and income source rows use `imageRef` in place of `image`. Each non-null reference is the literal path `assets/<lowercase SHA-256 of PNG bytes>.png`. Identical thumbnails share one file, even across record types. Missing or null images need no asset.
+
+Import checks the ZIP structure, allowed entry names, checksums, asset hashes and references before reconstructing the version-1 JSON document. Missing, unexpected, duplicate and unreferenced files are rejected. The ZIP file, total expanded contents and reconstructed JSON are each limited to 32 MiB. The browser sends the reconstructed document through the same preview and atomic import endpoints as standalone JSON. The API validates the PNG content and all relationships before remapping IDs; the confirmation fingerprint covers the reconstructed document including its images.
 
 ## Version-1 document
 
@@ -65,4 +71,4 @@ Asset archive months and annual income receipt months are preserved on export an
 
 Payment categories are optional in version 1. Import preserves the category on each revision and keeps the field absent in older documents, including saved plan inputs.
 
-Account and income images travel inside the JSON as base64 PNG thumbnails on `accounts` and `incomeSources`. The original upload is not stored. Version-1 documents without an image import with the corresponding default icon. Browser-local interface preferences are outside the financial document.
+Account and income images travel as separate PNG files in a ZIP or as inline base64 in standalone JSON. Both preserve the exact thumbnails shown by the app. The original upload is not stored. Version-1 documents without an image import with the corresponding default icon. Browser-local interface preferences are outside the financial document.

@@ -83,6 +83,30 @@ describe('English numbers and independent language preferences', () => {
       }
     }
   });
+  it('reads payment and investment filters independently and ignores unsupported saved values', () => {
+    const browser = { cookie: 'pf_payment_frequency=annual; pf_investment_kind=crypto' };
+    vi.stubGlobal('document', browser);
+    try {
+      const frequency = () =>
+        preferences.recordFilterPreference(
+          'payment_frequency',
+          ['monthly', 'annual', 'all'],
+          'monthly',
+        );
+      const kind = () =>
+        preferences.recordFilterPreference('investment_kind', ['all', 'crypto', 'fund'], 'all');
+      expect(frequency()).toBe('annual');
+      expect(kind()).toBe('crypto');
+      browser.cookie = 'pf_payment_frequency=all; pf_investment_kind=unknown';
+      expect(frequency()).toBe('all');
+      expect(kind()).toBe('all');
+      browser.cookie = '';
+      expect(frequency()).toBe('monthly');
+      expect(kind()).toBe('all');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
   it('uses the first supported language, defaulting to English', () => {
     expect(preferences.detectLanguage(['fr-CA', 'es-MX', 'en-US'])).toBe('fr-FR');
     expect(preferences.detectLanguage(['en-US', 'es-ES'])).toBe('en-US');

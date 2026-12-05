@@ -85,6 +85,7 @@
   "receiptMonth": "Mês de recebimento",
   "recurring": "Recorrente",
   "category": "Categoria",
+  "allPayments": "Todos",
   "allCategories": "Todas as categorias",
   "perYear": "{{amount}}/ano",
   "monthlyShare": "Parcela mensal: {{amount}}",

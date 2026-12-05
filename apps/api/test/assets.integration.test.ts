@@ -162,6 +162,7 @@ describe('Financing and investment integrity', () => {
     });
     expect(result.statusCode).toBe(201);
     investment = result.json<InvestmentDto>();
+    expect(investment.summary.moneyIn).toEqual(money(0n));
     const plan = await request('POST', 'monthly-plans', { month: '2026-02' });
     expect(plan.statusCode).toBe(200);
     const snapshot = plan.json<MonthlyPlanDto>();
@@ -400,5 +401,58 @@ describe('Financing and investment integrity', () => {
     expect((await request('DELETE', path, { expectedVersion: created.version })).statusCode).toBe(
       404,
     );
+  });
+  it('records only the confirmed opening and manual contributions, independently of the plan', async () => {
+    const definition = {
+      ...source.revision.input,
+      name: 'Monthly deposits',
+      kind: 'investment',
+      amount: money(10000n),
+      startsOn: '2020-01-01',
+      effectiveFromMonth: '2020-01',
+      endsOn: '2020-06-30',
+    };
+    const body = {
+      name: 'Opening fixture',
+      kind: 'fund',
+      platform: null,
+      ticker: null,
+      mode: 'contributions',
+      planning: { sourceId: null, expectedVersion: null, definition },
+      openingAmount: money(50000n),
+    };
+    const estimate = await request('POST', 'investments/opening-estimate', {
+      amount: definition.amount,
+      startsOn: definition.startsOn,
+      endsOn: definition.endsOn,
+      dueDay: null,
+    });
+    expect(estimate.statusCode).toBe(200);
+    expect(estimate.json()).toEqual(money(60000n));
+    expect((await request('POST', 'investments', { ...body, mode: 'units' })).statusCode).toBe(422);
+    const created = await request('POST', 'investments', body);
+    expect(created.statusCode).toBe(201);
+    const asset = created.json<InvestmentDto>();
+    expect(asset.summary.moneyIn).toEqual(money(50000n));
+    expect(asset.plannedThroughMonth).toEqual(money(60000n));
+    const entries = (
+      await request('GET', `investments/${asset.id}/entries`)
+    ).json<MovementsPageDto>();
+    expect(entries.items).toHaveLength(1);
+    const opening = entries.items[0]!;
+    expect(opening.kind).toBe('opening');
+    const contribution = await request('POST', `investments/${asset.id}/entries`, {
+      expectedVersion: asset.version,
+      input: {
+        date: opening.date,
+        kind: 'contribution',
+        quantity: null,
+        amount: money(7500n),
+        note: null,
+      },
+    });
+    expect(contribution.statusCode).toBe(201);
+    expect(contribution.json<InvestmentDto>().summary.moneyIn).toEqual(money(57500n));
+    expect(contribution.json<InvestmentDto>().plannedThroughMonth).toEqual(money(60000n));
   });
 });

@@ -36,6 +36,8 @@ describe('Payment frequencies and categories', () => {
       id,
       version: 1,
       managedKind: null,
+      accountName: 'Household',
+      spaceName: null,
       archivedFromMonth: null,
       latestEffectiveFromMonth: input.effectiveFromMonth,
       revision: { id, version: 1, input, createdAt: '2030-01-01T00:00:00Z' },

@@ -107,5 +107,10 @@
   "valuationHistory": "Gemeldete Bewertungen",
   "noDebtReports": "Sie haben noch keine Restschuld erfasst.",
   "noValuations": "Sie haben noch keine Bewertung erfasst.",
-  "plannedContribution": "Geplante Einzahlung für {{month}}"
+  "plannedContribution": "Geplante Einzahlung für {{month}}",
+  "openingAmount": "Bis heute eingezahltes Kapital",
+  "openingHint": "Beim Speichern wird dieser Betrag als Anfangsbestand erfasst. Prüfe oder ändere ihn oder lass das Feld leer.",
+  "useEstimate": "Bis heute geplanten Betrag übernehmen",
+  "addContribution": "Einzahlung hinzufügen",
+  "plannedThroughMonth": "Geplante Einzahlungen bis Ende {{month}}"
 }

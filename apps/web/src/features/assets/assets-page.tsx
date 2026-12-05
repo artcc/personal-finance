@@ -1,6 +1,6 @@
 import { RecordActions } from '../finance/record-actions';
 import { RecordViewSwitch } from '../finance/record-display';
-import { useRecordView } from '../finance/use-record-view';
+import { useRecordFilter, useRecordView } from '../finance/use-record-view';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { components } from '@personal-finance/api-client';
@@ -17,8 +17,10 @@ import { formatMoney, decimalInput } from '../finance/presentation';
 import { SourceEditor } from '../finance/source-editor';
 import type { Session } from '../auth/session';
 import { AssetEditor } from './asset-editor';
+import { MovementEditor } from './investment-movements';
 import { ReportDialog } from './record-dialogs';
 import type { AssetKind, Financing, Investment } from './asset-api';
+import { investmentKinds } from './asset-api';
 import { formatCalendarDate, monthLabel } from '../../i18n/dates';
 import { sortByLabel } from '../../i18n/options';
 import { useWorkspaceMonth, withMonth } from '../finance/workspace-month';
@@ -33,10 +35,15 @@ export function AssetsPage({ kind }: { kind: AssetKind }) {
   const [page, setPage] = useState(1);
   const [includeArchived, setIncludeArchived] = useState(false);
   const [q, setQ] = useState('');
-  const [investmentKind, setInvestmentKind] = useState<Investment['kind'] | 'all'>('all');
+  const [investmentKind, setInvestmentKind] = useRecordFilter(
+    kind === 'investments' ? 'investment_kind' : null,
+    ['all', ...investmentKinds] as const,
+    'all',
+  );
   const [editing, setEditing] = useState<{ record: Financing | Investment | null } | null>(null);
   const [reporting, setReporting] = useState<Financing | Investment | null>(null);
   const [sourceId, setSourceId] = useState<string | null>(null);
+  const [contributing, setContributing] = useState<Investment | null>(null);
   const records = useQuery<components['schemas']['FinancingsPageDto' | 'InvestmentsPageDto']>({
     queryKey: [kind, session.user.id, month, includeArchived, q, page, investmentKind],
     // Keep the type buttons mounted while a different page or filter loads.
@@ -75,7 +82,13 @@ export function AssetsPage({ kind }: { kind: AssetKind }) {
   });
   const availableKinds =
     records.data && 'availableKinds' in records.data ? records.data.availableKinds : undefined;
-  if (availableKinds && investmentKind !== 'all' && !availableKinds.includes(investmentKind)) {
+  if (
+    availableKinds &&
+    !records.isPlaceholderData &&
+    !records.isFetching &&
+    investmentKind !== 'all' &&
+    !availableKinds.includes(investmentKind)
+  ) {
     setInvestmentKind('all');
     setPage(1);
   }
@@ -209,6 +222,18 @@ export function AssetsPage({ kind }: { kind: AssetKind }) {
                         <dt>{t('recordedIn')}</dt>
                         <dd>{formatMoney(record.summary.moneyIn)}</dd>
                       </div>
+                      {record.planning && (
+                        <div>
+                          <dt>
+                            {t('plannedThroughMonth', { month: monthLabel(records.data.month) })}
+                          </dt>
+                          <dd>
+                            {record.plannedThroughMonth
+                              ? formatMoney(record.plannedThroughMonth)
+                              : t('unknown')}
+                          </dd>
+                        </div>
+                      )}
                       <div>
                         <dt>{t('recordedOut')}</dt>
                         <dd>{formatMoney(record.summary.moneyOut)}</dd>
@@ -267,6 +292,15 @@ export function AssetsPage({ kind }: { kind: AssetKind }) {
                     {t(kind === 'financing' ? 'editInstalment' : 'editContribution')}
                   </Button>
                 )}
+                {'summary' in record && record.mode === 'contributions' && (
+                  <Button
+                    variant="outline"
+                    disabled={!context.data || Boolean(record.archivedFromMonth)}
+                    onClick={() => setContributing(record)}
+                  >
+                    {t('addContribution')}
+                  </Button>
+                )}
                 {'summary' in record && (
                   <Button asChild>
                     <Link to={withMonth(`/investments/${record.id}`, month)}>{t('movements')}</Link>
@@ -297,6 +331,16 @@ export function AssetsPage({ kind }: { kind: AssetKind }) {
           userId={session.user.id}
           context={{ month: activeMonth, today: context.data.today }}
           onClose={() => setEditing(null)}
+        />
+      )}
+      {contributing && context.data && (
+        <MovementEditor
+          record={contributing}
+          existing={null}
+          contributionOnly
+          userId={session.user.id}
+          today={context.data.today}
+          onClose={() => setContributing(null)}
         />
       )}
       {reporting && context.data && (

@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Inject, Param, Patch, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Inject, Param, Patch, Post, Query } from '@nestjs/common';
 import {
   ApiBody,
   ApiCreatedResponse,
@@ -9,11 +9,17 @@ import {
 import { CurrentSession } from '../../identity/http/access.js';
 import type { SessionRecord } from '../../identity/application/identity.ports.js';
 import { InvestmentsService } from '../application/investments.service.js';
-import { CsrfHeader, FinancialApi, ListQueryDto } from '../../../shared/http/financial.dto.js';
+import {
+  CsrfHeader,
+  FinancialApi,
+  ListQueryDto,
+  MoneyDto,
+} from '../../../shared/http/financial.dto.js';
 import { ReportAmountDto, ReportsPageDto, AssetReasonDto } from '../../../shared/http/asset.dto.js';
 import {
   assetReasonSchema,
   investmentCreateSchema,
+  openingEstimateSchema,
   investmentListSchema,
   investmentMetadataSchema,
   planningLinkSchema,
@@ -29,6 +35,7 @@ import {
 } from '../../../shared/application/financial-input.js';
 import {
   InvestmentCreateDto,
+  OpeningEstimateDto,
   InvestmentListQueryDto,
   InvestmentDto,
   InvestmentUpdateDto,
@@ -44,6 +51,17 @@ import {
 @Controller('investments')
 export class InvestmentsController {
   constructor(@Inject(InvestmentsService) private readonly investments: InvestmentsService) {}
+  @Post('opening-estimate')
+  @HttpCode(200)
+  @CsrfHeader()
+  @ApiBody({ type: OpeningEstimateDto })
+  @ApiOkResponse({
+    type: MoneyDto,
+    description: 'Scheduled total through today. Does not record a movement.',
+  })
+  estimate(@Body() body: unknown) {
+    return this.investments.estimate(parseFinancial(openingEstimateSchema, body));
+  }
   @Get()
   @ApiOkResponse({ type: InvestmentsPageDto })
   list(

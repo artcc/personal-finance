@@ -107,5 +107,10 @@
   "valuationHistory": "Rapporterade värderingar",
   "noDebtReports": "Du har inte registrerat den kvarvarande skulden ännu.",
   "noValuations": "Du har inte registrerat någon värdering ännu.",
-  "plannedContribution": "Planerad insättning för {{month}}"
+  "plannedContribution": "Planerad insättning för {{month}}",
+  "openingAmount": "Kapital som satts in till och med idag",
+  "openingHint": "Beloppet registreras som ingående saldo när du sparar. Kontrollera eller ändra det, eller lämna fältet tomt.",
+  "useEstimate": "Använd planerat belopp till och med idag",
+  "addContribution": "Lägg till insättning",
+  "plannedThroughMonth": "Planerade insättningar till slutet av {{month}}"
 }

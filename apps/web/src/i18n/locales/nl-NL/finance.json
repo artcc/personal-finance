@@ -66,7 +66,7 @@
     "insufficientUnits": "De verkoop overschrijdt het aantal beschikbare eenheden op die datum. Controleer bedragen en volgorde.",
     "invalidOpening": "Er kan maar één actieve openingspositie zijn. Dit moet de eerste transactie in de geschiedenis zijn. Controleer de datum of corrigeer de bestaande openingspositie.",
     "invalidDataFile": "Ongeldig bestandsformaat of inconsistente gegevens, valuta of verwijzingen. Er is niets geïmporteerd.",
-    "incompatibleDataFile": "Dit JSON-bestand is geen compatibele export uit de toepassing.",
+    "incompatibleDataFile": "Dit bestand is geen compatibele export uit de toepassing.",
     "dataFileTooLarge": "Het bestand is te groot of bevat te veel records. Er zijn geen gegevens geïmporteerd.",
     "importNotEmpty": "Deze werkruimte bevat al financiële gegevens. Importeren kan die niet samenvoegen of vervangen.",
     "importChanged": "Het bestand is sinds de controle gewijzigd. Controleer het opnieuw voordat je importeert.",
@@ -93,5 +93,7 @@
   "options": "Opties",
   "optionsFor": "Opties voor {{name}}",
   "removeImage": "Afbeelding verwijderen",
-  "invalidImage": "Kies een PNG-, JPG- of WebP-afbeelding van maximaal 4 MiB."
+  "invalidImage": "De afbeelding kan niet worden verwerkt. Probeer een andere afbeelding.",
+  "imageTooLarge": "De afbeelding is groter dan 4 MiB.",
+  "imageFormat": "Niet-ondersteund formaat. Kies een PNG-, JPG- of WebP-afbeelding."
 }

@@ -22,9 +22,15 @@ The sidebar and mobile drawer start with **Monthly overview**, which opens the o
 
 Accounts and spaces, Income, Payments, Financing and Investments share a compact list and a card view. The browser remembers the view across these screens; switching preserves the current filters, page, amounts and available actions. Accounts and their nested spaces sort by title in either direction. Income and payments also sort by start date or the displayed amount for the selected month (spendable income, monthly planning charge or configured annual payment total). Sorting applies to the whole filtered result before pagination.
 
-Payments opens on Monthly. A Monthly / Annual switch filters the list; starting a payment uses the selected frequency. Annual entries show the annual total first and the selected month’s exact provision underneath. Both layouts show the category icon and label, and both frequencies support filtering by category.
+Lists use one compact, full-width row per record, with its own border, rounded corners and a gap between rows. Expanded spaces follow the same pattern inside their account.
 
-Investments opens on All. Its type switch lists only instrument kinds present in the portfolio for the selected month and archive setting. Search and pagination do not hide type choices. List and card views share the selection; if its last instrument disappears, selection returns to All.
+Payments remembers the last frequency in this browser, defaulting to Monthly. Select Monthly or Annual to filter by frequency, or All to see both in a single paginated list ordered by the selected criterion. In All, amount ordering compares monthly charges, new payments default to monthly, and saving keeps All selected. In the frequency-specific views, new payments default to the selected frequency. Annual entries show the annual total first and the selected month’s exact provision underneath. All three filters work with category filtering and both layouts.
+
+Each payment shows its account and optional space directly beneath its title, followed by its category without an effective-month label.
+
+Investments remembers the last instrument kind in this browser, defaulting to All. Its type switch lists only kinds present in the portfolio for the selected month and archive setting. Search and pagination do not hide type choices. List and card views share the selection; if the saved kind is unavailable, the selection and its saved preference return to All. Investment kind and payment frequency use separate one-year cookies, independent of the list/card preference.
+
+Investment rows and cards show cumulative planned contributions separately from recorded capital. In contributions mode, **Add contribution** opens a dated manual entry for that instrument. At creation the opening amount is optional and editable; changing a new monthly schedule clears a suggestion derived from it but preserves a manually entered amount.
 
 Financial forms distinguish expected income and planned payments (“Pagos” in Spanish) from recorded debt, valuations and transactions. The payment amount label follows the selected frequency; an annual total is distinct from its individual instalments. Destination forms group account and space below the account search and stack them on phones. Financial field hints and validation errors are linked to the corresponding control.
 

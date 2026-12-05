@@ -2,11 +2,15 @@
 
 An account is a destination for planned cash. It has a name, optional institution and display reference, and the workspace currency. An account can contain up to 100 named spaces. Allocating directly to an account is distinct from allocating to a space under that account. Neither is a bank balance.
 
+In list and card views, accounts with spaces start expanded and accounts without spaces start collapsed. Each account can be toggled independently; its manual state is kept while browsing the page.
+
 Account lists are scoped to the current user, searchable by name, institution or reference, and paginated (25 by default, maximum 100). Space lists belong to one account and are searchable by name. Both use a selected month and exclude archived destinations by default.
 
 Accounts support an optional image. The editor accepts PNG, JPEG or WebP up to 4 MiB, fits it within 96 × 96 pixels and saves only the PNG thumbnail. Both lists and cards use the account icon when no image is present. In account API writes, omitting `image` preserves the current thumbnail; `null` removes it.
 
 The editor encodes the resized pixels as a static RGBA PNG, independent of the browser's default PNG format. Account creation and updates accept up to 64 KiB of base64 thumbnail data plus 4 KiB for the rest of the JSON body.
+
+The shared account and income image picker reports the 4 MiB limit for oversized files and the supported formats for unsupported types. If a supported image cannot be decoded or converted, it shows a general processing error and keeps the previous thumbnail.
 
 ## Currency
 

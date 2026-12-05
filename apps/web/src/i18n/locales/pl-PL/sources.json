@@ -85,6 +85,7 @@
   "receiptMonth": "Miesiąc wpływu",
   "recurring": "Cykliczne",
   "category": "Kategoria",
+  "allPayments": "Wszystkie",
   "allCategories": "Wszystkie kategorie",
   "perYear": "{{amount}}/rok",
   "monthlyShare": "Część miesięczna: {{amount}}",

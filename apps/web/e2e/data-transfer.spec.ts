@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
+import { accountThumbnail } from '../../api/test/fixtures/account-thumbnail';
 import type { components } from '@personal-finance/api-client';
 import { test, expect } from './fixtures';
 import auth from '../src/i18n/locales/es-ES/auth.json' with { type: 'json' };
@@ -7,7 +7,7 @@ import planning from '../src/i18n/locales/es-ES/planning.json' with { type: 'jso
 import data from '../src/i18n/locales/es-ES/data.json' with { type: 'json' };
 import security from '../src/i18n/locales/es-ES/security.json' with { type: 'json' };
 
-test('a user downloads JSON and imports it into an empty private workspace', async ({
+test('a user downloads a ZIP and imports it into an empty private workspace', async ({
   page,
   baseURL,
 }, testInfo) => {
@@ -28,22 +28,22 @@ test('a user downloads JSON and imports it into an empty private workspace', asy
   const headers = { origin: baseURL, 'x-csrf-token': session.csrfToken };
   const created = await page.request.post(`${baseURL}/api/v1/accounts`, {
     headers,
-    data: { name: 'Imported account example', currency: 'EUR', institution: null, reference: null },
+    data: {
+      name: 'Imported account example',
+      currency: 'EUR',
+      institution: null,
+      reference: null,
+      image: accountThumbnail,
+    },
   });
   expect(created.status()).toBe(201);
   await page.goto('/settings/data');
   const pendingDownload = page.waitForEvent('download');
   await page.getByRole('button', { name: data.exportAction, exact: true }).click();
   const download = await pendingDownload;
-  expect(download.suggestedFilename()).toBe('personal-finance.json');
-  const file = testInfo.outputPath('financial-data.json');
+  expect(download.suggestedFilename()).toBe('personal-finance.zip');
+  const file = testInfo.outputPath('financial-data.zip');
   await download.saveAs(file);
-  const exported = JSON.parse(await readFile(file, 'utf8')) as {
-    format: string;
-    formatVersion: number;
-  };
-  expect(exported.format).toBe('personal-finance');
-  expect(exported.formatVersion).toBe(1);
   const clear = page.getByRole('button', { name: data.deleteAction, exact: true });
   const dialog = page.getByRole('dialog');
   await clear.click();
@@ -68,6 +68,10 @@ test('a user downloads JSON and imports it into an empty private workspace', asy
   await expect(
     page.getByRole('heading', { name: 'Imported account example', exact: true }),
   ).toBeVisible();
+  await expect(page.locator('.account-card .record-image img')).toHaveAttribute(
+    'src',
+    `data:image/png;base64,${accountThumbnail}`,
+  );
   await page.goto('/settings/security');
   const deleteAccount = page
     .getByRole('region', { name: security.identityTitle, exact: true })

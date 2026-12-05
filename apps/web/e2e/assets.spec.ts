@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import type { Page } from '@playwright/test';
 import type { components } from '@personal-finance/api-client';
 import { test, expect } from './fixtures';
 import auth from '../src/i18n/locales/es-ES/auth.json' with { type: 'json' };
@@ -6,10 +7,7 @@ import finance from '../src/i18n/locales/es-ES/finance.json' with { type: 'json'
 import assets from '../src/i18n/locales/es-ES/assets.json' with { type: 'json' };
 import planning from '../src/i18n/locales/es-ES/planning.json' with { type: 'json' };
 
-test('a user records a financing, debt, unit movements, and a manual valuation', async ({
-  page,
-  baseURL,
-}, testInfo) => {
+async function registerWithAccount(page: Page, baseURL: string | undefined) {
   await page.goto('/register');
   await page.getByLabel(auth.name, { exact: true }).fill('Asset browser user');
   await page.getByLabel(auth.email, { exact: true }).fill(`${randomUUID()}@example.test`);
@@ -25,7 +23,13 @@ test('a user records a financing, debt, unit movements, and a manual valuation',
     data: { name: 'Asset bank', currency: 'EUR', institution: null, reference: null },
   });
   expect(account.status()).toBe(201);
+}
 
+test('a user records a financing, debt, unit movements, and a manual valuation', async ({
+  page,
+  baseURL,
+}, testInfo) => {
+  await registerWithAccount(page, baseURL);
   await page.goto('/financing');
   await page.getByRole('button', { name: assets.createFinancing, exact: true }).click();
   let dialog = page.getByRole('dialog');
@@ -69,6 +73,7 @@ test('a user records a financing, debt, unit movements, and a manual valuation',
   await expect(kinds.getByRole('button')).toHaveText([assets.kinds.crypto, assets.allInvestments]);
   await kinds.getByRole('button', { name: assets.kinds.crypto }).click();
   await page.getByRole('button', { name: finance.display.cards, exact: true }).click();
+  await page.reload();
   await expect(kinds.getByRole('button', { name: assets.kinds.crypto })).toHaveAttribute(
     'aria-pressed',
     'true',
@@ -101,4 +106,46 @@ test('a user records a financing, debt, unit movements, and a manual valuation',
     true,
   );
   await page.screenshot({ path: testInfo.outputPath('investment-movements.png'), fullPage: true });
+});
+
+test('a confirmed opening and a manual contribution stay separate from the monthly plan', async ({
+  page,
+  baseURL,
+}) => {
+  await registerWithAccount(page, baseURL);
+  await page.goto('/investments');
+  await page.getByRole('button', { name: assets.createInvestment, exact: true }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel(assets.name, { exact: true }).fill('Monthly savings');
+  await dialog.getByLabel(assets.planningChoice).selectOption('create');
+  const monthly = dialog.getByLabel(assets.monthlyContribution, { exact: true });
+  await monthly.fill('100,00');
+  await dialog.getByLabel(assets.startsOn).fill('2020-01-01');
+  await dialog.getByLabel(assets.endsOn).fill('2020-06-30');
+  await dialog.getByLabel(finance.account, { exact: true }).selectOption({ label: 'Asset bank' });
+  const opening = dialog.getByLabel(assets.openingAmount);
+  const estimate = dialog.getByRole('button', { name: assets.useEstimate });
+  await estimate.click();
+  await expect(opening).toHaveValue('600,00');
+  await monthly.fill('80,00');
+  await expect(opening).toHaveValue('');
+  await estimate.click();
+  await expect(opening).toHaveValue('480,00');
+  await opening.fill('500,00');
+  await monthly.fill('100,00');
+  await expect(opening).toHaveValue('500,00');
+  await dialog.getByRole('button', { name: finance.save, exact: true }).click();
+  const card = page
+    .getByRole('article')
+    .filter({ has: page.getByRole('heading', { name: 'Monthly savings' }) });
+  const recorded = card
+    .locator('dl div')
+    .filter({ has: page.getByText(assets.recordedIn, { exact: true }) })
+    .locator('dd');
+  await expect(recorded).toContainText('500,00');
+  await card.getByRole('button', { name: assets.addContribution }).click();
+  await dialog.getByLabel(assets.amount, { exact: true }).fill('75,00');
+  await dialog.getByRole('button', { name: finance.save, exact: true }).click();
+  await expect(recorded).toContainText('575,00');
+  await expect(card).toContainText('600,00');
 });

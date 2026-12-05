@@ -85,6 +85,7 @@
   "receiptMonth": "Utbetalningsmånad",
   "recurring": "Återkommande",
   "category": "Kategori",
+  "allPayments": "Alla",
   "allCategories": "Alla kategorier",
   "perYear": "{{amount}}/år",
   "monthlyShare": "Månadsandel: {{amount}}",

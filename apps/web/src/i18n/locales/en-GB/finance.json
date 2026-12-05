@@ -66,7 +66,7 @@
     "insufficientUnits": "The sale would exceed the available units on its date. Review the amounts and order of entries.",
     "invalidOpening": "You can only have one active opening position. It must be the first transaction in the history. Check the date or correct the existing opening position.",
     "invalidDataFile": "The file has an invalid format or inconsistent records, currency or references. Nothing was imported.",
-    "incompatibleDataFile": "This JSON file is not a compatible application export.",
+    "incompatibleDataFile": "This file is not a compatible application export.",
     "dataFileTooLarge": "The file is too large or contains too many records. No data was imported.",
     "importNotEmpty": "This workspace already contains financial data. Import cannot merge or replace it.",
     "importChanged": "This file has changed since review. Review it again before importing.",
@@ -93,5 +93,7 @@
   "options": "Options",
   "optionsFor": "Options for {{name}}",
   "removeImage": "Remove image",
-  "invalidImage": "Choose a PNG, JPG or WebP image up to 4 MiB."
+  "invalidImage": "Could not process this image. Try another image.",
+  "imageTooLarge": "The image exceeds the 4 MiB limit.",
+  "imageFormat": "Unsupported format. Choose a PNG, JPG or WebP image."
 }

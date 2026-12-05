@@ -107,5 +107,10 @@
   "valuationAmount": "Valor total de la inversión",
   "movementUnits": "Número de unidades",
   "noDebtReports": "Aún no has registrado la deuda pendiente.",
-  "noValuations": "Aún no has registrado ninguna valoración."
+  "noValuations": "Aún no has registrado ninguna valoración.",
+  "openingAmount": "Capital ya aportado a fecha de hoy",
+  "openingHint": "Al guardar, este importe se registra como saldo de apertura. Confírmalo o corrígelo; déjalo vacío para no registrar nada.",
+  "useEstimate": "Usar el importe previsto hasta hoy",
+  "addContribution": "Añadir aportación",
+  "plannedThroughMonth": "Aportación prevista acumulada hasta fin de {{month}}"
 }

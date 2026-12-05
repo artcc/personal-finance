@@ -4,20 +4,30 @@ All notable changes to this project are documented here, following [Keep a Chang
 
 ## [Unreleased]
 
+### Added
+
+- Contributions-mode investments can start with a confirmed opening amount and accept manual contributions directly from the list. A monthly plan can suggest the opening amount; cumulative planned contributions are shown separately from recorded capital.
+
+### Changed
+
+- Payment rows and cards show their account and optional space below the title, with the category on a separate line.
+- Download financial data as a ZIP containing JSON and separate, deduplicated PNG thumbnails. Import restores the images to their accounts and income sources; existing standalone JSON exports remain supported.
+- Account and income image uploads distinguish oversized files, unsupported formats and image processing failures.
+- Payments can show monthly and annual records together with the All filter. The browser remembers the last payment frequency and investment type independently.
+- Accounts with spaces open expanded in both list and card views. Accounts without spaces stay collapsed by default.
+- Compact lists show each account, space, income, payment, financing and investment as a separate bordered row.
+
 ## [0.0.12] - 2026-12-05
 
 ### Added
 
 - Clear financial records from Data while keeping the sign-in account, or permanently delete the account from Access and sessions. Both actions require confirmation; account deletion also requires the current password.
-
 - Add, replace or remove images for accounts and income sources. Lists and cards show a default icon until an image is chosen. Financial JSON files include the saved thumbnails. Database migrations add nullable image columns to accounts and income sources.
 
 ### Changed
 
 - Investments opens on All and can be filtered by the instrument types present in the portfolio. The sidebar links to the planner as Monthly overview.
-
 - Option selectors and the three Preferences sections sort by their visible labels in the current interface language. Record lists and cards group edit, archive and delete under one Options button.
-
 - The Payments section separates monthly and annual payments. Annual payments show the annual total above the monthly provision. Assign and filter by ten categories with icons; existing uncategorised records appear under Other.
 - Switch between compact lists and cards for accounts, spaces, income, payments, financing and investments. The browser remembers the view across these sections. Accounts and spaces sort by title; income and payments also sort by start date or amount.
 - Financing and investments highlight the latest reported debt or valuation, with actions on a separate row below it in both list and card views.

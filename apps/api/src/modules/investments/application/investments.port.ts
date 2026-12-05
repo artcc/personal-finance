@@ -18,6 +18,7 @@ export interface InvestmentMetadata {
   kind: 'fund' | 'pension' | 'crypto' | 'other';
 }
 export interface InvestmentRecord extends InvestmentMetadata {
+  plannedThroughMonth: Money | null;
   id: string;
   archivedFromMonth: string | null;
   version: number;
@@ -40,8 +41,9 @@ export interface InvestmentsStore {
   detail(userId: string, id: string, month: string): Promise<InvestmentRecord>;
   create(
     userId: string,
-    input: InvestmentMetadata & { mode: InvestmentMode; planning: PlanningLinkInput | null },
+    input: InvestmentCreate,
     month: string,
+    today: string,
   ): Promise<InvestmentRecord>;
   update(
     userId: string,
@@ -85,4 +87,9 @@ export interface InvestmentsStore {
     id: string,
     query: ListInput,
   ): Promise<{ items: DatedAmount[]; total: number }>;
+}
+export interface InvestmentCreate extends InvestmentMetadata {
+  mode: InvestmentMode;
+  planning: PlanningLinkInput | null;
+  openingAmount?: Money | undefined;
 }

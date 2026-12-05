@@ -107,5 +107,10 @@
   "valuationAmount": "Totale waarde van de belegging",
   "movementUnits": "Aantal eenheden",
   "noDebtReports": "Je hebt de openstaande schuld nog niet vastgelegd.",
-  "noValuations": "Je hebt nog geen waardering vastgelegd."
+  "noValuations": "Je hebt nog geen waardering vastgelegd.",
+  "openingAmount": "Tot vandaag ingelegd kapitaal",
+  "openingHint": "Dit bedrag wordt bij het opslaan als beginstand geboekt. Controleer of wijzig het, of laat het veld leeg.",
+  "useEstimate": "Gepland bedrag tot vandaag gebruiken",
+  "addContribution": "Inleg toevoegen",
+  "plannedThroughMonth": "Geplande inleg tot en met eind {{month}}"
 }

@@ -16,7 +16,10 @@ import type {
   IncomePageDto,
   IncomeDetailDto,
 } from '../dist/modules/income/http/income.dto.js';
-import type { CommitmentRecordDto } from '../dist/modules/commitments/http/commitments.dto.js';
+import type {
+  CommitmentRecordDto,
+  CommitmentsPageDto,
+} from '../dist/modules/commitments/http/commitments.dto.js';
 import type { IncomeDefinition } from '../src/modules/income/domain/income.js';
 import type { CommitmentDefinition } from '../src/modules/commitments/domain/commitment.js';
 import { money } from '../src/shared/domain/money.js';
@@ -351,6 +354,7 @@ describe('User-scoped financial configuration and transactions', () => {
     const created = await request('POST', 'commitments', { input: commitmentInput });
     expect(created.statusCode).toBe(201);
     commitment = created.json<CommitmentRecordDto>();
+    expect(commitment).toMatchObject({ accountName: account.name, spaceName: space.name });
   });
 
   it('requires future references to be reassigned before archiving their account and spaces', async () => {
@@ -391,6 +395,16 @@ describe('User-scoped financial configuration and transactions', () => {
         })
       ).statusCode,
     ).toBe(201);
+    for (const [month, accountName, spaceName] of [
+      ['2026-04', account.name, space.name],
+      ['2026-05', alternative.name, null],
+    ] as const) {
+      const page = (await request('GET', `commitments?month=${month}`)).json<CommitmentsPageDto>();
+      expect(page.items.find((item) => item.id === commitment.id)).toMatchObject({
+        accountName,
+        spaceName,
+      });
+    }
     const reviewed = (
       await request('POST', `accounts/${account.id}/archive-preview`, {
         archivedFromMonth: '2026-05',

@@ -9,6 +9,8 @@ export interface CommitmentRevisionRecord {
   createdAt: string;
 }
 export interface CommitmentRecord {
+  accountName: string;
+  spaceName: string | null;
   latestEffectiveFromMonth: string;
   managedKind: 'financing' | 'investment' | null;
   id: string;

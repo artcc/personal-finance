@@ -66,7 +66,7 @@
     "insufficientUnits": "Försäljningen överstiger antalet tillgängliga andelar vid angivet datum. Kontrollera belopp och posternas ordning.",
     "invalidOpening": "Det kan bara finnas en aktiv ingående position. Den måste vara den första transaktionen i historiken. Kontrollera datumet eller korrigera den befintliga ingående positionen.",
     "invalidDataFile": "Ogiltigt filformat eller inkonsekventa poster, valuta eller hänvisningar. Inget importerades.",
-    "incompatibleDataFile": "JSON-filen är inte en kompatibel export från appen.",
+    "incompatibleDataFile": "Filen är inte en kompatibel export från appen.",
     "dataFileTooLarge": "Filen är för stor eller innehåller för många poster. Inga uppgifter har importerats.",
     "importNotEmpty": "Arbetsytan innehåller redan ekonomiska uppgifter. Importen kan inte slå ihop eller ersätta dem.",
     "importChanged": "Filen har ändrats sedan granskningen. Granska den igen före import.",
@@ -93,5 +93,7 @@
   "options": "Alternativ",
   "optionsFor": "Alternativ för {{name}}",
   "removeImage": "Ta bort bild",
-  "invalidImage": "Välj en PNG-, JPG- eller WebP-bild på högst 4 MiB."
+  "invalidImage": "Bilden kunde inte bearbetas. Prova en annan bild.",
+  "imageTooLarge": "Bilden överskrider gränsen på 4 MiB.",
+  "imageFormat": "Formatet stöds inte. Välj en PNG-, JPG- eller WebP-bild."
 }

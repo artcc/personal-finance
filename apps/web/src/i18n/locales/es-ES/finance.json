@@ -66,7 +66,7 @@
     "insufficientUnits": "La operación dejaría una venta sin unidades suficientes en su fecha. Revisa las cantidades y el orden de los registros.",
     "invalidOpening": "Solo puede haber una posición inicial activa. Debe ser el primer movimiento del historial. Revisa la fecha o corrige la posición inicial existente.",
     "invalidDataFile": "El archivo no cumple el formato o contiene datos o relaciones incoherentes. No se ha importado nada.",
-    "incompatibleDataFile": "Este JSON no corresponde a una versión compatible del formato de la aplicación.",
+    "incompatibleDataFile": "Este archivo no corresponde a una versión compatible del formato de la aplicación.",
     "dataFileTooLarge": "El archivo supera el límite de tamaño o de registros. No se ha importado ningún dato.",
     "importNotEmpty": "La cuenta ya contiene datos financieros. La importación no los mezcla ni los sobrescribe.",
     "importChanged": "El archivo ha cambiado después de revisarlo. Repite la revisión antes de importar.",
@@ -93,5 +93,7 @@
   "options": "Opciones",
   "optionsFor": "Opciones de {{name}}",
   "removeImage": "Quitar imagen",
-  "invalidImage": "Elige una imagen PNG, JPG o WebP de hasta 4 MiB."
+  "invalidImage": "No se ha podido procesar la imagen. Prueba con otra.",
+  "imageTooLarge": "La imagen supera el límite de 4 MiB.",
+  "imageFormat": "Formato no compatible. Elige una imagen PNG, JPG o WebP."
 }

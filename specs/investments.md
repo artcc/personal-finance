@@ -13,6 +13,8 @@ An optional monthly contribution plan links to one investment commitment. Create
 
 The linked contribution shown for a month uses the commitment revision effective for that month, including when a later revision is already scheduled.
 
+The list also shows cumulative scheduled contributions through the end of the selected month using the effective revisions, start/end dates and archive boundary. Monthly payments with a day count when due (clamped to month end); without a day they count on the first active day in the month. Annual plans count their scheduled instalments. Neither estimate includes manual movements or changes recorded capital.
+
 ## Movements
 
 - An opening in contributions mode requires an amount and no quantity. An opening in units mode requires a quantity; its amount may be null, in which case reported capital is partial.
@@ -22,6 +24,8 @@ The linked contribution shown for a month uses the commitment revision effective
 - Actual movements and reported valuations/debt cannot be future-dated; future intentions belong in planning sources.
 - Corrections append a replacement and retain the original as voided with a reason. Voiding also requires a reason. The resulting complete active history must remain valid; no mutation may leave a later sale without sufficient recorded units.
 - Every mutation is user-scoped, version-checked, and transactional with its audit event.
+
+When creating an investment in contributions mode, the user may enter the capital already paid as of today. For a new monthly plan the form can suggest the scheduled total through today; it remains editable. Saving a confirmed amount creates one dated opening position atomically with the instrument and plan. A blank amount creates no movement. Existing investments receive no automatic opening. List and card actions allow recording an additional dated contribution using the same movement workflow as the transaction history.
 
 Corrections retain the original operation's ordering position for same-day balance checks while receiving a new audit sequence and identifier. A partial unique database index permits only one active entry at that position. This ordering checks unit availability; it does not allocate purchase lots or costs to sales.
 
@@ -42,6 +46,7 @@ Display recorded inflows, recorded outflows, net recorded cash flow, and (for un
 ## Implemented surface
 
 - `GET/POST /api/v1/investments` and `GET/PATCH /api/v1/investments/{id}`.
+- `POST /api/v1/investments/opening-estimate` returns the monthly schedule total through the current workspace date without writing a movement. `POST /api/v1/investments` accepts optional `openingAmount` only in contributions mode.
 - The list accepts an optional `kind` filter before pagination. `availableKinds` contains the distinct kinds in the user's portfolio for the selected month and archive setting, independent of the selected kind, search text and page.
 - `GET/POST /api/v1/investments/{id}/entries`, plus explicit `.../entries/{entryId}/correct` and `.../entries/{entryId}/void` actions.
 - `GET/POST /api/v1/investments/{id}/valuations` for dated manual reports.

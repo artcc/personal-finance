@@ -15,6 +15,8 @@ Revisions may start in the same effective month as the latest revision or a late
 
 Commitment records include `latestEffectiveFromMonth` alongside the revision used for the requested month. Editing targets the latest configuration.
 
+`accountName` and nullable `spaceName` are the current names of the destinations referenced by the displayed revision. They are read-only presentation fields, separate from the stored definition.
+
 Payments can be saved directly without a forecast preview. As for income, deleting a source is blocked by multiple revisions or a saved plan that references it; linked payments also require their asset link to be removed first.
 
 A revision can also carry a descriptive category (housing, utilities, groceries, transport, health, insurance, taxes, subscriptions, savings or other). It is independent of the financial kind and does not affect calculations or asset links. Older definitions without `category` display and filter as Other without rewriting history or changing exported snapshots. `GET /api/v1/commitments` accepts optional `frequency` and `category` filters on the displayed revision before pagination. Amount ordering in the annual view uses the configured annual total. Calls without frequency retain their previous behavior.

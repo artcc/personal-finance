@@ -85,6 +85,7 @@
   "receiptMonth": "Auszahlungsmonat",
   "recurring": "Wiederkehrend",
   "category": "Kategorie",
+  "allPayments": "Alle",
   "allCategories": "Alle Kategorien",
   "perYear": "{{amount}}/Jahr",
   "monthlyShare": "Monatsanteil: {{amount}}",

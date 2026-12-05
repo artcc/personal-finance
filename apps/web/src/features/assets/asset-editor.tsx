@@ -14,7 +14,7 @@ import { Button } from '../../components/ui/button';
 import { Field, FinanceError, ResourceDialog } from '../finance/shared';
 import { DestinationPicker } from '../finance/destination-picker';
 import { moneyInput, parseMoneyInput } from '../finance/presentation';
-import { refreshAssets } from './asset-api';
+import { investmentKinds, refreshAssets } from './asset-api';
 import type { AssetKind, Financing, Investment } from './asset-api';
 
 const baseSchema = z.object({
@@ -22,11 +22,12 @@ const baseSchema = z.object({
   organization: z.string().trim().max(120, 'invalidInput'),
   principal: z.string(),
   ticker: z.string().trim().max(30, 'invalidInput'),
-  kind: z.enum(['fund', 'pension', 'crypto', 'other']),
+  kind: z.enum(investmentKinds),
   mode: z.enum(['contributions', 'units']),
   planMode: z.enum(['none', 'create', 'existing']),
   sourceId: z.string(),
   monthlyAmount: z.string(),
+  openingAmount: z.string(),
   startsOn: z.string(),
   endsOn: z.string(),
   dueDay: z.string(),
@@ -80,6 +81,17 @@ export function AssetEditor({
           } catch {
             issue('principal', 'invalidMoney');
           }
+        if (
+          !existing &&
+          kind === 'investments' &&
+          value.mode === 'contributions' &&
+          value.openingAmount
+        )
+          try {
+            parseMoneyInput(value.openingAmount);
+          } catch {
+            issue('openingAmount', 'invalidMoney');
+          }
         if (!canLink) return;
         if (kind === 'financing' && value.planMode === 'none') issue('monthlyAmount', 'required');
         if (value.planMode === 'create') {
@@ -104,7 +116,7 @@ export function AssetEditor({
         if (value.planMode === 'existing' && !z.uuid().safeParse(value.sourceId).success)
           issue('sourceId', 'required');
       }),
-    [kind, canLink],
+    [kind, canLink, existing],
   );
   const form = useForm<z.input<typeof schema>, unknown, z.output<typeof schema>>({
     resolver: zodResolver(schema),
@@ -122,6 +134,7 @@ export function AssetEditor({
       planMode: kind === 'financing' ? 'create' : 'none',
       sourceId: '',
       monthlyAmount: '0',
+      openingAmount: '',
       startsOn: context.today.startsWith(context.month) ? context.today : `${context.month}-01`,
       endsOn: '',
       dueDay: '',
@@ -130,6 +143,30 @@ export function AssetEditor({
     },
   });
   const watched = useWatch({ control: form.control });
+  const estimate = useMutation({
+    mutationFn: async () => {
+      if (!(await form.trigger(['monthlyAmount', 'startsOn', 'endsOn', 'dueDay']))) return null;
+      const { monthlyAmount, startsOn, endsOn, dueDay } = form.getValues();
+      return requireData(
+        await api.POST('/api/v1/investments/opening-estimate', {
+          params: { header: csrfHeaders() },
+          body: {
+            amount: parseMoneyInput(monthlyAmount),
+            startsOn,
+            endsOn: endsOn || null,
+            dueDay: dueDay ? Number(dueDay) : null,
+          },
+        }),
+      );
+    },
+    onSuccess: (amount) => {
+      if (amount) form.setValue('openingAmount', moneyInput(amount), { shouldValidate: true });
+    },
+  });
+  function discardEstimate() {
+    if (estimate.data) form.setValue('openingAmount', '');
+    estimate.reset();
+  }
   const save = useMutation({
     mutationFn: async (values: z.output<typeof schema>) => {
       let planning: components['schemas']['PlanningLinkInputDto'] | null = null;
@@ -192,7 +229,12 @@ export function AssetEditor({
         : requireData(
             await api.POST('/api/v1/investments', {
               params: { header: csrfHeaders() },
-              body: { ...input, mode: values.mode },
+              body: {
+                ...input,
+                mode: values.mode,
+                ...(values.mode === 'contributions' &&
+                  values.openingAmount && { openingAmount: parseMoneyInput(values.openingAmount) }),
+              },
             }),
           );
     },
@@ -205,10 +247,10 @@ export function AssetEditor({
     <ResourceDialog
       title={t(existing ? 'edit' : kind === 'financing' ? 'createFinancing' : 'createInvestment')}
       onClose={onClose}
-      busy={save.isPending}
+      busy={save.isPending || estimate.isPending}
     >
       <form noValidate onSubmit={form.handleSubmit((values) => save.mutate(values))}>
-        <fieldset disabled={save.isPending}>
+        <fieldset disabled={save.isPending || estimate.isPending}>
           <Field id="asset-name" label={t('name')} error={form.formState.errors.name?.message}>
             <Input id="asset-name" required maxLength={120} {...form.register('name')} />
           </Field>
@@ -256,7 +298,7 @@ export function AssetEditor({
                 <Field id="investment-mode" label={t('recordingMode')} hint={t('modeHint')}>
                   <Select
                     id="investment-mode"
-                    {...form.register('mode')}
+                    {...form.register('mode', { onChange: discardEstimate })}
                     options={[
                       { value: 'contributions', label: t('modes.contributions') },
                       { value: 'units', label: t('modes.units') },
@@ -272,7 +314,7 @@ export function AssetEditor({
               <Field id="asset-plan-mode" label={t('planningChoice')}>
                 <Select
                   id="asset-plan-mode"
-                  {...form.register('planMode')}
+                  {...form.register('planMode', { onChange: discardEstimate })}
                   options={[
                     ...(kind === 'investments' ? [{ value: 'none', label: t('noPlan') }] : []),
                     {
@@ -330,7 +372,7 @@ export function AssetEditor({
                         id="asset-monthly-amount"
                         inputMode="decimal"
                         maxLength={32}
-                        {...form.register('monthlyAmount')}
+                        {...form.register('monthlyAmount', { onChange: discardEstimate })}
                       />
                     </Field>
                     <div className="field-grid">
@@ -339,14 +381,22 @@ export function AssetEditor({
                         label={t('startsOn')}
                         error={form.formState.errors.startsOn?.message}
                       >
-                        <Input id="asset-start" type="date" {...form.register('startsOn')} />
+                        <Input
+                          id="asset-start"
+                          type="date"
+                          {...form.register('startsOn', { onChange: discardEstimate })}
+                        />
                       </Field>
                       <Field
                         id="asset-end"
                         label={t('endsOn')}
                         error={form.formState.errors.endsOn?.message}
                       >
-                        <Input id="asset-end" type="date" {...form.register('endsOn')} />
+                        <Input
+                          id="asset-end"
+                          type="date"
+                          {...form.register('endsOn', { onChange: discardEstimate })}
+                        />
                       </Field>
                       <Field
                         id="asset-due-day"
@@ -357,7 +407,7 @@ export function AssetEditor({
                           id="asset-due-day"
                           inputMode="numeric"
                           maxLength={2}
-                          {...form.register('dueDay')}
+                          {...form.register('dueDay', { onChange: discardEstimate })}
                         />
                       </Field>
                     </div>
@@ -381,6 +431,29 @@ export function AssetEditor({
             <p className="field-hint">
               {t(kind === 'financing' ? 'editInstalmentHint' : 'editContributionHint')}
             </p>
+          )}
+          {!existing && kind === 'investments' && watched.mode === 'contributions' && (
+            <section className="asset-plan-fields">
+              <Field
+                id="opening-amount"
+                label={t('openingAmount')}
+                hint={t('openingHint')}
+                error={form.formState.errors.openingAmount?.message}
+              >
+                <Input
+                  id="opening-amount"
+                  inputMode="decimal"
+                  maxLength={32}
+                  {...form.register('openingAmount', { onChange: () => estimate.reset() })}
+                />
+              </Field>
+              {watched.planMode === 'create' && (
+                <Button type="button" variant="outline" onClick={() => estimate.mutate()}>
+                  {t('useEstimate')}
+                </Button>
+              )}
+              {estimate.isError && <FinanceError error={estimate.error} />}
+            </section>
           )}
           {save.isError && <FinanceError error={save.error} />}
           <div className="dialog-actions">

@@ -1,6 +1,10 @@
 import { paymentPage } from '../application/payment-page.js';
 import { Inject, Injectable } from '@nestjs/common';
-import type { CommitmentRevision, CommitmentSource } from '../../../generated/prisma/client.js';
+import type {
+  CommitmentRevision,
+  CommitmentSource,
+  Prisma,
+} from '../../../generated/prisma/client.js';
 import { DatabaseService } from '../../../shared/database.service.js';
 import { FinancialError } from '../../../shared/domain/financial-error.js';
 import { boundedEndMonth } from '../../../shared/domain/source-period.js';
@@ -23,8 +27,12 @@ import type {
   CommitmentsStore,
 } from '../application/commitments.port.js';
 
+const destinationNames = {
+  account: { select: { name: true } },
+  space: { select: { name: true } },
+} as const;
 type StoredSource = CommitmentSource & {
-  revisions: CommitmentRevision[];
+  revisions: Prisma.CommitmentRevisionGetPayload<{ include: typeof destinationNames }>[];
   financing?: { id: string } | null;
   investment?: { id: string } | null;
 };
@@ -48,6 +56,8 @@ function sourceRecord(source: StoredSource, month: string, latest = false): Comm
   const revision = revisionRecord(selected);
   return {
     id: source.id,
+    accountName: selected.account.name,
+    spaceName: selected.space?.name ?? null,
     managedKind: source.financing ? 'financing' : source.investment ? 'investment' : null,
     latestEffectiveFromMonth: newest.effectiveFromMonth,
     version: source.version,
@@ -99,7 +109,7 @@ export class PrismaCommitmentsStore implements CommitmentsStore {
       where,
       orderBy: { id: 'asc' },
       include: {
-        revisions: { orderBy: [...revisionOrder] },
+        revisions: { orderBy: [...revisionOrder], include: destinationNames },
         financing: { select: { id: true } },
         investment: { select: { id: true } },
       },
@@ -118,7 +128,7 @@ export class PrismaCommitmentsStore implements CommitmentsStore {
     const source = await this.database.client.commitmentSource.findFirst({
       where: { id, userId },
       include: {
-        revisions: { orderBy: [...revisionOrder] },
+        revisions: { orderBy: [...revisionOrder], include: destinationNames },
         financing: { select: { id: true } },
         investment: { select: { id: true } },
       },
@@ -141,6 +151,7 @@ export class PrismaCommitmentsStore implements CommitmentsStore {
       const source = await transaction.commitmentSource.create({ data: { userId } });
       const revision = await transaction.commitmentRevision.create({
         data: { sourceId: source.id, ...revisionData(userId, input, 1) },
+        include: destinationNames,
       });
       await financialEvent(transaction, userId, 'commitment', source.id, 'created', {
         revisionId: revision.id,
@@ -189,6 +200,7 @@ export class PrismaCommitmentsStore implements CommitmentsStore {
       });
       const revision = await transaction.commitmentRevision.create({
         data: { sourceId: id, ...revisionData(userId, input, updated.version) },
+        include: destinationNames,
       });
       await financialEvent(transaction, userId, 'commitment', id, 'revised', {
         revisionId: revision.id,

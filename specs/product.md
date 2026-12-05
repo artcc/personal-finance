@@ -7,4 +7,4 @@ Personal Finance is a self-hosted application for deciding how much cash is avai
 3. Read the amount to set aside in each account or space, derived from the configured destinations. No manual allocation, preparation or closing step is required. Previously saved versions remain available.
 4. Record outstanding debt, investment movements and valuations separately when known. A plan neither executes transfers nor establishes actual balances.
 
-Users can export their financial records and import a compatible application JSON file into an empty workspace. The application does not connect to banks, import spreadsheets, track everyday purchases or fetch market prices. Operators manage deployment and database backups; an individual user's financial export is not a server backup.
+Users can export their financial records and thumbnails in a ZIP and restore it or an earlier application JSON export into an empty workspace. The application does not connect to banks, import spreadsheets, track everyday purchases or fetch market prices. Operators manage deployment and database backups; an individual user's financial export is not a server backup.

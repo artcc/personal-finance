@@ -42,8 +42,9 @@ const accountSchema = z.object({
 async function refreshAccounts(userId: string) {
   await queryClient.invalidateQueries({
     predicate: (query) =>
-      ['accounts', 'spaces', 'destinations'].includes(String(query.queryKey[0])) &&
-      query.queryKey[1] === userId,
+      ['accounts', 'spaces', 'destinations', 'commitments', 'commitments-detail'].includes(
+        String(query.queryKey[0]),
+      ) && query.queryKey[1] === userId,
   });
 }
 
@@ -55,7 +56,7 @@ export function AccountsPage() {
   const [page, setPage] = useState(1);
   const display = useRecordView();
   const [order, setOrder] = useState<(typeof titleOrders)[number]>('titleAsc');
-  const [expandedAccounts, setExpandedAccounts] = useState<string[]>([]);
+  const [expansionOverrides, setExpansionOverrides] = useState<Record<string, boolean>>({});
   const [q, setQ] = useState('');
   const [includeArchived, setIncludeArchived] = useState(false);
   const [editing, setEditing] = useState<EditTarget | null>(null);
@@ -171,13 +172,9 @@ export function AccountsPage() {
               month={accounts.data.month}
               includeArchived={includeArchived}
               order={order}
-              expanded={expandedAccounts.includes(account.id)}
-              onToggle={() =>
-                setExpandedAccounts((open) =>
-                  open.includes(account.id)
-                    ? open.filter((id) => id !== account.id)
-                    : [...open, account.id],
-                )
+              expanded={expansionOverrides[account.id] ?? account.spaceCount > 0}
+              onToggle={(expanded) =>
+                setExpansionOverrides((previous) => ({ ...previous, [account.id]: expanded }))
               }
               onEdit={setEditing}
               onArchive={setArchiving}
@@ -225,7 +222,7 @@ function AccountCard({
   includeArchived: boolean;
   order: (typeof titleOrders)[number];
   expanded: boolean;
-  onToggle: () => void;
+  onToggle: (expanded: boolean) => void;
   onEdit: (target: EditTarget) => void;
   onArchive: (target: ArchiveTarget) => void;
 }) {
@@ -291,7 +288,7 @@ function AccountCard({
           version={account.version}
         />
 
-        <Button variant="outline" onClick={onToggle} aria-expanded={expanded}>
+        <Button variant="outline" onClick={() => onToggle(!expanded)} aria-expanded={expanded}>
           {t('spacesCount', { count: account.spaceCount })}
         </Button>
       </div>

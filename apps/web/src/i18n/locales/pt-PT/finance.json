@@ -66,7 +66,7 @@
     "insufficientUnits": "A venda excede as unidades disponíveis nessa data. Reveja os montantes e a ordem dos registos.",
     "invalidOpening": "Só pode haver uma posição inicial ativa. Tem de ser o primeiro movimento do histórico. Verifique a data ou corrija a posição inicial existente.",
     "invalidDataFile": "Formato inválido ou inconsistência nos registos, moeda ou referências. Nada foi importado.",
-    "incompatibleDataFile": "Este JSON não é uma exportação compatível da aplicação.",
+    "incompatibleDataFile": "Este ficheiro não é uma exportação compatível da aplicação.",
     "dataFileTooLarge": "O ficheiro excede o limite de tamanho ou de registos. Não foram importados dados.",
     "importNotEmpty": "O espaço já contém dados financeiros. A importação não os une nem substitui.",
     "importChanged": "O ficheiro mudou após a revisão. Reveja-o antes de importar.",
@@ -93,5 +93,7 @@
   "options": "Opções",
   "optionsFor": "Opções de {{name}}",
   "removeImage": "Remover imagem",
-  "invalidImage": "Escolhe uma imagem PNG, JPG ou WebP com até 4 MiB."
+  "invalidImage": "Não foi possível processar a imagem. Experimente outra.",
+  "imageTooLarge": "A imagem excede o limite de 4 MiB.",
+  "imageFormat": "Formato não suportado. Escolha uma imagem PNG, JPG ou WebP."
 }

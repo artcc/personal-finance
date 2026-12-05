@@ -107,5 +107,10 @@
   "valuationHistory": "Valutazioni dichiarate",
   "noDebtReports": "Non hai ancora registrato il debito residuo.",
   "noValuations": "Non hai ancora registrato alcuna valutazione.",
-  "plannedContribution": "Versamento previsto per {{month}}"
+  "plannedContribution": "Versamento previsto per {{month}}",
+  "openingAmount": "Capitale già versato a oggi",
+  "openingHint": "Al salvataggio questo importo diventa il saldo iniziale. Verificalo, correggilo o lascia il campo vuoto.",
+  "useEstimate": "Usa l’importo previsto fino a oggi",
+  "addContribution": "Aggiungi versamento",
+  "plannedThroughMonth": "Versamenti previsti fino alla fine di {{month}}"
 }

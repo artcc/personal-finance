@@ -20,6 +20,12 @@ export class InvestmentMetadataDto {
     'fund' | 'pension' | 'crypto' | 'other';
 }
 export class InvestmentCreateDto extends InvestmentMetadataDto {
+  @ApiPropertyOptional({
+    type: () => MoneyInputDto,
+    description:
+      'Confirmed capital at creation, recorded as an opening position dated today in contributions mode.',
+  })
+  openingAmount?: MoneyInputDto;
   @ApiProperty({ type: String, enum: ['contributions', 'units'] }) mode!: 'contributions' | 'units';
   @ApiProperty({ type: () => PlanningLinkInputDto, nullable: true })
   planning!: PlanningLinkInputDto | null;
@@ -38,6 +44,13 @@ export class MovementSummaryDto {
   @ApiProperty({ type: String, nullable: true }) lastMovementDate!: string | null;
 }
 export class InvestmentDto extends InvestmentMetadataDto {
+  @ApiProperty({
+    type: () => MoneyDto,
+    nullable: true,
+    description:
+      'Scheduled contributions through the selected month end. Null without a plan or outside the supported monetary range.',
+  })
+  plannedThroughMonth!: MoneyDto | null;
   @ApiProperty({ type: String, format: 'uuid' }) id!: string;
   @ApiProperty({ type: String, nullable: true }) archivedFromMonth!: string | null;
   @ApiProperty({ type: Number }) version!: number;
@@ -47,6 +60,12 @@ export class InvestmentDto extends InvestmentMetadataDto {
   @ApiProperty({ type: () => DatedAmountDto, nullable: true })
   latestValuation!: DatedAmountDto | null;
   @ApiProperty({ type: Boolean }) valuationStale!: boolean;
+}
+export class OpeningEstimateDto {
+  @ApiProperty({ type: () => MoneyInputDto }) amount!: MoneyInputDto;
+  @ApiProperty({ type: String, format: 'date' }) startsOn!: string;
+  @ApiProperty({ type: String, format: 'date', nullable: true }) endsOn!: string | null;
+  @ApiProperty({ type: Number, minimum: 1, maximum: 31, nullable: true }) dueDay!: number | null;
 }
 export class InvestmentListQueryDto extends ListQueryDto {
   @ApiPropertyOptional({ type: String, enum: investmentMetadataSchema.shape.kind.options })
