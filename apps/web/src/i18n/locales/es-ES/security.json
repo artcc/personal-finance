@@ -21,8 +21,9 @@
   "cancel": "Cancelar",
   "confirmAction": "Cerrar todas las sesiones",
   "deleteAction": "Eliminar la cuenta definitivamente",
-  "deleteTitle": "¿Eliminar tu cuenta definitivamente?",
+  "deleteTitle": "Confirmar la baja de la cuenta",
   "deleteHint": "Se eliminarán tu cuenta y todos tus datos financieros, y se cerrarán tus sesiones en todos los dispositivos. Esta acción no se puede deshacer.",
   "currentPassword": "Contraseña actual",
-  "incorrectPassword": "La contraseña es incorrecta."
+  "incorrectPassword": "La contraseña es incorrecta.",
+  "accountClosureTitle": "Cierre de cuenta"
 }

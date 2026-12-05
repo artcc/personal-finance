@@ -10,7 +10,7 @@ Implementation: [identity module](../apps/api/src/modules/identity), [HTTP confi
 4. Review active sessions and revoke one or all of the current user's sessions.
 5. Log out and return to the access page without retaining private query data.
 6. Verify mailbox ownership in Security settings and recover a password by email when SMTP is enabled, or use the operator command.
-7. Permanently delete the signed-in account in Access and sessions. The confirmation dialog requires the current password. Success removes the workspace, credentials and all sessions in one transaction, clears the cookie and returns the browser to sign-in. A wrong password leaves the workspace and sessions intact.
+7. Permanently delete the signed-in account under Access and sessions → Your account, below mailbox verification. The confirmation dialog requires the current password. Success removes the workspace, credentials and all sessions in one transaction, clears the cookie and returns the browser to sign-in. A wrong password leaves the workspace and sessions intact.
 
 ## Data model
 

@@ -233,53 +233,51 @@ export function AssetsPage({ kind }: { kind: AssetKind }) {
                     })}
                   </p>
                 )}
-                <div className="record-actions">
-                  <RecordActions
-                    kind={kind === 'financing' ? kind : 'investment'}
-                    userId={session.user.id}
-                    month={activeMonth}
-                    onEdit={
-                      context.data && !record.archivedFromMonth
-                        ? () => setEditing({ record })
-                        : undefined
-                    }
-                    archived={Boolean(record.archivedFromMonth)}
-                    id={record.id}
-                    name={record.name}
-                    version={record.version}
-                    planningVersion={record.planning?.version ?? null}
-                  />
+              </div>
+              <ReportedValue record={record} />
+              <div className="record-actions">
+                <RecordActions
+                  kind={kind === 'financing' ? kind : 'investment'}
+                  userId={session.user.id}
+                  month={activeMonth}
+                  onEdit={
+                    context.data && !record.archivedFromMonth
+                      ? () => setEditing({ record })
+                      : undefined
+                  }
+                  archived={Boolean(record.archivedFromMonth)}
+                  id={record.id}
+                  name={record.name}
+                  version={record.version}
+                  planningVersion={record.planning?.version ?? null}
+                />
+                <Button
+                  variant="outline"
+                  disabled={!context.data || Boolean(record.archivedFromMonth)}
+                  onClick={() => setReporting(record)}
+                >
+                  {t(kind === 'financing' ? 'reportDebt' : 'reportValuation')}
+                </Button>
+                {record.planning && (
                   <Button
                     variant="outline"
                     disabled={!context.data || Boolean(record.archivedFromMonth)}
-                    onClick={() => setReporting(record)}
+                    onClick={() => setSourceId(record.planning?.id ?? null)}
                   >
-                    {t(kind === 'financing' ? 'reportDebt' : 'reportValuation')}
+                    {t(kind === 'financing' ? 'editInstalment' : 'editContribution')}
                   </Button>
-                  {record.planning && (
-                    <Button
-                      variant="outline"
-                      disabled={!context.data || Boolean(record.archivedFromMonth)}
-                      onClick={() => setSourceId(record.planning?.id ?? null)}
-                    >
-                      {t(kind === 'financing' ? 'editInstalment' : 'editContribution')}
-                    </Button>
-                  )}
-                  {'summary' in record && (
-                    <Button asChild>
-                      <Link to={withMonth(`/investments/${record.id}`, month)}>
-                        {t('movements')}
-                      </Link>
-                    </Button>
-                  )}
-                  {'lender' in record && (
-                    <Button asChild variant="outline">
-                      <Link to={withMonth(`/financing/${record.id}`, month)}>{t('reports')}</Link>
-                    </Button>
-                  )}
-                </div>
+                )}
+                {'summary' in record && (
+                  <Button asChild>
+                    <Link to={withMonth(`/investments/${record.id}`, month)}>{t('movements')}</Link>
+                  </Button>
+                )}
+                {'lender' in record && (
+                  <Button asChild variant="outline">
+                    <Link to={withMonth(`/financing/${record.id}`, month)}>{t('reports')}</Link>
+                  </Button>
+                )}
               </div>
-              <ReportedValue record={record} />
             </article>
           ))}
         </div>

@@ -21,8 +21,9 @@
   "cancel": "Cancelar",
   "confirmAction": "Terminar todas as sessões",
   "deleteAction": "Eliminar a conta definitivamente",
-  "deleteTitle": "Eliminar a sua conta definitivamente?",
+  "deleteTitle": "Confirmar o encerramento da conta",
   "deleteHint": "A conta e todos os dados financeiros serão eliminados. Todas as sessões serão encerradas. Esta ação é irreversível.",
   "currentPassword": "Palavra-passe atual",
-  "incorrectPassword": "A palavra-passe está incorreta."
+  "incorrectPassword": "A palavra-passe está incorreta.",
+  "accountClosureTitle": "Encerramento da conta"
 }

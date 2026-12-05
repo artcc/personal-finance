@@ -21,8 +21,9 @@
   "cancel": "Anuluj",
   "confirmAction": "Zakończ wszystkie sesje",
   "deleteAction": "Usuń konto na stałe",
-  "deleteTitle": "Usunąć konto na stałe?",
+  "deleteTitle": "Potwierdzenie zamknięcia konta",
   "deleteHint": "Konto i wszystkie dane finansowe zostaną trwale usunięte. Wszystkie sesje zostaną zakończone. Tej operacji nie można cofnąć.",
   "currentPassword": "Aktualne hasło",
-  "incorrectPassword": "Hasło jest nieprawidłowe."
+  "incorrectPassword": "Hasło jest nieprawidłowe.",
+  "accountClosureTitle": "Zamknięcie konta"
 }

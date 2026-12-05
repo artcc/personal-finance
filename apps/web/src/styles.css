@@ -201,7 +201,7 @@
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
-.asset-card-details > .record-actions {
+.asset-card > .record-actions {
   margin-top: 24px;
 }
 .asset-plan-fields {
@@ -1473,7 +1473,7 @@ textarea.form-input {
 .mail-verification form {
   max-width: 34rem;
 }
-.mail-verification {
+.security-profile > section {
   border-top: 1px solid var(--border);
   padding-top: 20px;
   margin-top: 20px;
@@ -1964,6 +1964,8 @@ body:has(.resource-dialog[open]) {
 .records--list .reported-value {
   padding: 4px 12px;
   margin: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 .records--list .reported-value strong {
   font-size: 17px;
@@ -1991,13 +1993,12 @@ body:has(.resource-dialog[open]) {
 .records--list .asset-card-details > .field-hint {
   flex-basis: 100%;
 }
-.records--list .asset-card-details > .record-actions {
+.records--list .asset-card > .record-actions {
+  flex-basis: 100%;
   margin-top: 0;
 }
 .records--list .asset-card > .reported-value {
   margin-inline-start: auto;
-  max-width: 100%;
-  overflow-wrap: anywhere;
 }
 .records--list .account-card > .record-actions,
 .records--list .record-status {

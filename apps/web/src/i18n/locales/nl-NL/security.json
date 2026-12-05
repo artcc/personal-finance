@@ -21,8 +21,9 @@
   "cancel": "Annuleren",
   "confirmAction": "Overal uitloggen",
   "deleteAction": "Account definitief verwijderen",
-  "deleteTitle": "Je account definitief verwijderen?",
+  "deleteTitle": "Accountsluiting bevestigen",
   "deleteHint": "Je account en alle financiële gegevens worden verwijderd. Je wordt op alle apparaten afgemeld. Dit kan niet ongedaan worden gemaakt.",
   "currentPassword": "Huidig wachtwoord",
-  "incorrectPassword": "Het wachtwoord is onjuist."
+  "incorrectPassword": "Het wachtwoord is onjuist.",
+  "accountClosureTitle": "Accountsluiting"
 }

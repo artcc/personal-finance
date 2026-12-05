@@ -21,8 +21,9 @@
   "cancel": "Avbryt",
   "confirmAction": "Logga ut överallt",
   "deleteAction": "Radera kontot permanent",
-  "deleteTitle": "Radera ditt konto permanent?",
+  "deleteTitle": "Bekräfta att kontot ska avslutas",
   "deleteHint": "Ditt konto och alla ekonomiska uppgifter raderas permanent. Du loggas ut från alla enheter. Det går inte att ångra.",
   "currentPassword": "Nuvarande lösenord",
-  "incorrectPassword": "Lösenordet är felaktigt."
+  "incorrectPassword": "Lösenordet är felaktigt.",
+  "accountClosureTitle": "Avsluta kontot"
 }

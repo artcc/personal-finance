@@ -40,7 +40,8 @@
     "financialEvents": "Historia zmian"
   },
   "deleteAction": "Usuń wszystkie dane finansowe",
-  "deleteTitle": "Usunąć wszystkie dane finansowe?",
+  "deleteTitle": "Potwierdzenie usunięcia danych",
   "deleteHint": "Dane finansowe, w tym zamknięte plany i historia, zostaną trwale usunięte. Zachowasz konto użytkownika. Jeśli chcesz zachować dane, najpierw wyeksportuj kopię.",
-  "deleteSuccess": "Twoja przestrzeń finansowa jest pusta."
+  "deleteSuccess": "Twoja przestrzeń finansowa jest pusta.",
+  "resetWorkspaceTitle": "Zacznij od nowa"
 }

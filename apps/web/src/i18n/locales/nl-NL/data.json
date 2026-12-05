@@ -40,7 +40,8 @@
     "financialEvents": "Wijzigingsgeschiedenis"
   },
   "deleteAction": "Alle financiële gegevens verwijderen",
-  "deleteTitle": "Alle financiële gegevens verwijderen?",
+  "deleteTitle": "Verwijdering van financiële gegevens bevestigen",
   "deleteHint": "Je financiële gegevens, inclusief afgesloten plannen en geschiedenis, worden definitief verwijderd. Je gebruikersaccount blijft behouden. Exporteer eerst een kopie als je de gegevens wilt bewaren.",
-  "deleteSuccess": "Je financiële werkruimte is leeg."
+  "deleteSuccess": "Je financiële werkruimte is leeg.",
+  "resetWorkspaceTitle": "Opnieuw beginnen"
 }

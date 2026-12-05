@@ -240,7 +240,7 @@ export function DataPage() {
           )}
         </section>
         <section className="planning-panel deletion-panel">
-          <h2>{t('deleteAction')}</h2>
+          <h2>{t('resetWorkspaceTitle')}</h2>
           <p className="form-intro">{t('deleteHint')}</p>
           <Button
             variant="danger"

@@ -21,8 +21,9 @@
   "cancel": "Annuler",
   "confirmAction": "Fermer toutes les sessions",
   "deleteAction": "Supprimer définitivement le compte",
-  "deleteTitle": "Supprimer définitivement votre compte ?",
+  "deleteTitle": "Confirmer la clôture du compte",
   "deleteHint": "Votre compte et vos données financières seront définitivement supprimés. Toutes vos sessions seront fermées. Cette action est irréversible.",
   "currentPassword": "Mot de passe actuel",
-  "incorrectPassword": "Le mot de passe est incorrect."
+  "incorrectPassword": "Le mot de passe est incorrect.",
+  "accountClosureTitle": "Clôture du compte"
 }

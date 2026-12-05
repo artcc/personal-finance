@@ -48,6 +48,13 @@ export function SecurityPage() {
           <h3>{t('verificationTitle')}</h3>
           <MailVerification key={session.sessionId} verified={session.user.emailVerified} />
         </section>
+        <section aria-labelledby="delete-account-heading">
+          <h3 id="delete-account-heading">{t('accountClosureTitle')}</h3>
+          <p className="form-intro">{t('deleteHint')}</p>
+          <Button variant="danger" onClick={() => setDeleting(true)}>
+            {t('deleteAction')}
+          </Button>
+        </section>
       </section>
       <section className="sessions-panel" aria-labelledby="sessions-heading">
         <div className="section-heading">
@@ -94,13 +101,6 @@ export function SecurityPage() {
             ))}
           </ul>
         )}
-      </section>
-      <section className="security-profile" aria-labelledby="delete-account-heading">
-        <h2 id="delete-account-heading">{t('deleteAction')}</h2>
-        <p className="form-intro">{t('deleteHint')}</p>
-        <Button variant="danger" onClick={() => setDeleting(true)}>
-          {t('deleteAction')}
-        </Button>
       </section>
       {deleting && <DeleteAccountDialog onClose={() => setDeleting(false)} />}
       <dialog

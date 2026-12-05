@@ -40,7 +40,8 @@
     "financialEvents": "Änderungsverlauf"
   },
   "deleteAction": "Alle Finanzdaten löschen",
-  "deleteTitle": "Alle Finanzdaten löschen?",
+  "deleteTitle": "Löschen der Finanzdaten bestätigen",
   "deleteHint": "Alle Finanzdaten einschließlich abgeschlossener Pläne und Verlauf werden endgültig gelöscht. Dein Benutzerkonto bleibt erhalten. Exportiere vorher eine Kopie, wenn du die Daten behalten möchtest.",
-  "deleteSuccess": "Dein Finanzbereich ist jetzt leer."
+  "deleteSuccess": "Dein Finanzbereich ist jetzt leer.",
+  "resetWorkspaceTitle": "Mit einem leeren Finanzbereich beginnen"
 }

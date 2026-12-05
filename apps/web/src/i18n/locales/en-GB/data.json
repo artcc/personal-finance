@@ -40,7 +40,8 @@
     "financialEvents": "Change history"
   },
   "deleteAction": "Delete all financial data",
-  "deleteTitle": "Delete all financial data?",
+  "deleteTitle": "Confirm financial data removal",
   "deleteHint": "This permanently deletes your financial records, including closed plans and history. You keep your sign-in account. Export a copy first if you want to keep these records.",
-  "deleteSuccess": "Your financial workspace is now empty."
+  "deleteSuccess": "Your financial workspace is now empty.",
+  "resetWorkspaceTitle": "Start with an empty workspace"
 }

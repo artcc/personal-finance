@@ -69,7 +69,9 @@ test('a user downloads JSON and imports it into an empty private workspace', asy
     page.getByRole('heading', { name: 'Imported account example', exact: true }),
   ).toBeVisible();
   await page.goto('/settings/security');
-  const deleteAccount = page.getByRole('button', { name: security.deleteAction, exact: true });
+  const deleteAccount = page
+    .getByRole('region', { name: security.identityTitle, exact: true })
+    .getByRole('button', { name: security.deleteAction, exact: true });
   await deleteAccount.click();
   await dialog.getByRole('button', { name: security.cancel, exact: true }).click();
   await deleteAccount.click();

@@ -40,7 +40,8 @@
     "financialEvents": "Historial de cambios"
   },
   "deleteAction": "Eliminar todos los datos financieros",
-  "deleteTitle": "¿Eliminar todos los datos financieros?",
+  "deleteTitle": "Confirmar el borrado de datos",
   "deleteHint": "Se eliminarán definitivamente tus registros financieros, incluidos los planes cerrados y el historial. Conservarás tu cuenta de acceso. Si quieres guardar una copia, expórtala antes.",
-  "deleteSuccess": "Tu espacio financiero está vacío."
+  "deleteSuccess": "Tu espacio financiero está vacío.",
+  "resetWorkspaceTitle": "Empezar de cero"
 }

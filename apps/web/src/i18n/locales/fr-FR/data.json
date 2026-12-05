@@ -40,7 +40,8 @@
     "financialEvents": "Historique des modifications"
   },
   "deleteAction": "Supprimer toutes les données financières",
-  "deleteTitle": "Supprimer toutes les données financières ?",
+  "deleteTitle": "Confirmer la suppression des données",
   "deleteHint": "Vos données financières, y compris les plans clôturés et l’historique, seront définitivement supprimées. Votre compte sera conservé. Exportez d’abord une copie si vous souhaitez garder ces données.",
-  "deleteSuccess": "Votre espace financier est vide."
+  "deleteSuccess": "Votre espace financier est vide.",
+  "resetWorkspaceTitle": "Repartir de zéro"
 }

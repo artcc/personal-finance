@@ -4,6 +4,8 @@ All notable changes to this project are documented here, following [Keep a Chang
 
 ## [Unreleased]
 
+## [0.0.12] - 2026-12-05
+
 ### Added
 
 - Clear financial records from Data while keeping the sign-in account, or permanently delete the account from Access and sessions. Both actions require confirmation; account deletion also requires the current password.
@@ -18,7 +20,7 @@ All notable changes to this project are documented here, following [Keep a Chang
 
 - The Payments section separates monthly and annual payments. Annual payments show the annual total above the monthly provision. Assign and filter by ten categories with icons; existing uncategorised records appear under Other.
 - Switch between compact lists and cards for accounts, spaces, income, payments, financing and investments. The browser remembers the view across these sections. Accounts and spaces sort by title; income and payments also sort by start date or amount.
-- Financing and investments highlight the latest reported debt or valuation at the right of each list row and at the bottom of each card.
+- Financing and investments highlight the latest reported debt or valuation, with actions on a separate row below it in both list and card views.
 - Stay signed in for up to 7 days between visits, with a maximum of 30 days per new session.
 
 ## [0.0.11] - 2026-12-04

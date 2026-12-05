@@ -40,7 +40,8 @@
     "financialEvents": "Cronologia delle modifiche"
   },
   "deleteAction": "Elimina tutti i dati finanziari",
-  "deleteTitle": "Eliminare tutti i dati finanziari?",
+  "deleteTitle": "Conferma della rimozione dei dati",
   "deleteHint": "I dati finanziari, inclusi i piani chiusi e la cronologia, saranno eliminati definitivamente. Il tuo account rimarrà attivo. Esporta prima una copia se vuoi conservare i dati.",
-  "deleteSuccess": "Il tuo spazio finanziario è vuoto."
+  "deleteSuccess": "Il tuo spazio finanziario è vuoto.",
+  "resetWorkspaceTitle": "Ricominciare da zero"
 }

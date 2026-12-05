@@ -40,7 +40,8 @@
     "financialEvents": "Ändringshistorik"
   },
   "deleteAction": "Radera alla ekonomiska uppgifter",
-  "deleteTitle": "Radera alla ekonomiska uppgifter?",
+  "deleteTitle": "Bekräfta radering av ekonomiska uppgifter",
   "deleteHint": "Alla ekonomiska uppgifter, inklusive avslutade planer och historik, raderas permanent. Ditt användarkonto finns kvar. Exportera först en kopia om du vill spara uppgifterna.",
-  "deleteSuccess": "Din ekonomiska arbetsyta är tom."
+  "deleteSuccess": "Din ekonomiska arbetsyta är tom.",
+  "resetWorkspaceTitle": "Börja om från början"
 }

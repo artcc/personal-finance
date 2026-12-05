@@ -21,8 +21,9 @@
   "cancel": "Abbrechen",
   "confirmAction": "Alle Sitzungen beenden",
   "deleteAction": "Benutzerkonto endgültig löschen",
-  "deleteTitle": "Benutzerkonto endgültig löschen?",
+  "deleteTitle": "Kontoschließung bestätigen",
   "deleteHint": "Dein Benutzerkonto und alle Finanzdaten werden dauerhaft gelöscht. Du wirst auf allen Geräten abgemeldet. Dies kann nicht rückgängig gemacht werden.",
   "currentPassword": "Aktuelles Passwort",
-  "incorrectPassword": "Das Passwort ist falsch."
+  "incorrectPassword": "Das Passwort ist falsch.",
+  "accountClosureTitle": "Kontoschließung"
 }
