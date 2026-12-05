@@ -91,6 +91,29 @@ describe('Monthly plan financial invariants', () => {
     expect(result.groups[0]?.total).toEqual(money(110000n));
     expect(result.charges[1]?.duePayments[0]?.amount).toEqual(money(120000n));
   });
+  it('combines charges and tax reserves by destination without repeating the account subtotal', () => {
+    const data = inputs();
+    const space = { ...destination, spaceId: 'space', spaceName: 'Bills' };
+    data.charges = data.charges.map((line) => ({
+      ...line,
+      destination: line.bucket === 'investment' ? destination : space,
+    }));
+    data.incomes = data.incomes.map((line) => ({
+      ...line,
+      destination: space,
+      taxReserve: money(201n),
+    }));
+    expect(monthlyOverview(data).transfers).toEqual([
+      { destination: space, amount: money(90201n) },
+      { destination, amount: money(20000n) },
+    ]);
+    expect(
+      monthlyOverview({
+        incomes: [],
+        charges: data.charges.map((line) => ({ ...line, amount: money(0n) })),
+      }).transfers,
+    ).toEqual([]);
+  });
   it('keeps availability, everyday allocations, and unallocated cash distinct', () => {
     const snapshot = makeSnapshot('2026-10', inputs());
     snapshot.allocations.push(

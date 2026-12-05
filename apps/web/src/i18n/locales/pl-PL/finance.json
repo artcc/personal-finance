@@ -68,8 +68,7 @@
     "invalidDataFile": "Nieprawidłowy format lub niespójne dane, waluta albo powiązania. Niczego nie zaimportowano.",
     "incompatibleDataFile": "Ten plik nie jest zgodnym eksportem aplikacji.",
     "dataFileTooLarge": "Plik przekracza limit rozmiaru lub liczby wpisów. Nie zaimportowano żadnych danych.",
-    "importNotEmpty": "Obszar zawiera już dane finansowe. Import nie może ich scalić ani zastąpić.",
-    "importChanged": "Plik zmienił się od sprawdzenia. Sprawdź go ponownie przed importem.",
+    "importChanged": "Plik lub dane w Twoim obszarze uległy zmianie. Sprawdź plik ponownie przed importem.",
     "currencyLocked": "Nie można zmienić waluty, ponieważ ten obszar zawiera już dane.",
     "dataCurrencyMismatch": "Waluta pliku różni się od waluty obszaru. Przed importem wybierz walutę pliku w preferencjach pustego obszaru.",
     "recordInUse": "Wpis ma powiązane dane lub historię. Zarchiwizuj go, aby je zachować."

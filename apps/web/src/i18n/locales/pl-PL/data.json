@@ -8,14 +8,13 @@
   "exporting": "Przygotowywanie pliku…",
   "credentialsExcluded": "Plik zawiera Twoje dane finansowe. Nie zawiera haseł ani sesji. Zapisz go w miejscu, do którego tylko Ty masz dostęp.",
   "importTitle": "Importuj plik",
-  "importHint": "Użyj pliku wyeksportowanego z tej aplikacji. Sprawdzane są wersja, wpisy, kwoty i powiązania. Import wymaga pustego obszaru i nie zastępuje danych.",
+  "importHint": "Sprawdź plik ZIP lub JSON przed importem. Jeśli masz już dane finansowe, możesz potwierdzić ich zastąpienie.",
   "file": "Plik ZIP lub JSON",
   "fileLimit": "Maksymalnie 32 MiB i 50 000 wpisów. Excel, CSV i inne formaty nie są obsługiwane.",
   "reading": "Odczytywanie pliku…",
   "reviewAction": "Sprawdź plik",
   "reviewing": "Sprawdzanie…",
   "reviewTitle": "Sprawdzone wpisy: {{count}}",
-  "workspaceNotEmpty": "Ten obszar zawiera już dane finansowe. Import jest możliwy tylko do pustego obszaru. Dane nie zostaną połączone ani zastąpione.",
   "emptyFile": "Plik jest zgodny, ale nie zawiera danych finansowych do zaimportowania.",
   "confirmImport": "Potwierdzam, że chcę zaimportować te dane. Jeśli import się nie powiedzie, żadne dane nie zostaną zapisane.",
   "importAction": "Importuj dane",
@@ -43,5 +42,7 @@
   "deleteTitle": "Potwierdzenie usunięcia danych",
   "deleteHint": "Dane finansowe, w tym zamknięte plany i historia, zostaną trwale usunięte. Zachowasz konto użytkownika. Jeśli chcesz zachować dane, najpierw wyeksportuj kopię.",
   "deleteSuccess": "Twoja przestrzeń finansowa jest pusta.",
-  "resetWorkspaceTitle": "Zacznij od nowa"
+  "resetWorkspaceTitle": "Zacznij od nowa",
+  "replaceWarning": "Wszystkie obecne dane finansowe, w tym zamknięte plany i historia, zostaną zastąpione zawartością pliku. Tej operacji nie można cofnąć. Twoje konto użytkownika zostanie zachowane.",
+  "replaceAction": "Zastąp moje dane i importuj"
 }

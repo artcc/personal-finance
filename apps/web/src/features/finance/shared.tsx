@@ -52,7 +52,7 @@ export function FinanceError({ error }: { error: unknown }) {
     DATA_CURRENCY_MISMATCH: 'dataCurrencyMismatch',
     INCOMPATIBLE_DATA_FILE: 'incompatibleDataFile',
     DATA_FILE_TOO_LARGE: 'dataFileTooLarge',
-    IMPORT_REQUIRES_EMPTY_WORKSPACE: 'importNotEmpty',
+    IMPORT_REQUIRES_EMPTY_WORKSPACE: 'importChanged',
     IMPORT_PREVIEW_CHANGED: 'importChanged',
   };
   return (

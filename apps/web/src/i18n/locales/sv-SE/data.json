@@ -8,14 +8,13 @@
   "exporting": "Förbereder filen…",
   "credentialsExcluded": "Filen innehåller dina ekonomiska uppgifter, men inte dina lösenord eller sessioner. Förvara den på en plats som bara du har tillgång till.",
   "importTitle": "Importera en fil",
-  "importHint": "Använd en export från appen. Version, poster, belopp och kopplingar kontrolleras. Import kräver en tom arbetsyta och ersätter aldrig befintliga uppgifter.",
+  "importHint": "Granska ZIP- eller JSON-filen före import. Om du redan har ekonomiska uppgifter kan du bekräfta att de ska ersättas.",
   "file": "ZIP- eller JSON-fil",
   "fileLimit": "Högst 32 MiB och 50 000 poster. Excel, CSV och andra format stöds inte.",
   "reading": "Läser filen…",
   "reviewAction": "Granska filen",
   "reviewing": "Granskar…",
   "reviewTitle": "Granskade poster: {{count}}",
-  "workspaceNotEmpty": "Den här arbetsytan innehåller redan ekonomiska uppgifter. Du kan bara importera till en tom arbetsyta. Inga uppgifter slås ihop eller ersätts.",
   "emptyFile": "Filen är kompatibel men innehåller inga ekonomiska uppgifter att importera.",
   "confirmImport": "Jag bekräftar att jag vill importera uppgifterna. Om importen misslyckas sparas inga uppgifter.",
   "importAction": "Importera data",
@@ -43,5 +42,7 @@
   "deleteTitle": "Bekräfta radering av ekonomiska uppgifter",
   "deleteHint": "Alla ekonomiska uppgifter, inklusive avslutade planer och historik, raderas permanent. Ditt användarkonto finns kvar. Exportera först en kopia om du vill spara uppgifterna.",
   "deleteSuccess": "Din ekonomiska arbetsyta är tom.",
-  "resetWorkspaceTitle": "Börja om från början"
+  "resetWorkspaceTitle": "Börja om från början",
+  "replaceWarning": "Alla dina nuvarande ekonomiska uppgifter, inklusive avslutade planer och historik, ersätts av filens innehåll. Åtgärden kan inte ångras. Ditt inloggningskonto behålls.",
+  "replaceAction": "Ersätt mina uppgifter och importera"
 }

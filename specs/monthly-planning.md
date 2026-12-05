@@ -1,6 +1,8 @@
 # Monthly overview and saved plans
 
-`GET /api/v1/monthly-plans/overview?month=YYYY-MM` reads the applicable sources without writing a plan. The overview groups positive tax reserves and planned charges by their configured accounts and spaces. Fixed monthly expenses equal monthly costs plus annual provisions. Annual instalments due in the month are displayed separately and never charged twice. Closed months use their saved inputs and overrides. Existing drafts and manually saved allocations are available under Versions; viewing the overview never rewrites them.
+`GET /api/v1/monthly-plans/overview?month=YYYY-MM` reads the applicable sources without writing a plan. The overview groups positive tax reserves and planned charges by their configured accounts and spaces. It shows spendable income, expense and provision totals; itemised income, charges and scheduled due dates are shown only when inspecting a saved revision under Versions. Fixed monthly expenses equal monthly costs plus annual provisions. Annual instalments are never charged twice. Closed months use their saved inputs and overrides. Existing drafts and manually saved allocations are available under Versions; viewing the overview never rewrites them.
+
+The overview's `transfers` list shows one nonzero total per destination, grouped by account ID and optional space ID. Direct account amounts exclude transfers to spaces. The transfer list omits source names and account subtotals; saved revisions retain the allocation details.
 
 ## Saved-plan API compatibility
 

@@ -4,6 +4,11 @@ export interface DataStore {
   deletionVersion(userId: string): Promise<string>;
   clear(userId: string, version: string): Promise<void>;
   export(userId: string): Promise<FinancialDocument>;
-  isEmpty(userId: string): Promise<boolean>;
-  import(userId: string, document: FinancialDocument, fingerprint: string): Promise<void>;
+  previewReplacement(userId: string, fingerprint: string): Promise<string | null>;
+  import(
+    userId: string,
+    document: FinancialDocument,
+    fingerprint: string,
+    replacementToken?: string,
+  ): Promise<void>;
 }

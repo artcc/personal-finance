@@ -95,8 +95,23 @@ export function PlanningPage({ view = 'overview' }: { view?: 'overview' | 'histo
           )}
           <PlanSummaryView plan={plan} fixedExpenses={plan.fixedExpenses} />
           <BudgetChart summary={plan.summary} />
-          <PlanLines plan={plan} />
-          <AccountGroups plan={plan} />
+          <section className="planning-panel">
+            <h2>{t('byAccount')}</h2>
+            {plan.transfers.length === 0 ? (
+              <p className="chart-empty-copy">{t('noCharges')}</p>
+            ) : (
+              <ul className="planned-amount-list">
+                {plan.transfers.map(({ destination, amount }) => (
+                  <li key={`${destination.accountId}:${destination.spaceId ?? ''}`}>
+                    <span>
+                      {[destination.accountName, destination.spaceName].filter(Boolean).join(' / ')}
+                    </span>
+                    <strong>{formatMoney(amount)}</strong>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
           <nav className="setup-links">
             <Link to={withMonth('/accounts', month)}>{t('setupAccounts')}</Link>
             <Link to={withMonth('/income', month)}>{t('setupIncome')}</Link>
@@ -147,50 +162,56 @@ function PlanSummaryView({
   );
 }
 
-function PlanLines({ plan }: { plan: Overview }) {
+function IncomeBreakdown({ incomes }: { incomes: Overview['incomes'] }) {
+  const { t } = useTranslation('planning');
+  return (
+    <section className="planning-panel">
+      <h2>{t('incomeBreakdown')}</h2>
+      {incomes.length === 0 && <p className="field-hint">{t('noIncome')}</p>}
+      {incomes.map((line) => (
+        <div className="plan-source-line" key={line.id}>
+          <div>
+            <h3>{line.name}</h3>
+            <p>
+              {[line.destination.accountName, line.destination.spaceName]
+                .filter(Boolean)
+                .join(' / ')}
+            </p>
+            <p>
+              {t(
+                line.kind === 'professional' || BigInt(line.taxReserve.minorUnits) !== 0n
+                  ? 'receiptAndReserve'
+                  : 'receiptOnly',
+                {
+                  cash: formatMoney(line.expectedCash),
+                  reserve: formatMoney(line.taxReserve),
+                },
+              )}
+            </p>
+            {line.overrideReason && (
+              <p className="override-note">{t('adjusted', { reason: line.overrideReason })}</p>
+            )}
+          </div>
+          <div>
+            <strong>{formatMoney(line.spendableIncome)}</strong>
+          </div>
+        </div>
+      ))}
+    </section>
+  );
+}
+
+function HistoricalCharges({ charges }: { charges: Overview['charges'] }) {
   const { t, i18n } = useTranslation('planning');
-  const payments = plan.charges
+  const payments = charges
     .flatMap((line) => line.duePayments.map((payment) => ({ ...payment, name: line.name })))
     .sort((a, b) => a.date.localeCompare(b.date));
   return (
-    <div>
-      <section className="planning-panel">
-        <h2>{t('incomeBreakdown')}</h2>
-        {plan.incomes.length === 0 && <p className="field-hint">{t('noIncome')}</p>}
-        {plan.incomes.map((line) => (
-          <div className="plan-source-line" key={line.id}>
-            <div>
-              <h3>{line.name}</h3>
-              <p>
-                {[line.destination.accountName, line.destination.spaceName]
-                  .filter(Boolean)
-                  .join(' / ')}
-              </p>
-              <p>
-                {t(
-                  line.kind === 'professional' || BigInt(line.taxReserve.minorUnits) !== 0n
-                    ? 'receiptAndReserve'
-                    : 'receiptOnly',
-                  {
-                    cash: formatMoney(line.expectedCash),
-                    reserve: formatMoney(line.taxReserve),
-                  },
-                )}
-              </p>
-              {line.overrideReason && (
-                <p className="override-note">{t('adjusted', { reason: line.overrideReason })}</p>
-              )}
-            </div>
-            <div>
-              <strong>{formatMoney(line.spendableIncome)}</strong>
-            </div>
-          </div>
-        ))}
-      </section>
+    <>
       <section className="planning-panel">
         <h2>{t('chargeBreakdown')}</h2>
-        {plan.charges.length === 0 && <p className="field-hint">{t('noCharges')}</p>}
-        {plan.charges.map((line) => (
+        {charges.length === 0 && <p className="field-hint">{t('noCharges')}</p>}
+        {charges.map((line) => (
           <div className="plan-source-line" key={line.id}>
             <div>
               <h3>{line.name}</h3>
@@ -211,7 +232,7 @@ function PlanLines({ plan }: { plan: Overview }) {
       <section className="planning-panel">
         <h2>{t('duePayments')}</h2>
         <p className="field-hint">{t('dueHint')}</p>
-        <ul className="due-payments">
+        <ul className="planned-amount-list">
           {payments.map((payment, index) => (
             <li key={`${payment.date}-${index}`}>
               <span>
@@ -223,7 +244,7 @@ function PlanLines({ plan }: { plan: Overview }) {
         </ul>
         {payments.length === 0 && <p className="field-hint">{t('noPayments')}</p>}
       </section>
-    </div>
+    </>
   );
 }
 
@@ -305,8 +326,9 @@ function PlanHistory({ id, userId }: { id: string; userId: string }) {
               <h2>{t('historicalRevision', { revision: selected })}</h2>
               <PlanSummaryView plan={snapshot.data} />
               <PlanningCharts plan={snapshot.data} userId={userId} />
-              <PlanLines plan={snapshot.data} />
-              <AccountGroups plan={snapshot.data} historical />
+              <IncomeBreakdown incomes={snapshot.data.incomes} />
+              <HistoricalCharges charges={snapshot.data.charges} />
+              <HistoricalAccountGroups plan={snapshot.data} />
             </section>
           )
         ))}
@@ -314,15 +336,13 @@ function PlanHistory({ id, userId }: { id: string; userId: string }) {
   );
 }
 
-function AccountGroups({ plan, historical = false }: { plan: Overview; historical?: boolean }) {
+function HistoricalAccountGroups({ plan }: { plan: Overview }) {
   const { t } = useTranslation('planning');
   return (
     <section className="planning-panel">
-      <h2>{t(historical ? 'accountDistribution' : 'byAccount')}</h2>
-      {historical && <p className="field-hint">{t('distributionHint')}</p>}
-      {plan.groups.length === 0 && (
-        <p className="chart-empty-copy">{t(historical ? 'noAllocations' : 'noCharges')}</p>
-      )}
+      <h2>{t('accountDistribution')}</h2>
+      <p className="field-hint">{t('distributionHint')}</p>
+      {plan.groups.length === 0 && <p className="chart-empty-copy">{t('noAllocations')}</p>}
       {plan.groups.map((group) => (
         <section className="allocation-group" key={group.accountId}>
           <div className="section-heading">

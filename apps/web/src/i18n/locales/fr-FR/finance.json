@@ -68,8 +68,7 @@
     "invalidDataFile": "Format incorrect ou incohérence entre données, devise ou références. Aucune donnée importée.",
     "incompatibleDataFile": "Ce fichier n’est pas un export compatible de l’application.",
     "dataFileTooLarge": "Le fichier est trop volumineux ou contient trop d’enregistrements. Aucune donnée n’a été importée.",
-    "importNotEmpty": "L’espace contient déjà des données. L’import ne peut ni les fusionner ni les remplacer.",
-    "importChanged": "Le fichier a changé depuis sa vérification. Vérifiez-le à nouveau avant l’import.",
+    "importChanged": "Le fichier ou votre espace a changé. Vérifiez à nouveau le fichier avant de l’importer.",
     "currencyLocked": "La devise ne peut pas changer car l’espace contient déjà des données.",
     "dataCurrencyMismatch": "La devise du fichier diffère de celle de l’espace. Dans un espace vide, sélectionnez sa devise dans Préférences avant l’import.",
     "recordInUse": "Cette fiche contient des données liées ou un historique. Archivez-la pour les conserver."

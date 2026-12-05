@@ -2107,17 +2107,24 @@ body:has(.resource-dialog[open]) {
 .security-profile {
   box-shadow: var(--panel-shadow);
 }
-.due-payments {
+.planned-amount-list {
   list-style: none;
   padding: 0;
   margin: 0 0 16px;
 }
-.due-payments li {
+.planned-amount-list li {
   display: flex;
   justify-content: space-between;
   gap: 12px;
   font-size: 12px;
   padding: 10px 0;
+}
+.planned-amount-list li span {
+  overflow-wrap: anywhere;
+}
+.planned-amount-list li strong {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 .installment-row {
   display: grid;

@@ -8,14 +8,13 @@
   "exporting": "Préparation du fichier…",
   "credentialsExcluded": "Le fichier contient vos données financières, mais pas vos mots de passe ni vos sessions. Conservez-le dans un endroit privé.",
   "importTitle": "Importer un fichier",
-  "importHint": "Utilisez un export de cette application. Sa version, ses enregistrements, ses montants et ses liens sont vérifiés. L’import nécessite un espace vide et ne remplace aucune donnée.",
+  "importHint": "Vérifiez le fichier ZIP ou JSON avant l’import. Si vous avez déjà des données financières, vous pourrez confirmer leur remplacement.",
   "file": "Fichier ZIP ou JSON",
   "fileLimit": "Maximum : 32 Mio et 50 000 enregistrements. Excel, CSV et les autres formats ne sont pas acceptés.",
   "reading": "Lecture du fichier…",
   "reviewAction": "Vérifier le fichier",
   "reviewing": "Vérification…",
   "reviewTitle": "Enregistrements vérifiés : {{count}}",
-  "workspaceNotEmpty": "Cet espace contient déjà des données financières. Seul un espace vide peut recevoir un import. Aucune donnée ne sera fusionnée ni remplacée.",
   "emptyFile": "Le fichier est compatible mais ne contient aucune donnée financière à importer.",
   "confirmImport": "Je confirme que je souhaite importer ces données. Si l’importation échoue, aucune donnée ne sera enregistrée.",
   "importAction": "Importer les données",
@@ -43,5 +42,7 @@
   "deleteTitle": "Confirmer la suppression des données",
   "deleteHint": "Vos données financières, y compris les plans clôturés et l’historique, seront définitivement supprimées. Votre compte sera conservé. Exportez d’abord une copie si vous souhaitez garder ces données.",
   "deleteSuccess": "Votre espace financier est vide.",
-  "resetWorkspaceTitle": "Repartir de zéro"
+  "resetWorkspaceTitle": "Repartir de zéro",
+  "replaceWarning": "Toutes vos données financières actuelles, y compris les plans clôturés et l’historique, seront remplacées par le contenu du fichier. Cette action est irréversible. Votre compte de connexion sera conservé.",
+  "replaceAction": "Remplacer mes données et importer"
 }

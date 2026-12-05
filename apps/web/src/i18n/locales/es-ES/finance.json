@@ -68,8 +68,7 @@
     "invalidDataFile": "El archivo no cumple el formato o contiene datos o relaciones incoherentes. No se ha importado nada.",
     "incompatibleDataFile": "Este archivo no corresponde a una versión compatible del formato de la aplicación.",
     "dataFileTooLarge": "El archivo supera el límite de tamaño o de registros. No se ha importado ningún dato.",
-    "importNotEmpty": "La cuenta ya contiene datos financieros. La importación no los mezcla ni los sobrescribe.",
-    "importChanged": "El archivo ha cambiado después de revisarlo. Repite la revisión antes de importar.",
+    "importChanged": "El archivo o tu espacio financiero ha cambiado. Revisa de nuevo el archivo antes de importar.",
     "currencyLocked": "La moneda no se puede cambiar porque el espacio ya contiene datos.",
     "dataCurrencyMismatch": "La moneda del archivo no coincide con la de este espacio. Antes de importar, elige la moneda del archivo en las preferencias de un espacio vacío.",
     "recordInUse": "Este registro tiene datos vinculados o historial. Puedes archivarlo para conservarlos."

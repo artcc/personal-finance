@@ -8,14 +8,13 @@
   "exporting": "Preparing file…",
   "credentialsExcluded": "The file contains your financial data, but not your passwords or sessions. Keep it somewhere private.",
   "importTitle": "Import a file",
-  "importHint": "Use a file exported by this application. Its version, records, amounts and relationships are checked. Import requires an empty financial workspace and never replaces existing data.",
+  "importHint": "Review the ZIP or JSON file before importing. If you already have financial data, you can confirm its replacement.",
   "file": "ZIP or JSON file",
   "fileLimit": "Maximum 32 MiB and 50,000 records. Excel, CSV and other formats are not supported.",
   "reading": "Reading file…",
   "reviewAction": "Review file",
   "reviewing": "Reviewing…",
   "reviewTitle": "Records reviewed: {{count}}",
-  "workspaceNotEmpty": "This workspace already contains financial data. You can only import into an empty workspace. No data will be merged or replaced.",
   "emptyFile": "The file is compatible but contains no financial data to import.",
   "confirmImport": "I confirm that I want to import this data. If the import fails, none of it will be saved.",
   "importAction": "Import data",
@@ -43,5 +42,7 @@
   "deleteTitle": "Confirm financial data removal",
   "deleteHint": "This permanently deletes your financial records, including closed plans and history. You keep your sign-in account. Export a copy first if you want to keep these records.",
   "deleteSuccess": "Your financial workspace is now empty.",
-  "resetWorkspaceTitle": "Start with an empty workspace"
+  "resetWorkspaceTitle": "Start with an empty workspace",
+  "replaceWarning": "All your current financial records, including closed plans and history, will be permanently replaced by the contents of this file. This cannot be undone. Your sign-in account is kept.",
+  "replaceAction": "Replace my data and import"
 }

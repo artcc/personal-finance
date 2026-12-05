@@ -68,8 +68,7 @@
     "invalidDataFile": "The file has an invalid format or inconsistent records, currency or references. Nothing was imported.",
     "incompatibleDataFile": "This file is not a compatible application export.",
     "dataFileTooLarge": "The file is too large or contains too many records. No data was imported.",
-    "importNotEmpty": "This workspace already contains financial data. Import cannot merge or replace it.",
-    "importChanged": "This file has changed since review. Review it again before importing.",
+    "importChanged": "The file or your workspace has changed. Review the file again before importing.",
     "currencyLocked": "The currency cannot change because this workspace already contains data.",
     "dataCurrencyMismatch": "The file currency does not match this workspace. Before importing, select the file currency under Preferences in an empty workspace.",
     "recordInUse": "This record has related data or saved history. Archive it instead."

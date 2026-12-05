@@ -80,6 +80,6 @@
   "zeroIncomeChartHint": "Dochód do dyspozycji nie przekracza zera. Zestawienie pokazuje kwoty zamiast wartości procentowych.",
   "createdOn": "Utworzono: {{date}}",
   "closedOn": "Zamknięto: {{date}}",
-  "byAccount": "Kwota do odłożenia na każdym koncie",
+  "byAccount": "Przelewy na poszczególne rachunki lub do przegródek",
   "fixedExpenses": "Łączne miesięczne koszty stałe"
 }

@@ -7,7 +7,7 @@ import planning from '../src/i18n/locales/es-ES/planning.json' with { type: 'jso
 import data from '../src/i18n/locales/es-ES/data.json' with { type: 'json' };
 import security from '../src/i18n/locales/es-ES/security.json' with { type: 'json' };
 
-test('a user downloads a ZIP and imports it into an empty private workspace', async ({
+test('a user downloads a ZIP and confirms replacement of a private workspace', async ({
   page,
   baseURL,
 }, testInfo) => {
@@ -58,13 +58,29 @@ test('a user downloads a ZIP and imports it into an empty private workspace', as
   const logout = await page.request.post(`${baseURL}/api/v1/auth/logout`, { headers, data: {} });
   expect(logout.status()).toBe(204);
   await register();
+  const recipient = (await (
+    await page.request.get(`${baseURL}/api/v1/auth/session`)
+  ).json()) as components['schemas']['CurrentSessionDto'];
+  const existing = await page.request.post(`${baseURL}/api/v1/accounts`, {
+    headers: { origin: baseURL, 'x-csrf-token': recipient.csrfToken },
+    data: { name: 'Previous account', currency: 'EUR', institution: null, reference: null },
+  });
+  expect(existing.status()).toBe(201);
   await page.goto('/settings/data');
   await page.getByLabel(data.file, { exact: true }).setInputFiles(file);
   await page.getByRole('button', { name: data.reviewAction, exact: true }).click();
-  await page.getByRole('checkbox', { name: data.confirmImport, exact: true }).check();
   await page.getByRole('button', { name: data.importAction, exact: true }).click();
+  await expect(dialog.getByText(data.replaceWarning)).toBeVisible();
+  await dialog.getByRole('button', { name: security.cancel, exact: true }).click();
+  const oldId = ((await existing.json()) as components['schemas']['AccountDto']).id;
+  const afterCancel = await page.request.get(`${baseURL}/api/v1/accounts`);
+  expect(afterCancel.status()).toBe(200);
+  expect((await afterCancel.json()).items).toEqual([expect.objectContaining({ id: oldId })]);
+  await page.getByRole('button', { name: data.importAction, exact: true }).click();
+  await dialog.getByRole('button', { name: data.replaceAction, exact: true }).click();
   await expect(page.locator('.data-import-success')).toBeVisible();
   await page.goto('/accounts');
+  await expect(page.getByRole('heading', { name: 'Previous account', exact: true })).toHaveCount(0);
   await expect(
     page.getByRole('heading', { name: 'Imported account example', exact: true }),
   ).toBeVisible();

@@ -68,8 +68,7 @@
     "invalidDataFile": "Ungültiges Format oder inkonsistente Einträge, Währung oder Verweise. Es wurde nichts importiert.",
     "incompatibleDataFile": "Diese Datei ist kein kompatibler Anwendungsexport.",
     "dataFileTooLarge": "Die Datei ist zu groß oder enthält zu viele Einträge. Es wurden keine Daten importiert.",
-    "importNotEmpty": "Der Arbeitsbereich enthält Daten. Der Import kann sie weder zusammenführen noch ersetzen.",
-    "importChanged": "Die Datei wurde seit der Prüfung geändert. Prüfen Sie sie vor dem Import erneut.",
+    "importChanged": "Die Datei oder dein Arbeitsbereich hat sich geändert. Prüfe die Datei vor dem Import erneut.",
     "currencyLocked": "Die Währung ist nicht mehr änderbar, da der Arbeitsbereich Daten enthält.",
     "dataCurrencyMismatch": "Die Dateiwährung stimmt nicht mit der des Arbeitsbereichs überein. Wählen Sie vor dem Import die Dateiwährung in den Einstellungen eines leeren Arbeitsbereichs.",
     "recordInUse": "Dieser Eintrag hat verknüpfte Daten oder einen Verlauf. Archivieren Sie ihn stattdessen."

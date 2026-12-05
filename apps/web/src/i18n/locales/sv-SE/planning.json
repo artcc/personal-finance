@@ -80,6 +80,6 @@
   "zeroIncomeChartHint": "Den disponibla inkomsten är noll eller negativ. Fördelningen visas i belopp i stället för procent.",
   "createdOn": "Skapad: {{date}}",
   "closedOn": "Avslutad: {{date}}",
-  "byAccount": "Belopp att avsätta per konto",
+  "byAccount": "Överföringar till varje konto eller kontofack",
   "fixedExpenses": "Totala fasta månadskostnader"
 }

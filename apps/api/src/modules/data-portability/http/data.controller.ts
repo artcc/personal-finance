@@ -96,10 +96,19 @@ export class DataController {
       .object({
         document: z.record(z.string(), z.unknown()),
         fingerprint: z.string().regex(/^[0-9a-f]{64}$/),
+        replacementToken: z
+          .string()
+          .regex(/^[0-9a-f]{64}$/)
+          .optional(),
       })
       .strict()
       .safeParse(body);
     if (!input.success) throw new DataFileError('INVALID_DATA_FILE');
-    return this.data.import(session.user.id, input.data.document, input.data.fingerprint);
+    return this.data.import(
+      session.user.id,
+      input.data.document,
+      input.data.fingerprint,
+      input.data.replacementToken,
+    );
   }
 }

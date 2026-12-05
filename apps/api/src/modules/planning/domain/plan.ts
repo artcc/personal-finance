@@ -208,6 +208,20 @@ function groupAllocations(allocations: AllocationView[]) {
   }
   return [...groups.values()];
 }
+
+function transfersByDestination(rows: AllocationView[]) {
+  const transfers = new Map<string, { destination: PlanDestination; amount: Money }>();
+  for (const { destination, amount } of rows) {
+    const value = cents(amount);
+    if (value === 0n) continue;
+    const key = `${destination.accountId}:${destination.spaceId ?? ''}`;
+    const previous = transfers.get(key);
+    if (previous) previous.amount = money(cents(previous.amount) + value);
+    else transfers.set(key, { destination, amount });
+  }
+  return [...transfers.values()];
+}
+
 export function monthlyOverview(
   input: Pick<PlanSnapshot, 'incomes' | 'charges'>,
   overrides: PlanSnapshot['overrides'] = [],
@@ -248,6 +262,7 @@ export function monthlyOverview(
     incomes,
     charges,
     groups: groupAllocations(rows),
+    transfers: transfersByDestination(rows),
     summary: {
       spendableIncome: money(expectedCash - taxReserve),
       monthlyCosts: money(monthlyCosts),

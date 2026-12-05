@@ -24,21 +24,29 @@ export class DataService {
     const document = parseDocument(value);
     validateDocument(document, this.clock.context().today);
     const counts = documentCounts(document);
+    const digest = fingerprint(document);
+    const replacementToken = await this.store.previewReplacement(userId, digest);
     return {
       formatVersion: document.formatVersion,
       exportedAt: document.exportedAt,
-      fingerprint: fingerprint(document),
+      fingerprint: digest,
       counts,
       totalRecords: Object.values(counts).reduce((sum, count) => sum + count, 0),
-      canImport: await this.store.isEmpty(userId),
+      canImport: replacementToken === null,
+      replacementToken,
     };
   }
-  async import(userId: string, value: unknown, expectedFingerprint: string) {
+  async import(
+    userId: string,
+    value: unknown,
+    expectedFingerprint: string,
+    replacementToken?: string,
+  ) {
     const document = parseDocument(value);
     validateDocument(document, this.clock.context().today);
     const digest = fingerprint(document);
     if (digest !== expectedFingerprint) throw new DataFileError('IMPORT_PREVIEW_CHANGED');
-    await this.store.import(userId, document, digest);
+    await this.store.import(userId, document, digest, replacementToken);
     return {
       counts: documentCounts(document),
       totalRecords: Object.values(documentCounts(document)).reduce((sum, count) => sum + count, 0),

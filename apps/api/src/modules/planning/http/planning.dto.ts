@@ -119,12 +119,23 @@ export class OverviewSummaryDto extends PickType(PlanSummaryDto, [
   'plannedInvestment',
   'plannedAvailability',
 ] as const) {}
+export class PlannedTransferDto {
+  @ApiProperty({ type: () => PlanDestinationDto }) destination!: PlanDestinationDto;
+  @ApiProperty({ type: () => MoneyDto }) amount!: MoneyDto;
+}
 export class MonthOverviewDto extends PickType(MonthlyPlanDto, [
   'month',
   'incomes',
   'charges',
   'groups',
 ] as const) {
+  @ApiProperty({
+    type: PlannedTransferDto,
+    isArray: true,
+    description:
+      'One nonzero planned amount per direct account or space, excluding account subtotals.',
+  })
+  transfers!: PlannedTransferDto[];
   @ApiProperty({ type: () => OverviewSummaryDto }) summary!: OverviewSummaryDto;
   @ApiProperty({ type: () => MoneyDto }) fixedExpenses!: MoneyDto;
   @ApiProperty({ type: Boolean }) closed!: boolean;

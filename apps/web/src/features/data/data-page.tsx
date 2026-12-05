@@ -23,7 +23,7 @@ export function DataPage() {
   const [fileError, setFileError] = useState<unknown>(null);
   const [loadingFile, setLoadingFile] = useState(false);
   const [preview, setPreview] = useState<Preview | null>(null);
-  const [confirmed, setConfirmed] = useState(false);
+  const [confirmingImport, setConfirmingImport] = useState(false);
   const [deletionVersion, setDeletionVersion] = useState<string | null>(null);
   const [imported, setImported] = useState<number | null>(null);
   const selection = useRef(0);
@@ -67,11 +67,16 @@ export function DataPage() {
   const restore = useMutation({
     gcTime: 0,
     mutationFn: async () => {
-      if (!document || !preview || !confirmed) throw new ApiError('INVALID_DATA_FILE');
+      if (!document || !preview || !confirmingImport || !sameUser())
+        throw new ApiError('INVALID_DATA_FILE');
       return requireData(
         await api.POST('/api/v1/data/import', {
           params: { header: csrfHeaders() },
-          body: { document, fingerprint: preview.fingerprint },
+          body: {
+            document,
+            fingerprint: preview.fingerprint,
+            ...(preview.replacementToken && { replacementToken: preview.replacementToken }),
+          },
         }),
       );
     },
@@ -81,14 +86,19 @@ export function DataPage() {
       setImported(result.totalRecords);
       setDocument(null);
       setPreview(null);
-      setConfirmed(false);
+      setConfirmingImport(false);
       setFileName('');
       if (input.current) input.current.value = '';
     },
     onError: (error) => {
-      if (error instanceof ApiError && error.code === 'IMPORT_PREVIEW_CHANGED') {
+      if (
+        error instanceof ApiError &&
+        ['IMPORT_PREVIEW_CHANGED', 'IMPORT_REQUIRES_EMPTY_WORKSPACE', 'VERSION_CONFLICT'].includes(
+          error.code,
+        )
+      ) {
         setPreview(null);
-        setConfirmed(false);
+        setConfirmingImport(false);
       }
     },
   });
@@ -126,7 +136,7 @@ export function DataPage() {
     setFileError(null);
     setDocument(null);
     setPreview(null);
-    setConfirmed(false);
+    setConfirmingImport(false);
     setImported(null);
     review.reset();
     restore.reset();
@@ -186,9 +196,15 @@ export function DataPage() {
           {loadingFile && <p role="status">{t('reading')}</p>}
           {fileError !== null && <FinanceError error={fileError} />}
           {review.isError && <FinanceError error={review.error} />}
-          {restore.isError && <FinanceError error={restore.error} />}
+          {restore.isError && !confirmingImport && <FinanceError error={restore.error} />}
           {document && !preview && (
-            <Button disabled={busy} onClick={() => review.mutate()}>
+            <Button
+              disabled={busy}
+              onClick={() => {
+                restore.reset();
+                review.mutate();
+              }}
+            >
               {t(review.isPending ? 'reviewing' : 'reviewAction')}
             </Button>
           )}
@@ -205,27 +221,17 @@ export function DataPage() {
                     </div>
                   ))}
               </dl>
-              {!preview.canImport ? (
-                <p className="feedback-banner feedback-banner--error" role="alert">
-                  {t('workspaceNotEmpty')}
-                </p>
-              ) : preview.totalRecords === 0 ? (
-                <p className="field-hint">{t('emptyFile')}</p>
-              ) : (
-                <>
-                  <label className="checkbox-field">
-                    <input
-                      type="checkbox"
-                      checked={confirmed}
-                      disabled={restore.isPending}
-                      onChange={(event) => setConfirmed(event.target.checked)}
-                    />
-                    {t('confirmImport')}
-                  </label>
-                  <Button disabled={!confirmed || busy} onClick={() => restore.mutate()}>
-                    {t(restore.isPending ? 'importing' : 'importAction')}
-                  </Button>
-                </>
+              {preview.totalRecords === 0 && <p className="field-hint">{t('emptyFile')}</p>}
+              {((preview.canImport && preview.totalRecords > 0) || preview.replacementToken) && (
+                <Button
+                  disabled={busy}
+                  onClick={() => {
+                    restore.reset();
+                    setConfirmingImport(true);
+                  }}
+                >
+                  {t('importAction')}
+                </Button>
               )}
             </section>
           )}
@@ -256,6 +262,40 @@ export function DataPage() {
           )}
         </section>
       </div>
+      {confirmingImport && preview && (
+        <ResourceDialog
+          title={t('importTitle')}
+          busy={restore.isPending}
+          onClose={() => setConfirmingImport(false)}
+        >
+          <strong>{fileName}</strong>
+          <p>{t('reviewTitle', { count: preview.totalRecords })}</p>
+          <p>{t(preview.replacementToken ? 'replaceWarning' : 'confirmImport')}</p>
+          {restore.isError && <FinanceError error={restore.error} />}
+          <div className="dialog-actions">
+            <Button
+              variant="outline"
+              disabled={restore.isPending}
+              onClick={() => setConfirmingImport(false)}
+            >
+              {t('finance:cancel')}
+            </Button>
+            <Button
+              variant={preview.replacementToken ? 'danger' : 'default'}
+              disabled={restore.isPending}
+              onClick={() => restore.mutate()}
+            >
+              {t(
+                restore.isPending
+                  ? 'importing'
+                  : preview.replacementToken
+                    ? 'replaceAction'
+                    : 'importAction',
+              )}
+            </Button>
+          </div>
+        </ResourceDialog>
+      )}
       {deletionVersion && (
         <ResourceDialog
           title={t('deleteTitle')}

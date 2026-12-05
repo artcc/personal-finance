@@ -8,14 +8,13 @@
   "exporting": "A preparar o ficheiro…",
   "credentialsExcluded": "O ficheiro contém os seus dados financeiros, mas não inclui as suas palavras-passe nem as suas sessões. Guarde-o num local privado.",
   "importTitle": "Importar um ficheiro",
-  "importHint": "Use um ficheiro exportado pela aplicação. São verificados a versão, os registos, os montantes e as relações. A importação exige um espaço vazio e não substitui dados.",
+  "importHint": "Reveja o ficheiro ZIP ou JSON antes de importar. Se já tiver dados financeiros, poderá confirmar a sua substituição.",
   "file": "Ficheiro ZIP ou JSON",
   "fileLimit": "Máximo de 32 MiB e 50 000 registos. Excel, CSV e outros formatos não são suportados.",
   "reading": "A ler o ficheiro…",
   "reviewAction": "Rever ficheiro",
   "reviewing": "A verificar…",
   "reviewTitle": "Registos verificados: {{count}}",
-  "workspaceNotEmpty": "Este espaço já contém dados financeiros. Só pode importar para um espaço vazio. Os dados não serão combinados nem substituídos.",
   "emptyFile": "O ficheiro é compatível, mas não contém dados financeiros para importar.",
   "confirmImport": "Confirmo que quero importar estes dados. Se a importação falhar, nenhum deles será guardado.",
   "importAction": "Importar dados",
@@ -43,5 +42,7 @@
   "deleteTitle": "Confirmar a eliminação dos dados",
   "deleteHint": "Os seus dados financeiros, incluindo os planos encerrados e o histórico, serão eliminados definitivamente. A conta de acesso será mantida. Exporte primeiro uma cópia se quiser guardar os dados.",
   "deleteSuccess": "O seu espaço financeiro está vazio.",
-  "resetWorkspaceTitle": "Começar de novo"
+  "resetWorkspaceTitle": "Começar de novo",
+  "replaceWarning": "Todos os seus dados financeiros atuais, incluindo planos fechados e histórico, serão substituídos pelo conteúdo do ficheiro. Esta ação é irreversível. A sua conta de acesso será mantida.",
+  "replaceAction": "Substituir os meus dados e importar"
 }

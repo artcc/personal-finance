@@ -68,8 +68,7 @@
     "invalidDataFile": "Ongeldig bestandsformaat of inconsistente gegevens, valuta of verwijzingen. Er is niets geïmporteerd.",
     "incompatibleDataFile": "Dit bestand is geen compatibele export uit de toepassing.",
     "dataFileTooLarge": "Het bestand is te groot of bevat te veel records. Er zijn geen gegevens geïmporteerd.",
-    "importNotEmpty": "Deze werkruimte bevat al financiële gegevens. Importeren kan die niet samenvoegen of vervangen.",
-    "importChanged": "Het bestand is sinds de controle gewijzigd. Controleer het opnieuw voordat je importeert.",
+    "importChanged": "Het bestand of je werkruimte is gewijzigd. Controleer het bestand opnieuw voordat je het importeert.",
     "currencyLocked": "De valuta kan niet worden gewijzigd omdat deze werkruimte al gegevens bevat.",
     "dataCurrencyMismatch": "De bestandsvaluta wijkt af van die van de werkruimte. Kies vóór de import de bestandsvaluta in de voorkeuren van een lege werkruimte.",
     "recordInUse": "Dit item heeft gekoppelde gegevens of een geschiedenis. Archiveer het om die te bewaren."

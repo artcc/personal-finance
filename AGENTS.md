@@ -2,7 +2,7 @@
 
 ## Product boundaries
 
-Build a self-hosted monthly financial planner with web registration and independent user accounts. Read [the product definition](specs/product.md) and [architecture](specs/architecture.md) before implementing features. Each user's financial data is private to that user. Everyday purchase tracking, spreadsheet import, and bank synchronization are outside the scope. Manual entry and compatible application JSON export/import are supported. Import must validate models and relationships, remap identifiers to the authenticated user, and commit atomically without overwriting an existing financial workspace.
+Build a self-hosted monthly financial planner with web registration and independent user accounts. Read [the product definition](specs/product.md) and [architecture](specs/architecture.md) before implementing features. Each user's financial data is private to that user. Everyday purchase tracking, spreadsheet import, and bank synchronization are outside the scope. Manual entry and compatible application ZIP/JSON restore are supported. Import must validate models and relationships, remap identifiers to the authenticated user, and commit atomically. Ordinary import requires an empty financial workspace. Replacing an existing one additionally requires explicit confirmation bound to both the reviewed file and the current user's workspace state; clear and import in one transaction.
 
 Each operator deploys through Docker Compose with their own environment file. Do not access or configure an operator's server. Automatic backups and Restic are outside the product. Publishing the static website or changing repository visibility requires explicit authorization.
 

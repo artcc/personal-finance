@@ -8,14 +8,13 @@
   "exporting": "Bestand voorbereiden…",
   "credentialsExcluded": "Het bestand bevat je financiële gegevens, maar geen wachtwoorden of sessies. Bewaar het op een plek waar alleen jij bij kunt.",
   "importTitle": "Bestand importeren",
-  "importHint": "Gebruik een export uit deze toepassing. Versie, gegevens, bedragen en relaties worden gecontroleerd. Importeren kan alleen in een lege werkruimte en vervangt geen gegevens.",
+  "importHint": "Controleer het ZIP- of JSON-bestand vóór het importeren. Als je al financiële gegevens hebt, kun je bevestigen dat je ze wilt vervangen.",
   "file": "ZIP- of JSON-bestand",
   "fileLimit": "Maximaal 32 MiB en 50.000 records. Excel, CSV en andere formaten worden niet ondersteund.",
   "reading": "Bestand lezen…",
   "reviewAction": "Bestand controleren",
   "reviewing": "Controleren…",
   "reviewTitle": "Gecontroleerde records: {{count}}",
-  "workspaceNotEmpty": "Deze werkruimte bevat al financiële gegevens. Importeren kan alleen in een lege werkruimte. Er worden geen gegevens samengevoegd of vervangen.",
   "emptyFile": "Het bestand is compatibel maar bevat geen financiële gegevens.",
   "confirmImport": "Ik bevestig dat ik deze gegevens wil importeren. Als het importeren mislukt, wordt er niets opgeslagen.",
   "importAction": "Gegevens importeren",
@@ -43,5 +42,7 @@
   "deleteTitle": "Verwijdering van financiële gegevens bevestigen",
   "deleteHint": "Je financiële gegevens, inclusief afgesloten plannen en geschiedenis, worden definitief verwijderd. Je gebruikersaccount blijft behouden. Exporteer eerst een kopie als je de gegevens wilt bewaren.",
   "deleteSuccess": "Je financiële werkruimte is leeg.",
-  "resetWorkspaceTitle": "Opnieuw beginnen"
+  "resetWorkspaceTitle": "Opnieuw beginnen",
+  "replaceWarning": "Al je huidige financiële gegevens, inclusief afgesloten plannen en geschiedenis, worden vervangen door de inhoud van dit bestand. Dit kan niet ongedaan worden gemaakt. Je inlogaccount blijft behouden.",
+  "replaceAction": "Mijn gegevens vervangen en importeren"
 }

@@ -71,7 +71,16 @@ test('the overview reads configured income and payments without saving a monthly
 
   await page.reload();
   await expect(page.locator('.plan-hero-amount')).toContainText('900,00');
-  await expect(page.locator('.allocation-group')).toContainText('1.100,00');
+  await expect(
+    page.getByRole('heading', { name: planning.spendableIncome, exact: true }),
+  ).toBeVisible();
+  await expect(page.getByRole('heading', { name: planning.incomeBreakdown })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: planning.chargeBreakdown })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: planning.duePayments })).toHaveCount(0);
+  const transfers = page.locator('.planned-amount-list li');
+  await expect(transfers).toHaveCount(1);
+  await expect(transfers).toContainText('Month account');
+  await expect(transfers).toContainText('1.100,00');
   const saved = await page.request.get(`${baseURL}/api/v1/monthly-plans?month=${context.month}`);
   expect(saved.status()).toBe(404);
   const revision = await page.request.post(`${baseURL}/api/v1/commitments/${cost.id}/revisions`, {

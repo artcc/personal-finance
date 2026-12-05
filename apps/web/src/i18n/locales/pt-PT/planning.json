@@ -80,6 +80,6 @@
   "zeroIncomeChartHint": "O rendimento disponível não é superior a zero. A composição do mês mostra montantes em vez de percentagens.",
   "createdOn": "Criada: {{date}}",
   "closedOn": "Encerrada: {{date}}",
-  "byAccount": "Quanto reservar em cada conta",
+  "byAccount": "Transferências para cada conta ou espaço",
   "fixedExpenses": "Total de despesas fixas mensais"
 }

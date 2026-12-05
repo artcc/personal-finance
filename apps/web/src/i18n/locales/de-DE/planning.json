@@ -80,6 +80,6 @@
   "zeroIncomeChartHint": "Das verfügbare Einkommen liegt nicht über null. Die Aufschlüsselung zeigt Beträge statt Prozentwerten.",
   "createdOn": "Erstellt: {{date}}",
   "closedOn": "Abgeschlossen: {{date}}",
-  "byAccount": "Rücklage je Konto",
+  "byAccount": "Überweisungen auf die einzelnen Konten oder Unterbereiche",
   "fixedExpenses": "Monatliche Fixkosten insgesamt"
 }

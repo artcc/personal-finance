@@ -10,6 +10,8 @@ All notable changes to this project are documented here, following [Keep a Chang
 
 ### Changed
 
+- Restore a ZIP or legacy JSON export over existing financial records after reviewing the file and confirming replacement. Cancelling, a stale preview or a failed restore preserves the current workspace.
+- The monthly overview shows income and expense totals and a single planned transfer per account or space, without listing individual income sources, payments, provisions or due dates. Saved revisions retain these details.
 - Payment rows and cards show their account and optional space below the title, with the category on a separate line.
 - Download financial data as a ZIP containing JSON and separate, deduplicated PNG thumbnails. Import restores the images to their accounts and income sources; existing standalone JSON exports remain supported.
 - Account and income image uploads distinguish oversized files, unsupported formats and image processing failures.

@@ -358,8 +358,74 @@ describe('Private JSON export and atomic import', () => {
       (await request(source, 'GET', 'monthly-plans?month=2026-02')).json<MonthlyPlanDto>().summary,
     ).toEqual(originalPlan.summary);
   });
-  it('rolls back earlier collections when a later database write fails', async () => {
+  it('requires fresh confirmation bound to the workspace and the file before replacing data', async () => {
+    const preview = async (actor: Actor, file = document) =>
+      (await request(actor, 'POST', 'data/import-preview', file)).json<ImportPreviewDto>();
+    const original = parseDocument((await request(target, 'GET', 'data/export')).json());
+    const reviewed = await preview(target);
+    expect(reviewed.canImport).toBe(false);
+    expect(reviewed.replacementToken).toMatch(/^[a-f0-9]{64}$/);
+    const confirm = (
+      actor: Actor,
+      fingerprint: string,
+      replacementToken: string | null,
+      file = document,
+    ) => request(actor, 'POST', 'data/import', { document: file, fingerprint, replacementToken });
+    expect(
+      (await confirm(source, reviewed.fingerprint, reviewed.replacementToken)).statusCode,
+    ).toBe(409);
+    const changed = { ...document, exportedAt: '2020-03-01T00:00:00Z' };
+    expect(
+      (
+        await confirm(
+          target,
+          (await preview(target, changed)).fingerprint,
+          reviewed.replacementToken,
+          changed,
+        )
+      ).statusCode,
+    ).toBe(409);
+    expect(parseDocument((await request(target, 'GET', 'data/export')).json()).data).toEqual(
+      original.data,
+    );
+    expect(
+      (
+        await request(target, 'POST', 'accounts', {
+          name: 'Not in the backup',
+          currency: 'EUR',
+          institution: null,
+          reference: null,
+        })
+      ).statusCode,
+    ).toBe(201);
+    expect(
+      (await confirm(target, reviewed.fingerprint, reviewed.replacementToken)).statusCode,
+    ).toBe(409);
+    const fresh = await preview(target);
+    expect((await confirm(target, fresh.fingerprint, fresh.replacementToken)).statusCode).toBe(200);
+    expect((await confirm(target, fresh.fingerprint, fresh.replacementToken)).statusCode).toBe(409);
+    const restored = parseDocument((await request(target, 'GET', 'data/export')).json());
+    expect(restored.data.accounts.map((row) => row.name)).toEqual(
+      document.data.accounts.map((row) => row.name),
+    );
+    expect(restored.data.accounts[0]?.id).not.toBe(original.data.accounts[0]?.id);
+    expect(restored.data.monthlyPlanRevisions[0]?.summary).toEqual(
+      original.data.monthlyPlanRevisions[0]?.summary,
+    );
+  });
+  it('restores the original workspace when a later replacement write fails', async () => {
     const database = running.app.get(DatabaseService);
+    expect(
+      (
+        await request(isolated, 'POST', 'accounts', {
+          name: 'Keep on failure',
+          currency: 'EUR',
+          institution: null,
+          reference: null,
+        })
+      ).statusCode,
+    ).toBe(201);
+    const before = parseDocument((await request(isolated, 'GET', 'data/export')).json()).data;
     const preview = (
       await request(isolated, 'POST', 'data/import-preview', document)
     ).json<ImportPreviewDto>();
@@ -370,15 +436,11 @@ describe('Private JSON export and atomic import', () => {
       const response = await request(isolated, 'POST', 'data/import', {
         document,
         fingerprint: preview.fingerprint,
+        replacementToken: preview.replacementToken,
       });
       expect(response.statusCode).toBe(500);
-      expect(await database.client.account.count({ where: { userId: isolated.id } })).toBe(0);
-      expect(await database.client.incomeSource.count({ where: { userId: isolated.id } })).toBe(0);
-      expect(await database.client.commitmentSource.count({ where: { userId: isolated.id } })).toBe(
-        0,
-      );
-      expect(await database.client.financialEvent.count({ where: { userId: isolated.id } })).toBe(
-        0,
+      expect(parseDocument((await request(isolated, 'GET', 'data/export')).json()).data).toEqual(
+        before,
       );
     } finally {
       await database.client
@@ -411,6 +473,27 @@ describe('Private JSON export and atomic import', () => {
     );
     expect(parseDocument((await request(source, 'GET', 'data/export')).json()).data).toEqual(
       document.data,
+    );
+  });
+  it('only lets an empty export clear a populated workspace after replacement confirmation', async () => {
+    const empty = parseDocument((await request(target, 'GET', 'data/export')).json());
+    const preview = (
+      await request(isolated, 'POST', 'data/import-preview', empty)
+    ).json<ImportPreviewDto>();
+    expect(preview.totalRecords).toBe(0);
+    expect(preview.canImport).toBe(false);
+    const body = { document: empty, fingerprint: preview.fingerprint };
+    expect((await request(isolated, 'POST', 'data/import', body)).statusCode).toBe(409);
+    expect(
+      (
+        await request(isolated, 'POST', 'data/import', {
+          ...body,
+          replacementToken: preview.replacementToken,
+        })
+      ).statusCode,
+    ).toBe(200);
+    expect(parseDocument((await request(isolated, 'GET', 'data/export')).json()).data).toEqual(
+      empty.data,
     );
   });
   it('requires the current password and removes the entire identity and its sessions atomically', async () => {

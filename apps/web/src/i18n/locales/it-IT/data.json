@@ -8,14 +8,13 @@
   "exporting": "Preparazione del file…",
   "credentialsExcluded": "Il file contiene i tuoi dati finanziari, ma non le password né le sessioni. Conservalo in un luogo privato.",
   "importTitle": "Importa un file",
-  "importHint": "Usa un file esportato da questa applicazione. Vengono verificati versione, dati, importi e relazioni. Serve uno spazio vuoto; i dati esistenti non vengono sostituiti.",
+  "importHint": "Controlla il file ZIP o JSON prima di importarlo. Se hai già dati finanziari, potrai confermarne la sostituzione.",
   "file": "File ZIP o JSON",
   "fileLimit": "Massimo 32 MiB e 50.000 record. Excel, CSV e altri formati non sono supportati.",
   "reading": "Lettura del file…",
   "reviewAction": "Controlla il file",
   "reviewing": "Verifica in corso…",
   "reviewTitle": "Record verificati: {{count}}",
-  "workspaceNotEmpty": "Questo spazio contiene già dati finanziari. Puoi importare solo in uno spazio vuoto: i dati non verranno uniti né sostituiti.",
   "emptyFile": "Il file è compatibile ma non contiene dati finanziari da importare.",
   "confirmImport": "Confermo di voler importare questi dati. Se l’importazione non riesce, nessun dato verrà salvato.",
   "importAction": "Importa dati",
@@ -43,5 +42,7 @@
   "deleteTitle": "Conferma della rimozione dei dati",
   "deleteHint": "I dati finanziari, inclusi i piani chiusi e la cronologia, saranno eliminati definitivamente. Il tuo account rimarrà attivo. Esporta prima una copia se vuoi conservare i dati.",
   "deleteSuccess": "Il tuo spazio finanziario è vuoto.",
-  "resetWorkspaceTitle": "Ricominciare da zero"
+  "resetWorkspaceTitle": "Ricominciare da zero",
+  "replaceWarning": "Tutti i dati finanziari attuali, inclusi i piani chiusi e la cronologia, saranno sostituiti dal contenuto del file. L’operazione è irreversibile. Il tuo account di accesso verrà mantenuto.",
+  "replaceAction": "Sostituisci i miei dati e importa"
 }

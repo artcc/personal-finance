@@ -68,8 +68,7 @@
     "invalidDataFile": "Formato inválido ou inconsistência nos registos, moeda ou referências. Nada foi importado.",
     "incompatibleDataFile": "Este ficheiro não é uma exportação compatível da aplicação.",
     "dataFileTooLarge": "O ficheiro excede o limite de tamanho ou de registos. Não foram importados dados.",
-    "importNotEmpty": "O espaço já contém dados financeiros. A importação não os une nem substitui.",
-    "importChanged": "O ficheiro mudou após a revisão. Reveja-o antes de importar.",
+    "importChanged": "O ficheiro ou o seu espaço foi alterado. Reveja o ficheiro antes de importar.",
     "currencyLocked": "Não pode alterar a moeda porque este espaço já contém dados.",
     "dataCurrencyMismatch": "A moeda do ficheiro difere da do espaço. Antes de importar, escolha a moeda do ficheiro nas preferências de um espaço vazio.",
     "recordInUse": "Este registo tem dados associados ou histórico. Arquive-o para os conservar."

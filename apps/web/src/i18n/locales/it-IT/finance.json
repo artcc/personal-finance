@@ -68,8 +68,7 @@
     "invalidDataFile": "Formato non valido o incoerenze in record, valuta o riferimenti. Nessun dato importato.",
     "incompatibleDataFile": "Questo file non è un’esportazione compatibile dell’applicazione.",
     "dataFileTooLarge": "Il file supera la dimensione massima o il numero massimo di record. Nessun dato è stato importato.",
-    "importNotEmpty": "Lo spazio contiene già dati. L’importazione non può unirli né sostituirli.",
-    "importChanged": "Il file è cambiato dopo il controllo. Rivedilo prima di importare.",
+    "importChanged": "Il file o il tuo spazio è cambiato. Controlla di nuovo il file prima di importarlo.",
     "currencyLocked": "Non puoi cambiare valuta perché lo spazio contiene già dati.",
     "dataCurrencyMismatch": "La valuta del file è diversa da quella dello spazio. Prima di importare, scegli la valuta del file nelle preferenze di uno spazio vuoto.",
     "recordInUse": "La voce ha dati collegati o uno storico. Puoi archiviarla per conservarli."

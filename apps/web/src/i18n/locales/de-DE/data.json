@@ -8,14 +8,13 @@
   "exporting": "Datei wird vorbereitet…",
   "credentialsExcluded": "Die Datei enthält Ihre Finanzdaten, aber keine Passwörter oder Sitzungen. Bewahren Sie sie an einem privaten Ort auf.",
   "importTitle": "Datei importieren",
-  "importHint": "Nutzen Sie einen Export dieser Anwendung. Version, Einträge, Beträge und Verknüpfungen werden geprüft. Der Import erfordert einen leeren Arbeitsbereich und ersetzt keine Daten.",
+  "importHint": "Prüfe die ZIP- oder JSON-Datei vor dem Import. Vorhandene Finanzdaten können nach Bestätigung ersetzt werden.",
   "file": "ZIP- oder JSON-Datei",
   "fileLimit": "Maximal 32 MiB und 50.000 Einträge. Excel, CSV und andere Formate werden nicht unterstützt.",
   "reading": "Datei wird gelesen…",
   "reviewAction": "Datei prüfen",
   "reviewing": "Wird geprüft…",
   "reviewTitle": "Geprüfte Einträge: {{count}}",
-  "workspaceNotEmpty": "Dieser Arbeitsbereich enthält bereits Finanzdaten. Ein Import ist nur in einen leeren Arbeitsbereich möglich. Daten werden weder zusammengeführt noch ersetzt.",
   "emptyFile": "Die Datei ist kompatibel, enthält aber keine Finanzdaten zum Importieren.",
   "confirmImport": "Ich bestätige, dass ich diese Daten importieren möchte. Schlägt der Import fehl, werden keine Daten gespeichert.",
   "importAction": "Daten importieren",
@@ -43,5 +42,7 @@
   "deleteTitle": "Löschen der Finanzdaten bestätigen",
   "deleteHint": "Alle Finanzdaten einschließlich abgeschlossener Pläne und Verlauf werden endgültig gelöscht. Dein Benutzerkonto bleibt erhalten. Exportiere vorher eine Kopie, wenn du die Daten behalten möchtest.",
   "deleteSuccess": "Dein Finanzbereich ist jetzt leer.",
-  "resetWorkspaceTitle": "Mit einem leeren Finanzbereich beginnen"
+  "resetWorkspaceTitle": "Mit einem leeren Finanzbereich beginnen",
+  "replaceWarning": "Alle aktuellen Finanzdaten, einschließlich abgeschlossener Pläne und Verlauf, werden durch den Inhalt der Datei ersetzt. Dies lässt sich nicht rückgängig machen. Dein Anmeldekonto bleibt erhalten.",
+  "replaceAction": "Meine Daten ersetzen und importieren"
 }

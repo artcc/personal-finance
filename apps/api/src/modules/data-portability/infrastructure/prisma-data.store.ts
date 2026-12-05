@@ -28,6 +28,15 @@ async function deletionVersion(transaction: FinancialTransaction, userId: string
     .digest('hex');
 }
 
+async function replacementConfirmation(
+  transaction: FinancialTransaction,
+  userId: string,
+  fingerprint: string,
+) {
+  const version = await deletionVersion(transaction, userId);
+  return createHash('sha256').update(`replace:${version}:${fingerprint}`).digest('hex');
+}
+
 @Injectable()
 export class PrismaDataStore implements DataStore {
   constructor(@Inject(DatabaseService) private readonly database: DatabaseService) {}
@@ -52,20 +61,34 @@ export class PrismaDataStore implements DataStore {
       timeout: 60000,
     });
   }
-  isEmpty(userId: string): Promise<boolean> {
+  previewReplacement(userId: string, fingerprint: string): Promise<string | null> {
     return this.database.client.$transaction(
-      (transaction) => workspaceIsEmpty(transaction, userId),
+      async (transaction) =>
+        (await workspaceIsEmpty(transaction, userId))
+          ? null
+          : replacementConfirmation(transaction, userId, fingerprint),
       {
         isolationLevel: 'RepeatableRead',
       },
     );
   }
-  import(userId: string, document: FinancialDocument, fingerprint: string): Promise<void> {
+  import(
+    userId: string,
+    document: FinancialDocument,
+    fingerprint: string,
+    replacementToken?: string,
+  ): Promise<void> {
     return financialWrite(
       this.database,
       userId,
       async (transaction) => {
-        if (!(await workspaceIsEmpty(transaction, userId)))
+        if (replacementToken !== undefined) {
+          if (
+            replacementToken !== (await replacementConfirmation(transaction, userId, fingerprint))
+          )
+            throw new DataFileError('IMPORT_PREVIEW_CHANGED');
+          await clearWorkspace(transaction, userId);
+        } else if (!(await workspaceIsEmpty(transaction, userId)))
           throw new DataFileError('IMPORT_REQUIRES_EMPTY_WORKSPACE');
         const data = remapData(document.data);
         await transaction.account.createMany({
