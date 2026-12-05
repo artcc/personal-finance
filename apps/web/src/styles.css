@@ -2126,6 +2126,25 @@ body:has(.resource-dialog[open]) {
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
+.transfer-destination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-width: 0;
+}
+.stage-badge--account,
+.stage-badge--space {
+  padding: 2px 8px;
+}
+.stage-badge--account {
+  background: var(--info-surface);
+  color: var(--info);
+}
+.stage-badge--space {
+  background: var(--accent-surface);
+  color: var(--accent-ink);
+}
 .installment-row {
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(64px, 0.6fr) minmax(0, 1fr) 44px;

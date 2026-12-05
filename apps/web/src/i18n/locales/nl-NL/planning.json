@@ -80,6 +80,7 @@
   "receiptOnly": "Verwachte ontvangst: {{cash}}",
   "plannedPayment": "Geplande betaling",
   "relatedIncome": "Bijbehorende inkomsten",
+  "spaceLabel": "Potje",
   "byAccount": "Overboekingen naar elke rekening of elk potje",
   "fixedExpenses": "Totale vaste maandlasten"
 }

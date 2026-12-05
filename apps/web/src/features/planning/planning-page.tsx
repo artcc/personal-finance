@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate, useOutletContext, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { formatCalendarDate, formatTimestamp } from '../../i18n/dates';
+import { sortByLabel } from '../../i18n/options';
 import { monthPattern, useWorkspaceMonth, withMonth } from '../finance/workspace-month';
 import { api } from '../../lib/api';
 import { requireData } from '../../lib/api-error';
@@ -21,7 +22,7 @@ type Overview = Pick<
 >;
 
 export function PlanningPage({ view = 'overview' }: { view?: 'overview' | 'history' }) {
-  const { t } = useTranslation(['planning', 'finance']);
+  const { t, i18n } = useTranslation(['planning', 'finance']);
   const session = useOutletContext<Session>();
   const context = useFinancialContext(session.user.id);
   const params = useParams<{ month: string }>();
@@ -49,6 +50,14 @@ export function PlanningPage({ view = 'overview' }: { view?: 'overview' | 'histo
       </section>
     );
   const plan = result.data;
+  const transfers = sortByLabel(
+    (plan?.transfers ?? []).map(({ destination, amount }) => ({
+      destination,
+      amount,
+      label: [destination.accountName, destination.spaceName].filter(Boolean).join(' / '),
+    })),
+    i18n.language,
+  );
   const path = `/planning/${month}`;
   return (
     <>
@@ -97,15 +106,22 @@ export function PlanningPage({ view = 'overview' }: { view?: 'overview' | 'histo
           <BudgetChart summary={plan.summary} />
           <section className="planning-panel">
             <h2>{t('byAccount')}</h2>
-            {plan.transfers.length === 0 ? (
+            {transfers.length === 0 ? (
               <p className="chart-empty-copy">{t('noCharges')}</p>
             ) : (
               <ul className="planned-amount-list">
-                {plan.transfers.map(({ destination, amount }) => (
+                {transfers.map(({ destination, amount, label }) => (
                   <li key={`${destination.accountId}:${destination.spaceId ?? ''}`}>
-                    <span>
-                      {[destination.accountName, destination.spaceName].filter(Boolean).join(' / ')}
-                    </span>
+                    <div className="transfer-destination">
+                      <span>{label}</span>
+                      {destination.spaceId === null ? (
+                        <span className="stage-badge stage-badge--account">
+                          {t('finance:account')}
+                        </span>
+                      ) : (
+                        <span className="stage-badge stage-badge--space">{t('spaceLabel')}</span>
+                      )}
+                    </div>
                     <strong>{formatMoney(amount)}</strong>
                   </li>
                 ))}

@@ -3,6 +3,7 @@ import { test, expect } from './fixtures';
 import type { components } from '@personal-finance/api-client';
 import auth from '../src/i18n/locales/es-ES/auth.json' with { type: 'json' };
 import planning from '../src/i18n/locales/es-ES/planning.json' with { type: 'json' };
+import finance from '../src/i18n/locales/es-ES/finance.json' with { type: 'json' };
 
 test('the overview reads configured income and payments without saving a monthly plan', async ({
   page,
@@ -69,8 +70,51 @@ test('the overview reads configured income and payments without saving a monthly
   expect(costResponse.status()).toBe(201);
   const cost = (await costResponse.json()) as components['schemas']['CommitmentRecordDto'];
 
+  for (const [name, monthlyCents, annualCents] of [
+    ['Bills', '3000', '24000'],
+    ['Insurance', null, '12000'],
+  ] as const) {
+    const created = await page.request.post(`${baseURL}/api/v1/accounts/${account.id}/spaces`, {
+      headers,
+      data: { name },
+    });
+    expect(created.status()).toBe(201);
+    const space = (await created.json()) as components['schemas']['SpaceDto'];
+    const input = {
+      ...cost.revision.input,
+      destination: { accountId: account.id, spaceId: space.id },
+    };
+    if (monthlyCents) {
+      const monthly = await page.request.post(`${baseURL}/api/v1/commitments`, {
+        headers,
+        data: {
+          input: {
+            ...input,
+            name: `${name} monthly`,
+            amount: { currency: 'EUR', minorUnits: monthlyCents },
+          },
+        },
+      });
+      expect(monthly.status()).toBe(201);
+    }
+    const amount = { currency: 'EUR', minorUnits: annualCents };
+    const annual = await page.request.post(`${baseURL}/api/v1/commitments`, {
+      headers,
+      data: {
+        input: {
+          ...input,
+          name: `${name} annual`,
+          frequency: 'annual',
+          amount,
+          installments: [{ month: Number(context.month.slice(5)), day: 1, amount }],
+        },
+      },
+    });
+    expect(annual.status()).toBe(201);
+  }
+
   await page.reload();
-  await expect(page.locator('.plan-hero-amount')).toContainText('900,00');
+  await expect(page.locator('.plan-hero-amount')).toContainText('840,00');
   await expect(
     page.getByRole('heading', { name: planning.spendableIncome, exact: true }),
   ).toBeVisible();
@@ -78,9 +122,18 @@ test('the overview reads configured income and payments without saving a monthly
   await expect(page.getByRole('heading', { name: planning.chargeBreakdown })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: planning.duePayments })).toHaveCount(0);
   const transfers = page.locator('.planned-amount-list li');
-  await expect(transfers).toHaveCount(1);
-  await expect(transfers).toContainText('Month account');
-  await expect(transfers).toContainText('1.100,00');
+  const expectedTransfers = [
+    ['Month account', finance.account, '1.100,00'],
+    ['Month account / Bills', planning.spaceLabel, '50,00'],
+    ['Month account / Insurance', planning.spaceLabel, '10,00'],
+  ] as const;
+  await expect(transfers).toHaveCount(expectedTransfers.length);
+  for (const [index, [destination, badge, expected]] of expectedTransfers.entries()) {
+    const row = transfers.nth(index);
+    await expect(row.getByText(destination, { exact: true })).toBeVisible();
+    await expect(row.getByText(badge, { exact: true })).toBeVisible();
+    await expect(row.locator('strong')).toContainText(expected);
+  }
   const saved = await page.request.get(`${baseURL}/api/v1/monthly-plans?month=${context.month}`);
   expect(saved.status()).toBe(404);
   const revision = await page.request.post(`${baseURL}/api/v1/commitments/${cost.id}/revisions`, {
@@ -92,7 +145,7 @@ test('the overview reads configured income and payments without saving a monthly
   });
   expect(revision.status()).toBe(201);
   await page.reload();
-  await expect(page.locator('.plan-hero-amount')).toContainText('800,00');
+  await expect(page.locator('.plan-hero-amount')).toContainText('740,00');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,
   );

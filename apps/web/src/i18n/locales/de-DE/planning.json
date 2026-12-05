@@ -80,6 +80,7 @@
   "zeroIncomeChartHint": "Das verfügbare Einkommen liegt nicht über null. Die Aufschlüsselung zeigt Beträge statt Prozentwerten.",
   "createdOn": "Erstellt: {{date}}",
   "closedOn": "Abgeschlossen: {{date}}",
+  "spaceLabel": "Unterbereich",
   "byAccount": "Überweisungen auf die einzelnen Konten oder Unterbereiche",
   "fixedExpenses": "Monatliche Fixkosten insgesamt"
 }

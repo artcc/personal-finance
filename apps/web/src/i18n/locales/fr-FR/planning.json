@@ -80,6 +80,7 @@
   "zeroIncomeChartHint": "Les revenus disponibles sont nuls ou négatifs. Le détail est affiché en montants plutôt qu’en pourcentages.",
   "createdOn": "Créée le {{date}}",
   "closedOn": "Clôturée le {{date}}",
+  "spaceLabel": "Espace",
   "byAccount": "Virements vers chaque compte ou espace",
   "fixedExpenses": "Total des charges fixes mensuelles"
 }

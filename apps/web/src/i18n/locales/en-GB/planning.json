@@ -80,6 +80,7 @@
   "zeroIncomeChartHint": "Available income is zero or less. The breakdown shows amounts instead of percentages.",
   "createdOn": "Created: {{date}}",
   "closedOn": "Closed: {{date}}",
+  "spaceLabel": "Space",
   "byAccount": "Transfers to each account or space",
   "fixedExpenses": "Total monthly fixed expenses"
 }

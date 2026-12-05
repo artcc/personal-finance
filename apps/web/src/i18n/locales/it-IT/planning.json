@@ -80,6 +80,7 @@
   "zeroIncomeChartHint": "Il totale delle entrate disponibili non è superiore a zero. Il dettaglio mostra gli importi anziché le percentuali.",
   "createdOn": "Creata: {{date}}",
   "closedOn": "Chiusa: {{date}}",
+  "spaceLabel": "Spazio",
   "byAccount": "Trasferimenti verso ciascun conto o spazio",
   "fixedExpenses": "Spese fisse mensili totali"
 }

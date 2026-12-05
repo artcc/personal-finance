@@ -16,6 +16,8 @@ The [web app](../apps/web/src) follows the system light or dark appearance by de
 
 Password fields are masked by default. Each has a keyboard-accessible eye button to show or hide only that field without submitting the form.
 
+Each planned transfer shows a colour-coded **Account** or **Space** badge beside the destination name. Rows are sorted alphabetically by their displayed title (`Account` or `Account / Space`) using the interface language.
+
 All option selectors, including filters, preferences, month choices, segmented controls and record action menus, sort by their visible labels using the active interface language. User-entered names retain their spelling. A prompt for a missing selection can precede the choices; actual choices such as All, Other and Automatic participate in the sort. Option order never determines a stored identifier, calendar month or default.
 
 Each account, space, income, payment, financing and investment exposes edit (or view), archive and delete in a single Options menu named for that record. Menu items respect read-only and archived states. The menu supports keyboard navigation, Escape and dismissal outside it. Archive and delete retain their separate confirmation workflows.

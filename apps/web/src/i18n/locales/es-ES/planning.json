@@ -80,6 +80,7 @@
   "receiptOnly": "Cobro previsto: {{cash}}",
   "plannedPayment": "Pago previsto",
   "relatedIncome": "Ingreso asociado",
+  "spaceLabel": "Espacio",
   "byAccount": "Transferencias a cada cuenta o espacio",
   "fixedExpenses": "Gasto fijo mensual total"
 }

@@ -4,6 +4,8 @@
 
 The overview's `transfers` list shows one nonzero total per destination, grouped by account ID and optional space ID. Direct account amounts exclude transfers to spaces. The transfer list omits source names and account subtotals; saved revisions retain the allocation details.
 
+For example, a space with a monthly bill of EUR 30 and an annual bill of EUR 240 shows a single EUR 50 transfer in each active month, including the month when the annual bill is due. Bills assigned directly to the parent account or to a different space appear on their own destination rows.
+
 ## Saved-plan API compatibility
 
 Generating a month creates one draft per user and month from the applicable income and commitment revisions. Generating it again returns the existing plan. The snapshot retains source identities, inputs, destination labels, calculation policy and input fingerprint. Merely opening a saved month does not refresh it.
