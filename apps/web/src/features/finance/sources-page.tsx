@@ -1,6 +1,7 @@
 import { Select } from '../../components/ui/select';
 import { RecordActions } from '../finance/record-actions';
 import { RecordDisplay } from './record-display';
+import { SectionTotals } from './section-totals';
 import { RecordHeading } from './record-image';
 import { sourceOrders, useRecordFilter, useRecordView } from './use-record-view';
 import { useState } from 'react';
@@ -125,6 +126,7 @@ export function SourcesPage({ kind }: { kind: SourceKind }) {
     },
   });
   const activeMonth = month || rows.data?.month || context.data?.month || '';
+  const totals = rows.isSuccess && rows.data.total > 0 ? rows.data.totals : null;
   const filtered = Boolean(
     q ||
     accountId ||
@@ -325,6 +327,29 @@ export function SourcesPage({ kind }: { kind: SourceKind }) {
         }}
       />
       {context.isError && <ConnectionError retry={() => void context.refetch()} />}
+      {totals && 'spendableIncome' in totals && (
+        <SectionTotals
+          metrics={[{ label: t('planning:totalIncome'), value: totals.spendableIncome }]}
+        />
+      )}
+      {totals && 'monthlyPayments' in totals && (
+        <SectionTotals
+          metrics={[
+            ...(frequency !== 'annual'
+              ? [{ label: t('planning:costs'), value: totals.monthlyPayments }]
+              : []),
+            ...(frequency !== 'monthly'
+              ? [{ label: t('planning:provisions'), value: totals.monthlyProvision }]
+              : []),
+            ...(frequency === 'annual'
+              ? [{ label: t('annualAmount'), value: totals.annualAmount }]
+              : []),
+            ...(frequency === 'all'
+              ? [{ label: t('monthlyImpact'), value: totals.monthlyCharge }]
+              : []),
+          ]}
+        />
+      )}
       {rows.isPending ? (
         <LoadingState />
       ) : rows.isError ? (

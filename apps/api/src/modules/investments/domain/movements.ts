@@ -1,5 +1,5 @@
 import { reportedDate } from '../../../shared/domain/calendar.js';
-import { cents, decimal, money } from '../../../shared/domain/money.js';
+import { aggregateMoney, cents, decimal, money } from '../../../shared/domain/money.js';
 import type { Money } from '../../../shared/domain/money.js';
 
 export type InvestmentMode = 'contributions' | 'units';
@@ -67,6 +67,31 @@ export function validateMovement(mode: InvestmentMode, input: MovementInput, tod
       throw new InvestmentError('INVALID_INVESTMENT_INPUT');
   }
 }
+function isOutflow(kind: string) {
+  return kind === 'withdrawal' || kind === 'sell';
+}
+
+export function investmentTotals(
+  charges: readonly Money[],
+  groups: readonly { kind: string; amount: bigint; unknown: boolean }[],
+) {
+  let incoming = 0n;
+  let outgoing = 0n;
+  for (const { kind, amount } of groups) {
+    if (isOutflow(kind)) outgoing += amount;
+    else incoming += amount;
+  }
+  return {
+    monthlyCharge: aggregateMoney(
+      charges.reduce((sum, charge) => sum + BigInt(charge.minorUnits), 0n),
+    ),
+    moneyIn: aggregateMoney(incoming),
+    moneyOut: aggregateMoney(outgoing),
+    netCashFlow: aggregateMoney(incoming - outgoing),
+    openingCapitalUnknown: groups.some((group) => group.kind === 'opening' && group.unknown),
+  };
+}
+
 export function summarizeMovements(mode: InvestmentMode, entries: Movement[]): MovementSummary {
   const active = entries
     .filter((entry) => entry.voidedAt === null)
@@ -81,7 +106,7 @@ export function summarizeMovements(mode: InvestmentMode, entries: Movement[]): M
   for (const entry of active) {
     if (entry.kind === 'opening' && entry.amount === null) unknown = true;
     const amount = entry.amount === null ? 0n : cents(entry.amount);
-    if (['withdrawal', 'sell'].includes(entry.kind)) outgoing += amount;
+    if (isOutflow(entry.kind)) outgoing += amount;
     else incoming += amount;
     if (mode === 'units') {
       if (entry.quantity === null) throw new InvestmentError('INVALID_INVESTMENT_INPUT');

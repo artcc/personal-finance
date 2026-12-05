@@ -1,10 +1,32 @@
 import { describe, expect, it } from 'vitest';
-import { calculateIncome, incomeActiveInMonth } from '../src/modules/income/domain/income.js';
+import {
+  calculateIncome,
+  incomeActiveInMonth,
+  incomeTotals,
+} from '../src/modules/income/domain/income.js';
 import type { IncomeDefinition } from '../src/modules/income/domain/income.js';
 import { projectCommitment } from '../src/modules/commitments/domain/commitment.js';
 import type { CommitmentDefinition } from '../src/modules/commitments/domain/commitment.js';
 import { activeInMonth, dueDate } from '../src/shared/domain/calendar.js';
 import { money, roundRatio } from '../src/shared/domain/money.js';
+import { financingTotals } from '../src/modules/financing/domain/financing-totals.js';
+
+it('preserves exact financing sums above the safe integer range and distinguishes zero from unknown', () => {
+  const sums = {
+    charges: '9007199254740993',
+    principal: null,
+    principalCount: 0,
+    debt: '0',
+    debtCount: 1,
+  };
+  expect(financingTotals(sums)).toEqual({
+    monthlyCharge: { currency: 'EUR', minorUnits: '9007199254740993' },
+    originalPrincipal: null,
+    reportedDebt: money(0n),
+    principalCount: 0,
+    debtCount: 1,
+  });
+});
 
 const period = {
   name: 'Example',
@@ -34,6 +56,18 @@ const annual: CommitmentDefinition = {
 };
 
 describe('Approved financial calculation policies', () => {
+  it('sums rounded spendable income without discarding negative amounts', () => {
+    const calculation = calculateIncome({
+      ...professional,
+      base: money(5n),
+      vatRate: '0.5',
+      withholdingRate: '1',
+      commissionRate: '0.5',
+    });
+    expect(incomeTotals([{ calculation }, { calculation }])).toEqual({
+      spendableIncome: money(-6n),
+    });
+  });
   it('includes an annual receipt only in its configured month within its effective period', () => {
     const income = { ...professional, annualReceiptMonth: 6, endsOn: '2027-05-01' };
     expect(incomeActiveInMonth(income, '2026-06')).toBe(true);

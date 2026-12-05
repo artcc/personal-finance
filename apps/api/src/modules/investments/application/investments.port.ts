@@ -7,6 +7,7 @@ import type {
   Movement,
   MovementInput,
   MovementSummary,
+  investmentTotals,
 } from '../domain/movements.js';
 import type { DatedAmount } from '../../../shared/application/reported-amount.js';
 
@@ -37,6 +38,7 @@ export interface InvestmentsStore {
     items: InvestmentRecord[];
     total: number;
     availableKinds: InvestmentMetadata['kind'][];
+    totals: ReturnType<typeof investmentTotals>;
   }>;
   detail(userId: string, id: string, month: string): Promise<InvestmentRecord>;
   create(

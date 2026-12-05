@@ -1,4 +1,6 @@
 {
+  "plannedInstalments": "Geplante Raten im {{month}}",
+  "reportedCoverage": "Finanzierungen mit Angaben: {{known}} von {{total}}",
   "financingTitle": "Finanzierungen",
   "investmentsTitle": "Anlagen",
   "financingDescription": "Hier sehen Sie die geplante Rate jeder Finanzierung. Erfassen Sie die Restschuld, sobald Sie den Betrag kennen.",

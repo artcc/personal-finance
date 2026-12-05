@@ -81,7 +81,23 @@ describe('Payment frequencies and categories', () => {
       }),
     );
     expect(larger.projection.monthlyCharge.minorUnits).toBe('0');
-    expect(page).toEqual({ items: [larger], total: 2 });
+    expect(page).toEqual({
+      items: [larger],
+      total: 2,
+      totals: {
+        annualAmount: money(36000n),
+        monthlyProvision: money(1000n),
+        monthlyPayments: money(0n),
+        monthlyCharge: money(1000n),
+      },
+    });
+    const all = paymentPage([monthly, smaller, larger], paymentListSchema.parse({ pageSize: 1 }));
+    expect(all.totals).toEqual({
+      annualAmount: money(36000n),
+      monthlyProvision: money(1000n),
+      monthlyPayments: money(12000n),
+      monthlyCharge: money(13000n),
+    });
   });
 });
 const rows = [

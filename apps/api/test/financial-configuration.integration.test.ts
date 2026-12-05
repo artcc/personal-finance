@@ -256,6 +256,14 @@ describe('User-scoped financial configuration and transactions', () => {
       await request('GET', 'income-sources?month=2026-04&q=Consulting')
     ).json<IncomePageDto>();
     expect(april.items[0]?.calculation.expectedCash.minorUnits).toBe('96000');
+    expect(april.totals).toEqual({
+      spendableIncome: money(75000n),
+    });
+    const nextPage = (
+      await request('GET', 'income-sources?month=2026-04&q=Consulting&page=2&pageSize=1')
+    ).json<IncomePageDto>();
+    expect(nextPage.items).toHaveLength(0);
+    expect(nextPage.totals).toEqual(april.totals);
     expect(april.items[0]?.latestEffectiveFromMonth).toBe('2026-05');
     expect(april.items[0]?.revision.input.effectiveFromMonth).toBe('2026-01');
     const may = (
@@ -312,11 +320,11 @@ describe('User-scoped financial configuration and transactions', () => {
     });
     expect(cleared.statusCode).toBe(200);
     expect(cleared.json<IncomeRecordDto>().image).toBeNull();
-    expect(
-      (await request('GET', 'income-entries?month=2026-04'))
-        .json<IncomePageDto>()
-        .items.map((item) => item.id),
-    ).toContain(entry.id);
+    const bonusMonth = (await request('GET', 'income-entries?month=2026-04')).json<IncomePageDto>();
+    expect(bonusMonth.items.map((item) => item.id)).toContain(entry.id);
+    expect(bonusMonth.totals).toEqual({
+      spendableIncome: money(50000n),
+    });
     expect(
       (await request('GET', 'income-entries?month=2026-05')).json<IncomePageDto>().items,
     ).toHaveLength(0);

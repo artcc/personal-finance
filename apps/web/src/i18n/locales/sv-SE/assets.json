@@ -1,4 +1,6 @@
 {
+  "plannedInstalments": "Planerade delbetalningar för {{month}}",
+  "reportedCoverage": "Finansieringar med uppgifter: {{known}} av {{total}}",
   "financingTitle": "Finansiering",
   "investmentsTitle": "Investeringar",
   "financingDescription": "Se den planerade betalningen för varje finansiering och ange den kvarvarande skulden när du känner till beloppet.",

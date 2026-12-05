@@ -1,4 +1,5 @@
 import type { FinancialTransaction } from './financial-write.js';
+import type { Prisma } from '../../generated/prisma/client.js';
 import { assertDestination, financialEvent, jsonInput, sqlDate } from './financial-write.js';
 import type { LinkedPlan, PlanningLinkInput } from '../application/planning-link.js';
 import { commitmentDefinitionSchema } from '../application/financial-input.js';
@@ -33,6 +34,35 @@ export async function linkedPlan(
     revision = effective ?? latest;
   }
   return describeLinkedPlan(source, commitmentDefinitionSchema.parse(revision.input), month);
+}
+
+export function effectivePlanSelection(month?: string) {
+  return {
+    id: true,
+    version: true,
+    archivedFromMonth: true,
+    revisions: {
+      ...(month && { where: { effectiveFromMonth: { lte: month } } }),
+      orderBy: [{ effectiveFromMonth: 'desc' }, { version: 'desc' }],
+      take: 1,
+      select: { input: true },
+    },
+  } satisfies Prisma.CommitmentSourceSelect;
+}
+
+export function effectiveLinkedPlan(
+  source: {
+    id: string;
+    version: number;
+    archivedFromMonth: string | null;
+    revisions: { input: unknown }[];
+  },
+  month: string,
+) {
+  const revision = source.revisions[0];
+  return revision
+    ? describeLinkedPlan(source, commitmentDefinitionSchema.parse(revision.input), month)
+    : null;
 }
 
 export function describeLinkedPlan(

@@ -1,4 +1,6 @@
 {
+  "plannedInstalments": "Geplande termijnbedragen voor {{month}}",
+  "reportedCoverage": "Financieringen met gegevens: {{known}} van {{total}}",
   "financingTitle": "Financieringen",
   "investmentsTitle": "Beleggingen",
   "financingDescription": "Bekijk het geplande termijnbedrag van elke financiering en noteer de openstaande schuld zodra je die kent.",

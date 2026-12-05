@@ -1,6 +1,13 @@
 import type { Destination, EffectivePeriod } from '../../../shared/domain/calendar.js';
 import { activeInMonth, validatePeriod } from '../../../shared/domain/calendar.js';
-import { applyRate, cents, decimal, money, roundRatio } from '../../../shared/domain/money.js';
+import {
+  aggregateMoney,
+  applyRate,
+  cents,
+  decimal,
+  money,
+  roundRatio,
+} from '../../../shared/domain/money.js';
 import type { Money } from '../../../shared/domain/money.js';
 import { FinancialError } from '../../../shared/domain/financial-error.js';
 
@@ -26,6 +33,17 @@ export interface IncomeCalculation {
   expectedCash: Money;
   taxReserve: Money;
   spendableIncome: Money;
+}
+
+export function incomeTotals(records: readonly { calculation: IncomeCalculation }[]) {
+  return {
+    spendableIncome: aggregateMoney(
+      records.reduce(
+        (sum, { calculation }) => sum + BigInt(calculation.spendableIncome.minorUnits),
+        0n,
+      ),
+    ),
+  };
 }
 
 export function incomeActiveInMonth(input: IncomeDefinition, month: string): boolean {

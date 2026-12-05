@@ -1,4 +1,4 @@
-import type { IncomeCalculation, IncomeDefinition } from '../domain/income.js';
+import type { IncomeCalculation, IncomeDefinition, incomeTotals } from '../domain/income.js';
 import type { ListInput, SourceListInput } from '../../../shared/application/financial-input.js';
 
 export const INCOME_STORE = Symbol('INCOME_STORE');
@@ -35,7 +35,7 @@ export interface IncomeStore {
     input: SourceListInput,
     month: string,
     recurrence: 'monthly' | 'once',
-  ): Promise<{ items: IncomeRecord[]; total: number }>;
+  ): Promise<{ items: IncomeRecord[]; total: number; totals: ReturnType<typeof incomeTotals> }>;
   detail(userId: string, id: string, input: ListInput, month: string): Promise<IncomeDetail>;
   create(
     userId: string,

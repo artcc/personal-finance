@@ -2,6 +2,7 @@ import type { Money } from '../../../shared/domain/money.js';
 import type { LinkedPlan, PlanningLinkInput } from '../../../shared/application/planning-link.js';
 import type { ListInput } from '../../../shared/application/financial-input.js';
 import type { DatedAmount } from '../../../shared/application/reported-amount.js';
+import type { financingTotals } from '../domain/financing-totals.js';
 
 export const FINANCING_STORE = Symbol('FINANCING_STORE');
 export interface FinancingMetadata {
@@ -22,7 +23,11 @@ export interface FinancingStore {
     userId: string,
     query: ListInput,
     month: string,
-  ): Promise<{ items: FinancingRecord[]; total: number }>;
+  ): Promise<{
+    items: FinancingRecord[];
+    total: number;
+    totals: ReturnType<typeof financingTotals>;
+  }>;
   create(
     userId: string,
     input: FinancingMetadata & { planning: PlanningLinkInput },

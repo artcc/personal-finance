@@ -1,4 +1,6 @@
 {
+  "plannedInstalments": "Rate previste per {{month}}",
+  "reportedCoverage": "Finanziamenti con dati: {{known}} su {{total}}",
   "financingTitle": "Finanziamenti",
   "investmentsTitle": "Investimenti",
   "financingDescription": "Consulta la rata prevista per ogni finanziamento e annota il debito residuo quando ne conosci l’importo.",

@@ -1,4 +1,6 @@
 {
+  "plannedInstalments": "Planned instalments for {{month}}",
+  "reportedCoverage": "Financing agreements with data: {{known}} of {{total}}",
   "financingTitle": "Financing",
   "investmentsTitle": "Investments",
   "financingDescription": "View the planned instalment for each financing agreement and record the outstanding debt when you know the amount.",

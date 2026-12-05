@@ -29,14 +29,16 @@ export class IncomeWriteDto extends ThumbnailDto {
 export class IncomeRevisionWriteDto extends IncomeWriteDto {
   @ApiProperty({ type: Number }) expectedVersion!: number;
 }
-export class IncomeCalculationDto {
+export class IncomeTotalsDto {
+  @ApiProperty({ type: () => MoneyDto }) spendableIncome!: MoneyDto;
+}
+export class IncomeCalculationDto extends IncomeTotalsDto {
   @ApiProperty({ type: () => MoneyDto }) base!: MoneyDto;
   @ApiProperty({ type: () => MoneyDto }) vat!: MoneyDto;
   @ApiProperty({ type: () => MoneyDto }) withholding!: MoneyDto;
   @ApiProperty({ type: () => MoneyDto }) commission!: MoneyDto;
   @ApiProperty({ type: () => MoneyDto }) expectedCash!: MoneyDto;
   @ApiProperty({ type: () => MoneyDto }) taxReserve!: MoneyDto;
-  @ApiProperty({ type: () => MoneyDto }) spendableIncome!: MoneyDto;
 }
 export class IncomeRevisionDto extends IncomePreviewDto {
   @ApiProperty({ type: String, format: 'uuid' }) id!: string;
@@ -57,6 +59,7 @@ export class IncomeRecordDto extends ThumbnailDto {
   @ApiProperty({ type: () => IncomeCalculationDto }) calculation!: IncomeCalculationDto;
 }
 export class IncomePageDto extends PageDto {
+  @ApiProperty({ type: IncomeTotalsDto }) totals!: IncomeTotalsDto;
   @ApiProperty({ type: IncomeRecordDto, isArray: true }) items!: IncomeRecordDto[];
 }
 export class IncomeDetailDto extends PageDto {

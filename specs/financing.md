@@ -19,6 +19,10 @@ All records and links are user-scoped. Compound foreign keys and a unique planni
 
 One financing list with direct create/edit and debt-report dialogs. Show the configured payment, the latest explicitly reported debt and its date, and the original principal separately. Missing debt is unknown, not zero. No amortization wizard or calculated paid-percentage chart is included.
 
+The list's `totals` cover every matching agreement before pagination. Monthly instalments use the selected month's effective charges. Principal and debt sum known amounts only; debt uses each agreement's latest report regardless of the planning month. Each subtotal includes its reporting count, is null if none is known, and includes explicitly reported zeroes.
+
+PostgreSQL aggregates the filtered totals and selects the requested page by name and ID. Only that page's details are loaded, in the same repeatable-read transaction. A page beyond the last one returns no items but retains the filtered totals.
+
 ## Acceptance
 
 - Linking or creating a financing source produces one planning charge.

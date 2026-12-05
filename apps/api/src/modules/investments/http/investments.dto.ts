@@ -71,7 +71,15 @@ export class InvestmentListQueryDto extends ListQueryDto {
   @ApiPropertyOptional({ type: String, enum: investmentMetadataSchema.shape.kind.options })
   kind?: InvestmentMetadataDto['kind'];
 }
+export class InvestmentTotalsDto {
+  @ApiProperty({ type: MoneyDto }) monthlyCharge!: MoneyDto;
+  @ApiProperty({ type: MoneyDto }) moneyIn!: MoneyDto;
+  @ApiProperty({ type: MoneyDto }) moneyOut!: MoneyDto;
+  @ApiProperty({ type: MoneyDto }) netCashFlow!: MoneyDto;
+  @ApiProperty({ type: Boolean }) openingCapitalUnknown!: boolean;
+}
 export class InvestmentsPageDto extends PageDto {
+  @ApiProperty({ type: InvestmentTotalsDto }) totals!: InvestmentTotalsDto;
   @ApiProperty({
     type: String,
     enum: investmentMetadataSchema.shape.kind.options,

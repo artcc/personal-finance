@@ -19,4 +19,5 @@ Handled errors have the shape `{ "error": { "code": "...", "requestId": "..." } 
 
 - The wire representation of money is `{ "currency": "EUR", "minorUnits": "1234" }` for EUR 12.34; USD uses the same scale. The currency must match the workspace. `minorUnits` is a canonical integer string bounded in magnitude by `999999999999999`. Negative results are valid where the domain permits them.
 - Quantities and rates are plain decimal strings with up to 12 integer digits and eight fractional digits. Percentage rates are fractions between 0 and 1. The [money functions](../apps/api/src/shared/domain/money.ts) use integer arithmetic and round ties away from zero when converting to cents.
+- Read-only section totals for income, financing, payments and investments use the same currency and integer-string representation, but their sums may exceed the individual amount limit.
 - `YYYY-MM` identifies a planning month; `YYYY-MM-DD` identifies a calendar date. Audit timestamps represent instants. The server supplies the current month and date using `PLANNING_TIME_ZONE` (default `Europe/Madrid`), independently of browser language and number formatting.

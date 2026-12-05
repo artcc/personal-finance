@@ -18,12 +18,48 @@ async function registerWithAccount(page: Page, baseURL: string | undefined) {
   if (!baseURL) throw new Error('Missing base URL');
   const sessionResponse = await page.request.get(`${baseURL}/api/v1/auth/session`);
   const session = (await sessionResponse.json()) as components['schemas']['CurrentSessionDto'];
+  const headers = { origin: baseURL, 'x-csrf-token': session.csrfToken };
   const account = await page.request.post(`${baseURL}/api/v1/accounts`, {
-    headers: { origin: baseURL, 'x-csrf-token': session.csrfToken },
+    headers,
     data: { name: 'Asset bank', currency: 'EUR', institution: null, reference: null },
   });
   expect(account.status()).toBe(201);
+  return headers;
 }
+
+test('removing the only investment on the last page returns to the remaining portfolio', async ({
+  page,
+  baseURL,
+}) => {
+  const headers = await registerWithAccount(page, baseURL);
+  for (let i = 1; i <= 26; i++) {
+    const response = await page.request.post('/api/v1/investments', {
+      headers,
+      data: {
+        name: `Fund ${String(i).padStart(2, '0')}`,
+        kind: 'fund',
+        mode: 'contributions',
+        planning: null,
+        platform: null,
+        ticker: null,
+        ...(i === 1 && { openingAmount: { currency: 'EUR', minorUnits: '12345' } }),
+      },
+    });
+    expect(response.status()).toBe(201);
+  }
+  await page.goto('/investments');
+  await page.getByRole('button', { name: finance.next, exact: true }).click();
+  const totals = page.getByRole('region', { name: finance.sectionTotals, exact: true });
+  await expect(totals).toContainText('123,45');
+  await page
+    .getByRole('button', { name: finance.optionsFor.replace('{{name}}', 'Fund 26') })
+    .click();
+  await page.getByRole('menuitem', { name: finance.delete, exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: finance.delete, exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Fund 01', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: finance.previous, exact: true })).toBeDisabled();
+  await expect(totals).toContainText('123,45');
+});
 
 test('a user records a financing, debt, unit movements, and a manual valuation', async ({
   page,
@@ -47,6 +83,7 @@ test('a user records a financing, debt, unit movements, and a manual valuation',
     has: page.getByText(assets.reportedDebt, { exact: true }),
   });
   await expect(debtReport.getByRole('definition')).toContainText('950,00');
+  await expect(page.getByRole('region', { name: finance.sectionTotals })).toContainText('950,00');
   await page.getByLabel(finance.includeArchived, { exact: true }).check();
   await page.getByRole('button', { name: finance.display.list, exact: true }).click();
   await expect(page.getByLabel(finance.includeArchived, { exact: true })).toBeChecked();
@@ -147,5 +184,6 @@ test('a confirmed opening and a manual contribution stay separate from the month
   await dialog.getByLabel(assets.amount, { exact: true }).fill('75,00');
   await dialog.getByRole('button', { name: finance.save, exact: true }).click();
   await expect(recorded).toContainText('575,00');
+  await expect(page.getByRole('region', { name: finance.sectionTotals })).toContainText('575,00');
   await expect(card).toContainText('600,00');
 });

@@ -3,7 +3,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { IncomeRevision, IncomeSource } from '../../../generated/prisma/client.js';
 import { DatabaseService } from '../../../shared/database.service.js';
 import { FinancialError } from '../../../shared/domain/financial-error.js';
-import { incomeActiveInMonth } from '../domain/income.js';
+import { incomeActiveInMonth, incomeTotals } from '../domain/income.js';
 import { boundedEndMonth } from '../../../shared/domain/source-period.js';
 import { money } from '../../../shared/domain/money.js';
 import { incomeDefinitionSchema } from '../../../shared/application/financial-input.js';
@@ -147,7 +147,10 @@ export class PrismaIncomeStore implements IncomeStore {
           (input.kind === 'all' || record.revision.input.kind === input.kind) &&
           (!input.accountId || record.revision.input.destination.accountId === input.accountId),
       );
-    return sourcePage(records, input, (record) => record.calculation.spendableIncome.minorUnits);
+    return {
+      ...sourcePage(records, input, (record) => record.calculation.spendableIncome.minorUnits),
+      totals: incomeTotals(records),
+    };
   }
   async detail(userId: string, id: string, input: ListInput, month: string): Promise<IncomeDetail> {
     const source = await this.database.client.incomeSource.findFirst({

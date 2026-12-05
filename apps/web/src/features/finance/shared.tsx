@@ -171,9 +171,13 @@ export function Pagination({
   onChange: (page: number) => void;
 }) {
   const { t } = useTranslation('finance');
+  const pages = Math.max(1, Math.ceil(total / pageSize));
+  useEffect(() => {
+    if (page > pages) onChange(pages);
+  }, [page, pages, onChange]);
   return (
     <nav className="pagination" aria-label={t('pagination')}>
-      <span>{t('pageInfo', { page, pages: Math.max(1, Math.ceil(total / pageSize)), total })}</span>
+      <span>{t('pageInfo', { page, pages, total })}</span>
       <div>
         <Button variant="outline" disabled={page === 1} onClick={() => onChange(page - 1)}>
           {t('previous')}

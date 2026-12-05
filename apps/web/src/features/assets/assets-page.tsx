@@ -25,6 +25,7 @@ import { formatCalendarDate, monthLabel } from '../../i18n/dates';
 import { sortByLabel } from '../../i18n/options';
 import { useWorkspaceMonth, withMonth } from '../finance/workspace-month';
 import { MonthPicker } from '../finance/month-picker';
+import { SectionTotals } from '../finance/section-totals';
 
 export function AssetsPage({ kind }: { kind: AssetKind }) {
   const { t, i18n } = useTranslation(['assets', 'finance']);
@@ -164,6 +165,9 @@ export function AssetsPage({ kind }: { kind: AssetKind }) {
       <div className="record-display">
         <RecordViewSwitch view={view} changeView={changeView} />
       </div>
+      {records.isSuccess && !records.isPlaceholderData && records.data.total > 0 && (
+        <AssetTotals page={records.data} />
+      )}
       {context.isError && <ConnectionError retry={() => void context.refetch()} />}
       {records.isPending || records.isPlaceholderData ? (
         <LoadingState />
@@ -362,6 +366,48 @@ export function AssetsPage({ kind }: { kind: AssetKind }) {
         />
       )}
     </>
+  );
+}
+
+function AssetTotals({
+  page,
+}: {
+  page: components['schemas']['FinancingsPageDto' | 'InvestmentsPageDto'];
+}) {
+  const { t } = useTranslation('assets');
+  const month = monthLabel(page.month);
+  if ('availableKinds' in page) {
+    const totals = page.totals;
+    return (
+      <SectionTotals
+        metrics={[
+          { label: t('plannedContribution', { month }), value: totals.monthlyCharge },
+          { label: t('recordedIn'), value: totals.moneyIn },
+          { label: t('recordedOut'), value: totals.moneyOut },
+          { label: t('netCashFlow'), value: totals.netCashFlow },
+        ]}
+        note={totals.openingCapitalUnknown ? t('partialCapital') : undefined}
+      />
+    );
+  }
+  const coverage = (known: number) =>
+    known < page.total ? t('reportedCoverage', { known, total: page.total }) : undefined;
+  return (
+    <SectionTotals
+      metrics={[
+        { label: t('plannedInstalments', { month }), value: page.totals.monthlyCharge },
+        {
+          label: t('originalPrincipal'),
+          value: page.totals.originalPrincipal,
+          hint: coverage(page.totals.principalCount),
+        },
+        {
+          label: t('reportedDebt'),
+          value: page.totals.reportedDebt,
+          hint: coverage(page.totals.debtCount),
+        },
+      ]}
+    />
   );
 }
 

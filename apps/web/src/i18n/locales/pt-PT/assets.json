@@ -1,4 +1,6 @@
 {
+  "plannedInstalments": "Prestações previstas para {{month}}",
+  "reportedCoverage": "Financiamentos com dados: {{known}} de {{total}}",
   "financingTitle": "Financiamentos",
   "investmentsTitle": "Investimentos",
   "financingDescription": "Consulte a prestação prevista de cada financiamento e registe o montante em dívida quando o souber.",

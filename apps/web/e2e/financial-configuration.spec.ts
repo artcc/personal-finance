@@ -153,6 +153,9 @@ test('a user configures an account, salary, and annual commitment without a prev
   ).toBeVisible();
 
   const salary = page.getByRole('article').filter({ hasText: 'Net salary fixture' });
+  const totals = page.getByRole('region', { name: finance.sectionTotals, exact: true });
+  await expect(totals.getByRole('heading', { level: 3 })).toHaveText([planning.totalIncome]);
+  await expect(totals.locator('strong')).toContainText('1.000,00');
   await expectCenteredLogo(salary);
   await page.getByRole('button', { name: finance.display.cards, exact: true }).click();
   await expectCenteredLogo(salary);
@@ -186,6 +189,8 @@ test('a user configures an account, salary, and annual commitment without a prev
   await expect(payment.getByText(sources.categories.insurance, { exact: true })).toBeVisible();
   await expect(payment.locator('.source-card-value strong')).toContainText('120,00');
   await expect(payment.locator('.source-card-value span')).toContainText('10,00');
+  await expect(totals).toContainText('120,00');
+  await expect(totals).toContainText('10,00');
   await page.getByLabel(sources.category, { exact: true }).selectOption('other');
   await expect(page.getByRole('heading', { name: sources.noPaymentsFound })).toBeVisible();
   await page.getByLabel(sources.category, { exact: true }).selectOption('insurance');
@@ -209,6 +214,10 @@ test('a user configures an account, salary, and annual commitment without a prev
   await expect(allPayments).toHaveAttribute('aria-pressed', 'true');
   await expect(monthlyPayment).toBeVisible();
   await expect(payment).toBeVisible();
+  await expect(totals).toContainText('25,00');
+  await page.getByRole('button', { name: sources.monthly, exact: true }).click();
+  await expect(totals.locator('strong')).toHaveCount(1);
+  await expect(totals).toContainText('15,00');
   await page.getByRole('button', { name: sources.annual, exact: true }).click();
   await expect(payment).toBeVisible();
   await expect(monthlyPayment).toHaveCount(0);

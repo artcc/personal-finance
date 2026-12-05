@@ -79,7 +79,14 @@ export class CommitmentRecordDto {
   @ApiProperty({ type: () => CommitmentRevisionDto }) revision!: CommitmentRevisionDto;
   @ApiProperty({ type: () => CommitmentProjectionDto }) projection!: CommitmentProjectionDto;
 }
+export class PaymentTotalsDto {
+  @ApiProperty({ type: MoneyDto }) monthlyPayments!: MoneyDto;
+  @ApiProperty({ type: MoneyDto }) annualAmount!: MoneyDto;
+  @ApiProperty({ type: MoneyDto }) monthlyProvision!: MoneyDto;
+  @ApiProperty({ type: MoneyDto }) monthlyCharge!: MoneyDto;
+}
 export class CommitmentsPageDto extends PageDto {
+  @ApiProperty({ type: PaymentTotalsDto }) totals!: PaymentTotalsDto;
   @ApiProperty({ type: CommitmentRecordDto, isArray: true }) items!: CommitmentRecordDto[];
 }
 export class CommitmentDetailDto extends PageDto {

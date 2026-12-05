@@ -1,4 +1,6 @@
 {
+  "plannedInstalments": "Cuotas previstas en {{month}}",
+  "reportedCoverage": "Financiaciones con datos: {{known}} de {{total}}",
   "financingTitle": "Financiaciones",
   "investmentsTitle": "Inversiones",
   "financingDescription": "Consulta la cuota prevista de cada financiación y anota la deuda pendiente cuando la conozcas.",

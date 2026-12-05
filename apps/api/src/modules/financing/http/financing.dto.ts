@@ -1,6 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { MoneyInputDto, PageDto } from '../../../shared/http/financial.dto.js';
-import type { MoneyDto } from '../../../shared/http/financial.dto.js';
+import { MoneyDto, MoneyInputDto, PageDto } from '../../../shared/http/financial.dto.js';
 import {
   DatedAmountDto,
   LinkedPlanDto,
@@ -25,6 +24,14 @@ export class FinancingDto extends FinancingMetadataDto {
   @ApiProperty({ type: () => LinkedPlanDto }) planning!: LinkedPlanDto;
   @ApiProperty({ type: () => DatedAmountDto, nullable: true }) latestDebt!: DatedAmountDto | null;
 }
+export class FinancingTotalsDto {
+  @ApiProperty({ type: MoneyDto }) monthlyCharge!: MoneyDto;
+  @ApiProperty({ type: MoneyDto, nullable: true }) originalPrincipal!: MoneyDto | null;
+  @ApiProperty({ type: MoneyDto, nullable: true }) reportedDebt!: MoneyDto | null;
+  @ApiProperty({ type: Number }) principalCount!: number;
+  @ApiProperty({ type: Number }) debtCount!: number;
+}
 export class FinancingsPageDto extends PageDto {
   @ApiProperty({ type: FinancingDto, isArray: true }) items!: FinancingDto[];
+  @ApiProperty({ type: FinancingTotalsDto }) totals!: FinancingTotalsDto;
 }

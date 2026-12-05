@@ -6,7 +6,10 @@ import { DatabaseService } from '../dist/shared/database.service.js';
 import type { CurrentSessionDto } from '../dist/modules/identity/http/auth.dto.js';
 import type { AccountDto } from '../dist/modules/accounts/http/accounts.dto.js';
 import type { CommitmentRecordDto } from '../dist/modules/commitments/http/commitments.dto.js';
-import type { FinancingDto } from '../dist/modules/financing/http/financing.dto.js';
+import type {
+  FinancingDto,
+  FinancingsPageDto,
+} from '../dist/modules/financing/http/financing.dto.js';
 import type {
   InvestmentDto,
   InvestmentsPageDto,
@@ -190,10 +193,85 @@ describe('Financing and investment integrity', () => {
     ] as const) {
       const response = await request('GET', `financings?month=${month}`);
       expect(response.statusCode).toBe(200);
-      const payment = response.json<{ items: FinancingDto[] }>().items[0]?.planning;
+      const { items, totals } = response.json<FinancingsPageDto>();
+      const payment = items[0]?.planning;
+      expect(totals).toEqual({
+        monthlyCharge: money(BigInt(expected)),
+        reportedDebt: money(95000n),
+        debtCount: 1,
+        originalPrincipal: money(100000n),
+        principalCount: 1,
+      });
       expect(payment?.active).toBe(true);
       expect(payment?.monthlyCharge.minorUnits).toBe(expected);
     }
+  });
+  it('paginates financing details independently of the filtered totals and historical charges', async () => {
+    const annual = await request('POST', 'commitments', {
+      input: {
+        ...source.revision.input,
+        frequency: 'annual',
+        amount: money(10001n),
+        installments: [{ month: 6, day: 1, amount: money(10001n) }],
+      },
+    });
+    expect(annual.statusCode).toBe(201);
+    const original = annual.json<CommitmentRecordDto>();
+    const monthly = await request('POST', `commitments/${original.id}/revisions`, {
+      expectedVersion: original.version,
+      input: { ...source.revision.input, effectiveFromMonth: '2027-01', startsOn: '2027-02-01' },
+    });
+    expect(monthly.statusCode).toBe(201);
+    const created = await request('POST', 'financings', {
+      name: 'Bicycle',
+      lender: 'Loan partner',
+      originalPrincipal: null,
+      planning: {
+        sourceId: original.id,
+        expectedVersion: monthly.json<CommitmentRecordDto>().version,
+        definition: null,
+      },
+    });
+    expect(created.statusCode).toBe(201);
+    const list = async (filters: string, actor = first) => {
+      const response = await request('GET', `financings?pageSize=1&${filters}`, null, actor);
+      expect(response.statusCode).toBe(200);
+      return response.json<FinancingsPageDto>();
+    };
+    const firstPage = await list('month=2026-01&q=LOAN');
+    expect(firstPage).toMatchObject({
+      total: 2,
+      items: [{ name: 'Bicycle', planning: { monthlyCharge: money(834n) } }],
+      totals: {
+        monthlyCharge: money(10834n),
+        originalPrincipal: money(100000n),
+        reportedDebt: money(95000n),
+        principalCount: 1,
+        debtCount: 1,
+      },
+    });
+    const secondPage = await list('month=2026-01&q=LOAN&page=2');
+    expect(secondPage.items.map((item) => item.name)).toEqual(['Loan']);
+    expect(secondPage.totals).toEqual(firstPage.totals);
+    expect(await list('month=2026-01&q=LOAN&page=3')).toMatchObject({
+      items: [],
+      totals: firstPage.totals,
+    });
+    expect(await list('month=2026-06&q=Bicycle')).toMatchObject({
+      total: 1,
+      totals: { monthlyCharge: money(833n), originalPrincipal: null, reportedDebt: null },
+    });
+    for (const month of ['2025-12', '2027-01']) {
+      expect(await list(`month=${month}&q=Bicycle`)).toMatchObject({
+        items: [{ planning: { active: false, definition: { frequency: 'monthly' } } }],
+        totals: { monthlyCharge: money(0n) },
+      });
+    }
+    expect(await list('month=2026-01&q=LOAN', second)).toMatchObject({
+      total: 0,
+      items: [],
+      totals: { monthlyCharge: money(0n), reportedDebt: null },
+    });
   });
   it('lists only owned visible kinds independently of search, kind and page', async () => {
     const create = async (name: string, kind: InvestmentDto['kind']) => {
@@ -207,6 +285,7 @@ describe('Financing and investment integrity', () => {
           platform: null,
           mode: 'contributions',
           planning: null,
+          openingAmount: money(kind === 'pension' ? 200n : 400n),
         },
         second,
       );
@@ -226,11 +305,13 @@ describe('Financing and investment integrity', () => {
       return response.json<InvestmentsPageDto>();
     };
     const page = await list('&page=2');
+    expect(page.totals.moneyIn).toEqual(money(600n));
     expect(page.availableKinds.sort()).toEqual(['fund', 'pension']);
     expect(page.items.map((row) => row.kind)).toEqual(['pension']);
     expect(await list('&kind=pension&q=Z')).toMatchObject({
       total: 1,
       items: [{ id: pension.id }],
+      totals: { moneyIn: money(200n) },
     });
     expect((await list('&kind=pension&q=missing')).availableKinds.sort()).toEqual([
       'fund',
@@ -381,6 +462,14 @@ describe('Financing and investment integrity', () => {
     expect(after.archivedFromMonth).toBe('2029-01');
     expect(after.planning.archivedFromMonth).toBe('2029-01');
     expect(after.latestDebt).toEqual(latest.latestDebt);
+    const filter = 'financings?month=2029-01&q=Example%20lender';
+    expect((await request('GET', filter)).json<FinancingsPageDto>().total).toBe(0);
+    expect(
+      (await request('GET', `${filter}&includeArchived=true`)).json<FinancingsPageDto>(),
+    ).toMatchObject({
+      total: 1,
+      totals: { monthlyCharge: money(0n), reportedDebt: money(95000n) },
+    });
   });
   it('deletes an unused account after verifying ownership and version', async () => {
     const created = (

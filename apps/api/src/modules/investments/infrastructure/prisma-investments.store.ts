@@ -14,6 +14,8 @@ import type { FinancialTransaction } from '../../../shared/infrastructure/financ
 import {
   createPlanningLink,
   describeLinkedPlan,
+  effectiveLinkedPlan,
+  effectivePlanSelection,
 } from '../../../shared/infrastructure/planning-link.js';
 import type { PlanningLinkInput } from '../../../shared/application/planning-link.js';
 import type { ListInput } from '../../../shared/application/financial-input.js';
@@ -23,7 +25,12 @@ import {
   type InvestmentListInput,
   movementSchema,
 } from '../../../shared/application/asset-input.js';
-import { InvestmentError, summarizeMovements, validateMovement } from '../domain/movements.js';
+import {
+  InvestmentError,
+  investmentTotals,
+  summarizeMovements,
+  validateMovement,
+} from '../domain/movements.js';
 import type { Movement, MovementInput } from '../domain/movements.js';
 import { plannedContributions } from '../domain/contribution-schedule.js';
 import type {
@@ -144,6 +151,16 @@ export class PrismaInvestmentsStore implements InvestmentsStore {
     return this.database.client.$transaction(
       async (transaction) => {
         const kinds = await transaction.investment.groupBy({ by: ['kind'], where: portfolio });
+        const plans = await transaction.commitmentSource.findMany({
+          where: { userId, investment: { is: where } },
+          select: effectivePlanSelection(month),
+        });
+        const groups = await transaction.investmentEntry.groupBy({
+          by: ['investmentId', 'kind'],
+          where: { userId, investment: where, voidedAt: null },
+          _sum: { amountCents: true },
+          _count: { _all: true, amountCents: true },
+        });
         const rows = await transaction.investment.findMany({
           where,
           orderBy: [{ name: 'asc' }, { id: 'asc' }],
@@ -154,6 +171,14 @@ export class PrismaInvestmentsStore implements InvestmentsStore {
           availableKinds: kinds.map((row) => investmentMetadataSchema.shape.kind.parse(row.kind)),
           items: await Promise.all(rows.map((row) => record(transaction, row, month))),
           total: await transaction.investment.count({ where }),
+          totals: investmentTotals(
+            plans.flatMap((source) => effectiveLinkedPlan(source, month)?.monthlyCharge ?? []),
+            groups.map(({ kind, _sum, _count }) => ({
+              kind,
+              amount: _sum.amountCents ?? 0n,
+              unknown: _count._all > _count.amountCents,
+            })),
+          ),
         };
       },
       { isolationLevel: 'RepeatableRead', timeout: 10000 },

@@ -19,4 +19,6 @@ Commitment records include `latestEffectiveFromMonth` alongside the revision use
 
 Payments can be saved directly without a forecast preview. As for income, deleting a source is blocked by multiple revisions or a saved plan that references it; linked payments also require their asset link to be removed first.
 
+The list's `totals` cover the full filtered result. Monthly shows the sum of effective monthly payments. Annual shows the configured annual amounts of matching rows and, separately, their effective provision for the selected month. All shows monthly payments, annual provisions and their combined monthly charge. Scheduled instalments and full annual amounts are not added to that charge.
+
 A revision can also carry a descriptive category (housing, utilities, groceries, transport, health, insurance, taxes, subscriptions, savings or other). It is independent of the financial kind and does not affect calculations or asset links. Older definitions without `category` display and filter as Other without rewriting history or changing exported snapshots. `GET /api/v1/commitments` accepts optional `frequency` and `category` filters on the displayed revision before pagination. Amount ordering in the annual view uses the configured annual total. Calls without frequency retain their previous behavior.

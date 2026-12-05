@@ -1,4 +1,6 @@
 {
+  "plannedInstalments": "Planowane raty: {{month}}",
+  "reportedCoverage": "Finansowania z danymi: {{known}} z {{total}}",
   "financingTitle": "Finansowanie",
   "investmentsTitle": "Inwestycje",
   "financingDescription": "Sprawdź planowaną ratę każdej umowy finansowania. Gdy poznasz kwotę pozostałą do spłaty, zapisz ją.",

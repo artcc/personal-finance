@@ -1,4 +1,5 @@
 import type { CommitmentDefinition, CommitmentProjection } from '../domain/commitment.js';
+import type { paymentPage } from './payment-page.js';
 import type { ListInput, PaymentListInput } from '../../../shared/application/financial-input.js';
 
 export const COMMITMENTS_STORE = Symbol('COMMITMENTS_STORE');
@@ -32,7 +33,7 @@ export interface CommitmentsStore {
     userId: string,
     input: PaymentListInput,
     month: string,
-  ): Promise<{ items: CommitmentRecord[]; total: number }>;
+  ): Promise<ReturnType<typeof paymentPage>>;
   detail(userId: string, id: string, input: ListInput, month: string): Promise<CommitmentDetail>;
   create(userId: string, input: CommitmentDefinition, month: string): Promise<CommitmentRecord>;
   revise(

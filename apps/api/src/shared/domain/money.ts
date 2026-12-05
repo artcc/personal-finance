@@ -20,8 +20,13 @@ export function cents(value: Money, nonnegative = true): bigint {
   return amount;
 }
 
+// Read-only list totals may exceed the input limit for an individual record.
+export function aggregateMoney(amount: bigint): Money {
+  return { currency: workspaceCurrency(), minorUnits: amount.toString() };
+}
+
 export function money(amount: bigint): Money {
-  const value: Money = { currency: workspaceCurrency(), minorUnits: amount.toString() };
+  const value = aggregateMoney(amount);
   cents(value, false);
   return value;
 }

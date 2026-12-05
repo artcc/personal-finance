@@ -26,48 +26,42 @@
   <a href="https://github.com/artcc/personal-finance/issues"><strong>Feedback</strong></a>
 </p>
 
-Personal Finance brings your income, commitments, accounts, financing, and investments into one monthly view. Understand what is available, decide where it should go, and keep a clear record of your plans over time.
-
-Each registered user has an independent financial workspace. A portable ZIP lets you move your financial records and saved images between installations.
+Personal Finance answers two questions: **How much is available this month?** and **How much should I set aside in each account or space?** Each user has a private workspace in EUR or USD. You enter your own figures; the planner does not connect to your bank, execute transfers or track everyday purchases.
 
 > [!IMPORTANT]
 > **For personal use on a private network.** Run Personal Finance on your own local server with Docker Compose. Do not expose it to the public internet through port forwarding, a public reverse proxy, or a public tunnel. If you need access away from home, connect to your network through a private VPN.
 
-## Highlights
+## A simple monthly routine
 
-| | |
-| --- | --- |
-| **The monthly picture** | Plan income, recurring costs, and annual provisions together. |
-| **A purpose for every amount** | See how much to set aside in each account and space. |
-| **History that stays intact** | Preserve closed months when future income or commitments change. |
-| **Your own workspace** | Separate user accounts with private financial records and session-based access. |
-| **Self-hosted and open source** | Deploy in your own environment and explore the code under the MIT license. |
+1. **Set up your workspace.** Add accounts and spaces, income, recurring payments and annual bills. Link financing instalments and planned investment contributions where applicable.
+2. **Open a month.** The overview starts with spendable income and subtracts monthly payments, the month's share of annual bills, and planned investment contributions. An annual bill is not deducted again when it falls due.
+3. **Check where the money goes.** Expand a transfer to see the payments, provisions, contributions or tax reserves behind it. Each space has its own total, separate from amounts going directly to its parent account.
 
 ## Features
 
 ### Monthly planning
 
-- Open a month to see net income, fixed expenses and the amount left to spend.
-- Include one monthly share of each annual bill; see upcoming instalments separately.
-- See which accounts receive income and where to keep money for each payment.
-- Browse saved monthly history and charts.
+- Compare total spendable income, monthly expenses and planned investment beneath **Available this month**.
+- Switch between a ring and horizontal bars to explore the breakdown. When the month has a shortfall or no positive spendable income, the overview shows exact amounts instead.
+- Open **Versions** for a month with saved revisions to inspect its sources, scheduled due dates and history. Viewing an overview does not create or overwrite a plan.
 
 ### Accounts, income, and commitments
 
 - Organize accounts and spaces as destinations for income and payments.
 - Switch between list and card views. Accounts and income sources can have an optional thumbnail.
 - Set up monthly, annual or one-off income, including net salary and professional income.
-- Record professional-income tax and commission components.
+- Record professional-income tax and commission components. In either income list, **Total income** shows the spendable income for the selected month and filters.
 - Manage fixed costs, subscriptions, installment schedules, and annual provisions.
-- Browse monthly and annual payments separately and filter them by category.
+- Filter payments by frequency and category. **Monthly** totals the month's payments; **Annual** separates the configured annual total from this month's provision; **All** combines monthly payments and provisions on the same monthly basis.
 - Change future inputs while preserving the source details used by earlier plans.
 
 ### Financing and investments
 
-- Keep financing details, payment schedules, and reported debt figures together.
-- Link financing payments and investment contribution plans to monthly commitments.
-- Record actual investment contributions, purchases, sales, and unit movements.
-- Enter manual valuations and explicitly reported opening positions.
+- **Financing:** compare the original principal, instalments planned for the selected month and latest reported outstanding debt. Partial totals show how many agreements have a known amount. Scheduled payments do not establish repayment.
+- **Investments:** view the whole portfolio or select an instrument type. Compare the month's planned contributions with lifetime recorded inflows, outflows and net cash flow. Net cash flow is not profit or portfolio value.
+- Record an opening position, contributions, withdrawals, purchases, sales and dated valuations. Actual movements are never inferred from a plan.
+
+Income, Financing, Payments and Investments calculate totals across all records matching the filters, including those on other pages. Switching between list and cards keeps the same amounts.
 
 ### Access and data portability
 
@@ -79,14 +73,6 @@ Each registered user has an independent financial workspace. A portable ZIP lets
 - Preview a ZIP or an earlier application JSON export in a workspace with the same currency. Confirming replacement permanently replaces your financial records and their images, including closed plans and history. Cancelling or a failed import keeps your current data intact.
 - To start over, confirm **Delete all financial data** in **Data**. This clears even closed plans and history, but keeps your sign-in account. Export a copy first if you want to keep those records.
 - Under **My account → Preferences**, choose the theme, interface language, number format and date format for this browser. Workspace currency (EUR or USD) is separate and can be set before entering financial data.
-
-Personal Finance focuses on monthly planning. Financial records are entered manually or imported from a compatible application export; it does not synchronize bank accounts or track individual everyday purchases. Investment movements and valuations are recorded explicitly, without automatic market prices or realized-profit calculations.
-
-## A simple monthly routine
-
-1. **Set up your workspace.** Add accounts, income, recurring commitments, and annual obligations.
-2. **Open the month.** Read what comes in, which bills and provisions it covers, and what remains.
-3. **Check the destinations.** The totals by account follow automatically from the configured sources. The app does not execute bank transfers or mark bills as paid.
 
 ## Getting started
 
@@ -158,19 +144,9 @@ See the [architecture guide](specs/architecture.md) for module boundaries, data 
 
 ## Development
 
-To review changes locally on macOS with OrbStack, first save the development PostgreSQL password in macOS Keychain. Run this command once and enter the password at the prompt:
+**On macOS with OrbStack**, follow [local development with OrbStack](specs/development.md#local-development-with-orbstack) for the one-time Keychain setup, then run `./run-dev.sh` and open `http://localhost:5173`. The development stack has its own database volume, separate from a release installation.
 
-```sh
-security add-generic-password -U -a postgres -s personal-finance-dev -w
-```
-
-With OrbStack running, start `./run-dev.sh` from the repository root and open Vite's **Local** URL, `http://localhost:5173`. See [Local development with OrbStack](specs/development.md#local-development-with-orbstack) for live reload and how to stop the stack.
-
-The workspace requires **Node.js 26.8.2 or newer within 26.x** and **pnpm 12.4.1**. Dependencies are pinned in the manifests and lockfile.
-
-Deployment uses one Compose file and one environment template. Editing and linting the source need no database. Developers running the full application from source supply a separate PostgreSQL database as described in the development guide.
-
-For source installation and linting, the project-local helper keeps package-manager caches inside the repository:
+**For a native source checkout**, use Node.js **26.8.2 or newer within 26.x** and pnpm **12.4.1**. The project-local helper keeps caches inside the repository. Installing and linting need no running database:
 
 ```sh
 node scripts/pnpm-local.mjs install --ignore-scripts
@@ -187,6 +163,8 @@ Code and documentation are written in English. Application text lives in i18n re
 | --- | --- |
 | [Changelog](CHANGELOG.md) | Notable changes by version |
 | [Product overview](specs/product.md) | Purpose, capabilities, and financial workflow |
+| [Monthly planning](specs/monthly-planning.md) | Availability, transfers by destination and saved revisions |
+| [Payments](specs/commitments.md), [financing](specs/financing.md) and [investments](specs/investments.md) | Payment schedules, reported debt, movements and section totals |
 | [Specification index](AGENTS.md#specifications) | Current specifications by subject |
 | [Data portability](specs/data-portability.md) | ZIP layout, import behavior, and JSON compatibility |
 | [Architecture](specs/architecture.md) | Modules, layers, persistence, and consistency |

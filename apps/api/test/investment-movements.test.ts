@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { money } from '../src/shared/domain/money.js';
 import {
   summarizeMovements,
+  investmentTotals,
   validateMovement,
 } from '../src/modules/investments/domain/movements.js';
 import type { Movement } from '../src/modules/investments/domain/movements.js';
@@ -10,6 +11,26 @@ import {
   plannedContributions,
 } from '../src/modules/investments/domain/contribution-schedule.js';
 import type { CommitmentDefinition } from '../src/modules/commitments/domain/commitment.js';
+
+it('keeps scheduled contributions separate from known cash and flags an unknown opening', () => {
+  const totals = investmentTotals(
+    [money(1250n)],
+    [
+      { kind: 'opening', amount: 0n, unknown: true },
+      { kind: 'buy', amount: 503n, unknown: false },
+      { kind: 'contribution', amount: 100n, unknown: false },
+      { kind: 'sell', amount: 400n, unknown: false },
+      { kind: 'withdrawal', amount: 350n, unknown: false },
+    ],
+  );
+  expect(totals).toEqual({
+    monthlyCharge: money(1250n),
+    moneyIn: money(603n),
+    moneyOut: money(750n),
+    netCashFlow: money(-147n),
+    openingCapitalUnknown: true,
+  });
+});
 
 describe('Scheduled investment contributions', () => {
   const plan: CommitmentDefinition = {

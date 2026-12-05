@@ -4,6 +4,16 @@ All notable changes to this project are documented here, following [Keep a Chang
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-05
+
+### Added
+
+- Income, Financing, Payments and Investments show totals for all matching records above the list or cards. See how much income is available after tax reserves, compare monthly and annual payments without double counting, check how many financings have reported debt, and switch between an investment type and the whole portfolio.
+
+### Fixed
+
+- When archiving or deleting the last record on a page, the list returns to the last available page instead of showing an empty page while other records remain.
+
 ## [0.0.13] - 2026-12-05
 
 ### Added

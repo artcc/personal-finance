@@ -1,4 +1,5 @@
 {
+  "plannedInstalments": "Planned installments for {{month}}",
   "financingDescription": "View the planned installment for each financing agreement and record the outstanding debt when you know the amount.",
   "paymentPlan": "Financing installment",
   "newInstalment": "Create a monthly installment",

@@ -1,4 +1,6 @@
 {
+  "plannedInstalments": "Mensualités prévues en {{month}}",
+  "reportedCoverage": "Financements renseignés : {{known}} sur {{total}}",
   "financingTitle": "Financements",
   "investmentsTitle": "Investissements",
   "financingDescription": "Consultez la mensualité prévue pour chaque financement et indiquez le montant restant dû lorsque vous le connaissez.",

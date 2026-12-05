@@ -10,13 +10,20 @@ import {
   sqlDate,
 } from '../../../shared/infrastructure/financial-write.js';
 import type { FinancialTransaction } from '../../../shared/infrastructure/financial-write.js';
-import { createPlanningLink, linkedPlan } from '../../../shared/infrastructure/planning-link.js';
+import {
+  createPlanningLink,
+  effectiveLinkedPlan,
+  effectivePlanSelection,
+  linkedPlan,
+} from '../../../shared/infrastructure/planning-link.js';
+import { financingTotals } from '../domain/financing-totals.js';
+import { financingListSummary } from './financing-list-summary.js';
 import type {
   FinancingStore,
   FinancingRecord,
   FinancingMetadata,
 } from '../application/financing.port.js';
-import type { PlanningLinkInput } from '../../../shared/application/planning-link.js';
+import type { LinkedPlan, PlanningLinkInput } from '../../../shared/application/planning-link.js';
 import type { ListInput } from '../../../shared/application/financial-input.js';
 import type { Money } from '../../../shared/domain/money.js';
 
@@ -29,6 +36,18 @@ async function record(
     where: { financingId: row.id, userId: row.userId },
     orderBy: [{ asOf: 'desc' }, { sequence: 'desc' }],
   });
+  return financingRecord(
+    row,
+    await linkedPlan(transaction, row.userId, row.planningSourceId, month),
+    debt,
+  );
+}
+
+function financingRecord(
+  row: Financing,
+  planning: LinkedPlan,
+  debt: { id: string; asOf: Date; amountCents: bigint } | null,
+): FinancingRecord {
   return {
     id: row.id,
     version: row.version,
@@ -37,7 +56,7 @@ async function record(
     lender: row.lender,
     originalPrincipal:
       row.originalPrincipalCents === null ? null : money(row.originalPrincipalCents),
-    planning: await linkedPlan(transaction, row.userId, row.planningSourceId, month),
+    planning,
     latestDebt: debt
       ? { id: debt.id, asOf: calendarDate(debt.asOf), amount: money(debt.amountCents) }
       : null,
@@ -57,31 +76,42 @@ export class PrismaFinancingStore implements FinancingStore {
     );
   }
   async list(userId: string, query: ListInput, month: string) {
-    const where = {
-      userId,
-      ...(!query.includeArchived && {
-        AND: [{ OR: [{ archivedFromMonth: null }, { archivedFromMonth: { gt: month } }] }],
-      }),
-      ...(query.q
-        ? {
-            OR: [
-              { name: { contains: query.q, mode: 'insensitive' as const } },
-              { lender: { contains: query.q, mode: 'insensitive' as const } },
-            ],
-          }
-        : {}),
-    };
     return this.database.client.$transaction(
       async (transaction) => {
+        const summary = await financingListSummary(transaction, userId, query, month);
         const rows = await transaction.financing.findMany({
-          where,
+          where: { userId, id: { in: summary.pageIds } },
           orderBy: [{ name: 'asc' }, { id: 'asc' }],
-          skip: (query.page - 1) * query.pageSize,
-          take: query.pageSize,
+          include: {
+            balances: {
+              orderBy: [{ asOf: 'desc' }, { sequence: 'desc' }],
+              take: 1,
+              select: { id: true, asOf: true, amountCents: true },
+            },
+            planningSource: { select: effectivePlanSelection(month) },
+          },
         });
+        const futureIds = rows
+          .filter((row) => !row.planningSource.revisions.length)
+          .map((row) => row.planningSourceId);
+        const futureSources = futureIds.length
+          ? await transaction.commitmentSource.findMany({
+              where: { userId, id: { in: futureIds } },
+              select: effectivePlanSelection(),
+            })
+          : [];
+        const latest = new Map(futureSources.map((source) => [source.id, source]));
         return {
-          items: await Promise.all(rows.map((row) => record(transaction, row, month))),
-          total: await transaction.financing.count({ where }),
+          items: rows.map((row) => {
+            const planning = effectiveLinkedPlan(
+              latest.get(row.planningSourceId) ?? row.planningSource,
+              month,
+            );
+            if (!planning) throw new FinancialError('COMMITMENT_NOT_FOUND');
+            return financingRecord(row, planning, row.balances[0] ?? null);
+          }),
+          total: summary.total,
+          totals: financingTotals(summary),
         };
       },
       { isolationLevel: 'RepeatableRead' },

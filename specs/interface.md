@@ -32,6 +32,10 @@ Accounts and spaces, Income, Payments, Financing and Investments share a compact
 
 Lists use one compact, full-width row per record, with its own border, rounded corners and a gap between rows. Expanded spaces follow the same pattern inside their account.
 
+If a change removes the current results page, pagination returns to the last available page. An empty result starts on page one.
+
+Income, Financing, Payments and Investments show **Totals** below the list/card controls when the filters match at least one record. Metrics are ordered by translated title and cover all matching pages. Switching layout or page does not change the totals. Switching income recurrence, payment frequency or investment kind updates them with the records.
+
 Payments remembers the last frequency in this browser, defaulting to Monthly. Select Monthly or Annual to filter by frequency, or All to see both in a single paginated list ordered by the selected criterion. In All, amount ordering compares monthly charges, new payments default to monthly, and saving keeps All selected. In the frequency-specific views, new payments default to the selected frequency. Annual entries show the annual total first and the selected month’s exact provision underneath. All three filters work with category filtering and both layouts.
 
 Each payment shows its account and optional space directly beneath its title, followed by its category without an effective-month label. In list view, income and payment status badges have a 16 px gap above them.

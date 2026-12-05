@@ -35,6 +35,8 @@ Record total value in the workspace currency explicitly with an as-of date. Disp
 
 Display recorded inflows, recorded outflows, net recorded cash flow, and (for unit instruments) recorded units. Clearly label partial opening information. Neither net cash flow nor a manual valuation is labeled realized profit. Do not infer missing purchases, sales, contributions, fees, or exchange rates.
 
+The list's `totals` cover all matching instruments before pagination, for the selected kind or All. Show the planned contribution for the selected month separately from lifetime recorded inflows, outflows and net cash flow. Use only non-voided movements, mark cash totals as partial if any opening amount is unknown, and never aggregate instrument units or dated valuations.
+
 ## Acceptance
 
 - Plans and actual movements remain separate and never double-charge monthly availability.
