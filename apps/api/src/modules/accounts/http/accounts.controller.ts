@@ -1,4 +1,6 @@
 import { Body, Controller, Get, HttpCode, Inject, Param, Patch, Post, Query } from '@nestjs/common';
+import { RouteConfig } from '@nestjs/platform-fastify';
+import { thumbnailWriteBodyLimit } from '../../../shared/application/thumbnail.js';
 import {
   ApiBody,
   ApiCreatedResponse,
@@ -14,12 +16,16 @@ import { AccountsService } from '../application/accounts.service.js';
 import {
   accountInputSchema,
   archiveSchema,
-  listSchema,
+  accountListSchema,
   parseFinancial,
   resourceId,
   versionSchema,
 } from '../../../shared/application/financial-input.js';
-import { CsrfHeader, FinancialApi, ListQueryDto } from '../../../shared/http/financial.dto.js';
+import {
+  CsrfHeader,
+  FinancialApi,
+  AccountListQueryDto,
+} from '../../../shared/http/financial.dto.js';
 import {
   AccountArchiveDto,
   AccountDto,
@@ -35,7 +41,7 @@ import {
 } from './accounts.dto.js';
 
 @FinancialApi()
-@ApiExtraModels(ListQueryDto)
+@ApiExtraModels(AccountListQueryDto)
 @ApiTags('accounts')
 @Controller()
 export class AccountsController {
@@ -44,11 +50,12 @@ export class AccountsController {
   @ApiOkResponse({ type: AccountsPageDto })
   list(
     @CurrentSession() session: SessionRecord,
-    @Query() query: ListQueryDto,
+    @Query() query: AccountListQueryDto,
   ): Promise<AccountsPageDto> {
-    return this.accounts.list(session.user.id, parseFinancial(listSchema, query));
+    return this.accounts.list(session.user.id, parseFinancial(accountListSchema, query));
   }
   @Post('accounts')
+  @RouteConfig({ bodyLimit: thumbnailWriteBodyLimit })
   @CsrfHeader()
   @ApiBody({ type: AccountInputDto })
   @ApiCreatedResponse({ type: AccountDto })
@@ -56,6 +63,7 @@ export class AccountsController {
     return this.accounts.create(session.user.id, parseFinancial(accountInputSchema, body));
   }
   @Patch('accounts/:id')
+  @RouteConfig({ bodyLimit: thumbnailWriteBodyLimit })
   @CsrfHeader()
   @ApiBody({ type: AccountUpdateDto })
   @ApiOkResponse({ type: AccountDto })
@@ -75,9 +83,13 @@ export class AccountsController {
   spaces(
     @CurrentSession() session: SessionRecord,
     @Param('id') id: string,
-    @Query() query: ListQueryDto,
+    @Query() query: AccountListQueryDto,
   ): Promise<SpacesPageDto> {
-    return this.accounts.spaces(session.user.id, resourceId(id), parseFinancial(listSchema, query));
+    return this.accounts.spaces(
+      session.user.id,
+      resourceId(id),
+      parseFinancial(accountListSchema, query),
+    );
   }
   @Post('accounts/:id/spaces')
   @CsrfHeader()

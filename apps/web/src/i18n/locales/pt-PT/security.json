@@ -19,5 +19,10 @@
   "confirmTitle": "Terminar todas as sessões?",
   "confirmDescription": "A sua sessão será terminada em todos os dispositivos, incluindo este. Para voltar a entrar, terá de se identificar novamente.",
   "cancel": "Cancelar",
-  "confirmAction": "Terminar todas as sessões"
+  "confirmAction": "Terminar todas as sessões",
+  "deleteAction": "Eliminar a conta definitivamente",
+  "deleteTitle": "Eliminar a sua conta definitivamente?",
+  "deleteHint": "A conta e todos os dados financeiros serão eliminados. Todas as sessões serão encerradas. Esta ação é irreversível.",
+  "currentPassword": "Palavra-passe atual",
+  "incorrectPassword": "A palavra-passe está incorreta."
 }

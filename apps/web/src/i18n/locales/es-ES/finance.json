@@ -76,6 +76,22 @@
   },
   "delete": "Borrar",
   "deleteHint": "¿Quieres borrar este registro definitivamente?",
-  "deleteLinkedHint": "El pago vinculado se conservará en Pagos previstos. ¿Quieres borrar este registro?",
-  "archiveAssetHint": "Al archivar, el pago vinculado también deja de contar desde el mes elegido."
+  "deleteLinkedHint": "El pago vinculado se conservará en Pagos. ¿Quieres borrar este registro?",
+  "archiveAssetHint": "Al archivar, el pago vinculado también deja de contar desde el mes elegido.",
+  "display": {
+    "view": "Vista",
+    "list": "Listado",
+    "cards": "Tarjetas",
+    "order": "Ordenar por",
+    "titleAsc": "Título: A–Z",
+    "titleDesc": "Título: Z–A",
+    "dateAsc": "Fecha de inicio: más antigua",
+    "dateDesc": "Fecha de inicio: más reciente",
+    "amountAsc": "Importe: de menor a mayor",
+    "amountDesc": "Importe: de mayor a menor"
+  },
+  "options": "Opciones",
+  "optionsFor": "Opciones de {{name}}",
+  "removeImage": "Quitar imagen",
+  "invalidImage": "Elige una imagen PNG, JPG o WebP de hasta 4 MiB."
 }

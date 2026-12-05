@@ -1,5 +1,5 @@
 import type { CommitmentDefinition, CommitmentProjection } from '../domain/commitment.js';
-import type { ListInput, SourceListInput } from '../../../shared/application/financial-input.js';
+import type { ListInput, PaymentListInput } from '../../../shared/application/financial-input.js';
 
 export const COMMITMENTS_STORE = Symbol('COMMITMENTS_STORE');
 export interface CommitmentRevisionRecord {
@@ -28,7 +28,7 @@ export interface CommitmentDetail {
 export interface CommitmentsStore {
   list(
     userId: string,
-    input: SourceListInput,
+    input: PaymentListInput,
     month: string,
   ): Promise<{ items: CommitmentRecord[]; total: number }>;
   detail(userId: string, id: string, input: ListInput, month: string): Promise<CommitmentDetail>;

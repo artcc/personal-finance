@@ -69,7 +69,7 @@ export async function readPlanningInputs(
       ],
     },
     orderBy: { id: 'asc' },
-    include: { revisions: revisionSelection },
+    select: { id: true, revisions: revisionSelection },
   });
   const commitmentSources = await transaction.commitmentSource.findMany({
     where: { userId, OR: [{ archivedFromMonth: null }, { archivedFromMonth: { gt: month } }] },

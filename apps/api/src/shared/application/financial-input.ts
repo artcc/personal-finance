@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { thumbnailSchema } from './thumbnail.js';
+import { paymentCategories } from '../../modules/commitments/domain/commitment.js';
 import { currencies, workspaceCurrency } from '../domain/currency.js';
 import { FinancialError } from '../domain/financial-error.js';
 
@@ -39,6 +41,7 @@ export const incomeDefinitionSchema = z
 export const commitmentDefinitionSchema = z
   .object({
     ...period,
+    category: z.enum(paymentCategories).optional(),
     kind: z.enum(['fixed', 'subscription', 'professional', 'shared', 'financing', 'investment']),
     frequency: z.enum(['monthly', 'annual']),
     amount: moneySchema,
@@ -61,6 +64,7 @@ export const accountInputSchema = z
     name: z.string().trim().min(1).max(120),
     institution: z.string().trim().max(120).nullable(),
     reference: z.string().trim().max(120).nullable(),
+    image: thumbnailSchema,
     currency: workspaceCurrencySchema,
   })
   .strict();
@@ -88,7 +92,18 @@ export const listSchema = z
   })
   .strict();
 export type ListInput = z.output<typeof listSchema>;
+export const titleOrders = ['titleAsc', 'titleDesc'] as const;
+export const sourceOrders = [
+  ...titleOrders,
+  'dateAsc',
+  'dateDesc',
+  'amountAsc',
+  'amountDesc',
+] as const;
+export const accountListSchema = listSchema.extend({ order: z.enum(titleOrders).optional() });
+export type AccountListInput = z.output<typeof accountListSchema>;
 export const sourceListSchema = listSchema.extend({
+  order: z.enum(sourceOrders).optional(),
   kind: z
     .enum([
       'all',
@@ -104,6 +119,11 @@ export const sourceListSchema = listSchema.extend({
   accountId: z.union([z.uuid(), z.literal('')]).default(''),
 });
 export type SourceListInput = z.output<typeof sourceListSchema>;
+export const paymentListSchema = sourceListSchema.extend({
+  frequency: z.enum(['monthly', 'annual']).optional(),
+  category: z.enum(paymentCategories).optional(),
+});
+export type PaymentListInput = z.output<typeof paymentListSchema>;
 
 export function parseFinancial<T>(schema: z.ZodType<T>, value: unknown): T {
   const result = schema.safeParse(value);

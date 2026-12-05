@@ -36,3 +36,14 @@ export async function revokeSession(id: string): Promise<void> {
   if (current?.sessionId === id && currentSessionId() === id) await clearSession();
   else await queryClient.invalidateQueries({ queryKey: ['auth', 'sessions'] });
 }
+
+export async function deleteAccount(password: string): Promise<void> {
+  const sessionId = currentSessionId();
+  requireSuccess(
+    await api.POST('/api/v1/auth/delete-account', {
+      body: { password },
+      params: { header: csrfHeaders() },
+    }),
+  );
+  if (sessionId === currentSessionId()) await clearSession();
+}

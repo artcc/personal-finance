@@ -43,8 +43,20 @@ test('a user records a financing, debt, unit movements, and a manual valuation',
     has: page.getByText(assets.reportedDebt, { exact: true }),
   });
   await expect(debtReport.getByRole('definition')).toContainText('950,00');
+  await page.getByLabel(finance.includeArchived, { exact: true }).check();
+  await page.getByRole('button', { name: finance.display.list, exact: true }).click();
+  await expect(page.getByLabel(finance.includeArchived, { exact: true })).toBeChecked();
+  await expect(page.locator('.records--list')).toContainText('950,00');
 
   await page.goto('/investments');
+  const kinds = page.getByRole('group', { name: assets.kind, exact: true });
+  await expect(kinds.getByRole('button', { name: assets.allInvestments })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(
+    page.getByRole('button', { name: finance.display.list, exact: true }),
+  ).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: assets.createInvestment, exact: true }).click();
   dialog = page.getByRole('dialog');
   await dialog.getByLabel(assets.name, { exact: true }).fill('Unit asset fixture');
@@ -54,6 +66,14 @@ test('a user records a financing, debt, unit movements, and a manual valuation',
   await expect(
     page.getByRole('heading', { name: 'Unit asset fixture', exact: true }),
   ).toBeVisible();
+  await expect(kinds.getByRole('button')).toHaveText([assets.kinds.crypto, assets.allInvestments]);
+  await kinds.getByRole('button', { name: assets.kinds.crypto }).click();
+  await page.getByRole('button', { name: finance.display.cards, exact: true }).click();
+  await expect(kinds.getByRole('button', { name: assets.kinds.crypto })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(page.locator('.records--cards')).toContainText('Unit asset fixture');
   await page.getByRole('link', { name: assets.movements, exact: true }).click();
   await page.getByRole('button', { name: assets.addMovement, exact: true }).click();
   dialog = page.getByRole('dialog');

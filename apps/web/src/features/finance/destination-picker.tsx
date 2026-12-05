@@ -1,3 +1,4 @@
+import { Select } from '../../components/ui/select';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -70,45 +71,50 @@ export function DestinationPicker({
       </Field>
       <div className="field-grid">
         <Field id="destination-account" label={t('account')} error={error}>
-          <select
+          <Select
             id="destination-account"
-            className="form-input"
             value={accountId}
             required
             onChange={(event) => {
               onAccount(event.target.value);
               onSpace('');
             }}
-          >
-            <option value="">{t(accounts.isPending ? 'loading' : 'chooseAccount')}</option>
-            {accountId && !accounts.data?.items.some((item) => item.id === accountId) && (
-              <option value={accountId}>{t('currentDestination')}</option>
-            )}
-            {accounts.data?.items.map((item) => (
-              <option key={item.id} value={item.id} disabled={unavailable(item.archivedFromMonth)}>
-                {item.name}
-                {item.institution ? ` · ${item.institution}` : ''}
-                {item.archivedFromMonth && ` · ${archiveLabel(item.archivedFromMonth)}`}
-              </option>
-            ))}
-          </select>
+            placeholder={t(accounts.isPending ? 'loading' : 'chooseAccount')}
+            options={[
+              ...(accountId && !accounts.data?.items.some((item) => item.id === accountId)
+                ? [{ value: accountId, label: t('currentDestination') }]
+                : []),
+              ...(accounts.data?.items ?? []).map((item) => ({
+                value: item.id,
+                label: [
+                  item.name,
+                  item.institution,
+                  item.archivedFromMonth && archiveLabel(item.archivedFromMonth),
+                ]
+                  .filter(Boolean)
+                  .join(' · '),
+                disabled: unavailable(item.archivedFromMonth),
+              })),
+            ]}
+          />
         </Field>
         <Field id="destination-space" label={t('space')}>
-          <select
+          <Select
             id="destination-space"
-            className="form-input"
             disabled={!accountId || spaces.isPending}
             value={spaceId}
             onChange={(event) => onSpace(event.target.value)}
-          >
-            <option value="">{t('directAccount')}</option>
-            {spaces.data?.items.map((item) => (
-              <option key={item.id} value={item.id} disabled={unavailable(item.archivedFromMonth)}>
-                {item.name}
-                {item.archivedFromMonth && ` · ${archiveLabel(item.archivedFromMonth)}`}
-              </option>
-            ))}
-          </select>
+            options={[
+              { value: '', label: t('directAccount') },
+              ...(spaces.data?.items ?? []).map((item) => ({
+                value: item.id,
+                label: [item.name, item.archivedFromMonth && archiveLabel(item.archivedFromMonth)]
+                  .filter(Boolean)
+                  .join(' · '),
+                disabled: unavailable(item.archivedFromMonth),
+              })),
+            ]}
+          />
         </Field>
       </div>
       {(accounts.isError || spaces.isError) && (

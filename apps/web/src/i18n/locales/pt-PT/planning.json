@@ -16,7 +16,7 @@
   "emptyTitle": "Sem rendimentos nem pagamentos previstos neste mês",
   "setupAccounts": "Contas e espaços",
   "setupIncome": "Rendimentos",
-  "setupCommitments": "Pagamentos previstos",
+  "setupCommitments": "Pagamentos",
   "availability": "Disponível previsto para o mês",
   "shortfall": "Défice previsto",
   "availabilityHint": "É o que resta dos rendimentos disponíveis depois de descontar as despesas, as provisões e as entregas para investimentos. Não é o saldo das suas contas.",

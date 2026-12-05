@@ -1,3 +1,4 @@
+import { Select } from '../../components/ui/select';
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -323,17 +324,15 @@ function MovementEditor({
           </Field>
           <fieldset disabled={existing?.kind === 'opening'}>
             <Field id="movement-kind" label={t('movementKind')}>
-              <select id="movement-kind" className="form-input" {...form.register('kind')}>
-                {kinds
+              <Select
+                id="movement-kind"
+                {...form.register('kind')}
+                options={kinds
                   .filter(
                     (value) => !existing || existing.kind === 'opening' || value !== 'opening',
                   )
-                  .map((value) => (
-                    <option key={value} value={value}>
-                      {t(`movementKinds.${value}`)}
-                    </option>
-                  ))}
-              </select>
+                  .map((value) => ({ value, label: t(`movementKinds.${value}`) }))}
+              />
             </Field>
           </fieldset>
           {units && (

@@ -54,7 +54,9 @@ export function PlanningPage({ view = 'overview' }: { view?: 'overview' | 'histo
     <>
       <header className="financial-page-heading">
         <div>
-          <p className="eyebrow">{t('shell:monthlyPlan')}</p>
+          {view === 'history' && plan?.savedPlanId && (
+            <p className="eyebrow">{t('shell:monthlyPlan')}</p>
+          )}
           <h1>{t(view === 'history' && plan?.savedPlanId ? 'historyTitle' : 'title')}</h1>
           <div className="planning-period">
             <MonthPicker

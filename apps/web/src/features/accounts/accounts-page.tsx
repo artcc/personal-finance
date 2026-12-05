@@ -1,4 +1,7 @@
 import { RecordActions } from '../finance/record-actions';
+import { RecordEmblem, RecordImageField } from '../finance/record-image';
+import { RecordDisplay } from '../finance/record-display';
+import { titleOrders, useRecordView } from '../finance/use-record-view';
 import { SourceEditor } from '../finance/source-editor';
 import { workspaceCurrency } from '../finance/presentation';
 import { useState } from 'react';
@@ -15,7 +18,6 @@ import { api } from '../../lib/api';
 import { ApiError, requireData, requireSuccess } from '../../lib/api-error';
 import { csrfHeaders } from '../../lib/csrf';
 import { Button } from '../../components/ui/button';
-import { Icon } from '../../components/ui/icon';
 import { Input } from '../../components/ui/input';
 import { ConnectionError, LoadingState } from '../../components/ui/feedback';
 import { Field, FinanceError, Pagination, ResourceDialog } from '../finance/shared';
@@ -51,12 +53,15 @@ export function AccountsPage() {
   const context = useFinancialContext(session.user.id);
   const { month, setMonth } = useWorkspaceMonth();
   const [page, setPage] = useState(1);
+  const display = useRecordView();
+  const [order, setOrder] = useState<(typeof titleOrders)[number]>('titleAsc');
+  const [expandedAccounts, setExpandedAccounts] = useState<string[]>([]);
   const [q, setQ] = useState('');
   const [includeArchived, setIncludeArchived] = useState(false);
   const [editing, setEditing] = useState<EditTarget | null>(null);
   const [archiving, setArchiving] = useState<ArchiveTarget | null>(null);
   const accounts = useQuery({
-    queryKey: ['accounts', session.user.id, page, q, includeArchived, month],
+    queryKey: ['accounts', session.user.id, page, q, includeArchived, month, order],
     queryFn: async ({ signal }) =>
       requireData(
         await api.GET('/api/v1/accounts', {
@@ -65,6 +70,7 @@ export function AccountsPage() {
             query: {
               page,
               pageSize: 25,
+              order,
               q,
               includeArchived: includeArchived ? 'true' : 'false',
               ...(month && { month }),
@@ -132,6 +138,15 @@ export function AccountsPage() {
           {t('finance:includeArchived')}
         </label>
       </div>
+      <RecordDisplay
+        {...display}
+        orders={titleOrders}
+        order={order}
+        onOrder={(next) => {
+          setOrder(next);
+          setPage(1);
+        }}
+      />
       {accounts.isPending || (checkFirstAccount && allAccounts.isFetching) ? (
         <LoadingState />
       ) : accounts.isError ? (
@@ -147,14 +162,23 @@ export function AccountsPage() {
           </Button>
         </section>
       ) : (
-        <div className="account-grid">
+        <div className={`account-grid records--${display.view}`}>
           {accounts.data.items.map((account) => (
             <AccountCard
-              key={`${account.id}:${accounts.data.month}:${includeArchived}`}
+              key={`${account.id}:${accounts.data.month}:${includeArchived}:${order}`}
               account={account}
               userId={session.user.id}
               month={accounts.data.month}
               includeArchived={includeArchived}
+              order={order}
+              expanded={expandedAccounts.includes(account.id)}
+              onToggle={() =>
+                setExpandedAccounts((open) =>
+                  open.includes(account.id)
+                    ? open.filter((id) => id !== account.id)
+                    : [...open, account.id],
+                )
+              }
               onEdit={setEditing}
               onArchive={setArchiving}
             />
@@ -189,6 +213,9 @@ function AccountCard({
   userId,
   month,
   includeArchived,
+  order,
+  expanded,
+  onToggle,
   onEdit,
   onArchive,
 }: {
@@ -196,14 +223,16 @@ function AccountCard({
   userId: string;
   month: string;
   includeArchived: boolean;
+  order: (typeof titleOrders)[number];
+  expanded: boolean;
+  onToggle: () => void;
   onEdit: (target: EditTarget) => void;
   onArchive: (target: ArchiveTarget) => void;
 }) {
   const { t } = useTranslation(['accounts', 'finance']);
-  const [expanded, setExpanded] = useState(false);
   const [page, setPage] = useState(1);
   const spaces = useQuery({
-    queryKey: ['spaces', userId, account.id, page, month, includeArchived],
+    queryKey: ['spaces', userId, account.id, page, month, includeArchived, order],
     enabled: expanded,
     queryFn: async ({ signal }) =>
       requireData(
@@ -214,6 +243,7 @@ function AccountCard({
             query: {
               page,
               pageSize: 25,
+              order,
               includeArchived: includeArchived ? 'true' : 'false',
               month,
             },
@@ -224,9 +254,7 @@ function AccountCard({
   return (
     <article className="account-card">
       <div className="account-card-heading">
-        <span className="account-emblem" aria-hidden="true">
-          <Icon name="accounts" />
-        </span>
+        <RecordEmblem image={account.image} icon="accounts" />
         <div>
           <h2>{account.name}</h2>
           <p>
@@ -247,29 +275,23 @@ function AccountCard({
         </p>
       )}
       <div className="record-actions">
-        <Button
-          variant="outline"
-          disabled={account.archivedFromMonth !== null}
-          onClick={() => onEdit({ kind: 'account', account })}
-        >
-          {t('finance:edit')}
-        </Button>
-        <Button
-          variant="outline"
-          disabled={account.archivedFromMonth !== null}
-          onClick={() => onArchive({ kind: 'account', record: account })}
-        >
-          {t('finance:archive')}
-        </Button>
         <RecordActions
           kind="account"
+          onEdit={
+            account.archivedFromMonth ? undefined : () => onEdit({ kind: 'account', account })
+          }
+          onArchive={
+            account.archivedFromMonth
+              ? undefined
+              : () => onArchive({ kind: 'account', record: account })
+          }
           userId={userId}
           id={account.id}
           name={account.name}
           version={account.version}
         />
 
-        <Button variant="outline" onClick={() => setExpanded(!expanded)} aria-expanded={expanded}>
+        <Button variant="outline" onClick={onToggle} aria-expanded={expanded}>
           {t('spacesCount', { count: account.spaceCount })}
         </Button>
       </div>
@@ -308,26 +330,18 @@ function AccountCard({
                       )}
                     </div>
                     <div className="record-actions">
-                      <Button
-                        variant="outline"
-                        disabled={
-                          space.archivedFromMonth !== null || account.archivedFromMonth !== null
-                        }
-                        onClick={() => onEdit({ kind: 'space', account, space })}
-                      >
-                        {t('finance:edit')}
-                      </Button>
-                      <Button
-                        variant="outline"
-                        disabled={
-                          space.archivedFromMonth !== null || account.archivedFromMonth !== null
-                        }
-                        onClick={() => onArchive({ kind: 'space', record: space })}
-                      >
-                        {t('finance:archive')}
-                      </Button>
                       <RecordActions
                         kind="space"
+                        onEdit={
+                          space.archivedFromMonth || account.archivedFromMonth
+                            ? undefined
+                            : () => onEdit({ kind: 'space', account, space })
+                        }
+                        onArchive={
+                          space.archivedFromMonth || account.archivedFromMonth
+                            ? undefined
+                            : () => onArchive({ kind: 'space', record: space })
+                        }
                         userId={userId}
                         id={space.id}
                         name={space.name}
@@ -363,6 +377,10 @@ function AccountEditor({
 }) {
   const { t } = useTranslation(['accounts', 'finance']);
   const record = target.kind === 'account' ? target.account : target.space;
+  const [image, setImage] = useState(
+    target.kind === 'account' ? (target.account?.image ?? null) : null,
+  );
+  const [imageBusy, setImageBusy] = useState(false);
   const form = useForm<z.input<typeof accountSchema>, unknown, z.output<typeof accountSchema>>({
     resolver: zodResolver(accountSchema),
     defaultValues: {
@@ -379,6 +397,7 @@ function AccountEditor({
           institution: values.institution || null,
           reference: values.reference || null,
           currency: workspaceCurrency(),
+          image,
         };
         return target.account
           ? requireData(
@@ -419,10 +438,10 @@ function AccountEditor({
         record ? 'finance:edit' : target.kind === 'account' ? 'createAccount' : 'createSpace',
       )}
       onClose={onClose}
-      busy={save.isPending}
+      busy={save.isPending || imageBusy}
     >
       <form onSubmit={form.handleSubmit((values) => save.mutate(values))} noValidate>
-        <fieldset disabled={save.isPending}>
+        <fieldset disabled={save.isPending || imageBusy}>
           <Field id="resource-name" label={t('name')} error={form.formState.errors.name?.message}>
             <Input id="resource-name" required maxLength={120} {...form.register('name')} />
           </Field>
@@ -444,6 +463,13 @@ function AccountEditor({
                 <Input id="reference" maxLength={120} {...form.register('reference')} />
               </Field>
               <p className="field-hint">{t('currencyHint', { currency: workspaceCurrency() })}</p>
+              <RecordImageField
+                label={t('image')}
+                icon="accounts"
+                image={image}
+                onChange={setImage}
+                onBusy={setImageBusy}
+              />
             </>
           )}
           {save.isError && <FinanceError error={save.error} />}

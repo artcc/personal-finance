@@ -16,7 +16,7 @@
   "emptyTitle": "Aucun revenu ni paiement prévu ce mois-ci",
   "setupAccounts": "Comptes et espaces",
   "setupIncome": "Revenus",
-  "setupCommitments": "Paiements prévus",
+  "setupCommitments": "Paiements",
   "availability": "Disponible prévu pour le mois",
   "shortfall": "Déficit prévu",
   "availabilityHint": "C’est ce qui reste de vos revenus disponibles après déduction des dépenses, des provisions et des versements sur vos investissements. Ce n’est pas le solde de vos comptes.",

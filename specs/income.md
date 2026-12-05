@@ -16,3 +16,5 @@ For example, a base of EUR 1,000 with 21% VAT, 15% withholding and 10% commissio
 Recurring and one-off entries have separate lists. Recurring definitions with `annualReceiptMonth` (1–12) count only in that calendar month each year; without it they count monthly. The one-off endpoint rejects an annual receipt month. A one-off cannot be moved to another month by revising it. A revision cannot precede the latest effective month; a correction in the same month appends a higher version. Historical definitions remain available.
 
 Source responses include `latestEffectiveFromMonth` so callers can distinguish the version shown for a month from the latest editable configuration.
+
+An optional image identifies an income source in list and card views; without one, both show the income icon. Recurring and one-off incomes use the same upload, preview, replacement, removal and size limits as [accounts](accounts.md). Create and revision requests accept `image` alongside `input`: omitting it keeps the current image, and `null` removes it. The image is current source metadata, stored once and excluded from financial definitions, calculations and plan snapshots.

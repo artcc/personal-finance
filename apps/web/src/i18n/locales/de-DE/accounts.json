@@ -25,5 +25,6 @@
   "archiveBlocked_one": "Wählen Sie vor dem Archivieren für {{count}} geplanten Posten ein anderes Ziel.",
   "archiveBlocked_other": "Wählen Sie vor dem Archivieren für {{count}} geplante Posten ein anderes Ziel. Die Liste zeigt bis zu 20 Posten.",
   "reviewArchive": "Anzeigen, was archiviert wird",
-  "confirmArchive": "Archivierung bestätigen"
+  "confirmArchive": "Archivierung bestätigen",
+  "image": "Kontobild (optional)"
 }

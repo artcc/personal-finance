@@ -77,5 +77,21 @@
   "delete": "Löschen",
   "deleteHint": "Diesen Eintrag endgültig löschen?",
   "deleteLinkedHint": "Die verknüpfte Zahlung bleibt unter den geplanten Zahlungen erhalten. Eintrag löschen?",
-  "archiveAssetHint": "Beim Archivieren endet auch die verknüpfte Zahlung ab dem gewählten Monat."
+  "archiveAssetHint": "Beim Archivieren endet auch die verknüpfte Zahlung ab dem gewählten Monat.",
+  "display": {
+    "view": "Ansicht",
+    "list": "Liste",
+    "cards": "Karten",
+    "order": "Sortieren nach",
+    "titleAsc": "Titel: A–Z",
+    "titleDesc": "Titel: Z–A",
+    "dateAsc": "Startdatum: älteste zuerst",
+    "dateDesc": "Startdatum: neueste zuerst",
+    "amountAsc": "Betrag: aufsteigend",
+    "amountDesc": "Betrag: absteigend"
+  },
+  "options": "Optionen",
+  "optionsFor": "Optionen für {{name}}",
+  "removeImage": "Bild entfernen",
+  "invalidImage": "Wähle ein PNG-, JPG- oder WebP-Bild mit maximal 4 MiB."
 }

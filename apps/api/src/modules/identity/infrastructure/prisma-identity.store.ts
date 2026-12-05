@@ -1,6 +1,7 @@
 import { storedCurrency } from '../../../shared/domain/currency.js';
 import { Inject, Injectable } from '@nestjs/common';
 import { DatabaseService } from '../../../shared/database.service.js';
+import { clearWorkspace } from '../../../shared/infrastructure/clear-workspace.js';
 import type { Credential, Session } from '../../../generated/prisma/client.js';
 import type {
   IdentityStore,
@@ -41,6 +42,19 @@ function sessionRecord(session: Session & { credential: WorkspaceCredential }): 
 @Injectable()
 export class PrismaIdentityStore implements IdentityStore {
   constructor(@Inject(DatabaseService) private readonly database: DatabaseService) {}
+
+  async deleteAccount(userId: string, version: number): Promise<void> {
+    await this.database.client.$transaction(
+      async (transaction) => {
+        await transaction.$queryRaw`SELECT id FROM users WHERE id = ${userId}::uuid FOR UPDATE`;
+        const credential = await transaction.credential.deleteMany({ where: { userId, version } });
+        if (!credential.count) throw new IdentityError('AUTH_REQUIRED');
+        await clearWorkspace(transaction, userId);
+        await transaction.user.delete({ where: { id: userId } });
+      },
+      { timeout: 60_000 },
+    );
+  }
 
   async register(input: {
     email: string;

@@ -1,13 +1,12 @@
 {
   "incomeTitle": "Income",
-  "commitmentsTitle": "Planned payments",
+  "commitmentsTitle": "Payments",
   "incomeDescription": "Monthly, annual and one-off income.",
   "commitmentsDescription": "Plan your bills, instalments and contributions. For an annual payment, enter the total and when each instalment is due.",
   "createIncome": "New income",
-  "createCommitment": "New planned payment",
+  "createCommitment": "New payment",
   "editTitle": "Edit forecast",
   "noIncomeThisMonth": "No income expected this month",
-  "noPaymentsThisMonth": "No payments planned for this month",
   "noIncomeFound": "No income found",
   "noPaymentsFound": "No payments found",
   "firstIncomeHint": "Add the first income you expect this month.",
@@ -84,5 +83,24 @@
   "editScheduled": "Edit the change planned for {{month}}",
   "installmentAmount": "Instalment amount",
   "receiptMonth": "Month of receipt",
-  "recurring": "Recurring"
+  "recurring": "Recurring",
+  "category": "Category",
+  "allCategories": "All categories",
+  "perYear": "{{amount}}/year",
+  "monthlyShare": "Monthly share: {{amount}}",
+  "categories": {
+    "housing": "Housing",
+    "utilities": "Utilities",
+    "groceries": "Groceries",
+    "transport": "Transport",
+    "health": "Health",
+    "insurance": "Insurance",
+    "taxes": "Taxes",
+    "subscriptions": "Subscriptions",
+    "savings": "Savings and investments",
+    "other": "Other"
+  },
+  "noMonthlyPayments": "No monthly payments",
+  "noAnnualPayments": "No annual payments",
+  "incomeImage": "Income image (optional)"
 }

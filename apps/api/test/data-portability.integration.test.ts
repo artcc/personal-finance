@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { accountThumbnail } from './fixtures/account-thumbnail.js';
 import { beforeAll, afterAll, describe, expect, it } from 'vitest';
 import { createApplication } from '../dist/bootstrap.js';
 import { readEnvironment } from '../dist/shared/environment.js';
@@ -24,7 +25,7 @@ let isolated: Actor;
 let document: FinancialDocument;
 async function request(
   actor: Actor,
-  method: 'GET' | 'POST' | 'PUT',
+  method: 'GET' | 'POST' | 'PUT' | 'DELETE',
   path: string,
   payload: object | null = null,
 ) {
@@ -65,6 +66,7 @@ beforeAll(async () => {
   isolated = await register();
   const response = await request(source, 'POST', 'accounts', {
     name: 'JSON source account',
+    image: accountThumbnail,
     currency: 'EUR',
     institution: null,
     reference: null,
@@ -80,6 +82,7 @@ beforeAll(async () => {
   expect(
     (
       await request(source, 'POST', 'income-sources', {
+        image: accountThumbnail,
         input: {
           ...period,
           name: 'Source salary',
@@ -247,6 +250,7 @@ describe('Private JSON export and atomic import', () => {
     document = parseDocument(response.json());
     expect(document.data.accounts).toHaveLength(1);
     expect(document.data.accounts[0]?.name).toBe('JSON source account');
+    expect(document.data.accounts[0]?.image).toBe(accountThumbnail);
     const forbiddenKeys = new Set([
       'passwordHash',
       'tokenHash',
@@ -324,6 +328,9 @@ describe('Private JSON export and atomic import', () => {
     expect(imported.statusCode).toBe(200);
     const copied = parseDocument((await request(target, 'GET', 'data/export')).json());
     expect(copied.data.accounts[0]?.id).not.toBe(document.data.accounts[0]?.id);
+    expect(copied.data.accounts[0]?.image).toBe(accountThumbnail);
+    expect(document.data.incomeSources[0]?.image).toBe(accountThumbnail);
+    expect(copied.data.incomeSources[0]?.image).toBe(accountThumbnail);
     expect(copied.data.incomeRevisions[0]?.accountId).toBe(copied.data.accounts[0]?.id);
     expect(copied.data.financings[0]?.planningSourceId).toBe(copied.data.commitmentSources[0]?.id);
     expect(copied.data.investmentEntries[0]?.quantity).toBe('1.00000001');
@@ -377,5 +384,61 @@ describe('Private JSON export and atomic import', () => {
       await database.client
         .$executeRaw`ALTER TABLE "financings" DROP CONSTRAINT "import_failure_probe"`;
     }
+  });
+  it('clears only the confirmed workspace, leaving it ready for another import', async () => {
+    const preview = (actor: Actor) => request(actor, 'GET', 'data/deletion-preview');
+    const otherVersion = (await preview(source)).json();
+    expect((await request(target, 'DELETE', 'data', otherVersion)).statusCode).toBe(409);
+    const stale = (await preview(target)).json();
+    expect(
+      (
+        await request(target, 'POST', 'accounts', {
+          name: 'Created after review',
+          currency: 'EUR',
+          institution: null,
+          reference: null,
+        })
+      ).statusCode,
+    ).toBe(201);
+    expect((await request(target, 'DELETE', 'data', stale)).statusCode).toBe(409);
+    expect(
+      (await request(target, 'DELETE', 'data', (await preview(target)).json())).statusCode,
+    ).toBe(204);
+    const empty = parseDocument((await request(target, 'GET', 'data/export')).json());
+    expect(Object.values(empty.data).every((rows) => rows.length === 0)).toBe(true);
+    expect((await request(target, 'POST', 'data/import-preview', document)).json().canImport).toBe(
+      true,
+    );
+    expect(parseDocument((await request(source, 'GET', 'data/export')).json()).data).toEqual(
+      document.data,
+    );
+  });
+  it('requires the current password and removes the entire identity and its sessions atomically', async () => {
+    const password = 'A data file fixture password 42';
+    const { user } = (await request(source, 'GET', 'auth/session')).json<CurrentSessionDto>();
+    const login = () =>
+      running.app.inject({
+        method: 'POST',
+        url: '/api/v1/auth/login',
+        headers: { origin },
+        payload: { email: user.email, password },
+      });
+    expect((await login()).statusCode).toBe(200);
+    expect(
+      (await request(source, 'POST', 'auth/delete-account', { password: 'A different password' }))
+        .statusCode,
+    ).toBe(403);
+    expect(parseDocument((await request(source, 'GET', 'data/export')).json()).data).toEqual(
+      document.data,
+    );
+    expect((await request(source, 'POST', 'auth/delete-account', { password })).statusCode).toBe(
+      204,
+    );
+    const db = running.app.get(DatabaseService).client;
+    expect(await db.user.count({ where: { id: source.id } })).toBe(0);
+    expect(await db.session.count({ where: { userId: source.id } })).toBe(0);
+    expect((await login()).statusCode).toBe(401);
+    expect((await request(source, 'GET', 'auth/session')).statusCode).toBe(401);
+    expect((await request(target, 'GET', 'auth/session')).statusCode).toBe(200);
   });
 });

@@ -1,5 +1,13 @@
 import { activeLanguage, datePreference, type DateOrder } from './preferences';
 
+export function monthOptions(locale: string = activeLanguage()) {
+  const formatter = new Intl.DateTimeFormat(locale, { month: 'long', timeZone: 'UTC' });
+  return Array.from({ length: 12 }, (_, index) => ({
+    value: index + 1,
+    label: formatter.format(Date.UTC(2000, index, 1)),
+  }));
+}
+
 export function monthLabel(month: string, locale: string = activeLanguage()): string {
   return new Intl.DateTimeFormat(locale, {
     month: 'long',

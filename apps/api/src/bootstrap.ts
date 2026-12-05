@@ -45,6 +45,7 @@ export async function createApplication(
       ![
         'register',
         'login',
+        'delete-account',
         'forgot-password',
         'reset-password',
         'request-verification',

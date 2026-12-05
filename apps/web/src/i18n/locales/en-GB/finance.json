@@ -76,6 +76,22 @@
   },
   "delete": "Delete",
   "deleteHint": "Permanently delete this record?",
-  "deleteLinkedHint": "The linked payment stays in Planned payments. Delete this record?",
-  "archiveAssetHint": "Archiving also stops the linked payment from the selected month."
+  "deleteLinkedHint": "The linked payment stays in Payments. Delete this record?",
+  "archiveAssetHint": "Archiving also stops the linked payment from the selected month.",
+  "display": {
+    "view": "View",
+    "list": "List",
+    "cards": "Cards",
+    "order": "Sort by",
+    "titleAsc": "Title: A–Z",
+    "titleDesc": "Title: Z–A",
+    "dateAsc": "Start date: oldest first",
+    "dateDesc": "Start date: newest first",
+    "amountAsc": "Amount: lowest first",
+    "amountDesc": "Amount: highest first"
+  },
+  "options": "Options",
+  "optionsFor": "Options for {{name}}",
+  "removeImage": "Remove image",
+  "invalidImage": "Choose a PNG, JPG or WebP image up to 4 MiB."
 }

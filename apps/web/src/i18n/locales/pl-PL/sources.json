@@ -1,13 +1,12 @@
 {
   "incomeTitle": "Dochody",
-  "commitmentsTitle": "Planowane płatności",
+  "commitmentsTitle": "Płatności",
   "incomeDescription": "Dochody miesięczne, roczne i jednorazowe.",
   "commitmentsDescription": "Zaplanuj opłaty, raty i wpłaty. Przy płatności rocznej podaj łączną kwotę i termin każdej raty.",
   "createIncome": "Dodaj dochód",
-  "createCommitment": "Dodaj planowaną płatność",
+  "createCommitment": "Nowa płatność",
   "editTitle": "Edytuj prognozę",
   "noIncomeThisMonth": "Brak planowanych dochodów na ten miesiąc",
-  "noPaymentsThisMonth": "Brak planowanych płatności na ten miesiąc",
   "noIncomeFound": "Nie znaleziono dochodów",
   "noPaymentsFound": "Nie znaleziono płatności",
   "firstIncomeHint": "Dodaj pierwszy dochód na ten miesiąc.",
@@ -84,5 +83,24 @@
   "editScheduled": "Edytuj zmianę zaplanowaną na {{month}}",
   "installmentAmount": "Kwota raty",
   "receiptMonth": "Miesiąc wpływu",
-  "recurring": "Cykliczne"
+  "recurring": "Cykliczne",
+  "category": "Kategoria",
+  "allCategories": "Wszystkie kategorie",
+  "perYear": "{{amount}}/rok",
+  "monthlyShare": "Część miesięczna: {{amount}}",
+  "categories": {
+    "housing": "Mieszkanie",
+    "utilities": "Media",
+    "groceries": "Żywność",
+    "transport": "Transport",
+    "health": "Zdrowie",
+    "insurance": "Ubezpieczenia",
+    "taxes": "Podatki",
+    "subscriptions": "Subskrypcje",
+    "savings": "Oszczędności i inwestycje",
+    "other": "Inne"
+  },
+  "noMonthlyPayments": "Brak płatności miesięcznych",
+  "noAnnualPayments": "Brak płatności rocznych",
+  "incomeImage": "Obraz przychodu (opcjonalny)"
 }

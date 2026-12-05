@@ -9,6 +9,7 @@ import type { CommitmentRecordDto } from '../dist/modules/commitments/http/commi
 import type { FinancingDto } from '../dist/modules/financing/http/financing.dto.js';
 import type {
   InvestmentDto,
+  InvestmentsPageDto,
   MovementsPageDto,
 } from '../dist/modules/investments/http/investments.dto.js';
 import type { MonthlyPlanDto } from '../dist/modules/planning/http/planning.dto.js';
@@ -192,6 +193,64 @@ describe('Financing and investment integrity', () => {
       expect(payment?.active).toBe(true);
       expect(payment?.monthlyCharge.minorUnits).toBe(expected);
     }
+  });
+  it('lists only owned visible kinds independently of search, kind and page', async () => {
+    const create = async (name: string, kind: InvestmentDto['kind']) => {
+      const response = await request(
+        'POST',
+        'investments',
+        {
+          name,
+          kind,
+          ticker: null,
+          platform: null,
+          mode: 'contributions',
+          planning: null,
+        },
+        second,
+      );
+      expect(response.statusCode).toBe(201);
+      return response.json<InvestmentDto>();
+    };
+    await create('A fund', 'fund');
+    const pension = await create('Z pension', 'pension');
+    const list = async (filters: string) => {
+      const response = await request(
+        'GET',
+        `investments?month=2029-01&pageSize=1${filters}`,
+        null,
+        second,
+      );
+      expect(response.statusCode).toBe(200);
+      return response.json<InvestmentsPageDto>();
+    };
+    const page = await list('&page=2');
+    expect(page.availableKinds.sort()).toEqual(['fund', 'pension']);
+    expect(page.items.map((row) => row.kind)).toEqual(['pension']);
+    expect(await list('&kind=pension&q=Z')).toMatchObject({
+      total: 1,
+      items: [{ id: pension.id }],
+    });
+    expect((await list('&kind=pension&q=missing')).availableKinds.sort()).toEqual([
+      'fund',
+      'pension',
+    ]);
+    expect(
+      (
+        await request(
+          'POST',
+          `records/investment/${pension.id}/archive`,
+          {
+            expectedVersion: pension.version,
+            archivedFromMonth: '2029-01',
+            planningVersion: null,
+          },
+          second,
+        )
+      ).statusCode,
+    ).toBe(204);
+    expect(await list('&kind=pension')).toMatchObject({ availableKinds: ['fund'], total: 0 });
+    expect((await list('&includeArchived=true&kind=pension')).items[0]?.id).toBe(pension.id);
   });
   it('rejects overselling and cross-user movement changes without advancing the version', async () => {
     const input = {

@@ -13,6 +13,7 @@
   "optional": "Zostaw to pole puste, jeśli nie znasz kwoty.",
   "kind": "Rodzaj inwestycji",
   "ticker": "Symbol lub oznaczenie",
+  "allInvestments": "Wszystkie",
   "kinds": {
     "fund": "Fundusz",
     "pension": "Plan emerytalny",

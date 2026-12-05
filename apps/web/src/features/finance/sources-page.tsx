@@ -1,5 +1,10 @@
+import { Select } from '../../components/ui/select';
 import { RecordActions } from '../finance/record-actions';
+import { RecordDisplay } from './record-display';
+import { RecordEmblem } from './record-image';
+import { sourceOrders, useRecordView } from './use-record-view';
 import { useState } from 'react';
+import { sortByLabel } from '../../i18n/options';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useOutletContext } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -21,7 +26,12 @@ import { formatMoney } from './presentation';
 import { z } from 'zod';
 import { useWorkspaceMonth } from './workspace-month';
 import { MonthPicker } from './month-picker';
-import { monthLabel } from '../../i18n/dates';
+import { formatCalendarDate, monthLabel } from '../../i18n/dates';
+import {
+  paymentCategories,
+  type PaymentCategory,
+  type PaymentFrequency,
+} from './payment-categories';
 
 const filterKindSchema = z.enum([
   'all',
@@ -35,14 +45,18 @@ const filterKindSchema = z.enum([
 ]);
 
 export function SourcesPage({ kind }: { kind: SourceKind }) {
-  const { t } = useTranslation(['sources', 'finance']);
+  const { t, i18n } = useTranslation(['sources', 'finance']);
   const session = useOutletContext<Session>();
   const context = useFinancialContext(session.user.id);
   const { month, setMonth } = useWorkspaceMonth();
   const [page, setPage] = useState(1);
+  const display = useRecordView();
+  const [order, setOrder] = useState<(typeof sourceOrders)[number]>('titleAsc');
   const [q, setQ] = useState('');
   const [includeArchived, setIncludeArchived] = useState(false);
   const [recurrence, setRecurrence] = useState<'monthly' | 'once'>('monthly');
+  const [frequency, setFrequency] = useState<PaymentFrequency>('monthly');
+  const [category, setCategory] = useState<PaymentCategory | ''>('');
   const [filterKind, setFilterKind] = useState<z.output<typeof filterKindSchema>>('all');
   const [accountId, setAccountId] = useState('');
   const [accountSearch, setAccountSearch] = useState('');
@@ -71,11 +85,14 @@ export function SourcesPage({ kind }: { kind: SourceKind }) {
       recurrence,
       filterKind,
       accountId,
+      order,
+      ...(kind === 'commitments' ? [frequency, category] : []),
     ],
     queryFn: async ({ signal }) => {
       const query = {
         page,
         pageSize: 25,
+        order,
         q,
         kind: filterKind,
         accountId,
@@ -86,12 +103,24 @@ export function SourcesPage({ kind }: { kind: SourceKind }) {
         return recurrence === 'once'
           ? requireData(await api.GET('/api/v1/income-entries', { signal, params: { query } }))
           : requireData(await api.GET('/api/v1/income-sources', { signal, params: { query } }));
-      return requireData(await api.GET('/api/v1/commitments', { signal, params: { query } }));
+      return requireData(
+        await api.GET('/api/v1/commitments', {
+          signal,
+          params: {
+            query: { ...query, frequency, ...(category && { category }) },
+          },
+        }),
+      );
     },
   });
   const activeMonth = month || rows.data?.month || context.data?.month || '';
   const filtered = Boolean(
-    q || accountId || filterKind !== 'all' || recurrence === 'once' || includeArchived,
+    q ||
+    accountId ||
+    filterKind !== 'all' ||
+    recurrence === 'once' ||
+    includeArchived ||
+    (kind === 'commitments' && category),
   );
   const emptyTitle =
     kind === 'income'
@@ -100,7 +129,9 @@ export function SourcesPage({ kind }: { kind: SourceKind }) {
         : 'noIncomeThisMonth'
       : filtered
         ? 'noPaymentsFound'
-        : 'noPaymentsThisMonth';
+        : frequency === 'annual'
+          ? 'noAnnualPayments'
+          : 'noMonthlyPayments';
   const createLabel =
     kind === 'income' && recurrence === 'once' && activeMonth
       ? t('createOneOff', { month: monthLabel(activeMonth) })
@@ -116,6 +147,26 @@ export function SourcesPage({ kind }: { kind: SourceKind }) {
           {createLabel}
         </Button>
       </header>
+      {kind === 'commitments' && (
+        <div role="group" aria-label={t('frequency')} className="view-switch section-filter-switch">
+          {sortByLabel(
+            (['monthly', 'annual'] as const).map((value) => ({ value, label: t(value) })),
+            i18n.language,
+          ).map(({ value, label }) => (
+            <Button
+              key={value}
+              aria-pressed={frequency === value}
+              variant={frequency === value ? 'default' : 'outline'}
+              onClick={() => {
+                setFrequency(value);
+                setPage(1);
+              }}
+            >
+              {label}
+            </Button>
+          ))}
+        </div>
+      )}
       <div className="data-toolbar">
         <Field id="source-search" label={t('finance:search')}>
           <Input
@@ -138,20 +189,36 @@ export function SourcesPage({ kind }: { kind: SourceKind }) {
             setPage(1);
           }}
         />
+        {kind === 'commitments' && (
+          <Field id="payment-category-filter" label={t('category')}>
+            <Select
+              id="payment-category-filter"
+              value={category}
+              onChange={(event) => {
+                setCategory(paymentCategories.find((value) => value === event.target.value) ?? '');
+                setPage(1);
+              }}
+              options={[
+                { value: '', label: t('allCategories') },
+                ...paymentCategories.map((value) => ({ value, label: t(`categories.${value}`) })),
+              ]}
+            />
+          </Field>
+        )}
         {kind === 'income' && (
           <Field id="income-recurrence-filter" label={t('recurrence')}>
-            <select
+            <Select
               id="income-recurrence-filter"
-              className="form-input"
               value={recurrence}
               onChange={(event) => {
                 setRecurrence(event.target.value === 'once' ? 'once' : 'monthly');
                 setPage(1);
               }}
-            >
-              <option value="monthly">{t('recurring')}</option>
-              <option value="once">{t('once')}</option>
-            </select>
+              options={[
+                { value: 'monthly', label: t('recurring') },
+                { value: 'once', label: t('once') },
+              ]}
+            />
           </Field>
         )}
         <label className="checkbox-field">
@@ -175,34 +242,26 @@ export function SourcesPage({ kind }: { kind: SourceKind }) {
         </summary>
         <div className="source-filter-fields">
           <Field id="source-kind-filter" label={t('kind')}>
-            <select
+            <Select
               id="source-kind-filter"
-              className="form-input"
               value={filterKind}
               onChange={(event) => {
                 setFilterKind(filterKindSchema.parse(event.target.value));
                 setPage(1);
               }}
-            >
-              <option value="all">{t('allTypes')}</option>
-              {(kind === 'income'
-                ? (['salary', 'professional'] as const)
-                : ([
-                    'fixed',
-                    'subscription',
-                    'professional',
-                    'shared',
-                    'financing',
-                    'investment',
-                  ] as const)
-              ).map((value) => (
-                <option key={value} value={value}>
-                  {t(
+              options={[
+                { value: 'all', label: t('allTypes') },
+                ...(kind === 'income'
+                  ? ['salary', 'professional']
+                  : ['fixed', 'subscription', 'professional', 'shared', 'financing', 'investment']
+                ).map((value) => ({
+                  value,
+                  label: t(
                     `kinds.${kind === 'income' && value === 'professional' ? 'professionalIncome' : value}`,
-                  )}
-                </option>
-              ))}
-            </select>
+                  ),
+                })),
+              ]}
+            />
           </Field>
           <Field id="filter-account-search" label={t('finance:searchAccount')}>
             <Input
@@ -213,25 +272,24 @@ export function SourcesPage({ kind }: { kind: SourceKind }) {
             />
           </Field>
           <Field id="source-account-filter" label={t('finance:account')}>
-            <select
+            <Select
               id="source-account-filter"
-              className="form-input"
               value={accountId}
               onChange={(event) => {
                 setAccountId(event.target.value);
                 setPage(1);
               }}
-            >
-              <option value="">{t('allAccounts')}</option>
-              {accountId && !accountOptions.data?.items.some((item) => item.id === accountId) && (
-                <option value={accountId}>{t('finance:currentDestination')}</option>
-              )}
-              {accountOptions.data?.items.map((account) => (
-                <option key={account.id} value={account.id}>
-                  {account.name}
-                </option>
-              ))}
-            </select>
+              options={[
+                { value: '', label: t('allAccounts') },
+                ...(accountId && !accountOptions.data?.items.some((item) => item.id === accountId)
+                  ? [{ value: accountId, label: t('finance:currentDestination') }]
+                  : []),
+                ...(accountOptions.data?.items ?? []).map((item) => ({
+                  value: item.id,
+                  label: item.name,
+                })),
+              ]}
+            />
           </Field>
           {accountOptions.data && accountOptions.data.total > 100 && (
             <p className="field-hint">{t('finance:refineSearch')}</p>
@@ -243,6 +301,15 @@ export function SourcesPage({ kind }: { kind: SourceKind }) {
           )}
         </div>
       </details>
+      <RecordDisplay
+        {...display}
+        orders={sourceOrders}
+        order={order}
+        onOrder={(next) => {
+          setOrder(next);
+          setPage(1);
+        }}
+      />
       {context.isError && <ConnectionError retry={() => void context.refetch()} />}
       {rows.isPending ? (
         <LoadingState />
@@ -265,31 +332,43 @@ export function SourcesPage({ kind }: { kind: SourceKind }) {
           </Button>
         </section>
       ) : (
-        <div className="source-list">
+        <div className={`source-list records--${display.view}`}>
           {rows.data.items.map((row) => {
             const income = 'calculation' in row;
+            const annual = !income && row.revision.input.frequency === 'annual';
             const active = income ? row.active : row.projection.active;
             const amount = income ? row.calculation.spendableIncome : row.projection.monthlyCharge;
             const archived = row.archivedFromMonth !== null && row.archivedFromMonth <= activeMonth;
             const label = income
-              ? row.revision.input.kind === 'salary'
-                ? 'salary'
-                : 'professionalIncome'
-              : row.revision.input.kind;
+              ? t(
+                  row.revision.input.kind === 'salary'
+                    ? 'kinds.salary'
+                    : 'kinds.professionalIncome',
+                )
+              : t(`categories.${row.revision.input.category ?? 'other'}`);
             return (
               <article className="source-card" key={row.id}>
                 <div className="source-card-main">
-                  <span className="account-emblem" aria-hidden="true">
-                    <Icon name={income ? 'income' : 'commitments'} />
-                  </span>
+                  {income ? (
+                    <RecordEmblem image={row.image} icon="income" />
+                  ) : (
+                    <span className="account-emblem payment-emblem" aria-hidden="true">
+                      <Icon name={row.revision.input.category ?? 'other'} />
+                    </span>
+                  )}
                   <div>
                     <h2>{row.revision.input.name}</h2>
                     <p>
-                      {t(`kinds.${label}`)} ·{' '}
-                      {t(income ? row.recurrence : row.revision.input.frequency)} ·{' '}
+                      {label} · {income && <>{t(row.recurrence)} · </>}
                       {t('effectiveSince', {
                         month: monthLabel(row.revision.input.effectiveFromMonth),
                       })}
+                      {(order === 'dateAsc' || order === 'dateDesc') && (
+                        <>
+                          {' '}
+                          · {t('startsOn')}: {formatCalendarDate(row.revision.input.startsOn)}
+                        </>
+                      )}
                     </p>
                     <span className={`record-status ${active ? 'record-status--active' : ''}`}>
                       {t(archived ? 'archived' : active ? 'active' : 'notActive')}
@@ -297,29 +376,31 @@ export function SourcesPage({ kind }: { kind: SourceKind }) {
                   </div>
                 </div>
                 <div className="source-card-value">
-                  <strong>{formatMoney(amount)}</strong>
-                  <span>{t(income ? 'calculation.spendableIncome' : 'monthlyImpact')}</span>
+                  {annual ? (
+                    <>
+                      <strong>
+                        {t('perYear', { amount: formatMoney(row.revision.input.amount) })}
+                      </strong>
+                      <span>{t('monthlyShare', { amount: formatMoney(amount) })}</span>
+                    </>
+                  ) : (
+                    <>
+                      <strong>{formatMoney(amount)}</strong>
+                      <span>{t(income ? 'calculation.spendableIncome' : 'monthlyImpact')}</span>
+                    </>
+                  )}
                 </div>
                 <div className="record-actions">
-                  <Button
-                    variant="outline"
-                    disabled={!context.data}
-                    onClick={() => setEditing({ id: row.id })}
-                  >
-                    {archived
-                      ? t('finance:view')
-                      : row.latestEffectiveFromMonth > activeMonth
-                        ? t('editScheduled', { month: monthLabel(row.latestEffectiveFromMonth) })
-                        : t('finance:edit')}
-                  </Button>
-                  <Button
-                    variant="outline"
-                    disabled={row.archivedFromMonth !== null}
-                    onClick={() => setArchiving(row)}
-                  >
-                    {t('finance:archive')}
-                  </Button>
                   <RecordActions
+                    onEdit={context.data ? () => setEditing({ id: row.id }) : undefined}
+                    editLabel={
+                      archived
+                        ? t('finance:view')
+                        : row.latestEffectiveFromMonth > activeMonth
+                          ? t('editScheduled', { month: monthLabel(row.latestEffectiveFromMonth) })
+                          : t('finance:edit')
+                    }
+                    onArchive={row.archivedFromMonth ? undefined : () => setArchiving(row)}
                     kind={income ? 'income' : 'commitment'}
                     userId={session.user.id}
                     id={row.id}
@@ -345,6 +426,11 @@ export function SourcesPage({ kind }: { kind: SourceKind }) {
           kind={kind}
           id={editing.id}
           recurrence={recurrence}
+          paymentDefaults={{ frequency, category: category || 'other' }}
+          onPaymentSaved={(savedFrequency) => {
+            setFrequency(savedFrequency);
+            setPage(1);
+          }}
           userId={session.user.id}
           context={{
             month: activeMonth,

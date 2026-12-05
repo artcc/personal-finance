@@ -1,13 +1,12 @@
 {
   "incomeTitle": "Einnahmen",
-  "commitmentsTitle": "Geplante Zahlungen",
+  "commitmentsTitle": "Zahlungen",
   "incomeDescription": "Monatliche, jährliche und einmalige Einnahmen.",
   "commitmentsDescription": "Planen Sie Ihre Rechnungen, Raten und Einzahlungen. Geben Sie bei jährlichen Zahlungen den Gesamtbetrag an und wann die einzelnen Teilzahlungen fällig sind.",
   "createIncome": "Neue Einnahme",
-  "createCommitment": "Neue geplante Zahlung",
+  "createCommitment": "Neue Zahlung",
   "editTitle": "Planung bearbeiten",
   "noIncomeThisMonth": "Für diesen Monat sind keine Einnahmen geplant",
-  "noPaymentsThisMonth": "Für diesen Monat sind keine Zahlungen geplant",
   "noIncomeFound": "Keine Einnahmen gefunden",
   "noPaymentsFound": "Keine Zahlungen gefunden",
   "firstIncomeHint": "Fügen Sie die erste Einnahme für diesen Monat hinzu.",
@@ -84,5 +83,24 @@
   "editScheduled": "Für {{month}} geplante Änderung bearbeiten",
   "installmentAmount": "Teilzahlungsbetrag",
   "receiptMonth": "Auszahlungsmonat",
-  "recurring": "Wiederkehrend"
+  "recurring": "Wiederkehrend",
+  "category": "Kategorie",
+  "allCategories": "Alle Kategorien",
+  "perYear": "{{amount}}/Jahr",
+  "monthlyShare": "Monatsanteil: {{amount}}",
+  "categories": {
+    "housing": "Wohnen",
+    "utilities": "Versorgung",
+    "groceries": "Lebensmittel",
+    "transport": "Verkehr",
+    "health": "Gesundheit",
+    "insurance": "Versicherungen",
+    "taxes": "Steuern",
+    "subscriptions": "Abonnements",
+    "savings": "Sparen und Anlagen",
+    "other": "Sonstiges"
+  },
+  "noMonthlyPayments": "Keine monatlichen Zahlungen",
+  "noAnnualPayments": "Keine jährlichen Zahlungen",
+  "incomeImage": "Bild der Einnahme (optional)"
 }

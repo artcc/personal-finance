@@ -25,5 +25,6 @@
   "firstAccountTitle": "Añade tu primera cuenta",
   "noAccountsFound": "No se han encontrado cuentas",
   "firstAccountHint": "Empieza por la cuenta en la que cobras o pagas tus recibos.",
-  "noAccountsHint": "Prueba con otro nombre, cambia el mes o incluye las cuentas archivadas."
+  "noAccountsHint": "Prueba con otro nombre, cambia el mes o incluye las cuentas archivadas.",
+  "image": "Imagen de la cuenta (opcional)"
 }

@@ -77,5 +77,21 @@
   "delete": "Eliminar",
   "deleteHint": "Eliminar definitivamente este registo?",
   "deleteLinkedHint": "O pagamento associado ficará nos pagamentos previstos. Eliminar o registo?",
-  "archiveAssetHint": "Arquivar também termina o pagamento associado a partir do mês escolhido."
+  "archiveAssetHint": "Arquivar também termina o pagamento associado a partir do mês escolhido.",
+  "display": {
+    "view": "Vista",
+    "list": "Lista",
+    "cards": "Cartões",
+    "order": "Ordenar por",
+    "titleAsc": "Título: A–Z",
+    "titleDesc": "Título: Z–A",
+    "dateAsc": "Data de início: mais antiga",
+    "dateDesc": "Data de início: mais recente",
+    "amountAsc": "Montante: crescente",
+    "amountDesc": "Montante: decrescente"
+  },
+  "options": "Opções",
+  "optionsFor": "Opções de {{name}}",
+  "removeImage": "Remover imagem",
+  "invalidImage": "Escolhe uma imagem PNG, JPG ou WebP com até 4 MiB."
 }

@@ -1,13 +1,12 @@
 {
   "incomeTitle": "Revenus",
-  "commitmentsTitle": "Paiements prévus",
+  "commitmentsTitle": "Paiements",
   "incomeDescription": "Revenus mensuels, annuels ou ponctuels.",
   "commitmentsDescription": "Planifiez vos factures, vos mensualités et vos versements. Pour un paiement annuel, indiquez le montant total et la date de chaque échéance.",
   "createIncome": "Nouveau revenu",
-  "createCommitment": "Nouveau paiement prévu",
+  "createCommitment": "Nouveau paiement",
   "editTitle": "Modifier la prévision",
   "noIncomeThisMonth": "Aucun revenu prévu ce mois-ci",
-  "noPaymentsThisMonth": "Aucun paiement prévu ce mois-ci",
   "noIncomeFound": "Aucun revenu trouvé",
   "noPaymentsFound": "Aucun paiement trouvé",
   "firstIncomeHint": "Ajoutez le premier revenu du mois.",
@@ -84,5 +83,24 @@
   "editScheduled": "Modifier le changement prévu pour {{month}}",
   "installmentAmount": "Montant de l’échéance",
   "receiptMonth": "Mois de versement",
-  "recurring": "Récurrent"
+  "recurring": "Récurrent",
+  "category": "Catégorie",
+  "allCategories": "Toutes les catégories",
+  "perYear": "{{amount}}/an",
+  "monthlyShare": "Part mensuelle : {{amount}}",
+  "categories": {
+    "housing": "Logement",
+    "utilities": "Eau et énergie",
+    "groceries": "Alimentation",
+    "transport": "Transports",
+    "health": "Santé",
+    "insurance": "Assurances",
+    "taxes": "Impôts",
+    "subscriptions": "Abonnements",
+    "savings": "Épargne et placements",
+    "other": "Autres"
+  },
+  "noMonthlyPayments": "Aucun paiement mensuel",
+  "noAnnualPayments": "Aucun paiement annuel",
+  "incomeImage": "Image du revenu (facultative)"
 }

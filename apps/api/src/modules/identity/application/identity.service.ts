@@ -89,6 +89,18 @@ export class IdentityService {
     return this.store.revokeAllSessions(session.user.id, this.clock());
   }
 
+  async deleteAccount(session: SessionRecord, password: string): Promise<void> {
+    const credential = await this.store.findCredential(session.user.email);
+    if (
+      credential?.id !== session.user.id ||
+      credential.credentialVersion !== session.credentialVersion
+    )
+      throw new IdentityError('AUTH_REQUIRED');
+    if (!(await this.passwords.verify(password, credential.passwordHash)))
+      throw new IdentityError('INCORRECT_PASSWORD');
+    await this.store.deleteAccount(session.user.id, session.credentialVersion);
+  }
+
   async resetPassword(email: string, password: string): Promise<boolean> {
     const passwordHash = await this.passwords.hash(password);
     return this.store.resetPassword(email, passwordHash, this.clock());

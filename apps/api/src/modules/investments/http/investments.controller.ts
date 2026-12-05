@@ -14,6 +14,7 @@ import { ReportAmountDto, ReportsPageDto, AssetReasonDto } from '../../../shared
 import {
   assetReasonSchema,
   investmentCreateSchema,
+  investmentListSchema,
   investmentMetadataSchema,
   planningLinkSchema,
   movementWriteSchema,
@@ -28,6 +29,7 @@ import {
 } from '../../../shared/application/financial-input.js';
 import {
   InvestmentCreateDto,
+  InvestmentListQueryDto,
   InvestmentDto,
   InvestmentUpdateDto,
   InvestmentsPageDto,
@@ -38,7 +40,7 @@ import {
 
 @FinancialApi()
 @ApiTags('investments')
-@ApiExtraModels(ListQueryDto)
+@ApiExtraModels(ListQueryDto, InvestmentListQueryDto)
 @Controller('investments')
 export class InvestmentsController {
   constructor(@Inject(InvestmentsService) private readonly investments: InvestmentsService) {}
@@ -46,9 +48,9 @@ export class InvestmentsController {
   @ApiOkResponse({ type: InvestmentsPageDto })
   list(
     @CurrentSession() session: SessionRecord,
-    @Query() query: ListQueryDto,
+    @Query() query: InvestmentListQueryDto,
   ): Promise<InvestmentsPageDto> {
-    return this.investments.list(session.user.id, parseFinancial(listSchema, query));
+    return this.investments.list(session.user.id, parseFinancial(investmentListSchema, query));
   }
   @Get(':id')
   @ApiOkResponse({ type: InvestmentDto })

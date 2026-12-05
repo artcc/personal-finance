@@ -1,4 +1,11 @@
 import { randomUUID } from 'node:crypto';
+import { accountThumbnail, detailedThumbnail } from './fixtures/account-thumbnail.js';
+import { encodeThumbnail } from '../../web/src/features/finance/thumbnail.js';
+import { inflateSync } from 'node:zlib';
+import { accountInputSchema } from '../src/shared/application/financial-input.js';
+import { Prisma } from '../src/generated/prisma/client.js';
+import { readExport } from '../src/modules/data-portability/infrastructure/export-data.js';
+import type { FinancialTransaction } from '../src/shared/infrastructure/financial-write.js';
 import { describe, expect, it } from 'vitest';
 import {
   DATA_FORMAT,
@@ -41,6 +48,144 @@ function emptyDocument(): FinancialDocument {
 }
 
 describe('Financial JSON file contract', () => {
+  it('accepts web thumbnails with transparency and full-sized detailed images', async () => {
+    const account = { name: 'Bank', institution: null, reference: null, currency: 'EUR' };
+    const pixel = Uint8ClampedArray.of(17, 91, 135, 120);
+    const image = await encodeThumbnail({ width: 1, height: 1, data: pixel });
+    expect(accountInputSchema.parse({ ...account, image }).image).toBe(image);
+    const bytes = Buffer.from(image, 'base64');
+    const idat = bytes.indexOf('IDAT');
+    const compressed = bytes.subarray(idat + 4, idat + 4 + bytes.readUInt32BE(idat - 4));
+    expect([...inflateSync(compressed)]).toEqual([0, ...pixel]);
+    const large = await detailedThumbnail();
+    expect(large.length).toBeGreaterThan(32 * 1024);
+    expect(accountInputSchema.parse({ ...account, image: large }).image).toBe(large);
+  });
+  it('exports every financial model and all its stored fields except ownership IDs', async () => {
+    const calls: string[] = [];
+    const delegates: Record<string, unknown> = {
+      user: { findUniqueOrThrow: () => ({ currency: 'EUR' }) },
+    };
+    const financialModels = Object.values(Prisma.ModelName).filter(
+      (model) => model !== 'User' && model !== 'Credential' && model !== 'Session',
+    );
+    for (const model of financialModels) {
+      const delegate = model.charAt(0).toLowerCase() + model.slice(1);
+      delegates[delegate] = {
+        findMany: ({ select }: { select: Record<string, boolean> }) => {
+          const fields = Object.keys(Prisma[`${model}ScalarFieldEnum`]).filter(
+            (name) => name !== 'userId',
+          );
+          expect(select).toEqual(Object.fromEntries(fields.map((name) => [name, true])));
+          calls.push(model);
+          return [];
+        },
+      };
+    }
+    const document = await readExport(delegates as unknown as FinancialTransaction, randomUUID());
+    expect(calls.sort()).toEqual(financialModels.sort());
+    expect(Object.keys(document.data)).toHaveLength(financialModels.length);
+  });
+  it('preserves the thumbnail bytes across JSON and rejects a corrupt or unsupported image', () => {
+    const doc = emptyDocument();
+    const input = {
+      name: 'Bank',
+      institution: null,
+      reference: null,
+      currency: 'EUR' as const,
+      image: accountThumbnail,
+    };
+    doc.data.accounts.push({
+      ...input,
+      id: randomUUID(),
+      version: 1,
+      archivedFromMonth: null,
+      createdAt: doc.exportedAt,
+      updatedAt: doc.exportedAt,
+    });
+    expect(accountInputSchema.parse(input).image).toBe(accountThumbnail);
+    expect(remapData(parseDocument(JSON.parse(JSON.stringify(doc))).data).accounts[0]?.image).toBe(
+      accountThumbnail,
+    );
+    for (const invalid of [
+      accountThumbnail.slice(0, -8),
+      'https://example.test/image',
+      'A'.repeat(65540),
+    ]) {
+      expect(accountInputSchema.safeParse({ ...input, image: invalid }).success).toBe(false);
+      doc.data.accounts[0]!.image = invalid;
+      expect(() => parseDocument(doc)).toThrow('INVALID_DATA_FILE');
+    }
+  });
+  it('preserves an optional income image when remapping the source and rejects malformed images', () => {
+    const doc = emptyDocument();
+    const source = {
+      id: randomUUID(),
+      recurrence: 'monthly' as const,
+      oneOffMonth: null,
+      archivedFromMonth: null,
+      version: 1,
+    };
+    doc.data.incomeSources.push(source);
+    expect(remapData(parseDocument(doc).data).incomeSources[0]).not.toHaveProperty('image');
+    doc.data.incomeSources = [{ ...source, image: accountThumbnail }];
+    expect(remapData(parseDocument(doc).data).incomeSources[0]?.image).toBe(accountThumbnail);
+    doc.data.incomeSources[0]!.image = 'invalid';
+    expect(() => parseDocument(doc)).toThrow('INVALID_DATA_FILE');
+  });
+  it.each([undefined, 'insurance'] as const)(
+    'preserves a payment with category %s when importing',
+    (category) => {
+      const doc = emptyDocument();
+      const accountId = randomUUID();
+      const sourceId = randomUUID();
+      const createdAt = doc.exportedAt;
+      doc.data.accounts.push({
+        id: accountId,
+        name: 'Bank',
+        currency: 'EUR',
+        reference: null,
+        institution: null,
+        version: 1,
+        archivedFromMonth: null,
+        createdAt,
+        updatedAt: createdAt,
+      });
+      doc.data.commitmentSources.push({ id: sourceId, version: 1, archivedFromMonth: null });
+      const period = {
+        name: 'Cover',
+        effectiveFromMonth: '2026-09',
+        startsOn: '2026-09-01',
+        endsOn: null,
+      };
+      const destination = { accountId, spaceId: null };
+      doc.data.commitmentRevisions.push({
+        ...period,
+        ...destination,
+        id: randomUUID(),
+        sourceId,
+        createdAt,
+        version: 1,
+        amountCents: '1000',
+        calculationVersion: 'commitment-v1',
+        input: {
+          ...period,
+          destination,
+          kind: 'fixed',
+          frequency: 'monthly',
+          dueDay: null,
+          amount: money(1000n),
+          installments: [],
+          ...(category && { category }),
+        },
+      });
+      const imported = { ...doc, data: remapData(parseDocument(doc).data) };
+      validateDocument(imported, '2026-09-14');
+      const input = imported.data.commitmentRevisions[0]!.input;
+      expect(input.category).toBe(category);
+      expect('category' in input).toBe(category !== undefined);
+    },
+  );
   it('checks the file denomination and account currency against the destination workspace', () => {
     const document = emptyDocument();
     document.currency = 'USD';

@@ -6,6 +6,7 @@ import {
   PageDto,
 } from '../../../shared/http/financial.dto.js';
 import type { IncomeDefinition } from '../domain/income.js';
+import { ThumbnailDto } from '../../../shared/http/thumbnail.dto.js';
 
 export class IncomeDefinitionDto extends DefinitionDto implements IncomeDefinition {
   @ApiProperty({ type: String, enum: ['salary', 'professional'] }) kind!: 'salary' | 'professional';
@@ -19,7 +20,10 @@ export class IncomeDefinitionDto extends DefinitionDto implements IncomeDefiniti
   @ApiProperty({ type: String }) withholdingRate!: string;
   @ApiProperty({ type: String }) commissionRate!: string;
 }
-export class IncomeWriteDto {
+export class IncomePreviewDto {
+  @ApiProperty({ type: () => IncomeDefinitionDto }) input!: IncomeDefinitionDto;
+}
+export class IncomeWriteDto extends ThumbnailDto {
   @ApiProperty({ type: () => IncomeDefinitionDto }) input!: IncomeDefinitionDto;
 }
 export class IncomeRevisionWriteDto extends IncomeWriteDto {
@@ -34,13 +38,13 @@ export class IncomeCalculationDto {
   @ApiProperty({ type: () => MoneyDto }) taxReserve!: MoneyDto;
   @ApiProperty({ type: () => MoneyDto }) spendableIncome!: MoneyDto;
 }
-export class IncomeRevisionDto extends IncomeWriteDto {
+export class IncomeRevisionDto extends IncomePreviewDto {
   @ApiProperty({ type: String, format: 'uuid' }) id!: string;
   @ApiProperty({ type: Number }) version!: number;
   @ApiProperty({ type: String, format: 'date-time' }) createdAt!: string;
   @ApiProperty({ type: () => IncomeCalculationDto }) calculation!: IncomeCalculationDto;
 }
-export class IncomeRecordDto {
+export class IncomeRecordDto extends ThumbnailDto {
   @ApiProperty({ type: String }) latestEffectiveFromMonth!: string;
   @ApiProperty({ type: String, format: 'uuid' }) id!: string;
   @ApiProperty({ type: Number }) version!: number;

@@ -1,5 +1,6 @@
-export const SESSION_ABSOLUTE_MS = 7 * 24 * 60 * 60 * 1_000;
-export const SESSION_IDLE_MS = 12 * 60 * 60 * 1_000;
+const DAY_MS = 24 * 60 * 60 * 1_000;
+export const SESSION_ABSOLUTE_MS = 30 * DAY_MS;
+export const SESSION_IDLE_MS = 7 * DAY_MS;
 
 export function sessionIsActive(
   session: {

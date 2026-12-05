@@ -1,3 +1,5 @@
+import { sortByLabel } from '../../i18n/options';
+import { Select } from '../../components/ui/select';
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useOutletContext } from 'react-router-dom';
@@ -35,21 +37,18 @@ export function PreferencesPage() {
   const [dates, setDates] = useState(datePreference);
   const [theme, setTheme] = useState(themePreference);
   const localeName = i18n.resolvedLanguage ?? activeLanguage();
-  const collator = new Intl.Collator(localeName);
   const languageNames = new Intl.DisplayNames(localeName, {
     type: 'language',
     languageDisplay: 'standard',
   });
-  const languageOptions = locales
-    .map((locale) => {
-      const name = languageNames.of(locale) ?? locale;
-      return { locale, label: name.charAt(0).toLocaleUpperCase(localeName) + name.slice(1) };
-    })
-    .sort((a, b) => collator.compare(a.label, b.label));
+  const languageOptions = locales.map((locale) => {
+    const name = languageNames.of(locale) ?? locale;
+    return { value: locale, label: name.charAt(0).toLocaleUpperCase(localeName) + name.slice(1) };
+  });
   const currencyOptions = [
     { value: 'EUR', label: t('eur') },
     { value: 'USD', label: t('usd') },
-  ].sort((a, b) => collator.compare(a.label, b.label));
+  ];
   const currency = useQuery({
     queryKey: ['workspace-currency', session.user.id],
     staleTime: 0,
@@ -78,137 +77,147 @@ export function PreferencesPage() {
     onSettled: () =>
       client.invalidateQueries({ queryKey: ['workspace-currency', session.user.id] }),
   });
+  const sections = [
+    {
+      id: 'appearance',
+      label: t('appearance'),
+      content: (
+        <>
+          <p className="form-intro">{t('browserHint')}</p>
+          <div className="form-field">
+            <label htmlFor="theme">{t('theme')}</label>
+            <Select
+              id="theme"
+              value={theme}
+              onChange={(event) => {
+                const value = event.target.value as ThemePreference;
+                saveTheme(value);
+                setTheme(value);
+              }}
+              options={[
+                { value: 'auto', label: t('systemTheme') },
+                { value: 'light', label: t('lightTheme') },
+                { value: 'dark', label: t('darkTheme') },
+              ]}
+            />
+          </div>
+        </>
+      ),
+    },
+    {
+      id: 'languageAndFormat',
+      label: t('languageAndFormat'),
+      content: (
+        <>
+          <div className="form-field">
+            <label htmlFor="language">{t('language')}</label>
+            <Select
+              id="language"
+              value={language}
+              onChange={(event) => {
+                const value = event.target.value as LocalePreference;
+                savePreference('language', value);
+                setLanguage(value);
+                void i18n.changeLanguage(activeLanguage());
+              }}
+              options={[{ value: 'auto', label: t('browser') }, ...languageOptions]}
+            />
+          </div>
+          <div className="form-field">
+            <label htmlFor="numbers">{t('numbers')}</label>
+            <Select
+              id="numbers"
+              aria-describedby="number-example"
+              value={numbers}
+              onChange={(event) => {
+                const value = event.target.value as LocalePreference;
+                savePreference('numbers', value);
+                setNumbers(value);
+              }}
+              options={[
+                { value: 'auto', label: t('followLanguage') },
+                { value: 'en-GB', label: t('point') },
+                { value: 'es-ES', label: t('comma') },
+                { value: 'fr-FR', label: t('spaceGrouping') },
+              ]}
+            />
+            <p id="number-example" className="field-hint" aria-live="polite">
+              {t('example', {
+                value: new Intl.NumberFormat(numberLocale(), { useGrouping: 'always' }).format(
+                  12345.67,
+                ),
+              })}
+            </p>
+          </div>
+          <div className="form-field">
+            <label htmlFor="dates">{t('dates')}</label>
+            <Select
+              id="dates"
+              aria-describedby="date-example"
+              value={dates}
+              onChange={(event) => {
+                const value = event.target.value as DateOrder;
+                saveDatePreference(value);
+                setDates(value);
+              }}
+              options={[
+                { value: 'auto', label: t('followLanguage') },
+                ...dateOrders.map((value) => ({
+                  value,
+                  label: formatCalendarDate('2026-12-31', localeName, value),
+                })),
+              ]}
+            />
+            <p id="date-example" className="field-hint" aria-live="polite">
+              {t('example', { value: formatCalendarDate('2026-12-31') })}
+            </p>
+          </div>
+        </>
+      ),
+    },
+    {
+      id: 'workspaceSettings',
+      label: t('workspaceSettings'),
+      content: (
+        <>
+          {currency.isPending ? (
+            <LoadingState />
+          ) : currency.isError ? (
+            <ConnectionError retry={() => void currency.refetch()} />
+          ) : (
+            <div className="form-field">
+              <label htmlFor="currency">{t('currency')}</label>
+              <Select
+                id="currency"
+                value={currency.data.currency}
+                disabled={!currency.data.editable || change.isPending}
+                aria-describedby="currency-hint"
+                onChange={(event) =>
+                  change.mutate(event.target.value as Session['user']['currency'])
+                }
+                options={currencyOptions}
+              />
+              <p className="field-hint" id="currency-hint">
+                {t(currency.data.editable ? 'currencyHint' : 'currencyLocked')}
+              </p>
+            </div>
+          )}
+          {change.isError && <FinanceError error={change.error} />}
+        </>
+      ),
+    },
+  ];
   return (
     <>
       <header className="private-page-heading">
-        <p className="eyebrow">{t('shell:account')}</p>
         <h1>{t('title')}</h1>
       </header>
-      <section className="planning-panel settings-panel">
-        <h2>{t('appearance')}</h2>
-        <p className="form-intro">{t('browserHint')}</p>
-        <div className="form-field">
-          <label htmlFor="theme">{t('theme')}</label>
-          <select
-            className="form-input"
-            id="theme"
-            value={theme}
-            onChange={(event) => {
-              const value = event.target.value as ThemePreference;
-              saveTheme(value);
-              setTheme(value);
-            }}
-          >
-            <option value="auto">{t('systemTheme')}</option>
-            <option value="light">{t('lightTheme')}</option>
-            <option value="dark">{t('darkTheme')}</option>
-          </select>
-        </div>
-      </section>
-      <section className="planning-panel settings-panel">
-        <h2>{t('languageAndFormat')}</h2>
-        <div className="form-field">
-          <label htmlFor="language">{t('language')}</label>
-          <select
-            className="form-input"
-            id="language"
-            value={language}
-            onChange={(event) => {
-              const value = event.target.value as LocalePreference;
-              savePreference('language', value);
-              setLanguage(value);
-              void i18n.changeLanguage(activeLanguage());
-            }}
-          >
-            <option value="auto">{t('browser')}</option>
-            {languageOptions.map(({ locale, label }) => (
-              <option key={locale} value={locale}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="form-field">
-          <label htmlFor="numbers">{t('numbers')}</label>
-          <select
-            className="form-input"
-            id="numbers"
-            aria-describedby="number-example"
-            value={numbers}
-            onChange={(event) => {
-              const value = event.target.value as LocalePreference;
-              savePreference('numbers', value);
-              setNumbers(value);
-            }}
-          >
-            <option value="auto">{t('followLanguage')}</option>
-            <option value="en-GB">{t('point')}</option>
-            <option value="es-ES">{t('comma')}</option>
-            <option value="fr-FR">{t('spaceGrouping')}</option>
-          </select>
-          <p id="number-example" className="field-hint" aria-live="polite">
-            {t('example', {
-              value: new Intl.NumberFormat(numberLocale(), { useGrouping: 'always' }).format(
-                12345.67,
-              ),
-            })}
-          </p>
-        </div>
-        <div className="form-field">
-          <label htmlFor="dates">{t('dates')}</label>
-          <select
-            className="form-input"
-            id="dates"
-            aria-describedby="date-example"
-            value={dates}
-            onChange={(event) => {
-              const value = event.target.value as DateOrder;
-              saveDatePreference(value);
-              setDates(value);
-            }}
-          >
-            <option value="auto">{t('followLanguage')}</option>
-            {dateOrders.map((order) => (
-              <option key={order} value={order}>
-                {formatCalendarDate('2026-12-31', localeName, order)}
-              </option>
-            ))}
-          </select>
-          <p id="date-example" className="field-hint" aria-live="polite">
-            {t('example', { value: formatCalendarDate('2026-12-31') })}
-          </p>
-        </div>
-      </section>
-      <section className="planning-panel settings-panel">
-        <h2>{t('workspaceSettings')}</h2>
-        {currency.isPending ? (
-          <LoadingState />
-        ) : currency.isError ? (
-          <ConnectionError retry={() => void currency.refetch()} />
-        ) : (
-          <div className="form-field">
-            <label htmlFor="currency">{t('currency')}</label>
-            <select
-              className="form-input"
-              id="currency"
-              value={currency.data.currency}
-              disabled={!currency.data.editable || change.isPending}
-              aria-describedby="currency-hint"
-              onChange={(event) => change.mutate(event.target.value as Session['user']['currency'])}
-            >
-              {currencyOptions.map(({ value, label }) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
-            <p className="field-hint" id="currency-hint">
-              {t(currency.data.editable ? 'currencyHint' : 'currencyLocked')}
-            </p>
-          </div>
-        )}
-        {change.isError && <FinanceError error={change.error} />}
-      </section>
+      {sortByLabel(sections, localeName).map(({ id, label, content }) => (
+        <section key={id} className="planning-panel settings-panel">
+          <h2>{label}</h2>
+          {content}
+        </section>
+      ))}
     </>
   );
 }

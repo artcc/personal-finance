@@ -81,6 +81,9 @@
 .data-transfer-note {
   margin-top: 24px;
 }
+.deletion-panel {
+  grid-column: 1 / -1;
+}
 .data-transfer-grid input[type='file'] {
   width: 100%;
   padding: 16px;
@@ -198,7 +201,7 @@
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
-.asset-card > .record-actions {
+.asset-card-details > .record-actions {
   margin-top: 24px;
 }
 .asset-plan-fields {
@@ -1329,10 +1332,6 @@ textarea.form-input {
   gap: 16px;
   background: var(--card);
 }
-.workspace-breadcrumb {
-  font-size: 14px;
-  color: var(--muted-foreground);
-}
 .profile-link {
   margin-left: auto;
   display: flex;
@@ -1703,11 +1702,63 @@ dialog::backdrop {
   gap: 8px;
   flex-wrap: wrap;
 }
+.record-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: inherit;
+}
+.record-image-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.record-image-controls input {
+  max-width: 100%;
+}
 .account-card > .record-actions {
   margin-top: 24px;
 }
 .record-actions button {
   font-size: 12px;
+}
+.action-menu {
+  position: relative;
+}
+.action-menu-popup {
+  position: absolute;
+  z-index: 5;
+  inset-inline-end: 0;
+  top: calc(100% + 4px);
+  width: max-content;
+  min-width: 10rem;
+  max-width: min(20rem, calc(100vw - 16px));
+  padding: 4px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--panel-shadow);
+}
+.action-menu-popup[data-above] {
+  top: auto;
+  bottom: calc(100% + 4px);
+}
+.action-menu-popup button {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  text-align: start;
+}
+.action-menu-popup button:enabled:hover,
+.action-menu-popup button:focus-visible {
+  background: var(--muted);
+}
+.action-menu-popup button:disabled {
+  opacity: 0.55;
 }
 .record-status {
   display: inline-block;
@@ -1853,6 +1904,161 @@ body:has(.resource-dialog[open]) {
   border: 1px solid var(--border);
   border-radius: 16px;
   box-shadow: var(--panel-shadow);
+}
+.record-display,
+.record-order,
+.view-switch {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.record-display {
+  justify-content: space-between;
+  margin: 16px 0;
+  gap: 12px;
+}
+.record-order label {
+  font-size: 13px;
+  font-weight: 600;
+}
+.record-order .form-input {
+  width: auto;
+  max-width: 100%;
+}
+.account-grid.records--list,
+.asset-grid.records--list {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--card);
+}
+.records--list .account-card,
+.records--list .asset-card {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: inherit;
+}
+.records--list .account-card + .account-card,
+.records--list .asset-card + .asset-card {
+  border-top: 1px solid var(--border);
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+.records--list .account-card-heading {
+  align-items: center;
+  flex: 1 1 180px;
+}
+.records--list .asset-card header {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+.records--list .asset-card h2 {
+  font-size: 15px;
+}
+.records--list .reported-value {
+  padding: 4px 12px;
+  margin: 0;
+}
+.records--list .reported-value strong {
+  font-size: 17px;
+}
+.records--list .asset-values {
+  display: flex;
+  flex: 2 1 20rem;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 0;
+}
+.records--list .asset-values > div {
+  display: block;
+  padding: 0;
+  border: 0;
+}
+.records--list .asset-card-details {
+  display: flex;
+  flex: 1 1 22rem;
+  min-width: 0;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.records--list .asset-card-details > .field-hint {
+  flex-basis: 100%;
+}
+.records--list .asset-card-details > .record-actions {
+  margin-top: 0;
+}
+.records--list .asset-card > .reported-value {
+  margin-inline-start: auto;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.records--list .account-card > .record-actions,
+.records--list .record-status {
+  margin-top: 0;
+}
+.records--list .account-spaces {
+  flex-basis: 100%;
+  margin: 0;
+  min-width: 0;
+}
+.records--list .account-emblem {
+  display: none;
+}
+.section-filter-switch {
+  margin-bottom: 16px;
+}
+.records--list .payment-emblem,
+.records--list .record-image {
+  display: grid;
+  width: 32px;
+  height: 32px;
+}
+.records--list .source-card {
+  padding: 12px 16px;
+  gap: 8px 16px;
+}
+.records--list .source-card-main h2,
+.records--list .account-card h2 {
+  font-size: 15px;
+}
+.records--list .source-card-value strong {
+  font-size: 17px;
+}
+.source-list.records--cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+  gap: 16px;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.records--cards .source-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--card);
+}
+.records--cards .source-card-value {
+  text-align: start;
+}
+.records--cards .space-list {
+  display: grid;
+  gap: 8px;
+}
+.records--cards .space-list li {
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
 }
 .source-card {
   display: grid;
@@ -2060,6 +2266,18 @@ body:has(.resource-dialog[open]) {
   .source-card > .record-actions {
     padding-top: 16px;
     border-top: 1px solid var(--border);
+  }
+  .records--list .source-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+  }
+  .records--list .source-card-value {
+    text-align: end;
+  }
+  .records--list .source-card > .record-actions {
+    padding: 0;
+    border: 0;
   }
   .pagination {
     flex-direction: column;

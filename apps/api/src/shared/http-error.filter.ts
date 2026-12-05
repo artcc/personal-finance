@@ -10,6 +10,7 @@ import { DataFileError } from '../modules/data-portability/application/document.
 
 const identityStatus: Record<IdentityErrorCode, number> = {
   INVALID_CREDENTIALS: 401,
+  INCORRECT_PASSWORD: 403,
   REGISTRATION_FAILED: 409,
   AUTH_REQUIRED: 401,
   CSRF_REJECTED: 403,

@@ -16,6 +16,7 @@ import type { PlanningLinkInput } from '../../../shared/application/planning-lin
 import type { ListInput } from '../../../shared/application/financial-input.js';
 import {
   investmentMetadataSchema,
+  type InvestmentListInput,
   movementSchema,
 } from '../../../shared/application/asset-input.js';
 import { InvestmentError, summarizeMovements, validateMovement } from '../domain/movements.js';
@@ -93,12 +94,16 @@ async function record(
 @Injectable()
 export class PrismaInvestmentsStore implements InvestmentsStore {
   constructor(@Inject(DatabaseService) private readonly database: DatabaseService) {}
-  async list(userId: string, query: ListInput, month: string) {
-    const where = {
+  async list(userId: string, query: InvestmentListInput, month: string) {
+    const portfolio = {
       userId,
       ...(!query.includeArchived && {
         AND: [{ OR: [{ archivedFromMonth: null }, { archivedFromMonth: { gt: month } }] }],
       }),
+    };
+    const where = {
+      ...portfolio,
+      ...(query.kind && { kind: query.kind }),
       ...(query.q
         ? {
             OR: [
@@ -111,6 +116,7 @@ export class PrismaInvestmentsStore implements InvestmentsStore {
     };
     return this.database.client.$transaction(
       async (transaction) => {
+        const kinds = await transaction.investment.groupBy({ by: ['kind'], where: portfolio });
         const rows = await transaction.investment.findMany({
           where,
           orderBy: [{ name: 'asc' }, { id: 'asc' }],
@@ -118,6 +124,7 @@ export class PrismaInvestmentsStore implements InvestmentsStore {
           take: query.pageSize,
         });
         return {
+          availableKinds: kinds.map((row) => investmentMetadataSchema.shape.kind.parse(row.kind)),
           items: await Promise.all(rows.map((row) => record(transaction, row, month))),
           total: await transaction.investment.count({ where }),
         };

@@ -4,14 +4,14 @@ import { useOutletContext } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { components } from '@personal-finance/api-client';
 import { api } from '../../lib/api';
-import { ApiError, requireData } from '../../lib/api-error';
+import { ApiError, requireData, requireSuccess } from '../../lib/api-error';
 import { csrfHeaders } from '../../lib/csrf';
 import { clearPrivateQueries, queryClient } from '../../app/query-client';
 import { sessionKey } from '../auth/session';
 import type { Session } from '../auth/session';
 import { Button } from '../../components/ui/button';
 import { Icon } from '../../components/ui/icon';
-import { Field, FinanceError } from '../finance/shared';
+import { Field, FinanceError, ResourceDialog } from '../finance/shared';
 
 const maximumBytes = 32 * 1024 * 1024;
 type Preview = components['schemas']['ImportPreviewDto'];
@@ -28,6 +28,7 @@ export function DataPage() {
   const [loadingFile, setLoadingFile] = useState(false);
   const [preview, setPreview] = useState<Preview | null>(null);
   const [confirmed, setConfirmed] = useState(false);
+  const [deletionVersion, setDeletionVersion] = useState<string | null>(null);
   const [imported, setImported] = useState<number | null>(null);
   const selection = useRef(0);
   const input = useRef<HTMLInputElement>(null);
@@ -91,7 +92,35 @@ export function DataPage() {
       }
     },
   });
-  const busy = review.isPending || restore.isPending || loadingFile;
+  const prepareDeletion = useMutation({
+    mutationFn: async () => requireData(await api.GET('/api/v1/data/deletion-preview')),
+    onSuccess: ({ version }) => {
+      if (sameUser()) setDeletionVersion(version);
+    },
+  });
+  const remove = useMutation({
+    gcTime: 0,
+    mutationFn: async (version: string) =>
+      requireSuccess(
+        await api.DELETE('/api/v1/data', {
+          params: { header: csrfHeaders() },
+          body: { version },
+        }),
+      ),
+    onSuccess: () => {
+      if (!sameUser()) return;
+      clearPrivateQueries();
+      setDeletionVersion(null);
+      void chooseFile(undefined);
+      if (input.current) input.current.value = '';
+    },
+  });
+  const busy =
+    review.isPending ||
+    restore.isPending ||
+    loadingFile ||
+    prepareDeletion.isPending ||
+    remove.isPending;
   async function chooseFile(file: File | undefined): Promise<void> {
     const generation = ++selection.current;
     setFileError(null);
@@ -122,7 +151,6 @@ export function DataPage() {
   return (
     <>
       <header className="private-page-heading">
-        <p className="eyebrow">{t('eyebrow')}</p>
         <h1>{t('title')}</h1>
         <p>{t('description')}</p>
       </header>
@@ -133,7 +161,7 @@ export function DataPage() {
           </span>
           <h2>{t('exportTitle')}</h2>
           <p className="form-intro">{t('exportHint')}</p>
-          <Button disabled={download.isPending} onClick={() => download.mutate()}>
+          <Button disabled={download.isPending || busy} onClick={() => download.mutate()}>
             {t(download.isPending ? 'exporting' : 'exportAction')}
           </Button>
           {download.isError && <FinanceError error={download.error} />}
@@ -152,7 +180,10 @@ export function DataPage() {
               type="file"
               accept=".json,application/json"
               disabled={busy}
-              onChange={(event) => void chooseFile(event.target.files?.[0])}
+              onChange={(event) => {
+                remove.reset();
+                void chooseFile(event.target.files?.[0]);
+              }}
             />
           </Field>
           {fileName && <p className="field-hint">{fileName}</p>}
@@ -208,7 +239,56 @@ export function DataPage() {
             </p>
           )}
         </section>
+        <section className="planning-panel deletion-panel">
+          <h2>{t('deleteAction')}</h2>
+          <p className="form-intro">{t('deleteHint')}</p>
+          <Button
+            variant="danger"
+            disabled={busy || download.isPending}
+            onClick={() => {
+              remove.reset();
+              prepareDeletion.mutate();
+            }}
+          >
+            {t('deleteAction')}
+          </Button>
+          {prepareDeletion.isError && <FinanceError error={prepareDeletion.error} />}
+          {remove.isSuccess && (
+            <p className="data-import-success" role="status">
+              {t('deleteSuccess')}
+            </p>
+          )}
+        </section>
       </div>
+      {deletionVersion && (
+        <ResourceDialog
+          title={t('deleteTitle')}
+          busy={remove.isPending}
+          onClose={() => setDeletionVersion(null)}
+        >
+          <p>{t('deleteHint')}</p>
+          {remove.isError && <FinanceError error={remove.error} />}
+          <div className="dialog-actions">
+            <Button
+              variant="outline"
+              disabled={remove.isPending}
+              onClick={() => setDeletionVersion(null)}
+            >
+              {t('finance:cancel')}
+            </Button>
+            <Button
+              variant="danger"
+              disabled={
+                remove.isPending ||
+                (remove.error instanceof ApiError && remove.error.code === 'VERSION_CONFLICT')
+              }
+              onClick={() => remove.mutate(deletionVersion)}
+            >
+              {t('deleteAction')}
+            </Button>
+          </div>
+        </ResourceDialog>
+      )}
     </>
   );
 }

@@ -25,5 +25,6 @@
   "archiveBlocked_one": "Byt mål för {{count}} planerad post innan du arkiverar.",
   "archiveBlocked_other": "Byt mål för {{count}} planerade poster innan du arkiverar. Listan visar högst 20.",
   "reviewArchive": "Visa vad som kommer att arkiveras",
-  "confirmArchive": "Bekräfta arkiveringen"
+  "confirmArchive": "Bekräfta arkiveringen",
+  "image": "Kontobild (valfri)"
 }

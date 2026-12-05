@@ -1,6 +1,9 @@
 import { RecordActions } from '../finance/record-actions';
+import { RecordViewSwitch } from '../finance/record-display';
+import { useRecordView } from '../finance/use-record-view';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import type { components } from '@personal-finance/api-client';
 import { Link, useOutletContext } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../lib/api';
@@ -17,40 +20,65 @@ import { AssetEditor } from './asset-editor';
 import { ReportDialog } from './record-dialogs';
 import type { AssetKind, Financing, Investment } from './asset-api';
 import { formatCalendarDate, monthLabel } from '../../i18n/dates';
+import { sortByLabel } from '../../i18n/options';
 import { useWorkspaceMonth, withMonth } from '../finance/workspace-month';
 import { MonthPicker } from '../finance/month-picker';
 
 export function AssetsPage({ kind }: { kind: AssetKind }) {
-  const { t } = useTranslation(['assets', 'finance']);
+  const { t, i18n } = useTranslation(['assets', 'finance']);
   const session = useOutletContext<Session>();
   const context = useFinancialContext(session.user.id);
   const { month, setMonth } = useWorkspaceMonth();
+  const { view, changeView } = useRecordView();
   const [page, setPage] = useState(1);
   const [includeArchived, setIncludeArchived] = useState(false);
   const [q, setQ] = useState('');
+  const [investmentKind, setInvestmentKind] = useState<Investment['kind'] | 'all'>('all');
   const [editing, setEditing] = useState<{ record: Financing | Investment | null } | null>(null);
   const [reporting, setReporting] = useState<Financing | Investment | null>(null);
   const [sourceId, setSourceId] = useState<string | null>(null);
-  const records = useQuery({
-    queryKey: [kind, session.user.id, page, q, month, includeArchived],
+  const records = useQuery<components['schemas']['FinancingsPageDto' | 'InvestmentsPageDto']>({
+    queryKey: [kind, session.user.id, month, includeArchived, q, page, investmentKind],
+    // Keep the type buttons mounted while a different page or filter loads.
+    placeholderData: (previous, query) => {
+      const key = query?.queryKey;
+      return kind === 'investments' &&
+        key?.[0] === kind &&
+        key[1] === session.user.id &&
+        key[2] === month &&
+        key[3] === includeArchived
+        ? previous
+        : undefined;
+    },
     queryFn: async ({ signal }) => {
-      const options = {
-        signal,
-        params: {
-          query: {
-            page,
-            pageSize: 25,
-            q,
-            includeArchived: includeArchived ? ('true' as const) : ('false' as const),
-            ...(month && { month }),
-          },
-        },
+      const query = {
+        page,
+        pageSize: 25,
+        q,
+        includeArchived: includeArchived ? ('true' as const) : ('false' as const),
+        ...(month && { month }),
       };
       return kind === 'financing'
-        ? requireData(await api.GET('/api/v1/financings', options))
-        : requireData(await api.GET('/api/v1/investments', options));
+        ? requireData(await api.GET('/api/v1/financings', { signal, params: { query } }))
+        : requireData(
+            await api.GET('/api/v1/investments', {
+              signal,
+              params: {
+                query: {
+                  ...query,
+                  ...(investmentKind !== 'all' && { kind: investmentKind }),
+                },
+              },
+            }),
+          );
     },
   });
+  const availableKinds =
+    records.data && 'availableKinds' in records.data ? records.data.availableKinds : undefined;
+  if (availableKinds && investmentKind !== 'all' && !availableKinds.includes(investmentKind)) {
+    setInvestmentKind('all');
+    setPage(1);
+  }
   const activeMonth = month || records.data?.month || context.data?.month || '';
   return (
     <>
@@ -63,6 +91,29 @@ export function AssetsPage({ kind }: { kind: AssetKind }) {
           {t(kind === 'financing' ? 'createFinancing' : 'createInvestment')}
         </Button>
       </header>
+      {kind === 'investments' && (
+        <div role="group" aria-label={t('kind')} className="view-switch section-filter-switch">
+          {sortByLabel(
+            [
+              { value: 'all' as const, label: t('allInvestments') },
+              ...(availableKinds ?? []).map((value) => ({ value, label: t(`kinds.${value}`) })),
+            ],
+            i18n.language,
+          ).map(({ value, label }) => (
+            <Button
+              key={value}
+              aria-pressed={investmentKind === value}
+              variant={investmentKind === value ? 'default' : 'outline'}
+              onClick={() => {
+                setInvestmentKind(value);
+                setPage(1);
+              }}
+            >
+              {label}
+            </Button>
+          ))}
+        </div>
+      )}
       <div className="data-toolbar">
         <Field id="asset-search" label={t('finance:search')}>
           <Input
@@ -75,17 +126,6 @@ export function AssetsPage({ kind }: { kind: AssetKind }) {
             }}
           />
         </Field>
-        <label>
-          <input
-            type="checkbox"
-            checked={includeArchived}
-            onChange={(e) => {
-              setIncludeArchived(e.target.checked);
-              setPage(1);
-            }}
-          />
-          {t('finance:includeArchived')}
-        </label>
         <MonthPicker
           id="asset-month"
           fieldLabel={t('planning:month')}
@@ -96,9 +136,23 @@ export function AssetsPage({ kind }: { kind: AssetKind }) {
             setPage(1);
           }}
         />
+        <label className="checkbox-field">
+          <input
+            type="checkbox"
+            checked={includeArchived}
+            onChange={(e) => {
+              setIncludeArchived(e.target.checked);
+              setPage(1);
+            }}
+          />
+          {t('finance:includeArchived')}
+        </label>
+      </div>
+      <div className="record-display">
+        <RecordViewSwitch view={view} changeView={changeView} />
       </div>
       {context.isError && <ConnectionError retry={() => void context.refetch()} />}
-      {records.isPending ? (
+      {records.isPending || records.isPlaceholderData ? (
         <LoadingState />
       ) : records.isError ? (
         <ConnectionError retry={() => void records.refetch()} />
@@ -108,125 +162,129 @@ export function AssetsPage({ kind }: { kind: AssetKind }) {
           <p>{t(kind === 'financing' ? 'emptyFinancing' : 'emptyInvestment')}</p>
         </section>
       ) : (
-        <div className="asset-grid">
+        <div className={`asset-grid records--${view}`}>
           {records.data.items.map((record) => (
             <article className="asset-card" key={record.id}>
-              <header>
-                <h2>{record.name}</h2>
-                <p>
-                  {'lender' in record
-                    ? record.lender
-                    : [record.platform, record.ticker].filter(Boolean).join(' · ')}
-                </p>
-              </header>
-              {record.archivedFromMonth && (
-                <p>{t('finance:archivedFrom', { month: monthLabel(record.archivedFromMonth) })}</p>
-              )}
-              <ReportedValue record={record} />
-              {'lender' in record ? (
-                <dl className="asset-values">
-                  <div>
-                    <dt>{t('plannedMonthly', { month: monthLabel(records.data.month) })}</dt>
-                    <dd>{formatMoney(record.planning.monthlyCharge)}</dd>
-                  </div>
-                  <div>
-                    <dt>{t('originalPrincipal')}</dt>
-                    <dd>
-                      {record.originalPrincipal
-                        ? formatMoney(record.originalPrincipal)
-                        : t('unknown')}
-                    </dd>
-                  </div>
-                </dl>
-              ) : (
-                <>
+              <div className="asset-card-details">
+                <header>
+                  <h2>{record.name}</h2>
+                  <p>
+                    {'lender' in record
+                      ? record.lender
+                      : [record.platform, record.ticker].filter(Boolean).join(' · ')}
+                  </p>
+                </header>
+                {record.archivedFromMonth && (
+                  <p>
+                    {t('finance:archivedFrom', { month: monthLabel(record.archivedFromMonth) })}
+                  </p>
+                )}
+                {'lender' in record ? (
                   <dl className="asset-values">
-                    {record.planning && (
-                      <div>
-                        <dt>
-                          {t('plannedContribution', { month: monthLabel(records.data.month) })}
-                        </dt>
-                        <dd>{formatMoney(record.planning.monthlyCharge)}</dd>
-                      </div>
-                    )}
                     <div>
-                      <dt>{t('recordedIn')}</dt>
-                      <dd>{formatMoney(record.summary.moneyIn)}</dd>
+                      <dt>{t('plannedMonthly', { month: monthLabel(records.data.month) })}</dt>
+                      <dd>{formatMoney(record.planning.monthlyCharge)}</dd>
                     </div>
                     <div>
-                      <dt>{t('recordedOut')}</dt>
-                      <dd>{formatMoney(record.summary.moneyOut)}</dd>
+                      <dt>{t('originalPrincipal')}</dt>
+                      <dd>
+                        {record.originalPrincipal
+                          ? formatMoney(record.originalPrincipal)
+                          : t('unknown')}
+                      </dd>
                     </div>
-                    {record.summary.units !== null && (
-                      <div>
-                        <dt>{t('units')}</dt>
-                        <dd>{decimalInput(record.summary.units)}</dd>
-                      </div>
-                    )}
                   </dl>
-                  {record.summary.openingCapitalUnknown && (
-                    <p className="field-hint">{t('partialCapital')}</p>
-                  )}
-                </>
-              )}
-              {record.planning && (
-                <p className="field-hint">
-                  {t(record.planning.active ? 'planLinked' : 'planInactive', {
-                    name: record.planning.definition.name,
-                    month: monthLabel(record.planning.definition.effectiveFromMonth),
-                  })}
-                </p>
-              )}
-              <div className="record-actions">
-                <RecordActions
-                  kind={kind === 'financing' ? kind : 'investment'}
-                  userId={session.user.id}
-                  month={activeMonth}
-                  archived={Boolean(record.archivedFromMonth)}
-                  id={record.id}
-                  name={record.name}
-                  version={record.version}
-                  planningVersion={record.planning?.version ?? null}
-                />
-                <Button
-                  variant="outline"
-                  disabled={!context.data || Boolean(record.archivedFromMonth)}
-                  onClick={() => setEditing({ record })}
-                >
-                  {t('finance:edit')}
-                </Button>
-                <Button
-                  variant="outline"
-                  disabled={!context.data || Boolean(record.archivedFromMonth)}
-                  onClick={() => setReporting(record)}
-                >
-                  {t(kind === 'financing' ? 'reportDebt' : 'reportValuation')}
-                </Button>
+                ) : (
+                  <>
+                    <dl className="asset-values">
+                      {record.planning && (
+                        <div>
+                          <dt>
+                            {t('plannedContribution', { month: monthLabel(records.data.month) })}
+                          </dt>
+                          <dd>{formatMoney(record.planning.monthlyCharge)}</dd>
+                        </div>
+                      )}
+                      <div>
+                        <dt>{t('recordedIn')}</dt>
+                        <dd>{formatMoney(record.summary.moneyIn)}</dd>
+                      </div>
+                      <div>
+                        <dt>{t('recordedOut')}</dt>
+                        <dd>{formatMoney(record.summary.moneyOut)}</dd>
+                      </div>
+                      {record.summary.units !== null && (
+                        <div>
+                          <dt>{t('units')}</dt>
+                          <dd>{decimalInput(record.summary.units)}</dd>
+                        </div>
+                      )}
+                    </dl>
+                    {record.summary.openingCapitalUnknown && (
+                      <p className="field-hint">{t('partialCapital')}</p>
+                    )}
+                  </>
+                )}
                 {record.planning && (
+                  <p className="field-hint">
+                    {t(record.planning.active ? 'planLinked' : 'planInactive', {
+                      name: record.planning.definition.name,
+                      month: monthLabel(record.planning.definition.effectiveFromMonth),
+                    })}
+                  </p>
+                )}
+                <div className="record-actions">
+                  <RecordActions
+                    kind={kind === 'financing' ? kind : 'investment'}
+                    userId={session.user.id}
+                    month={activeMonth}
+                    onEdit={
+                      context.data && !record.archivedFromMonth
+                        ? () => setEditing({ record })
+                        : undefined
+                    }
+                    archived={Boolean(record.archivedFromMonth)}
+                    id={record.id}
+                    name={record.name}
+                    version={record.version}
+                    planningVersion={record.planning?.version ?? null}
+                  />
                   <Button
                     variant="outline"
                     disabled={!context.data || Boolean(record.archivedFromMonth)}
-                    onClick={() => setSourceId(record.planning?.id ?? null)}
+                    onClick={() => setReporting(record)}
                   >
-                    {t(kind === 'financing' ? 'editInstalment' : 'editContribution')}
+                    {t(kind === 'financing' ? 'reportDebt' : 'reportValuation')}
                   </Button>
-                )}
-                {'summary' in record && (
-                  <Button asChild>
-                    <Link to={withMonth(`/investments/${record.id}`, month)}>{t('movements')}</Link>
-                  </Button>
-                )}
-                {'lender' in record && (
-                  <Button asChild variant="outline">
-                    <Link to={withMonth(`/financing/${record.id}`, month)}>{t('reports')}</Link>
-                  </Button>
-                )}
+                  {record.planning && (
+                    <Button
+                      variant="outline"
+                      disabled={!context.data || Boolean(record.archivedFromMonth)}
+                      onClick={() => setSourceId(record.planning?.id ?? null)}
+                    >
+                      {t(kind === 'financing' ? 'editInstalment' : 'editContribution')}
+                    </Button>
+                  )}
+                  {'summary' in record && (
+                    <Button asChild>
+                      <Link to={withMonth(`/investments/${record.id}`, month)}>
+                        {t('movements')}
+                      </Link>
+                    </Button>
+                  )}
+                  {'lender' in record && (
+                    <Button asChild variant="outline">
+                      <Link to={withMonth(`/financing/${record.id}`, month)}>{t('reports')}</Link>
+                    </Button>
+                  )}
+                </div>
               </div>
+              <ReportedValue record={record} />
             </article>
           ))}
         </div>
       )}
-      {records.data && (
+      {records.data && !records.isPlaceholderData && (
         <Pagination
           page={page}
           pageSize={records.data.pageSize}

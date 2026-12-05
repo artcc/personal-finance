@@ -19,5 +19,10 @@
   "confirmTitle": "Alle Sitzungen beenden?",
   "confirmDescription": "Sie werden auf allen Geräten abgemeldet, auch auf diesem. Um wieder auf Ihr Konto zuzugreifen, müssen Sie sich erneut anmelden.",
   "cancel": "Abbrechen",
-  "confirmAction": "Alle Sitzungen beenden"
+  "confirmAction": "Alle Sitzungen beenden",
+  "deleteAction": "Benutzerkonto endgültig löschen",
+  "deleteTitle": "Benutzerkonto endgültig löschen?",
+  "deleteHint": "Dein Benutzerkonto und alle Finanzdaten werden dauerhaft gelöscht. Du wirst auf allen Geräten abgemeldet. Dies kann nicht rückgängig gemacht werden.",
+  "currentPassword": "Aktuelles Passwort",
+  "incorrectPassword": "Das Passwort ist falsch."
 }

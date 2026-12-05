@@ -16,7 +16,7 @@
   "emptyTitle": "Brak dochodów i płatności w tym miesiącu",
   "setupAccounts": "Rachunki i przegródki",
   "setupIncome": "Dochody",
-  "setupCommitments": "Planowane płatności",
+  "setupCommitments": "Płatności",
   "availability": "Przewidywane wolne środki na ten miesiąc",
   "shortfall": "Spodziewany niedobór",
   "availabilityHint": "To kwota, która zostaje z dochodu do dyspozycji po odjęciu wydatków, rezerw i wpłat na inwestycje. Nie jest to saldo Twoich rachunków.",

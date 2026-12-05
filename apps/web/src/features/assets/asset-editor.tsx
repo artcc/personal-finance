@@ -1,3 +1,4 @@
+import { Select } from '../../components/ui/select';
 import { useMemo, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -236,12 +237,16 @@ export function AssetEditor({
             <>
               <div className="field-grid">
                 <Field id="asset-kind" label={t('kind')}>
-                  <select id="asset-kind" className="form-input" {...form.register('kind')}>
-                    <option value="fund">{t('kinds.fund')}</option>
-                    <option value="pension">{t('kinds.pension')}</option>
-                    <option value="crypto">{t('kinds.crypto')}</option>
-                    <option value="other">{t('kinds.other')}</option>
-                  </select>
+                  <Select
+                    id="asset-kind"
+                    {...form.register('kind')}
+                    options={[
+                      { value: 'fund', label: t('kinds.fund') },
+                      { value: 'pension', label: t('kinds.pension') },
+                      { value: 'crypto', label: t('kinds.crypto') },
+                      { value: 'other', label: t('kinds.other') },
+                    ]}
+                  />
                 </Field>
                 <Field id="asset-ticker" label={t('ticker')}>
                   <Input id="asset-ticker" maxLength={30} {...form.register('ticker')} />
@@ -249,10 +254,14 @@ export function AssetEditor({
               </div>
               {!existing && (
                 <Field id="investment-mode" label={t('recordingMode')} hint={t('modeHint')}>
-                  <select id="investment-mode" className="form-input" {...form.register('mode')}>
-                    <option value="contributions">{t('modes.contributions')}</option>
-                    <option value="units">{t('modes.units')}</option>
-                  </select>
+                  <Select
+                    id="investment-mode"
+                    {...form.register('mode')}
+                    options={[
+                      { value: 'contributions', label: t('modes.contributions') },
+                      { value: 'units', label: t('modes.units') },
+                    ]}
+                  />
                 </Field>
               )}
             </>
@@ -261,15 +270,21 @@ export function AssetEditor({
             <section className="asset-plan-fields">
               <h3>{t(kind === 'financing' ? 'paymentPlan' : 'contributionPlan')}</h3>
               <Field id="asset-plan-mode" label={t('planningChoice')}>
-                <select id="asset-plan-mode" className="form-input" {...form.register('planMode')}>
-                  {kind === 'investments' && <option value="none">{t('noPlan')}</option>}
-                  <option value="create">
-                    {t(kind === 'financing' ? 'newInstalment' : 'newContribution')}
-                  </option>
-                  <option value="existing">
-                    {t(kind === 'financing' ? 'linkInstalment' : 'linkContribution')}
-                  </option>
-                </select>
+                <Select
+                  id="asset-plan-mode"
+                  {...form.register('planMode')}
+                  options={[
+                    ...(kind === 'investments' ? [{ value: 'none', label: t('noPlan') }] : []),
+                    {
+                      value: 'create',
+                      label: t(kind === 'financing' ? 'newInstalment' : 'newContribution'),
+                    },
+                    {
+                      value: 'existing',
+                      label: t(kind === 'financing' ? 'linkInstalment' : 'linkContribution'),
+                    },
+                  ]}
+                />
               </Field>
               {watched.planMode === 'existing' ? (
                 <>
@@ -288,20 +303,18 @@ export function AssetEditor({
                     label={t('existingSource')}
                     error={form.formState.errors.sourceId?.message}
                   >
-                    <select id="asset-source" className="form-input" {...form.register('sourceId')}>
-                      <option value="">{t('chooseSource')}</option>
-                      {sources.data?.items
+                    <Select
+                      id="asset-source"
+                      {...form.register('sourceId')}
+                      placeholder={t('chooseSource')}
+                      options={(sources.data?.items ?? [])
                         .filter(
                           (item) =>
                             !item.managedKind &&
                             (kind !== 'financing' || item.revision.input.frequency === 'monthly'),
                         )
-                        .map((item) => (
-                          <option key={item.id} value={item.id}>
-                            {item.revision.input.name}
-                          </option>
-                        ))}
-                    </select>
+                        .map((item) => ({ value: item.id, label: item.revision.input.name }))}
+                    />
                   </Field>
                   {sources.isError && <FinanceError error={sources.error} />}
                 </>

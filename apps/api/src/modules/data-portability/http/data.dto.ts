@@ -1,4 +1,12 @@
 import { ApiProperty } from '@nestjs/swagger';
+export class DeletionVersionDto {
+  @ApiProperty({
+    type: String,
+    description: 'Workspace version reviewed for deletion.',
+    pattern: '^[0-9a-f]{64}$',
+  })
+  version!: string;
+}
 export class ImportPreviewDto {
   @ApiProperty({ type: Number }) formatVersion!: number;
   @ApiProperty({ type: String, format: 'date-time' }) exportedAt!: string;

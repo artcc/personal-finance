@@ -14,6 +14,12 @@ export class DataService {
   export(userId: string) {
     return this.store.export(userId);
   }
+  async deletionPreview(userId: string) {
+    return { version: await this.store.deletionVersion(userId) };
+  }
+  clear(userId: string, version: string) {
+    return this.store.clear(userId, version);
+  }
   async preview(userId: string, value: unknown) {
     const document = parseDocument(value);
     validateDocument(document, this.clock.context().today);

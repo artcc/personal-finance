@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { nextIdleExpiry, sessionIsActive } from '../src/modules/identity/domain/session-policy.js';
+import {
+  SESSION_ABSOLUTE_MS,
+  nextIdleExpiry,
+  sessionIsActive,
+} from '../src/modules/identity/domain/session-policy.js';
 
 const now = new Date('2026-09-14T12:00:00Z');
 const session = {
@@ -10,6 +14,12 @@ const session = {
 };
 
 describe('Session lifetime policy', () => {
+  it('allows seven days of inactivity within a thirty-day session', () => {
+    const absolute = new Date(now.getTime() + SESSION_ABSOLUTE_MS);
+    expect(absolute).toEqual(new Date('2026-10-14T12:00:00Z'));
+    expect(nextIdleExpiry(now, absolute)).toEqual(new Date('2026-09-21T12:00:00Z'));
+  });
+
   it('requires both expiry windows and the current credential version', () => {
     expect(sessionIsActive(session, 1, now)).toBe(true);
     expect(sessionIsActive(session, 2, now)).toBe(false);

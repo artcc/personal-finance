@@ -4,7 +4,7 @@ import type { CommitmentsStore } from './commitments.port.js';
 import { projectCommitment, validateCommitment } from '../domain/commitment.js';
 import type { CommitmentDefinition } from '../domain/commitment.js';
 import { FinancialClock } from '../../../shared/application/financial-clock.js';
-import type { ListInput, SourceListInput } from '../../../shared/application/financial-input.js';
+import type { ListInput, PaymentListInput } from '../../../shared/application/financial-input.js';
 import { validMonth } from '../../../shared/domain/calendar.js';
 
 @Injectable()
@@ -13,7 +13,7 @@ export class CommitmentsService {
     @Inject(COMMITMENTS_STORE) private readonly store: CommitmentsStore,
     @Inject(FinancialClock) private readonly clock: FinancialClock,
   ) {}
-  async list(userId: string, input: SourceListInput) {
+  async list(userId: string, input: PaymentListInput) {
     const month = validMonth(input.month ?? this.clock.context().month);
     return {
       ...(await this.store.list(userId, input, month)),

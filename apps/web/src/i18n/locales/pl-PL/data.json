@@ -1,7 +1,7 @@
 {
   "eyebrow": "Twoje dane",
-  "title": "Eksport i import danych",
-  "description": "Zapisz kopię swoich danych finansowych lub zaimportuj wcześniejszą kopię do pustego obszaru roboczego.",
+  "title": "Dane",
+  "description": "Eksportuj, importuj lub usuń swoje dane finansowe.",
   "exportTitle": "Eksportuj moje dane",
   "exportHint": "Kopia obejmuje rachunki, dochody, planowane płatności, plany i ich wersje, umowy finansowania, inwestycje oraz historię finansową.",
   "exportAction": "Pobierz JSON",
@@ -38,5 +38,9 @@
     "monthlyPlans": "Plany miesięczne",
     "monthlyPlanRevisions": "Wersje planów",
     "financialEvents": "Historia zmian"
-  }
+  },
+  "deleteAction": "Usuń wszystkie dane finansowe",
+  "deleteTitle": "Usunąć wszystkie dane finansowe?",
+  "deleteHint": "Dane finansowe, w tym zamknięte plany i historia, zostaną trwale usunięte. Zachowasz konto użytkownika. Jeśli chcesz zachować dane, najpierw wyeksportuj kopię.",
+  "deleteSuccess": "Twoja przestrzeń finansowa jest pusta."
 }

@@ -1,7 +1,7 @@
 {
   "eyebrow": "Ihre Daten",
-  "title": "Daten exportieren und importieren",
-  "description": "Speichern Sie eine Kopie Ihrer Finanzdaten oder importieren Sie eine frühere Kopie in einen leeren Arbeitsbereich.",
+  "title": "Daten",
+  "description": "Finanzdaten exportieren, importieren oder löschen.",
   "exportTitle": "Meine Daten exportieren",
   "exportHint": "Die Datei enthält Ihre Konten, Einnahmen, geplanten Zahlungen, Pläne und deren Versionen, Finanzierungen, Anlagen sowie den Verlauf Ihrer Finanzdaten.",
   "exportAction": "JSON herunterladen",
@@ -38,5 +38,9 @@
     "monthlyPlans": "Monatspläne",
     "monthlyPlanRevisions": "Planversionen",
     "financialEvents": "Änderungsverlauf"
-  }
+  },
+  "deleteAction": "Alle Finanzdaten löschen",
+  "deleteTitle": "Alle Finanzdaten löschen?",
+  "deleteHint": "Alle Finanzdaten einschließlich abgeschlossener Pläne und Verlauf werden endgültig gelöscht. Dein Benutzerkonto bleibt erhalten. Exportiere vorher eine Kopie, wenn du die Daten behalten möchtest.",
+  "deleteSuccess": "Dein Finanzbereich ist jetzt leer."
 }

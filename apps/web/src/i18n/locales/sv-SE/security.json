@@ -19,5 +19,10 @@
   "confirmTitle": "Logga ut från alla sessioner?",
   "confirmDescription": "Du loggas ut från alla enheter, även den här. För att få åtkomst igen behöver du logga in på nytt.",
   "cancel": "Avbryt",
-  "confirmAction": "Logga ut överallt"
+  "confirmAction": "Logga ut överallt",
+  "deleteAction": "Radera kontot permanent",
+  "deleteTitle": "Radera ditt konto permanent?",
+  "deleteHint": "Ditt konto och alla ekonomiska uppgifter raderas permanent. Du loggas ut från alla enheter. Det går inte att ångra.",
+  "currentPassword": "Nuvarande lösenord",
+  "incorrectPassword": "Lösenordet är felaktigt."
 }

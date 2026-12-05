@@ -1,5 +1,7 @@
 # Compatible Financial JSON Export and Import
 
+The Data page also lets the signed-in user permanently clear their financial workspace. Cancelling leaves it intact. Confirmation removes all financial records, including closed plans and financial events, in one transaction under the workspace write lock. A financial change since the deletion preview requires a fresh confirmation. The user, currency and sessions remain, and the empty workspace can accept an import.
+
 Implementation: [document schema](../apps/api/src/modules/data-portability/application/document.ts) and [export, remapping and transactional import](../apps/api/src/modules/data-portability/infrastructure).
 
 ## User workflow
@@ -60,3 +62,7 @@ Files are limited to 32 MiB and 50,000 total financial rows. Oversized data is r
 - Browser download, file review, confirmation, and resulting account access work on desktop/mobile.
 
 Asset archive months and annual income receipt months are preserved on export and import. Files without these fields retain their original unarchived or monthly behavior.
+
+Payment categories are optional in version 1. Import preserves the category on each revision and keeps the field absent in older documents, including saved plan inputs.
+
+Account and income images travel inside the JSON as base64 PNG thumbnails on `accounts` and `incomeSources`. The original upload is not stored. Version-1 documents without an image import with the corresponding default icon. Browser-local interface preferences are outside the financial document.

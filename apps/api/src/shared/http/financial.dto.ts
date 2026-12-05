@@ -13,6 +13,7 @@ import { applyDecorators, UseInterceptors } from '@nestjs/common';
 import { CurrencyInterceptor } from './currency.interceptor.js';
 import { HttpErrorDto } from '../http-error.dto.js';
 import type { Money } from '../domain/money.js';
+import { sourceOrders, titleOrders } from '../application/financial-input.js';
 
 export class MoneyDto implements Money {
   @ApiProperty({ type: String, enum: ['EUR', 'USD'] }) currency!: 'EUR' | 'USD';
@@ -47,7 +48,18 @@ export class PageDto {
   @ApiProperty({ type: Number }) total!: number;
   @ApiProperty({ type: String }) month!: string;
 }
+export class AccountListQueryDto extends ListQueryDto {
+  @ApiPropertyOptional({ type: String, enum: [...titleOrders], default: 'titleAsc' })
+  order?: string;
+}
 export class SourceListQueryDto extends ListQueryDto {
+  @ApiPropertyOptional({
+    type: String,
+    enum: [...sourceOrders],
+    description:
+      'Sort before pagination by title, start date or the amount shown for the selected month.',
+  })
+  order?: string;
   @ApiPropertyOptional({
     type: String,
     enum: [

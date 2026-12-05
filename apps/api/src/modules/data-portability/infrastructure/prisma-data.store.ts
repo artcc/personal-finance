@@ -1,4 +1,8 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { createHash } from 'node:crypto';
+import { clearWorkspace } from '../../../shared/infrastructure/clear-workspace.js';
+import type { FinancialTransaction } from '../../../shared/infrastructure/financial-write.js';
+import { FinancialError } from '../../../shared/domain/financial-error.js';
 import { DatabaseService } from '../../../shared/database.service.js';
 import {
   financialWrite,
@@ -13,9 +17,35 @@ import type { FinancialDocument } from '../application/document.js';
 import { remapData } from '../application/remap-document.js';
 import { readExport } from './export-data.js';
 
+async function deletionVersion(transaction: FinancialTransaction, userId: string) {
+  // Financial changes append events. Include an event identifier so a reset
+  // followed by a new workspace of the same size cannot reuse a confirmation.
+  const [stamp] = await transaction.$queryRaw<{ count: bigint; marker: string | null }[]>`
+    SELECT count(*) AS count, max(id::text) AS marker FROM financial_events WHERE user_id = ${userId}::uuid`;
+  if (!stamp) throw new Error('Missing workspace event summary');
+  return createHash('sha256')
+    .update(`${userId}:${stamp.count}:${stamp.marker ?? ''}`)
+    .digest('hex');
+}
+
 @Injectable()
 export class PrismaDataStore implements DataStore {
   constructor(@Inject(DatabaseService) private readonly database: DatabaseService) {}
+  deletionVersion(userId: string) {
+    return deletionVersion(this.database.client, userId);
+  }
+  clear(userId: string, version: string) {
+    return financialWrite(
+      this.database,
+      userId,
+      async (transaction) => {
+        if (version !== (await deletionVersion(transaction, userId)))
+          throw new FinancialError('VERSION_CONFLICT');
+        await clearWorkspace(transaction, userId);
+      },
+      60_000,
+    );
+  }
   export(userId: string): Promise<FinancialDocument> {
     return this.database.client.$transaction((transaction) => readExport(transaction, userId), {
       isolationLevel: 'RepeatableRead',
@@ -39,13 +69,13 @@ export class PrismaDataStore implements DataStore {
           throw new DataFileError('IMPORT_REQUIRES_EMPTY_WORKSPACE');
         const data = remapData(document.data);
         await transaction.account.createMany({
-          data: data.accounts.map((row) => ({ ...row, userId })),
+          data: data.accounts.map((row) => ({ ...row, userId, image: row.image ?? null })),
         });
         await transaction.space.createMany({
           data: data.spaces.map((row) => ({ ...row, userId })),
         });
         await transaction.incomeSource.createMany({
-          data: data.incomeSources.map((row) => ({ ...row, userId })),
+          data: data.incomeSources.map((row) => ({ ...row, userId, image: row.image ?? null })),
         });
         await transaction.incomeRevision.createMany({
           data: data.incomeRevisions.map((row) => ({

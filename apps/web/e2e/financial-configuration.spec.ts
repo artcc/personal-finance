@@ -31,10 +31,50 @@ test('a user configures an account, salary, and annual commitment without a prev
   await page.getByRole('button', { name: accounts.createAccount, exact: true }).first().click();
   let dialog = page.getByRole('dialog');
   await dialog.getByLabel(accounts.name, { exact: true }).fill('Planning account');
+  const imageField = dialog.getByLabel(accounts.image);
+  const preview = dialog.locator('.record-image');
+  await expect(preview.locator('svg')).toBeVisible();
+  const imageFile = {
+    name: 'account.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGOQaHD4DwADZAHY4hyFrAAAAABJRU5ErkJggg==',
+      'base64',
+    ),
+  };
+  await imageField.setInputFiles(imageFile);
+  await expect(preview.locator('img')).toBeVisible();
+  await dialog.getByRole('button', { name: finance.removeImage }).click();
+  await expect(preview.locator('svg')).toBeVisible();
+  await imageField.setInputFiles(imageFile);
+  await expect(preview.locator('img')).toBeVisible();
   await dialog.getByRole('button', { name: finance.save, exact: true }).click();
   await expect(dialog).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Planning account', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: finance.archive, exact: true }).click();
+  await expect(page.locator('.account-card .record-image img')).toBeVisible();
+  await page
+    .getByRole('button', { name: accounts.spacesCount_other.replace('{{count}}', '0') })
+    .click();
+  await page.getByLabel(finance.display.order).selectOption('titleDesc');
+  await expect(page.getByRole('heading', { name: accounts.spacesTitle })).toBeVisible();
+  await page.getByRole('button', { name: finance.display.cards, exact: true }).click();
+  await expect(page.locator('.records--cards .record-image img')).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: finance.display.cards, exact: true }),
+  ).toHaveAttribute('aria-pressed', 'true');
+  const options = page.getByRole('button', {
+    name: finance.optionsFor.replace('{{name}}', 'Planning account'),
+    exact: true,
+  });
+  await options.click();
+  const menu = page.getByRole('menu');
+  await expect(menu.getByRole('menuitem')).toHaveText(
+    [finance.archive, finance.delete, finance.edit].sort(new Intl.Collator('es-ES').compare),
+  );
+  await menu.getByRole('menuitem').first().press('Escape');
+  await expect(options).toBeFocused();
+  await options.click();
+  await menu.getByRole('menuitem', { name: finance.archive, exact: true }).click();
   await dialog.getByRole('button', { name: accounts.reviewArchive }).click();
   await expect(dialog.getByRole('button', { name: accounts.confirmArchive })).toBeEnabled();
   await dialog.locator('#archive-month').click();
@@ -48,9 +88,15 @@ test('a user configures an account, salary, and annual commitment without a prev
   await expect(page).toHaveURL('/accounts?month=2032-01');
 
   await page.goto('/income');
+  await expect(
+    page.getByRole('button', { name: finance.display.cards, exact: true }),
+  ).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: finance.display.list, exact: true }).click();
   await page.getByRole('button', { name: sources.createIncome, exact: true }).first().click();
   dialog = page.getByRole('dialog');
   await dialog.getByLabel(sources.name, { exact: true }).fill('Net salary fixture');
+  await dialog.getByLabel(sources.incomeImage).setInputFiles(imageFile);
+  await expect(dialog.locator('.record-image img')).toBeVisible();
   await dialog.getByLabel(sources.netSalary, { exact: true }).fill('1000,00');
   await dialog
     .getByLabel(finance.account, { exact: true })
@@ -61,12 +107,17 @@ test('a user configures an account, salary, and annual commitment without a prev
     page.getByRole('heading', { name: 'Net salary fixture', exact: true }),
   ).toBeVisible();
 
+  const salary = page.getByRole('article').filter({ hasText: 'Net salary fixture' });
+  await expect(salary.locator('.record-image img')).toBeVisible();
+  await page.getByRole('button', { name: finance.display.cards, exact: true }).click();
+  await expect(salary.locator('.record-image img')).toBeVisible();
   await page.goto('/commitments');
+  await page.getByRole('button', { name: sources.annual, exact: true }).click();
   await page.getByRole('button', { name: sources.createCommitment, exact: true }).first().click();
   dialog = page.getByRole('dialog');
   await dialog.getByLabel(sources.name, { exact: true }).fill('Annual fixture');
-  await expect(dialog.getByLabel(sources.monthlyAmount, { exact: true })).toBeVisible();
-  await dialog.getByLabel(sources.frequency, { exact: true }).selectOption('annual');
+  await expect(dialog.getByLabel(sources.frequency, { exact: true })).toHaveValue('annual');
+  await dialog.getByLabel(sources.category, { exact: true }).selectOption('insurance');
   await dialog.getByLabel(sources.annualAmount, { exact: true }).fill('120,00');
   await dialog
     .getByLabel(finance.account, { exact: true })
@@ -82,6 +133,17 @@ test('a user configures an account, salary, and annual commitment without a prev
   await dialog.getByRole('button', { name: finance.save, exact: true }).click();
   await expect(dialog).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Annual fixture', exact: true })).toBeVisible();
+  const payment = page.getByRole('article').filter({ hasText: 'Annual fixture' });
+  await expect(payment.locator('.source-card-value strong')).toContainText('120,00');
+  await expect(payment.locator('.source-card-value span')).toContainText('10,00');
+  await page.getByLabel(sources.category, { exact: true }).selectOption('other');
+  await expect(page.getByRole('heading', { name: sources.noPaymentsFound })).toBeVisible();
+  await page.getByLabel(sources.category, { exact: true }).selectOption('insurance');
+  await expect(payment).toBeVisible();
+  await page.getByRole('button', { name: sources.monthly, exact: true }).click();
+  await expect(page.getByRole('heading', { name: sources.noPaymentsFound })).toBeVisible();
+  await page.getByRole('button', { name: sources.annual, exact: true }).click();
+  await expect(payment).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,
   );
@@ -116,7 +178,7 @@ test('a user configures an account, salary, and annual commitment without a prev
   await expect(page.getByRole('heading', { name: 'Single February payment' })).toBeVisible();
   if (testInfo.project.name === 'mobile-chromium')
     await page.getByRole('button', { name: shell.openNavigation }).click();
-  await page.getByRole('link', { name: shell.monthlyPlan, exact: true }).click();
+  await page.getByRole('link', { name: planning.title, exact: true }).click();
   await expect(page).toHaveURL('/planning/2032-02');
   if (testInfo.project.name === 'mobile-chromium')
     await page.getByRole('button', { name: shell.openNavigation }).click();
@@ -124,6 +186,6 @@ test('a user configures an account, salary, and annual commitment without a prev
   await expect(page).toHaveURL('/settings/security?month=2032-02');
   if (testInfo.project.name === 'mobile-chromium')
     await page.getByRole('button', { name: shell.openNavigation }).click();
-  await page.getByRole('link', { name: shell.monthlyPlan, exact: true }).click();
+  await page.getByRole('link', { name: planning.title, exact: true }).click();
   await expect(page).toHaveURL('/planning/2032-02');
 });

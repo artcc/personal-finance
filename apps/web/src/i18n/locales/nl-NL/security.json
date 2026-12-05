@@ -19,5 +19,10 @@
   "confirmTitle": "Alle sessies beëindigen?",
   "confirmDescription": "Je wordt op alle apparaten uitgelogd, ook op dit apparaat. Om weer toegang te krijgen, moet je opnieuw inloggen.",
   "cancel": "Annuleren",
-  "confirmAction": "Overal uitloggen"
+  "confirmAction": "Overal uitloggen",
+  "deleteAction": "Account definitief verwijderen",
+  "deleteTitle": "Je account definitief verwijderen?",
+  "deleteHint": "Je account en alle financiële gegevens worden verwijderd. Je wordt op alle apparaten afgemeld. Dit kan niet ongedaan worden gemaakt.",
+  "currentPassword": "Huidig wachtwoord",
+  "incorrectPassword": "Het wachtwoord is onjuist."
 }

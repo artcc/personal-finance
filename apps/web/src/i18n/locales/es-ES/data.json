@@ -1,7 +1,7 @@
 {
   "eyebrow": "Tus datos",
-  "title": "Exportar e importar datos",
-  "description": "Guarda una copia de tus datos financieros o importa una copia anterior en un espacio vacío.",
+  "title": "Datos",
+  "description": "Exporta, importa o elimina tus datos financieros.",
   "exportTitle": "Exportar mis datos",
   "exportHint": "Incluye cuentas, ingresos, pagos previstos, planes y sus versiones, financiaciones, inversiones e historial financiero.",
   "exportAction": "Descargar JSON",
@@ -38,5 +38,9 @@
     "monthlyPlans": "Planes mensuales",
     "monthlyPlanRevisions": "Versiones de planes",
     "financialEvents": "Historial de cambios"
-  }
+  },
+  "deleteAction": "Eliminar todos los datos financieros",
+  "deleteTitle": "¿Eliminar todos los datos financieros?",
+  "deleteHint": "Se eliminarán definitivamente tus registros financieros, incluidos los planes cerrados y el historial. Conservarás tu cuenta de acceso. Si quieres guardar una copia, expórtala antes.",
+  "deleteSuccess": "Tu espacio financiero está vacío."
 }

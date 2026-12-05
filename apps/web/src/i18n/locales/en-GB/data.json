@@ -1,7 +1,7 @@
 {
   "eyebrow": "Your data",
-  "title": "Export and import data",
-  "description": "Save a copy of your financial data or import an earlier copy into an empty workspace.",
+  "title": "Data",
+  "description": "Export, import or delete your financial data.",
   "exportTitle": "Export my data",
   "exportHint": "Includes accounts, income, planned payments, plans and their revisions, financing, investments and financial history.",
   "exportAction": "Download JSON",
@@ -38,5 +38,9 @@
     "monthlyPlans": "Monthly plans",
     "monthlyPlanRevisions": "Plan revisions",
     "financialEvents": "Change history"
-  }
+  },
+  "deleteAction": "Delete all financial data",
+  "deleteTitle": "Delete all financial data?",
+  "deleteHint": "This permanently deletes your financial records, including closed plans and history. You keep your sign-in account. Export a copy first if you want to keep these records.",
+  "deleteSuccess": "Your financial workspace is now empty."
 }

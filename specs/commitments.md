@@ -1,6 +1,6 @@
 # Commitments and payment schedules
 
-A commitment has a name, destination, category, frequency, amount and effective period. Categories are fixed, subscription, professional, shared, financing and investment. Definitions are versioned; monthly projections use the applicable revision. Archiving ends future inclusion from the archive month and preserves historical snapshots.
+A commitment has a name, destination, category, frequency, amount and effective period. Financial kinds are fixed, subscription, professional, shared, financing and investment. Definitions are versioned; monthly projections use the applicable revision. Archiving ends future inclusion from the archive month and preserves historical snapshots.
 
 | Frequency | Planning charge in an active month | Due payments |
 | --- | --- | --- |
@@ -16,3 +16,5 @@ Revisions may start in the same effective month as the latest revision or a late
 Commitment records include `latestEffectiveFromMonth` alongside the revision used for the requested month. Editing targets the latest configuration.
 
 Payments can be saved directly without a forecast preview. As for income, deleting a source is blocked by multiple revisions or a saved plan that references it; linked payments also require their asset link to be removed first.
+
+A revision can also carry a descriptive category (housing, utilities, groceries, transport, health, insurance, taxes, subscriptions, savings or other). It is independent of the financial kind and does not affect calculations or asset links. Older definitions without `category` display and filter as Other without rewriting history or changing exported snapshots. `GET /api/v1/commitments` accepts optional `frequency` and `category` filters on the displayed revision before pagination. Amount ordering in the annual view uses the configured annual total. Calls without frequency retain their previous behavior.

@@ -77,5 +77,21 @@
   "delete": "Supprimer",
   "deleteHint": "Supprimer définitivement cette fiche ?",
   "deleteLinkedHint": "Le paiement lié restera dans les paiements prévus. Supprimer cette fiche ?",
-  "archiveAssetHint": "L’archivage arrête aussi le paiement lié à partir du mois choisi."
+  "archiveAssetHint": "L’archivage arrête aussi le paiement lié à partir du mois choisi.",
+  "display": {
+    "view": "Affichage",
+    "list": "Liste",
+    "cards": "Cartes",
+    "order": "Trier par",
+    "titleAsc": "Titre : A–Z",
+    "titleDesc": "Titre : Z–A",
+    "dateAsc": "Date de début : plus ancienne",
+    "dateDesc": "Date de début : plus récente",
+    "amountAsc": "Montant croissant",
+    "amountDesc": "Montant décroissant"
+  },
+  "options": "Options",
+  "optionsFor": "Options pour {{name}}",
+  "removeImage": "Retirer l’image",
+  "invalidImage": "Choisissez une image PNG, JPG ou WebP de 4 Mio maximum."
 }

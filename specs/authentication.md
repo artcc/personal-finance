@@ -10,6 +10,7 @@ Implementation: [identity module](../apps/api/src/modules/identity), [HTTP confi
 4. Review active sessions and revoke one or all of the current user's sessions.
 5. Log out and return to the access page without retaining private query data.
 6. Verify mailbox ownership in Security settings and recover a password by email when SMTP is enabled, or use the operator command.
+7. Permanently delete the signed-in account in Access and sessions. The confirmation dialog requires the current password. Success removes the workspace, credentials and all sessions in one transaction, clears the cookie and returns the browser to sign-in. A wrong password leaves the workspace and sessions intact.
 
 ## Data model
 
@@ -34,7 +35,7 @@ The browser receives public identity/session DTOs only. Password hashes, token d
 
 - Session tokens contain 32 random bytes encoded as base64url; only SHA-256 digests are persisted.
 - Issue a fresh session after successful registration/login. Authentication never accepts a caller-chosen token.
-- Absolute lifetime is 7 days; idle lifetime is 12 hours, extended only while both the idle and absolute windows remain valid.
+- New sessions expire 30 days after issue. Each authenticated request renews the 7-day inactivity window, up to the session's original absolute expiry. Existing sessions keep their stored deadlines until their next authenticated request; expired sessions cannot be renewed.
 - Persist and check a credential-version snapshot so an old-password login racing a reset cannot authorize a new valid session afterward.
 - Production cookie: `__Host-pf_session`, `Secure`, `HttpOnly`, `SameSite=Strict`, `Path=/`, no domain attribute. Development/test use a separate unprefixed cookie without `Secure` for loopback HTTP.
 - Revocation and expiry are enforced on the API, not only by cookie expiry or frontend state.

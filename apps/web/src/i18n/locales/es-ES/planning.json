@@ -16,7 +16,7 @@
   "emptyTitle": "No hay ingresos ni pagos previstos este mes",
   "setupAccounts": "Cuentas y espacios",
   "setupIncome": "Ingresos",
-  "setupCommitments": "Pagos previstos",
+  "setupCommitments": "Pagos",
   "availability": "Disponible previsto del mes",
   "shortfall": "Déficit previsto",
   "availabilityHint": "Es lo que queda de tus ingresos disponibles tras descontar gastos, provisiones y aportaciones a inversiones. No es el saldo de tus cuentas.",

@@ -42,6 +42,7 @@ Display recorded inflows, recorded outflows, net recorded cash flow, and (for un
 ## Implemented surface
 
 - `GET/POST /api/v1/investments` and `GET/PATCH /api/v1/investments/{id}`.
+- The list accepts an optional `kind` filter before pagination. `availableKinds` contains the distinct kinds in the user's portfolio for the selected month and archive setting, independent of the selected kind, search text and page.
 - `GET/POST /api/v1/investments/{id}/entries`, plus explicit `.../entries/{entryId}/correct` and `.../entries/{entryId}/void` actions.
 - `GET/POST /api/v1/investments/{id}/valuations` for dated manual reports.
 - `/investments` lists the instruments; `/investments/:id` shows movements and valuation history. Tables adapt to stacked labeled records on mobile.

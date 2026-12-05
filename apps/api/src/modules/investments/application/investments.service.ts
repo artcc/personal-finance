@@ -4,6 +4,7 @@ import type { InvestmentsStore, InvestmentMetadata } from './investments.port.js
 import type { InvestmentMode, MovementInput } from '../domain/movements.js';
 import type { PlanningLinkInput } from '../../../shared/application/planning-link.js';
 import type { ListInput } from '../../../shared/application/financial-input.js';
+import type { InvestmentListInput } from '../../../shared/application/asset-input.js';
 import type { Money } from '../../../shared/domain/money.js';
 import { cents } from '../../../shared/domain/money.js';
 import { reportedDate, validMonth } from '../../../shared/domain/calendar.js';
@@ -15,7 +16,7 @@ export class InvestmentsService {
     @Inject(INVESTMENTS_STORE) private readonly store: InvestmentsStore,
     @Inject(FinancialClock) private readonly clock: FinancialClock,
   ) {}
-  async list(userId: string, query: ListInput) {
+  async list(userId: string, query: InvestmentListInput) {
     const month = validMonth(query.month ?? this.clock.context().month);
     return {
       ...(await this.store.list(userId, query, month)),

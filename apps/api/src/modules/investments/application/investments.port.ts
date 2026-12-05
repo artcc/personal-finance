@@ -1,5 +1,6 @@
 import type { Money } from '../../../shared/domain/money.js';
 import type { ListInput } from '../../../shared/application/financial-input.js';
+import type { InvestmentListInput } from '../../../shared/application/asset-input.js';
 import type { LinkedPlan, PlanningLinkInput } from '../../../shared/application/planning-link.js';
 import type {
   InvestmentMode,
@@ -29,9 +30,13 @@ export interface InvestmentRecord extends InvestmentMetadata {
 export interface InvestmentsStore {
   list(
     userId: string,
-    query: ListInput,
+    query: InvestmentListInput,
     month: string,
-  ): Promise<{ items: InvestmentRecord[]; total: number }>;
+  ): Promise<{
+    items: InvestmentRecord[];
+    total: number;
+    availableKinds: InvestmentMetadata['kind'][];
+  }>;
   detail(userId: string, id: string, month: string): Promise<InvestmentRecord>;
   create(
     userId: string,

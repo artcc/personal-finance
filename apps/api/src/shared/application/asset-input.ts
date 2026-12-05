@@ -1,5 +1,10 @@
 import { z } from 'zod';
-import { commitmentDefinitionSchema, moneySchema, versionSchema } from './financial-input.js';
+import {
+  commitmentDefinitionSchema,
+  listSchema,
+  moneySchema,
+  versionSchema,
+} from './financial-input.js';
 
 export const planningLinkSchema = z
   .object({
@@ -33,6 +38,10 @@ export const investmentCreateSchema = investmentMetadataSchema.extend({
   mode: z.enum(['contributions', 'units']),
   planning: planningLinkSchema.nullable(),
 });
+export const investmentListSchema = listSchema.extend({
+  kind: investmentMetadataSchema.shape.kind.optional(),
+});
+export type InvestmentListInput = z.output<typeof investmentListSchema>;
 export const movementSchema = z
   .object({
     date: z.iso.date(),

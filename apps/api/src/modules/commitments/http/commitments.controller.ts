@@ -14,7 +14,7 @@ import { CommitmentsService } from '../application/commitments.service.js';
 import {
   commitmentDefinitionSchema,
   listSchema,
-  sourceListSchema,
+  paymentListSchema,
   parseFinancial,
   resourceId,
   sourceArchiveSchema,
@@ -24,10 +24,10 @@ import {
   CsrfHeader,
   FinancialApi,
   ListQueryDto,
-  SourceListQueryDto,
   SourceArchiveDto,
 } from '../../../shared/http/financial.dto.js';
 import {
+  PaymentListQueryDto,
   CommitmentDetailDto,
   CommitmentPreviewInputDto,
   CommitmentProjectionDto,
@@ -39,7 +39,7 @@ import {
 
 const writeSchema = z.object({ input: commitmentDefinitionSchema }).strict();
 @FinancialApi()
-@ApiExtraModels(ListQueryDto, SourceListQueryDto)
+@ApiExtraModels(ListQueryDto, PaymentListQueryDto)
 @ApiTags('commitments')
 @Controller('commitments')
 export class CommitmentsController {
@@ -48,9 +48,9 @@ export class CommitmentsController {
   @ApiOkResponse({ type: CommitmentsPageDto })
   list(
     @CurrentSession() session: SessionRecord,
-    @Query() query: SourceListQueryDto,
+    @Query() query: PaymentListQueryDto,
   ): Promise<CommitmentsPageDto> {
-    return this.commitments.list(session.user.id, parseFinancial(sourceListSchema, query));
+    return this.commitments.list(session.user.id, parseFinancial(paymentListSchema, query));
   }
   @Get(':id')
   @ApiOkResponse({ type: CommitmentDetailDto })

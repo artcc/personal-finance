@@ -9,6 +9,20 @@ import { cents, money } from '../../../shared/domain/money.js';
 import type { Money } from '../../../shared/domain/money.js';
 import { FinancialError } from '../../../shared/domain/financial-error.js';
 
+export const paymentCategories = [
+  'housing',
+  'utilities',
+  'groceries',
+  'transport',
+  'health',
+  'insurance',
+  'taxes',
+  'subscriptions',
+  'savings',
+  'other',
+] as const;
+export type PaymentCategory = (typeof paymentCategories)[number];
+
 export interface Installment {
   month: number;
   day: number;
@@ -18,6 +32,7 @@ export interface CommitmentDefinition extends EffectivePeriod {
   name: string;
   destination: Destination;
   kind: 'fixed' | 'subscription' | 'professional' | 'shared' | 'financing' | 'investment';
+  category?: PaymentCategory | undefined;
   frequency: 'monthly' | 'annual';
   amount: Money;
   dueDay: number | null;
@@ -34,6 +49,7 @@ export function validateCommitment(input: CommitmentDefinition): void {
   if (
     !input.name.trim() ||
     input.name.length > 120 ||
+    (input.category !== undefined && !paymentCategories.includes(input.category)) ||
     !['fixed', 'subscription', 'professional', 'shared', 'financing', 'investment'].includes(
       input.kind,
     )

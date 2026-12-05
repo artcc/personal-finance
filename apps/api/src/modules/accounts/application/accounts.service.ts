@@ -4,7 +4,7 @@ import type { AccountInput, AccountsStore } from './accounts.port.js';
 import { validMonth } from '../../../shared/domain/calendar.js';
 import { FinancialError } from '../../../shared/domain/financial-error.js';
 import { FinancialClock } from '../../../shared/application/financial-clock.js';
-import type { ListInput } from '../../../shared/application/financial-input.js';
+import type { AccountListInput } from '../../../shared/application/financial-input.js';
 
 function name(value: string): string {
   const trimmed = value.trim();
@@ -17,7 +17,7 @@ export class AccountsService {
     @Inject(ACCOUNTS_STORE) private readonly store: AccountsStore,
     @Inject(FinancialClock) private readonly clock: FinancialClock,
   ) {}
-  async list(userId: string, input: ListInput) {
+  async list(userId: string, input: AccountListInput) {
     const month = validMonth(input.month ?? this.clock.context().month);
     return {
       ...(await this.store.list(userId, input, month)),
@@ -26,7 +26,7 @@ export class AccountsService {
       month,
     };
   }
-  async spaces(userId: string, id: string, input: ListInput) {
+  async spaces(userId: string, id: string, input: AccountListInput) {
     const month = validMonth(input.month ?? this.clock.context().month);
     return {
       ...(await this.store.spaces(userId, id, input, month)),

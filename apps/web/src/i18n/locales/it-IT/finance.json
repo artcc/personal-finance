@@ -77,5 +77,21 @@
   "delete": "Elimina",
   "deleteHint": "Eliminare definitivamente questa voce?",
   "deleteLinkedHint": "Il pagamento collegato rimarrà tra i pagamenti previsti. Eliminare la voce?",
-  "archiveAssetHint": "Archiviare interrompe anche il pagamento collegato dal mese scelto."
+  "archiveAssetHint": "Archiviare interrompe anche il pagamento collegato dal mese scelto.",
+  "display": {
+    "view": "Vista",
+    "list": "Elenco",
+    "cards": "Schede",
+    "order": "Ordina per",
+    "titleAsc": "Titolo: A–Z",
+    "titleDesc": "Titolo: Z–A",
+    "dateAsc": "Data di inizio: meno recente",
+    "dateDesc": "Data di inizio: più recente",
+    "amountAsc": "Importo crescente",
+    "amountDesc": "Importo decrescente"
+  },
+  "options": "Opzioni",
+  "optionsFor": "Opzioni per {{name}}",
+  "removeImage": "Rimuovi immagine",
+  "invalidImage": "Scegli un’immagine PNG, JPG o WebP fino a 4 MiB."
 }

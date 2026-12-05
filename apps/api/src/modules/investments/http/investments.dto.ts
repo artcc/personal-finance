@@ -1,5 +1,11 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { MoneyDto, MoneyInputDto, PageDto } from '../../../shared/http/financial.dto.js';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import {
+  ListQueryDto,
+  MoneyDto,
+  MoneyInputDto,
+  PageDto,
+} from '../../../shared/http/financial.dto.js';
+import { investmentMetadataSchema } from '../../../shared/application/asset-input.js';
 import {
   DatedAmountDto,
   LinkedPlanDto,
@@ -10,7 +16,7 @@ export class InvestmentMetadataDto {
   @ApiProperty({ type: String, maxLength: 120 }) name!: string;
   @ApiProperty({ type: String, nullable: true }) platform!: string | null;
   @ApiProperty({ type: String, nullable: true }) ticker!: string | null;
-  @ApiProperty({ type: String, enum: ['fund', 'pension', 'crypto', 'other'] }) kind!:
+  @ApiProperty({ type: String, enum: investmentMetadataSchema.shape.kind.options }) kind!:
     'fund' | 'pension' | 'crypto' | 'other';
 }
 export class InvestmentCreateDto extends InvestmentMetadataDto {
@@ -42,7 +48,19 @@ export class InvestmentDto extends InvestmentMetadataDto {
   latestValuation!: DatedAmountDto | null;
   @ApiProperty({ type: Boolean }) valuationStale!: boolean;
 }
+export class InvestmentListQueryDto extends ListQueryDto {
+  @ApiPropertyOptional({ type: String, enum: investmentMetadataSchema.shape.kind.options })
+  kind?: InvestmentMetadataDto['kind'];
+}
 export class InvestmentsPageDto extends PageDto {
+  @ApiProperty({
+    type: String,
+    enum: investmentMetadataSchema.shape.kind.options,
+    isArray: true,
+    description:
+      'Kinds present for this user, month and archive setting, before search, kind filtering and pagination.',
+  })
+  availableKinds!: InvestmentMetadataDto['kind'][];
   @ApiProperty({ type: InvestmentDto, isArray: true }) items!: InvestmentDto[];
 }
 export class MovementInputDto {

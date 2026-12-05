@@ -13,6 +13,7 @@
   "optional": "Laissez ce champ vide si vous ne connaissez pas le montant.",
   "kind": "Type d’investissement",
   "ticker": "Symbole ou référence",
+  "allInvestments": "Tous",
   "kinds": {
     "fund": "Fonds",
     "pension": "Plan de retraite",

@@ -13,6 +13,7 @@
   "optional": "Leave blank if you don’t know the amount.",
   "kind": "Investment type",
   "ticker": "Ticker or reference",
+  "allInvestments": "All",
   "kinds": {
     "fund": "Fund",
     "pension": "Pension plan",

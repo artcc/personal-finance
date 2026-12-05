@@ -13,6 +13,7 @@
   "optional": "Lämna fältet tomt om du inte känner till beloppet.",
   "kind": "Investeringstyp",
   "ticker": "Kortnamn eller referens",
+  "allInvestments": "Alla",
   "kinds": {
     "fund": "Fond",
     "pension": "Pensionssparande",

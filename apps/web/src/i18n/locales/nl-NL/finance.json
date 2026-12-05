@@ -77,5 +77,21 @@
   "delete": "Verwijderen",
   "deleteHint": "Dit item definitief verwijderen?",
   "deleteLinkedHint": "De gekoppelde betaling blijft bij de geplande betalingen staan. Dit item verwijderen?",
-  "archiveAssetHint": "Bij archivering stopt ook de gekoppelde betaling vanaf de gekozen maand."
+  "archiveAssetHint": "Bij archivering stopt ook de gekoppelde betaling vanaf de gekozen maand.",
+  "display": {
+    "view": "Weergave",
+    "list": "Lijst",
+    "cards": "Kaarten",
+    "order": "Sorteren op",
+    "titleAsc": "Titel: A–Z",
+    "titleDesc": "Titel: Z–A",
+    "dateAsc": "Begindatum: oudste eerst",
+    "dateDesc": "Begindatum: nieuwste eerst",
+    "amountAsc": "Bedrag: laag naar hoog",
+    "amountDesc": "Bedrag: hoog naar laag"
+  },
+  "options": "Opties",
+  "optionsFor": "Opties voor {{name}}",
+  "removeImage": "Afbeelding verwijderen",
+  "invalidImage": "Kies een PNG-, JPG- of WebP-afbeelding van maximaal 4 MiB."
 }

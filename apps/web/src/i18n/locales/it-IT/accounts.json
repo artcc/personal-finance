@@ -25,5 +25,6 @@
   "archiveBlocked_one": "Prima di archiviare, cambia la destinazione di {{count}} voce prevista.",
   "archiveBlocked_other": "Prima di archiviare, cambia la destinazione di {{count}} voci previste. L’elenco ne mostra al massimo 20.",
   "reviewArchive": "Vedi cosa verrà archiviato",
-  "confirmArchive": "Conferma archiviazione"
+  "confirmArchive": "Conferma archiviazione",
+  "image": "Immagine del conto (facoltativa)"
 }

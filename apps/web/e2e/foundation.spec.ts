@@ -99,14 +99,15 @@ test('browser-local preferences survive reload independently of the workspace cu
 }) => {
   await registerUser(page);
   await page.goto('/settings/preferences');
+  const sections = page.locator('section.settings-panel h2');
+  await expect(sections).toHaveText(['Apariencia', 'Espacio financiero', 'Idioma y formato']);
+  await page.locator('#language').selectOption('sv-SE');
+  await expect(sections).toHaveText(['Ekonomisk arbetsyta', 'Språk och format', 'Utseende']);
+  await page.locator('#language').selectOption('auto');
   const accountLinks = page.locator('.desktop-sidebar nav a[href^="/settings/"]');
   await expect(accountLinks).toHaveText([shell.security, shell.data, 'Preferencias']);
   await page.locator('#language').selectOption('en-GB');
-  await expect(accountLinks).toHaveText([
-    'Access and sessions',
-    'Export and import',
-    'Preferences',
-  ]);
+  await expect(accountLinks).toHaveText(['Access and sessions', 'Data', 'Preferences']);
   await expect(page.locator('html')).toHaveAttribute('lang', 'en-GB');
   await expect(page.getByRole('heading', { level: 1, name: 'Preferences' })).toBeVisible();
   const theme = page.getByLabel('Theme', { exact: true });
@@ -121,8 +122,15 @@ test('browser-local preferences survive reload independently of the workspace cu
   await expect(page.getByText('Example: 12.345,67')).toBeVisible();
   await page.locator('#dates').selectOption('ymd');
   await expect(page.getByText('Example: 2026-12-31')).toBeVisible();
-  await page.locator('#currency').selectOption('USD');
-  await expect(page.locator('.workspace-breadcrumb')).toContainText('USD');
+  const [currencyUpdate] = await Promise.all([
+    page.waitForResponse(
+      (response) =>
+        response.url().endsWith('/api/v1/financial-context/currency') &&
+        response.request().method() === 'PUT',
+    ),
+    page.locator('#currency').selectOption('USD'),
+  ]);
+  expect(currencyUpdate.ok()).toBe(true);
   await page.reload();
   await expect(page.locator('#language')).toHaveValue('en-GB');
   await expect(theme).toHaveValue('dark');
@@ -166,7 +174,7 @@ test('registration, session persistence, mobile navigation, and logout protect t
   await expect(
     menu.getByRole('group', { name: shell.financialTracking }).getByRole('link'),
   ).toHaveText([shell.financing, shell.investments]);
-  await expect(menu.getByRole('link', { name: shell.monthlyPlan })).toHaveAttribute(
+  await expect(menu.getByRole('link', { name: planning.title })).toHaveAttribute(
     'aria-current',
     'location',
   );

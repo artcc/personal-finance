@@ -13,6 +13,7 @@
   "optional": "Lassen Sie das Feld leer, wenn Sie den Betrag nicht kennen.",
   "kind": "Anlageart",
   "ticker": "Börsenkürzel oder Referenz",
+  "allInvestments": "Alle",
   "kinds": {
     "fund": "Fonds",
     "pension": "Altersvorsorgeplan",

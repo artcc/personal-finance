@@ -1,7 +1,7 @@
 {
   "eyebrow": "Je gegevens",
-  "title": "Gegevens exporteren en importeren",
-  "description": "Bewaar een kopie van je financiële gegevens of importeer een eerdere kopie in een lege werkruimte.",
+  "title": "Gegevens",
+  "description": "Exporteer, importeer of verwijder je financiële gegevens.",
   "exportTitle": "Mijn gegevens exporteren",
   "exportHint": "Het bestand bevat je rekeningen, inkomsten, geplande betalingen, plannen en hun versies, financieringen, beleggingen en financiële geschiedenis.",
   "exportAction": "JSON downloaden",
@@ -38,5 +38,9 @@
     "monthlyPlans": "Maandplannen",
     "monthlyPlanRevisions": "Planversies",
     "financialEvents": "Wijzigingsgeschiedenis"
-  }
+  },
+  "deleteAction": "Alle financiële gegevens verwijderen",
+  "deleteTitle": "Alle financiële gegevens verwijderen?",
+  "deleteHint": "Je financiële gegevens, inclusief afgesloten plannen en geschiedenis, worden definitief verwijderd. Je gebruikersaccount blijft behouden. Exporteer eerst een kopie als je de gegevens wilt bewaren.",
+  "deleteSuccess": "Je financiële werkruimte is leeg."
 }

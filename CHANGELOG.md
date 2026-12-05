@@ -4,6 +4,23 @@ All notable changes to this project are documented here, following [Keep a Chang
 
 ## [Unreleased]
 
+### Added
+
+- Clear financial records from Data while keeping the sign-in account, or permanently delete the account from Access and sessions. Both actions require confirmation; account deletion also requires the current password.
+
+- Add, replace or remove images for accounts and income sources. Lists and cards show a default icon until an image is chosen. Financial JSON files include the saved thumbnails. Database migrations add nullable image columns to accounts and income sources.
+
+### Changed
+
+- Investments opens on All and can be filtered by the instrument types present in the portfolio. The sidebar links to the planner as Monthly overview.
+
+- Option selectors and the three Preferences sections sort by their visible labels in the current interface language. Record lists and cards group edit, archive and delete under one Options button.
+
+- The Payments section separates monthly and annual payments. Annual payments show the annual total above the monthly provision. Assign and filter by ten categories with icons; existing uncategorised records appear under Other.
+- Switch between compact lists and cards for accounts, spaces, income, payments, financing and investments. The browser remembers the view across these sections. Accounts and spaces sort by title; income and payments also sort by start date or amount.
+- Financing and investments highlight the latest reported debt or valuation at the right of each list row and at the bottom of each card.
+- Stay signed in for up to 7 days between visits, with a maximum of 30 days per new session.
+
 ## [0.0.11] - 2026-12-04
 
 ### Changed

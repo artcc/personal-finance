@@ -69,6 +69,7 @@ model Account {
   userId            String @map("user_id") @db.Uuid
   name              String @db.VarChar(120)
   institution       String? @db.VarChar(120)
+  image             String? @db.Text
   reference         String? @db.VarChar(120)
   currency          String @default("EUR") @db.Char(3)
   archivedFromMonth String? @map("archived_from_month") @db.Char(7)
@@ -100,6 +101,7 @@ model Space {
 }
 
 model IncomeSource {
+  image             String? @db.Text
   id                String @id @default(uuid()) @db.Uuid
   userId            String @map("user_id") @db.Uuid
   recurrence        String @db.VarChar(12)

@@ -1,13 +1,12 @@
 {
   "incomeTitle": "Inkomster",
-  "commitmentsTitle": "Planerade betalningar",
+  "commitmentsTitle": "Betalningar",
   "incomeDescription": "Månatliga, årliga och enstaka inkomster.",
   "commitmentsDescription": "Planera räkningar, delbetalningar och insättningar. För en årlig betalning anger du årsbeloppet och när varje delbetalning förfaller.",
   "createIncome": "Ny inkomst",
-  "createCommitment": "Ny planerad betalning",
+  "createCommitment": "Ny betalning",
   "editTitle": "Redigera prognosen",
   "noIncomeThisMonth": "Inga inkomster väntas den här månaden",
-  "noPaymentsThisMonth": "Inga planerade betalningar den här månaden",
   "noIncomeFound": "Inga inkomster hittades",
   "noPaymentsFound": "Inga betalningar hittades",
   "firstIncomeHint": "Lägg till månadens första inkomst.",
@@ -84,5 +83,24 @@
   "editScheduled": "Redigera den planerade ändringen för {{month}}",
   "installmentAmount": "Delbetalningens belopp",
   "receiptMonth": "Utbetalningsmånad",
-  "recurring": "Återkommande"
+  "recurring": "Återkommande",
+  "category": "Kategori",
+  "allCategories": "Alla kategorier",
+  "perYear": "{{amount}}/år",
+  "monthlyShare": "Månadsandel: {{amount}}",
+  "categories": {
+    "housing": "Boende",
+    "utilities": "El och vatten",
+    "groceries": "Livsmedel",
+    "transport": "Transport",
+    "health": "Hälsa",
+    "insurance": "Försäkringar",
+    "taxes": "Skatter",
+    "subscriptions": "Abonnemang",
+    "savings": "Sparande och investeringar",
+    "other": "Övrigt"
+  },
+  "noMonthlyPayments": "Inga månadsbetalningar",
+  "noAnnualPayments": "Inga årsbetalningar",
+  "incomeImage": "Bild för inkomsten (valfri)"
 }

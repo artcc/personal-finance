@@ -7,14 +7,17 @@ import { csrfHeaders } from '../../lib/csrf';
 import { Button } from '../../components/ui/button';
 import { ResourceDialog, FinanceError } from './shared';
 import { MonthPicker } from './month-picker';
+import { ActionMenu } from '../../components/ui/action-menu';
 
 type Props = {
   id: string;
   version: number;
   name: string;
   userId: string;
+  onEdit: (() => void) | undefined;
+  editLabel?: string;
 } & (
-  | { kind: 'account' | 'space' | 'commitment' | 'income' }
+  | { kind: 'account' | 'space' | 'commitment' | 'income'; onArchive: (() => void) | undefined }
   | {
       kind: 'financing' | 'investment';
       month: string;
@@ -67,14 +70,18 @@ export function RecordActions(props: Props) {
   };
   return (
     <>
-      {asset && (
-        <Button variant="outline" disabled={props.archived} onClick={() => open('archive')}>
-          {t('archive')}
-        </Button>
-      )}
-      <Button variant="outline" onClick={() => open('delete')}>
-        {t('delete')}
-      </Button>
+      <ActionMenu
+        name={props.name}
+        actions={[
+          { id: 'edit', label: props.editLabel ?? t('edit'), run: props.onEdit },
+          {
+            id: 'archive',
+            label: t('archive'),
+            run: asset ? (props.archived ? undefined : () => open('archive')) : props.onArchive,
+          },
+          { id: 'delete', label: t('delete'), run: () => open('delete') },
+        ]}
+      />
       {confirmation && (
         <ResourceDialog
           title={`${t(confirmation.action)} · ${confirmation.record.name}`}

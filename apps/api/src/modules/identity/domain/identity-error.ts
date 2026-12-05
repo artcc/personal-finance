@@ -1,5 +1,6 @@
 export type IdentityErrorCode =
   | 'INVALID_CREDENTIALS'
+  | 'INCORRECT_PASSWORD'
   | 'REGISTRATION_FAILED'
   | 'AUTH_REQUIRED'
   | 'CSRF_REJECTED'

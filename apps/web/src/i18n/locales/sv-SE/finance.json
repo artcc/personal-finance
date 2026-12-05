@@ -77,5 +77,21 @@
   "delete": "Ta bort",
   "deleteHint": "Ta bort posten permanent?",
   "deleteLinkedHint": "Den kopplade betalningen finns kvar bland planerade betalningar. Ta bort posten?",
-  "archiveAssetHint": "Arkivering stoppar även den kopplade betalningen från den valda månaden."
+  "archiveAssetHint": "Arkivering stoppar även den kopplade betalningen från den valda månaden.",
+  "display": {
+    "view": "Visning",
+    "list": "Lista",
+    "cards": "Kort",
+    "order": "Sortera efter",
+    "titleAsc": "Titel: A–Ö",
+    "titleDesc": "Titel: Ö–A",
+    "dateAsc": "Startdatum: äldst först",
+    "dateDesc": "Startdatum: nyast först",
+    "amountAsc": "Belopp: lägst först",
+    "amountDesc": "Belopp: högst först"
+  },
+  "options": "Alternativ",
+  "optionsFor": "Alternativ för {{name}}",
+  "removeImage": "Ta bort bild",
+  "invalidImage": "Välj en PNG-, JPG- eller WebP-bild på högst 4 MiB."
 }

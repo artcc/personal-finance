@@ -5,6 +5,7 @@ import { test, expect } from './fixtures';
 import auth from '../src/i18n/locales/es-ES/auth.json' with { type: 'json' };
 import planning from '../src/i18n/locales/es-ES/planning.json' with { type: 'json' };
 import data from '../src/i18n/locales/es-ES/data.json' with { type: 'json' };
+import security from '../src/i18n/locales/es-ES/security.json' with { type: 'json' };
 
 test('a user downloads JSON and imports it into an empty private workspace', async ({
   page,
@@ -43,6 +44,17 @@ test('a user downloads JSON and imports it into an empty private workspace', asy
   };
   expect(exported.format).toBe('personal-finance');
   expect(exported.formatVersion).toBe(1);
+  const clear = page.getByRole('button', { name: data.deleteAction, exact: true });
+  const dialog = page.getByRole('dialog');
+  await clear.click();
+  await dialog.getByRole('button', { name: security.cancel, exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  await page.goto('/accounts');
+  await expect(page.getByRole('heading', { name: 'Imported account example' })).toBeVisible();
+  await page.goto('/settings/data');
+  await clear.click();
+  await dialog.getByRole('button', { name: data.deleteAction, exact: true }).click();
+  await expect(page.getByText(data.deleteSuccess)).toBeVisible();
   const logout = await page.request.post(`${baseURL}/api/v1/auth/logout`, { headers, data: {} });
   expect(logout.status()).toBe(204);
   await register();
@@ -56,4 +68,15 @@ test('a user downloads JSON and imports it into an empty private workspace', asy
   await expect(
     page.getByRole('heading', { name: 'Imported account example', exact: true }),
   ).toBeVisible();
+  await page.goto('/settings/security');
+  const deleteAccount = page.getByRole('button', { name: security.deleteAction, exact: true });
+  await deleteAccount.click();
+  await dialog.getByRole('button', { name: security.cancel, exact: true }).click();
+  await deleteAccount.click();
+  await dialog.getByLabel(security.currentPassword).fill('An incorrect password');
+  await dialog.getByRole('button', { name: security.deleteAction }).click();
+  await expect(dialog.getByRole('alert')).toHaveText(security.incorrectPassword);
+  await dialog.getByLabel(security.currentPassword).fill('A JSON browser password 42');
+  await dialog.getByRole('button', { name: security.deleteAction }).click();
+  await expect(page).toHaveURL('/login');
 });

@@ -1,7 +1,8 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { ThumbnailDto } from '../../../shared/http/thumbnail.dto.js';
 import { PageDto, SourceArchiveDto } from '../../../shared/http/financial.dto.js';
 
-export class AccountInputDto {
+export class AccountInputDto extends ThumbnailDto {
   @ApiProperty({ type: String, maxLength: 120 }) name!: string;
   @ApiProperty({ type: String, nullable: true, maxLength: 120 }) institution!: string | null;
   @ApiProperty({ type: String, nullable: true, maxLength: 120 }) reference!: string | null;

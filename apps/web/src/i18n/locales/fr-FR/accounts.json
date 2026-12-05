@@ -25,5 +25,6 @@
   "archiveBlocked_one": "Avant l’archivage, changez la destination de {{count}} ligne prévisionnelle.",
   "archiveBlocked_other": "Avant l’archivage, changez la destination de {{count}} lignes prévisionnelles. La liste en affiche jusqu’à 20.",
   "reviewArchive": "Voir ce qui sera archivé",
-  "confirmArchive": "Confirmer l’archivage"
+  "confirmArchive": "Confirmer l’archivage",
+  "image": "Image du compte (facultative)"
 }

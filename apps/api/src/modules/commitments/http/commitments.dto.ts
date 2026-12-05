@@ -1,11 +1,29 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   DefinitionDto,
   MoneyDto,
   MoneyInputDto,
   PageDto,
+  SourceListQueryDto,
 } from '../../../shared/http/financial.dto.js';
 import type { CommitmentDefinition } from '../domain/commitment.js';
+import { paymentCategories } from '../domain/commitment.js';
+
+export class PaymentListQueryDto extends SourceListQueryDto {
+  @ApiPropertyOptional({
+    type: String,
+    enum: ['monthly', 'annual'],
+    description:
+      'Filter by frequency. In the annual list, amount ordering uses the configured annual total.',
+  })
+  frequency?: string;
+  @ApiPropertyOptional({
+    type: String,
+    enum: [...paymentCategories],
+    description: 'Records without a category match other.',
+  })
+  category?: string;
+}
 
 export class InstallmentDto {
   @ApiProperty({ type: Number, minimum: 1, maximum: 12 }) month!: number;
@@ -13,6 +31,8 @@ export class InstallmentDto {
   @ApiProperty({ type: () => MoneyInputDto }) amount!: MoneyInputDto;
 }
 export class CommitmentDefinitionDto extends DefinitionDto implements CommitmentDefinition {
+  @ApiPropertyOptional({ type: String, enum: [...paymentCategories] })
+  category?: CommitmentDefinition['category'];
   @ApiProperty({
     type: String,
     enum: ['fixed', 'subscription', 'professional', 'shared', 'financing', 'investment'],

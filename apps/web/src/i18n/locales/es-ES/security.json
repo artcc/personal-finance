@@ -19,5 +19,10 @@
   "confirmTitle": "¿Cerrar todas tus sesiones?",
   "confirmDescription": "Se cerrará tu sesión en todos los dispositivos, incluido este. Para volver a entrar, necesitarás identificarte de nuevo.",
   "cancel": "Cancelar",
-  "confirmAction": "Cerrar todas las sesiones"
+  "confirmAction": "Cerrar todas las sesiones",
+  "deleteAction": "Eliminar la cuenta definitivamente",
+  "deleteTitle": "¿Eliminar tu cuenta definitivamente?",
+  "deleteHint": "Se eliminarán tu cuenta y todos tus datos financieros, y se cerrarán tus sesiones en todos los dispositivos. Esta acción no se puede deshacer.",
+  "currentPassword": "Contraseña actual",
+  "incorrectPassword": "La contraseña es incorrecta."
 }

@@ -4,6 +4,10 @@ An account is a destination for planned cash. It has a name, optional institutio
 
 Account lists are scoped to the current user, searchable by name, institution or reference, and paginated (25 by default, maximum 100). Space lists belong to one account and are searchable by name. Both use a selected month and exclude archived destinations by default.
 
+Accounts support an optional image. The editor accepts PNG, JPEG or WebP up to 4 MiB, fits it within 96 × 96 pixels and saves only the PNG thumbnail. Both lists and cards use the account icon when no image is present. In account API writes, omitting `image` preserves the current thumbnail; `null` removes it.
+
+The editor encodes the resized pixels as a static RGBA PNG, independent of the browser's default PNG format. Account creation and updates accept up to 64 KiB of base64 thumbnail data plus 4 KiB for the rest of the JSON body.
+
 ## Currency
 
 The currency setting exposes the current denomination and whether the workspace is empty. A change to EUR or USD requires the expected current currency. A stale denomination or a change in a nonempty workspace is rejected. No exchange rate or conversion is applied.

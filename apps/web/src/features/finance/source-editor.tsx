@@ -1,3 +1,4 @@
+import { Select } from '../../components/ui/select';
 import { useMemo, useState } from 'react';
 import { useForm, useFieldArray, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -9,6 +10,7 @@ import {
   formatTimestamp,
   installmentCalendarDate,
   monthLabel,
+  monthOptions,
 } from '../../i18n/dates';
 import { monthPattern } from './workspace-month';
 import { MonthPicker } from './month-picker';
@@ -22,14 +24,22 @@ import { Button } from '../../components/ui/button';
 import { ConnectionError, LoadingState } from '../../components/ui/feedback';
 import { Field, FinanceError, Pagination, ResourceDialog } from './shared';
 import { DestinationPicker } from './destination-picker';
+import { RecordImageField } from './record-image';
 import { refreshAssets } from '../assets/asset-api';
 import { decimalInput, moneyInput, parseDecimalInput, parseMoneyInput } from './presentation';
+
+import {
+  paymentCategories,
+  type PaymentCategory,
+  type PaymentFrequency,
+} from './payment-categories';
 
 export type IncomeRecord = components['schemas']['IncomeRecordDto'];
 export type CommitmentRecord = components['schemas']['CommitmentRecordDto'];
 type IncomeDefinition = components['schemas']['IncomeDefinitionDto'];
 type CommitmentDefinition = components['schemas']['CommitmentDefinitionDto'];
 export type SourceKind = 'income' | 'commitments';
+type PaymentDefaults = { frequency: PaymentFrequency; category: PaymentCategory };
 const baseSchema = z.object({
   name: z.string().trim().min(1, 'required').max(120, 'invalidInput'),
   effectiveFromMonth: z.string().regex(monthPattern, 'invalidMonth'),
@@ -57,6 +67,7 @@ const baseSchema = z.object({
     'investment',
   ]),
   frequency: z.enum(['monthly', 'annual']),
+  category: z.enum(paymentCategories),
   amount: z.string(),
   dueDay: z.string(),
   installments: z.array(z.object({ month: z.string(), day: z.string(), amount: z.string() })),
@@ -99,6 +110,7 @@ function requestFrom(values: Values, kind: SourceKind): SourceRequest {
     input: {
       ...shared,
       kind: values.commitmentKind,
+      category: values.category,
       frequency: values.frequency,
       amount: parseMoneyInput(values.amount),
       dueDay: values.frequency === 'monthly' && values.dueDay ? Number(values.dueDay) : null,
@@ -118,6 +130,7 @@ function defaults(
   context: { month: string; today: string },
   existing: IncomeRecord | CommitmentRecord | null,
   recurrence: 'monthly' | 'once',
+  paymentDefaults?: PaymentDefaults,
 ): Values {
   const result: Values = {
     name: '',
@@ -138,7 +151,8 @@ function defaults(
     withholdingRate: '0',
     commissionRate: '0',
     commitmentKind: 'fixed',
-    frequency: 'monthly',
+    frequency: paymentDefaults?.frequency ?? 'monthly',
+    category: paymentDefaults?.category ?? 'other',
     amount: '0',
     dueDay: '',
     installments: [],
@@ -180,6 +194,7 @@ function defaults(
     const commitment = existing.revision.input;
     Object.assign(result, {
       commitmentKind: commitment.kind,
+      category: commitment.category ?? 'other',
       frequency: commitment.frequency,
       amount: moneyInput(commitment.amount),
       dueDay: commitment.dueDay === null ? '' : String(commitment.dueDay),
@@ -199,6 +214,8 @@ export function SourceEditor({
   userId,
   context,
   recurrence = 'monthly',
+  paymentDefaults,
+  onPaymentSaved,
   onClose,
 }: {
   kind: SourceKind;
@@ -206,6 +223,8 @@ export function SourceEditor({
   userId: string;
   context: { month: string; today: string };
   recurrence?: 'monthly' | 'once';
+  paymentDefaults?: PaymentDefaults;
+  onPaymentSaved?: (frequency: PaymentFrequency) => void;
   onClose: () => void;
 }) {
   const { t } = useTranslation('finance');
@@ -251,6 +270,8 @@ export function SourceEditor({
       context={context}
       existing={detail.data?.current ?? null}
       recurrence={recurrence}
+      paymentDefaults={paymentDefaults}
+      onPaymentSaved={onPaymentSaved}
       onClose={onClose}
     />
   );
@@ -262,6 +283,8 @@ function SourceForm({
   context,
   existing,
   recurrence,
+  paymentDefaults,
+  onPaymentSaved,
   onClose,
 }: {
   kind: SourceKind;
@@ -269,16 +292,16 @@ function SourceForm({
   context: { month: string; today: string };
   existing: IncomeRecord | CommitmentRecord | null;
   recurrence: 'monthly' | 'once';
+  paymentDefaults: PaymentDefaults | undefined;
+  onPaymentSaved: ((frequency: PaymentFrequency) => void) | undefined;
   onClose: () => void;
 }) {
   const { t, i18n } = useTranslation(['finance', 'sources']);
-  const monthNames = useMemo(() => {
-    const formatter = new Intl.DateTimeFormat(i18n.resolvedLanguage, {
-      month: 'long',
-      timeZone: 'UTC',
-    });
-    return Array.from({ length: 12 }, (_, index) => formatter.format(Date.UTC(2000, index, 1)));
-  }, [i18n.resolvedLanguage]);
+  const months = monthOptions(i18n.resolvedLanguage);
+  const [image, setImage] = useState(
+    existing && 'image' in existing ? (existing.image ?? null) : null,
+  );
+  const [imageBusy, setImageBusy] = useState(false);
   const schema = useMemo(
     () =>
       baseSchema.superRefine((value, issue) => {
@@ -341,30 +364,31 @@ function SourceForm({
   );
   const form = useForm<z.input<typeof schema>, unknown, z.output<typeof schema>>({
     resolver: zodResolver(schema),
-    defaultValues: defaults(context, existing, recurrence),
+    defaultValues: defaults(context, existing, recurrence, paymentDefaults),
   });
   const values = useWatch({ control: form.control });
   const installments = useFieldArray({ control: form.control, name: 'installments' });
   const save = useMutation({
     mutationFn: async (input: SourceRequest) => {
       if (input.kind === 'income') {
+        const body = { input: input.input, image };
         if (!existing)
           return input.recurrence === 'once'
             ? requireData(
                 await api.POST('/api/v1/income-entries', {
                   params: { header: csrfHeaders() },
-                  body: { input: input.input },
+                  body,
                 }),
               )
             : requireData(
                 await api.POST('/api/v1/income-sources', {
                   params: { header: csrfHeaders() },
-                  body: { input: input.input },
+                  body,
                 }),
               );
         const options = {
           params: { path: { id: existing.id }, header: csrfHeaders() },
-          body: { input: input.input, expectedVersion: existing.version },
+          body: { ...body, expectedVersion: existing.version },
         };
         return input.recurrence === 'once'
           ? requireData(await api.PATCH('/api/v1/income-entries/{id}', options))
@@ -384,8 +408,9 @@ function SourceForm({
             }),
           );
     },
-    onSuccess: async () => {
+    onSuccess: async (_, request) => {
       onClose();
+      if (request.kind === 'commitments') onPaymentSaved?.(request.input.frequency);
       if (kind === 'commitments') await refreshAssets(userId);
       else await queryClient.invalidateQueries({ queryKey: [kind, userId] });
     },
@@ -427,12 +452,12 @@ function SourceForm({
     title = t('sources:createOneOff', { month: monthLabel(values.effectiveFromMonth) });
   }
   return (
-    <ResourceDialog title={title} onClose={onClose} busy={save.isPending} wide>
+    <ResourceDialog title={title} onClose={onClose} busy={save.isPending || imageBusy} wide>
       <form
         noValidate
         onSubmit={form.handleSubmit((input) => save.mutate(requestFrom(input, kind)))}
       >
-        <fieldset disabled={save.isPending || readOnly}>
+        <fieldset disabled={save.isPending || imageBusy || readOnly}>
           <div className="source-fields">
             {existing && <p className="form-intro">{t('sources:revisionHint')}</p>}
             <Field
@@ -444,44 +469,45 @@ function SourceForm({
             </Field>
             {kind === 'income' ? (
               <>
+                <RecordImageField
+                  label={t('sources:incomeImage')}
+                  icon="income"
+                  image={image}
+                  onChange={setImage}
+                  onBusy={setImageBusy}
+                />
                 <div className="field-grid">
                   <Field id="income-kind" label={t('sources:kind')}>
-                    <select
+                    <Select
                       id="income-kind"
-                      className="form-input"
                       {...form.register('incomeKind')}
-                    >
-                      <option value="salary">{t('sources:kinds.salary')}</option>
-                      <option value="professional">{t('sources:kinds.professionalIncome')}</option>
-                    </select>
+                      options={[
+                        { value: 'salary', label: t('sources:kinds.salary') },
+                        { value: 'professional', label: t('sources:kinds.professionalIncome') },
+                      ]}
+                    />
                   </Field>
                   <fieldset disabled={existing !== null}>
                     <Field id="recurrence" label={t('sources:recurrence')}>
-                      <select
+                      <Select
                         id="recurrence"
-                        className="form-input"
                         {...form.register('recurrence')}
-                      >
-                        <option value="monthly">{t('sources:monthly')}</option>
-                        <option value="annual">{t('sources:annual')}</option>
-                        <option value="once">{t('sources:once')}</option>
-                      </select>
+                        options={[
+                          { value: 'monthly', label: t('sources:monthly') },
+                          { value: 'annual', label: t('sources:annual') },
+                          { value: 'once', label: t('sources:once') },
+                        ]}
+                      />
                     </Field>
                   </fieldset>
                 </div>
                 {values.recurrence === 'annual' && (
                   <Field id="receipt-month" label={t('sources:receiptMonth')}>
-                    <select
+                    <Select
                       id="receipt-month"
-                      className="form-input"
                       {...form.register('receiptMonth')}
-                    >
-                      {monthNames.map((name, index) => (
-                        <option key={name} value={index + 1}>
-                          {name}
-                        </option>
-                      ))}
-                    </select>
+                      options={months}
+                    />
                   </Field>
                 )}
                 {values.incomeKind === 'salary' ? (
@@ -489,14 +515,14 @@ function SourceForm({
                 ) : (
                   <>
                     <Field id="income-method" label={t('sources:incomeMethod')}>
-                      <select
+                      <Select
                         id="income-method"
-                        className="form-input"
                         {...form.register('incomeMethod')}
-                      >
-                        <option value="fixed">{t('sources:fixedBase')}</option>
-                        <option value="hourly">{t('sources:hourlyBase')}</option>
-                      </select>
+                        options={[
+                          { value: 'fixed', label: t('sources:fixedBase') },
+                          { value: 'hourly', label: t('sources:hourlyBase') },
+                        ]}
+                      />
                     </Field>
                     {values.incomeMethod === 'fixed' ? (
                       numeric('base')
@@ -520,12 +546,10 @@ function SourceForm({
                 <div className="field-grid">
                   <fieldset disabled={managedKind !== null}>
                     <Field id="commitment-kind" label={t('sources:kind')}>
-                      <select
+                      <Select
                         id="commitment-kind"
-                        className="form-input"
                         {...form.register('commitmentKind')}
-                      >
-                        {(
+                        options={(
                           [
                             'fixed',
                             'subscription',
@@ -534,23 +558,33 @@ function SourceForm({
                             'financing',
                             'investment',
                           ] as const
-                        ).map((value) => (
-                          <option key={value} value={value}>
-                            {t(`sources:kinds.${value}`)}
-                          </option>
-                        ))}
-                      </select>
+                        ).map((value) => ({ value, label: t(`sources:kinds.${value}`) }))}
+                      />
                     </Field>
                   </fieldset>
                   <fieldset disabled={managedKind === 'financing'}>
                     <Field id="frequency" label={t('sources:frequency')}>
-                      <select id="frequency" className="form-input" {...form.register('frequency')}>
-                        <option value="monthly">{t('sources:monthly')}</option>
-                        <option value="annual">{t('sources:annual')}</option>
-                      </select>
+                      <Select
+                        id="frequency"
+                        {...form.register('frequency')}
+                        options={[
+                          { value: 'monthly', label: t('sources:monthly') },
+                          { value: 'annual', label: t('sources:annual') },
+                        ]}
+                      />
                     </Field>
                   </fieldset>
                 </div>
+                <Field id="payment-category" label={t('sources:category')}>
+                  <Select
+                    id="payment-category"
+                    {...form.register('category')}
+                    options={paymentCategories.map((value) => ({
+                      value,
+                      label: t(`sources:categories.${value}`),
+                    }))}
+                  />
+                </Field>
                 {numeric(
                   'amount',
                   t(
@@ -639,18 +673,12 @@ function SourceForm({
                         label={t('planning:month')}
                         error={form.formState.errors.installments?.[index]?.month?.message}
                       >
-                        <select
-                          className="form-input"
+                        <Select
                           id={`installment-month-${index}`}
                           {...form.register(`installments.${index}.month`)}
-                        >
-                          <option value="">—</option>
-                          {monthNames.map((name, i) => (
-                            <option key={i} value={i + 1}>
-                              {name}
-                            </option>
-                          ))}
-                        </select>
+                          placeholder="—"
+                          options={months}
+                        />
                       </Field>
                       <Field
                         id={`installment-day-${index}`}
@@ -713,7 +741,7 @@ function SourceForm({
           <Button variant="outline" disabled={save.isPending} onClick={onClose}>
             {t('cancel')}
           </Button>
-          <Button type="submit" disabled={readOnly || save.isPending}>
+          <Button type="submit" disabled={readOnly || save.isPending || imageBusy}>
             {t(save.isPending ? 'saving' : 'save')}
           </Button>
         </div>

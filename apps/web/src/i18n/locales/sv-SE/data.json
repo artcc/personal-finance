@@ -1,7 +1,7 @@
 {
   "eyebrow": "Dina uppgifter",
-  "title": "Exportera och importera uppgifter",
-  "description": "Spara en kopia av dina ekonomiska uppgifter eller importera en tidigare kopia till en tom arbetsyta.",
+  "title": "Data",
+  "description": "Exportera, importera eller radera dina ekonomiska uppgifter.",
   "exportTitle": "Exportera mina uppgifter",
   "exportHint": "Filen innehåller konton, inkomster, planerade betalningar, planer och deras versioner, finansieringar, investeringar och ekonomisk historik.",
   "exportAction": "Hämta JSON",
@@ -38,5 +38,9 @@
     "monthlyPlans": "Månadsplaner",
     "monthlyPlanRevisions": "Planversioner",
     "financialEvents": "Ändringshistorik"
-  }
+  },
+  "deleteAction": "Radera alla ekonomiska uppgifter",
+  "deleteTitle": "Radera alla ekonomiska uppgifter?",
+  "deleteHint": "Alla ekonomiska uppgifter, inklusive avslutade planer och historik, raderas permanent. Ditt användarkonto finns kvar. Exportera först en kopia om du vill spara uppgifterna.",
+  "deleteSuccess": "Din ekonomiska arbetsyta är tom."
 }

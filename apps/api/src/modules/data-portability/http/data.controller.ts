@@ -1,5 +1,11 @@
-import { Body, Controller, Get, HttpCode, Inject, Post, Res } from '@nestjs/common';
-import { ApiBody, ApiOkResponse, ApiProduces, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Delete, Get, HttpCode, Inject, Post, Res } from '@nestjs/common';
+import {
+  ApiBody,
+  ApiNoContentResponse,
+  ApiOkResponse,
+  ApiProduces,
+  ApiTags,
+} from '@nestjs/swagger';
 import { RouteConfig } from '@nestjs/platform-fastify';
 import type { FastifyReply } from 'fastify';
 import { z } from 'zod';
@@ -8,13 +14,36 @@ import type { SessionRecord } from '../../identity/application/identity.ports.js
 import { CsrfHeader, FinancialApi } from '../../../shared/http/financial.dto.js';
 import { DataService } from '../application/data.service.js';
 import { DataFileError, MAX_DOCUMENT_BYTES, exportText } from '../application/document.js';
-import { ImportPreviewDto, ImportRequestDto, ImportResultDto } from './data.dto.js';
+import {
+  DeletionVersionDto,
+  ImportPreviewDto,
+  ImportRequestDto,
+  ImportResultDto,
+} from './data.dto.js';
+import { parseFinancial } from '../../../shared/application/financial-input.js';
 
 @FinancialApi()
 @ApiTags('data-portability')
 @Controller('data')
 export class DataController {
   constructor(@Inject(DataService) private readonly data: DataService) {}
+  @Get('deletion-preview')
+  @ApiOkResponse({ type: DeletionVersionDto })
+  deletionPreview(@CurrentSession() session: SessionRecord) {
+    return this.data.deletionPreview(session.user.id);
+  }
+  @Delete()
+  @CsrfHeader()
+  @HttpCode(204)
+  @ApiBody({ type: DeletionVersionDto })
+  @ApiNoContentResponse()
+  clear(@CurrentSession() session: SessionRecord, @Body() body: unknown) {
+    const { version } = parseFinancial(
+      z.strictObject({ version: z.string().regex(/^[0-9a-f]{64}$/) }),
+      body,
+    );
+    return this.data.clear(session.user.id, version);
+  }
   @Get('export')
   @ApiProduces('application/json')
   @ApiOkResponse({

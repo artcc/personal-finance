@@ -1,13 +1,12 @@
 {
   "incomeTitle": "Rendimentos",
-  "commitmentsTitle": "Pagamentos previstos",
+  "commitmentsTitle": "Pagamentos",
   "incomeDescription": "Rendimentos mensais, anuais e pontuais.",
   "commitmentsDescription": "Planeie as suas faturas, prestações e contribuições. Se um pagamento for anual, indique o total e a data de vencimento de cada prestação.",
   "createIncome": "Novo rendimento",
-  "createCommitment": "Novo pagamento previsto",
+  "createCommitment": "Novo pagamento",
   "editTitle": "Editar previsão",
   "noIncomeThisMonth": "Não há rendimentos previstos para este mês",
-  "noPaymentsThisMonth": "Não há pagamentos previstos para este mês",
   "noIncomeFound": "Não foram encontrados rendimentos",
   "noPaymentsFound": "Não foram encontrados pagamentos",
   "firstIncomeHint": "Adicione o primeiro rendimento do mês.",
@@ -84,5 +83,24 @@
   "editScheduled": "Editar a alteração prevista para {{month}}",
   "installmentAmount": "Montante da prestação",
   "receiptMonth": "Mês de recebimento",
-  "recurring": "Recorrente"
+  "recurring": "Recorrente",
+  "category": "Categoria",
+  "allCategories": "Todas as categorias",
+  "perYear": "{{amount}}/ano",
+  "monthlyShare": "Parcela mensal: {{amount}}",
+  "categories": {
+    "housing": "Habitação",
+    "utilities": "Serviços essenciais",
+    "groceries": "Alimentação",
+    "transport": "Transportes",
+    "health": "Saúde",
+    "insurance": "Seguros",
+    "taxes": "Impostos",
+    "subscriptions": "Subscrições",
+    "savings": "Poupança e investimento",
+    "other": "Outros"
+  },
+  "noMonthlyPayments": "Sem pagamentos mensais",
+  "noAnnualPayments": "Sem pagamentos anuais",
+  "incomeImage": "Imagem do rendimento (opcional)"
 }

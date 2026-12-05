@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
+import { thumbnailSchema } from '../../../shared/application/thumbnail.js';
 import { workspaceCurrency } from '../../../shared/domain/currency.js';
 import {
   workspaceCurrencySchema,
@@ -53,6 +54,7 @@ const tables = {
         id,
         name,
         institution: z.string().max(120).nullable(),
+        image: thumbnailSchema,
         reference: z.string().max(120).nullable(),
         currency: workspaceCurrencySchema,
         archivedFromMonth: month.nullable(),
@@ -71,6 +73,7 @@ const tables = {
         id,
         recurrence: z.enum(['monthly', 'once']),
         oneOffMonth: month.nullable(),
+        image: thumbnailSchema,
         archivedFromMonth: month.nullable(),
         version,
       })

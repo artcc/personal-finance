@@ -1,3 +1,4 @@
+import { paymentPage } from '../application/payment-page.js';
 import { Inject, Injectable } from '@nestjs/common';
 import type { CommitmentRevision, CommitmentSource } from '../../../generated/prisma/client.js';
 import { DatabaseService } from '../../../shared/database.service.js';
@@ -5,7 +6,7 @@ import { FinancialError } from '../../../shared/domain/financial-error.js';
 import { boundedEndMonth } from '../../../shared/domain/source-period.js';
 import { money } from '../../../shared/domain/money.js';
 import { commitmentDefinitionSchema } from '../../../shared/application/financial-input.js';
-import type { ListInput, SourceListInput } from '../../../shared/application/financial-input.js';
+import type { ListInput, PaymentListInput } from '../../../shared/application/financial-input.js';
 import {
   assertDestination,
   financialEvent,
@@ -84,7 +85,7 @@ function revisionData(userId: string, input: CommitmentDefinition, version: numb
 @Injectable()
 export class PrismaCommitmentsStore implements CommitmentsStore {
   constructor(@Inject(DatabaseService) private readonly database: DatabaseService) {}
-  async list(userId: string, input: SourceListInput, month: string) {
+  async list(userId: string, input: PaymentListInput, month: string) {
     const where = {
       userId,
       ...(input.q
@@ -103,18 +104,10 @@ export class PrismaCommitmentsStore implements CommitmentsStore {
         investment: { select: { id: true } },
       },
     });
-    const records = sources
-      .map((source) => sourceRecord(source, month))
-      .filter(
-        (record) =>
-          record.revision.input.name.toLowerCase().includes(input.q.toLowerCase()) &&
-          (input.kind === 'all' || record.revision.input.kind === input.kind) &&
-          (!input.accountId || record.revision.input.destination.accountId === input.accountId),
-      );
-    return {
-      items: records.slice((input.page - 1) * input.pageSize, input.page * input.pageSize),
-      total: records.length,
-    };
+    return paymentPage(
+      sources.map((source) => sourceRecord(source, month)),
+      input,
+    );
   }
   async detail(
     userId: string,

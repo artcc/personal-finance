@@ -29,6 +29,7 @@ import {
   ActiveSessionDto,
   CurrentSessionDto,
   LoginDto,
+  DeleteAccountDto,
   RegisterDto,
   ForgotPasswordDto,
   MailLanguageDto,
@@ -193,6 +194,21 @@ export class AuthController {
   ): Promise<void> {
     await this.identity.revokeSession(current, parseAuthInput(z.uuid(), id));
     if (id === current.id) clearSessionCookie(reply, this.environment);
+  }
+
+  @Post('delete-account')
+  @ApiHeader({ name: 'X-CSRF-Token', required: true })
+  @ApiBody({ type: DeleteAccountDto })
+  @HttpCode(204)
+  @ApiNoContentResponse()
+  async deleteAccount(
+    @CurrentSession() session: SessionRecord,
+    @Body() body: unknown,
+    @Res({ passthrough: true }) reply: FastifyReply,
+  ): Promise<void> {
+    const { password } = parseAuthInput(z.strictObject({ password: passwordSchema }), body);
+    await this.identity.deleteAccount(session, password);
+    clearSessionCookie(reply, this.environment);
   }
 
   @Post('logout')

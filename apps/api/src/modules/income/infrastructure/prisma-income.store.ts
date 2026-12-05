@@ -1,3 +1,4 @@
+import { sourcePage } from '../../../shared/application/source-page.js';
 import { Inject, Injectable } from '@nestjs/common';
 import type { IncomeRevision, IncomeSource } from '../../../generated/prisma/client.js';
 import { DatabaseService } from '../../../shared/database.service.js';
@@ -55,6 +56,7 @@ function sourceRecord(source: StoredSource, month: string, latest = false): Inco
     (!source.oneOffMonth || source.oneOffMonth === month);
   return {
     id: source.id,
+    image: source.image,
     version: source.version,
     archivedFromMonth: source.archivedFromMonth,
     recurrence:
@@ -145,10 +147,7 @@ export class PrismaIncomeStore implements IncomeStore {
           (input.kind === 'all' || record.revision.input.kind === input.kind) &&
           (!input.accountId || record.revision.input.destination.accountId === input.accountId),
       );
-    return {
-      items: records.slice((input.page - 1) * input.pageSize, input.page * input.pageSize),
-      total: records.length,
-    };
+    return sourcePage(records, input, (record) => record.calculation.spendableIncome.minorUnits);
   }
   async detail(userId: string, id: string, input: ListInput, month: string): Promise<IncomeDetail> {
     const source = await this.database.client.incomeSource.findFirst({
@@ -173,6 +172,7 @@ export class PrismaIncomeStore implements IncomeStore {
     calculation: IncomeCalculation,
     recurrence: 'monthly' | 'once',
     month: string,
+    image?: string | null,
   ): Promise<IncomeRecord> {
     return financialWrite(this.database, userId, async (transaction) => {
       const oneOffMonth = recurrence === 'once' ? input.effectiveFromMonth : null;
@@ -184,7 +184,7 @@ export class PrismaIncomeStore implements IncomeStore {
         boundedEndMonth(input, null, oneOffMonth),
       );
       const source = await transaction.incomeSource.create({
-        data: { userId, recurrence, oneOffMonth },
+        data: { userId, recurrence, oneOffMonth, image: image ?? null },
       });
       const revision = await transaction.incomeRevision.create({
         data: { sourceId: source.id, ...revisionData(userId, input, calculation, 1) },
@@ -192,6 +192,7 @@ export class PrismaIncomeStore implements IncomeStore {
       await financialEvent(transaction, userId, 'income', source.id, 'created', {
         revisionId: revision.id,
         version: 1,
+        hasImage: Boolean(source.image),
       });
       return sourceRecord({ ...source, revisions: [revision] }, month, true);
     });
@@ -204,6 +205,7 @@ export class PrismaIncomeStore implements IncomeStore {
     expectedVersion: number,
     month: string,
     recurrence: 'monthly' | 'once',
+    image?: string | null,
   ): Promise<IncomeRecord> {
     return financialWrite(this.database, userId, async (transaction) => {
       const source = await transaction.incomeSource.findFirst({
@@ -228,7 +230,7 @@ export class PrismaIncomeStore implements IncomeStore {
       );
       const updated = await transaction.incomeSource.update({
         where: { id, userId },
-        data: { version: { increment: 1 } },
+        data: { version: { increment: 1 }, ...(image !== undefined && { image }) },
       });
       const revision = await transaction.incomeRevision.create({
         data: { sourceId: id, ...revisionData(userId, input, calculation, updated.version) },
@@ -236,6 +238,7 @@ export class PrismaIncomeStore implements IncomeStore {
       await financialEvent(transaction, userId, 'income', id, 'revised', {
         revisionId: revision.id,
         version: updated.version,
+        imageChanged: updated.image !== source.image,
       });
       return sourceRecord({ ...updated, revisions: [revision] }, month, true);
     });

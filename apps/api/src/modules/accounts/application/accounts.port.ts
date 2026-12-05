@@ -1,10 +1,11 @@
-import type { ListInput } from '../../../shared/application/financial-input.js';
+import type { AccountListInput } from '../../../shared/application/financial-input.js';
 import type { DestinationUsage } from '../../../shared/application/destination-usage.js';
 
 export const ACCOUNTS_STORE = Symbol('ACCOUNTS_STORE');
 export interface AccountInput {
   name: string;
   institution: string | null;
+  image?: string | null | undefined;
   reference: string | null;
   currency: 'EUR' | 'USD';
 }
@@ -31,13 +32,13 @@ export interface ArchivePreview {
 export interface AccountsStore {
   list(
     userId: string,
-    input: ListInput,
+    input: AccountListInput,
     month: string,
   ): Promise<{ items: AccountRecord[]; total: number }>;
   spaces(
     userId: string,
     accountId: string,
-    input: ListInput,
+    input: AccountListInput,
     month: string,
   ): Promise<{ items: SpaceRecord[]; total: number }>;
   create(userId: string, input: AccountInput): Promise<AccountRecord>;

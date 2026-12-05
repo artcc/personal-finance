@@ -25,5 +25,6 @@
   "archiveBlocked_one": "Wijzig de bestemming van {{count}} geplande post voordat je archiveert.",
   "archiveBlocked_other": "Wijzig de bestemming van {{count}} geplande posten voordat je archiveert. De lijst toont maximaal 20 posten.",
   "reviewArchive": "Bekijken wat wordt gearchiveerd",
-  "confirmArchive": "Archivering bevestigen"
+  "confirmArchive": "Archivering bevestigen",
+  "image": "Rekeningafbeelding (optioneel)"
 }

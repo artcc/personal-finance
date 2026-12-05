@@ -25,5 +25,6 @@
   "archiveBlocked_one": "Antes de arquivar, altere o destino de {{count}} rubrica prevista.",
   "archiveBlocked_other": "Antes de arquivar, altere o destino de {{count}} rubricas previstas. A lista mostra até 20.",
   "reviewArchive": "Ver o que será arquivado",
-  "confirmArchive": "Confirmar arquivo"
+  "confirmArchive": "Confirmar arquivo",
+  "image": "Imagem da conta (opcional)"
 }

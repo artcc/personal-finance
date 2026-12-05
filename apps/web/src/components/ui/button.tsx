@@ -11,6 +11,8 @@ const variants = cva(
       variant: {
         default: 'bg-primary text-primary-foreground hover:bg-primary/90',
         outline: 'border border-input bg-card text-foreground hover:bg-muted',
+        danger:
+          'border border-[var(--danger-border)] bg-[var(--danger-surface)] text-[var(--danger)] hover:border-[var(--danger)]',
       },
     },
     defaultVariants: { variant: 'default' },

@@ -34,14 +34,26 @@ export class IncomeService {
   preview(input: IncomeDefinition) {
     return calculateIncome(input);
   }
-  create(userId: string, input: IncomeDefinition, recurrence: 'monthly' | 'once') {
+  create(
+    userId: string,
+    input: IncomeDefinition,
+    recurrence: 'monthly' | 'once',
+    image?: string | null,
+  ) {
     const calculation = calculateIncome(input);
     if (
       recurrence === 'once' &&
       (input.annualReceiptMonth !== undefined || !activeInMonth(input, input.effectiveFromMonth))
     )
       throw new FinancialError('INVALID_EFFECTIVE_PERIOD');
-    return this.store.create(userId, input, calculation, recurrence, this.clock.context().month);
+    return this.store.create(
+      userId,
+      input,
+      calculation,
+      recurrence,
+      this.clock.context().month,
+      image,
+    );
   }
   revise(
     userId: string,
@@ -49,6 +61,7 @@ export class IncomeService {
     input: IncomeDefinition,
     version: number,
     recurrence: 'monthly' | 'once',
+    image?: string | null,
   ) {
     const calculation = calculateIncome(input);
     if (
@@ -64,6 +77,7 @@ export class IncomeService {
       version,
       this.clock.context().month,
       recurrence,
+      image,
     );
   }
   archive(

@@ -17,7 +17,7 @@ const workspaceGroups = [
 ] as const;
 
 export function AppShell() {
-  const { t, i18n } = useTranslation(['shell', 'common', 'preferences']);
+  const { t, i18n } = useTranslation(['shell', 'common', 'preferences', 'planning']);
   const session = useSession();
   const drawer = useRef<HTMLDialogElement>(null);
   const main = useRef<HTMLElement>(null);
@@ -51,7 +51,7 @@ export function AppShell() {
           onClick={() => drawer.current?.close()}
         >
           <Icon name="overview" />
-          {t('monthlyPlan')}
+          {t('planning:title')}
         </Link>
         {workspaceGroups.map(({ label, items }) => (
           <div className="workspace-nav-group" role="group" aria-label={t(label)} key={label}>
@@ -124,10 +124,6 @@ export function AppShell() {
             >
               <Icon name="menu" />
             </Button>
-            <span className="workspace-breadcrumb">
-              {t(pathname.startsWith('/settings/') ? 'account' : 'workspace')} ·{' '}
-              {session.data.user.currency}
-            </span>
             <NavLink
               to={withMonth('/settings/security', planningMonth)}
               className="profile-link"

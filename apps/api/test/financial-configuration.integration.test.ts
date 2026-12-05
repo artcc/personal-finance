@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { detailedThumbnail } from './fixtures/account-thumbnail.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApplication } from '../dist/bootstrap.js';
 import { readEnvironment } from '../dist/shared/environment.js';
@@ -136,6 +137,27 @@ afterAll(async () => {
 });
 
 describe('User-scoped financial configuration and transactions', () => {
+  it('accepts detailed thumbnails on both account write routes', async () => {
+    const image = await detailedThumbnail();
+    expect(image.length).toBeGreaterThan(32 * 1024);
+    const input = {
+      name: 'Image account',
+      currency: 'EUR',
+      institution: null,
+      reference: null,
+      image,
+    };
+    const created = await request('POST', 'accounts', input);
+    expect(created.statusCode).toBe(201);
+    const record = created.json<AccountDto>();
+    expect(record.image).toBe(image);
+    const updated = await request('PATCH', `accounts/${record.id}`, {
+      ...input,
+      expectedVersion: record.version,
+    });
+    expect(updated.statusCode).toBe(200);
+    expect(updated.json<AccountDto>().image).toBe(image);
+  });
   it('locks currency after financial setup and rejects mismatched account input', async () => {
     expect(
       (
@@ -206,9 +228,12 @@ describe('User-scoped financial configuration and transactions', () => {
   });
 
   it('persists exact income components and immutable effective-month revisions', async () => {
-    const created = await request('POST', 'income-sources', { input: incomeInput });
+    const image = await detailedThumbnail();
+    const created = await request('POST', 'income-sources', { input: incomeInput, image });
     expect(created.statusCode).toBe(201);
     income = created.json<IncomeRecordDto>();
+    expect(income.image).toBe(image);
+    expect(income.revision.input).not.toHaveProperty('image');
     expect(income.revision.calculation.expectedCash.minorUnits).toBe('96000');
     expect(income.revision.calculation.taxReserve.minorUnits).toBe('21000');
     incomeInput = {
@@ -223,6 +248,7 @@ describe('User-scoped financial configuration and transactions', () => {
     });
     expect(changed.statusCode).toBe(201);
     income = changed.json<IncomeRecordDto>();
+    expect(income.image).toBe(image);
     const april = (
       await request('GET', 'income-sources?month=2026-04&q=Consulting')
     ).json<IncomePageDto>();
@@ -259,6 +285,7 @@ describe('User-scoped financial configuration and transactions', () => {
 
   it('keeps a one-month entry out of later months and recurring sources', async () => {
     const response = await request('POST', 'income-entries', {
+      image: await detailedThumbnail(),
       input: {
         ...incomeInput,
         name: 'One-month bonus',
@@ -274,6 +301,14 @@ describe('User-scoped financial configuration and transactions', () => {
     });
     expect(response.statusCode).toBe(201);
     const entry = response.json<IncomeRecordDto>();
+    expect(entry.image).toBeTruthy();
+    const cleared = await request('PATCH', `income-entries/${entry.id}`, {
+      image: null,
+      input: entry.revision.input,
+      expectedVersion: entry.version,
+    });
+    expect(cleared.statusCode).toBe(200);
+    expect(cleared.json<IncomeRecordDto>().image).toBeNull();
     expect(
       (await request('GET', 'income-entries?month=2026-04'))
         .json<IncomePageDto>()

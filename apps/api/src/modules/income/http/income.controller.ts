@@ -8,6 +8,8 @@ import {
   ApiExtraModels,
 } from '@nestjs/swagger';
 import { z } from 'zod';
+import { RouteConfig } from '@nestjs/platform-fastify';
+import { thumbnailSchema, thumbnailWriteBodyLimit } from '../../../shared/application/thumbnail.js';
 import { CurrentSession } from '../../identity/http/access.js';
 import type { SessionRecord } from '../../identity/application/identity.ports.js';
 import { IncomeService } from '../application/income.service.js';
@@ -31,12 +33,14 @@ import {
   IncomeCalculationDto,
   IncomeDetailDto,
   IncomePageDto,
+  IncomePreviewDto,
   IncomeRecordDto,
   IncomeRevisionWriteDto,
   IncomeWriteDto,
 } from './income.dto.js';
 
-const writeSchema = z.object({ input: incomeDefinitionSchema }).strict();
+const previewSchema = z.object({ input: incomeDefinitionSchema }).strict();
+const writeSchema = previewSchema.extend({ image: thumbnailSchema });
 const reviseSchema = writeSchema.extend({ expectedVersion: versionSchema });
 @FinancialApi()
 @ApiExtraModels(ListQueryDto, SourceListQueryDto)
@@ -70,6 +74,7 @@ export class IncomeController {
     return this.income.detail(session.user.id, resourceId(id), parseFinancial(listSchema, query));
   }
   @Post('income-sources')
+  @RouteConfig({ bodyLimit: thumbnailWriteBodyLimit })
   @CsrfHeader()
   @ApiBody({ type: IncomeWriteDto })
   @ApiCreatedResponse({ type: IncomeRecordDto })
@@ -77,9 +82,11 @@ export class IncomeController {
     @CurrentSession() session: SessionRecord,
     @Body() body: unknown,
   ): Promise<IncomeRecordDto> {
-    return this.income.create(session.user.id, parseFinancial(writeSchema, body).input, 'monthly');
+    const { input, image } = parseFinancial(writeSchema, body);
+    return this.income.create(session.user.id, input, 'monthly', image);
   }
   @Post('income-entries')
+  @RouteConfig({ bodyLimit: thumbnailWriteBodyLimit })
   @CsrfHeader()
   @ApiBody({ type: IncomeWriteDto })
   @ApiCreatedResponse({ type: IncomeRecordDto })
@@ -87,9 +94,11 @@ export class IncomeController {
     @CurrentSession() session: SessionRecord,
     @Body() body: unknown,
   ): Promise<IncomeRecordDto> {
-    return this.income.create(session.user.id, parseFinancial(writeSchema, body).input, 'once');
+    const { input, image } = parseFinancial(writeSchema, body);
+    return this.income.create(session.user.id, input, 'once', image);
   }
   @Post('income-sources/:id/revisions')
+  @RouteConfig({ bodyLimit: thumbnailWriteBodyLimit })
   @CsrfHeader()
   @ApiBody({ type: IncomeRevisionWriteDto })
   @ApiCreatedResponse({ type: IncomeRecordDto })
@@ -105,9 +114,11 @@ export class IncomeController {
       input.input,
       input.expectedVersion,
       'monthly',
+      input.image,
     );
   }
   @Patch('income-entries/:id')
+  @RouteConfig({ bodyLimit: thumbnailWriteBodyLimit })
   @CsrfHeader()
   @ApiBody({ type: IncomeRevisionWriteDto })
   @ApiOkResponse({ type: IncomeRecordDto })
@@ -123,6 +134,7 @@ export class IncomeController {
       input.input,
       input.expectedVersion,
       'once',
+      input.image,
     );
   }
   @Post('income-sources/:id/archive')
@@ -144,9 +156,9 @@ export class IncomeController {
   @Post('income/preview')
   @HttpCode(200)
   @CsrfHeader()
-  @ApiBody({ type: IncomeWriteDto })
+  @ApiBody({ type: IncomePreviewDto })
   @ApiOkResponse({ type: IncomeCalculationDto })
   preview(@Body() body: unknown): IncomeCalculationDto {
-    return this.income.preview(parseFinancial(writeSchema, body).input);
+    return this.income.preview(parseFinancial(previewSchema, body).input);
   }
 }

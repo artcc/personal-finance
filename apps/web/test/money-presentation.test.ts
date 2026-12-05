@@ -1,6 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as preferences from '../src/i18n/preferences';
-import { formatCalendarDate, installmentCalendarDate, monthLabel } from '../src/i18n/dates';
+import {
+  formatCalendarDate,
+  installmentCalendarDate,
+  monthLabel,
+  monthOptions,
+} from '../src/i18n/dates';
+import { sortByLabel } from '../src/i18n/options';
 import { queryClient, sessionKey } from '../src/app/query-client';
 import { readdirSync, readFileSync } from 'node:fs';
 import {
@@ -41,6 +47,19 @@ describe('Exact Spanish financial input and presentation', () => {
 });
 
 describe('English numbers and independent language preferences', () => {
+  it('uses the interface collation for choices without changing identifiers or selection metadata', () => {
+    const choices = [
+      { value: 'first', label: 'Zebra', disabled: true },
+      { value: 'second', label: 'Älg', disabled: false },
+    ];
+    expect(sortByLabel(choices, 'sv-SE')).toEqual(choices);
+    expect(sortByLabel(choices, 'de-DE')).toEqual([choices[1], choices[0]]);
+    expect(sortByLabel(monthOptions('es-ES'), 'es-ES')[0]).toEqual({ value: 4, label: 'abril' });
+    expect(
+      sortByLabel(monthOptions('en-GB'), 'en-GB').find((month) => month.label === 'December')
+        ?.value,
+    ).toBe(12);
+  });
   afterEach(() => vi.restoreAllMocks());
   it('ships every namespace, message and interpolation variable in each full translation', () => {
     const root = new URL('../src/i18n/locales/', import.meta.url);

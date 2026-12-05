@@ -31,5 +31,6 @@
   "archiveBlocked_many": "Przed archiwizacją przypisz {{count}} planowanych pozycji do innego rachunku lub przegródki. Lista pokazuje do 20 pozycji.",
   "archiveBlocked_other": "Przed archiwizacją przypisz planowane pozycje ({{count}}) do innego rachunku lub przegródki. Lista pokazuje do 20 pozycji.",
   "reviewArchive": "Sprawdź, co zostanie zarchiwizowane",
-  "confirmArchive": "Potwierdź archiwizację"
+  "confirmArchive": "Potwierdź archiwizację",
+  "image": "Obraz konta (opcjonalny)"
 }

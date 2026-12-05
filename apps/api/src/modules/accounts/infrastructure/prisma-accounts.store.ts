@@ -9,7 +9,7 @@ import {
   financialWrite,
 } from '../../../shared/infrastructure/financial-write.js';
 import type { FinancialTransaction } from '../../../shared/infrastructure/financial-write.js';
-import type { ListInput } from '../../../shared/application/financial-input.js';
+import type { AccountListInput } from '../../../shared/application/financial-input.js';
 import type {
   AccountInput,
   AccountRecord,
@@ -23,6 +23,7 @@ function accountRecord(account: Account & { _count: { spaces: number } }): Accou
     id: account.id,
     name: account.name,
     institution: account.institution,
+    image: account.image,
     reference: account.reference,
     currency: storedCurrency(account.currency),
     version: account.version,
@@ -87,7 +88,7 @@ async function archivePreview(
 export class PrismaAccountsStore implements AccountsStore {
   constructor(@Inject(DatabaseService) private readonly database: DatabaseService) {}
 
-  async list(userId: string, input: ListInput, month: string) {
+  async list(userId: string, input: AccountListInput, month: string) {
     const where = {
       userId,
       ...(input.q
@@ -108,7 +109,7 @@ export class PrismaAccountsStore implements AccountsStore {
         where,
         skip: (input.page - 1) * input.pageSize,
         take: input.pageSize,
-        orderBy: [{ name: 'asc' }, { id: 'asc' }],
+        orderBy: [{ name: input.order === 'titleDesc' ? 'desc' : 'asc' }, { id: 'asc' }],
         include: { _count: { select: { spaces: true } } },
       }),
       this.database.client.account.count({ where }),
@@ -116,7 +117,7 @@ export class PrismaAccountsStore implements AccountsStore {
     return { items: accounts.map(accountRecord), total };
   }
 
-  async spaces(userId: string, accountId: string, input: ListInput, month: string) {
+  async spaces(userId: string, accountId: string, input: AccountListInput, month: string) {
     await ownedAccount(this.database.client, userId, accountId);
     const where = {
       userId,
@@ -131,7 +132,7 @@ export class PrismaAccountsStore implements AccountsStore {
         where,
         skip: (input.page - 1) * input.pageSize,
         take: input.pageSize,
-        orderBy: [{ name: 'asc' }, { id: 'asc' }],
+        orderBy: [{ name: input.order === 'titleDesc' ? 'desc' : 'asc' }, { id: 'asc' }],
       }),
       this.database.client.space.count({ where }),
     ]);
@@ -141,10 +142,14 @@ export class PrismaAccountsStore implements AccountsStore {
   create(userId: string, input: AccountInput): Promise<AccountRecord> {
     return financialWrite(this.database, userId, async (transaction) => {
       const record = await transaction.account.create({
-        data: { userId, ...input },
+        data: { userId, ...input, image: input.image ?? null },
         include: { _count: { select: { spaces: true } } },
       });
-      await financialEvent(transaction, userId, 'account', record.id, 'created', input);
+      await financialEvent(transaction, userId, 'account', record.id, 'created', {
+        ...input,
+        image: undefined,
+        hasImage: Boolean(record.image),
+      });
       return accountRecord(record);
     });
   }
@@ -161,12 +166,17 @@ export class PrismaAccountsStore implements AccountsStore {
       if (previous.archivedFromMonth) throw new FinancialError('RESOURCE_ARCHIVED');
       const record = await transaction.account.update({
         where: { id, userId },
-        data: { ...input, version: { increment: 1 } },
+        data: {
+          ...input,
+          image: input.image === undefined ? previous.image : input.image,
+          version: { increment: 1 },
+        },
         include: { _count: { select: { spaces: true } } },
       });
       await financialEvent(transaction, userId, 'account', id, 'updated', {
-        before: accountRecord(previous),
-        after: accountRecord(record),
+        before: { ...accountRecord(previous), image: undefined, hasImage: Boolean(previous.image) },
+        after: { ...accountRecord(record), image: undefined, hasImage: Boolean(record.image) },
+        imageChanged: previous.image !== record.image,
       });
       return accountRecord(record);
     });

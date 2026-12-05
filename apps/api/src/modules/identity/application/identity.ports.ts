@@ -59,6 +59,7 @@ export interface SessionInput {
 }
 
 export interface IdentityStore {
+  deleteAccount(userId: string, credentialVersion: number): Promise<void>;
   register(input: {
     email: string;
     displayName: string;

@@ -19,5 +19,10 @@
   "confirmTitle": "Fermer toutes les sessions ?",
   "confirmDescription": "Vos sessions seront fermées sur tous vos appareils, y compris celui-ci. Pour accéder à votre compte, vous devrez vous identifier à nouveau.",
   "cancel": "Annuler",
-  "confirmAction": "Fermer toutes les sessions"
+  "confirmAction": "Fermer toutes les sessions",
+  "deleteAction": "Supprimer définitivement le compte",
+  "deleteTitle": "Supprimer définitivement votre compte ?",
+  "deleteHint": "Votre compte et vos données financières seront définitivement supprimés. Toutes vos sessions seront fermées. Cette action est irréversible.",
+  "currentPassword": "Mot de passe actuel",
+  "incorrectPassword": "Le mot de passe est incorrect."
 }

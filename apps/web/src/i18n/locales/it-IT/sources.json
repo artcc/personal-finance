@@ -1,13 +1,12 @@
 {
   "incomeTitle": "Entrate",
-  "commitmentsTitle": "Pagamenti previsti",
+  "commitmentsTitle": "Pagamenti",
   "incomeDescription": "Entrate mensili, annuali o una tantum.",
   "commitmentsDescription": "Pianifica bollette, rate e versamenti. Per un pagamento annuale, indica l’importo totale e la scadenza di ogni rata.",
   "createIncome": "Nuova entrata",
-  "createCommitment": "Nuovo pagamento previsto",
+  "createCommitment": "Nuovo pagamento",
   "editTitle": "Modifica previsione",
   "noIncomeThisMonth": "Nessuna entrata prevista per questo mese",
-  "noPaymentsThisMonth": "Nessun pagamento previsto per questo mese",
   "noIncomeFound": "Nessuna entrata trovata",
   "noPaymentsFound": "Nessun pagamento trovato",
   "firstIncomeHint": "Aggiungi la prima entrata del mese.",
@@ -84,5 +83,24 @@
   "editScheduled": "Modifica la variazione prevista per {{month}}",
   "installmentAmount": "Importo della rata",
   "receiptMonth": "Mese di incasso",
-  "recurring": "Ricorrente"
+  "recurring": "Ricorrente",
+  "category": "Categoria",
+  "allCategories": "Tutte le categorie",
+  "perYear": "{{amount}}/anno",
+  "monthlyShare": "Quota mensile: {{amount}}",
+  "categories": {
+    "housing": "Casa",
+    "utilities": "Utenze",
+    "groceries": "Alimentari",
+    "transport": "Trasporti",
+    "health": "Salute",
+    "insurance": "Assicurazioni",
+    "taxes": "Imposte",
+    "subscriptions": "Abbonamenti",
+    "savings": "Risparmio e investimenti",
+    "other": "Altro"
+  },
+  "noMonthlyPayments": "Nessun pagamento mensile",
+  "noAnnualPayments": "Nessun pagamento annuale",
+  "incomeImage": "Immagine dell’entrata (facoltativa)"
 }

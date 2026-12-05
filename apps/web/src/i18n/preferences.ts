@@ -31,7 +31,7 @@ export function detectLanguage(languages: readonly string[]): Locale {
   return 'en-GB';
 }
 
-function cookieValue(cookies: string, name: Preference | 'theme' | 'dates') {
+function cookieValue(cookies: string, name: Preference | 'theme' | 'dates' | 'record_view') {
   const prefix = `pf_${name}=`;
   return cookies
     .split(';')
@@ -81,7 +81,15 @@ export function savePreference(name: Preference, value: LocalePreference) {
   writeCookie(name, value);
 }
 
-function writeCookie(name: Preference | 'theme' | 'dates', value: string) {
+export type RecordView = 'list' | 'cards';
+export function recordViewPreference(): RecordView {
+  return cookieValue(document.cookie, 'record_view') === 'cards' ? 'cards' : 'list';
+}
+export function saveRecordView(value: RecordView) {
+  writeCookie('record_view', value);
+}
+
+function writeCookie(name: Preference | 'theme' | 'dates' | 'record_view', value: string) {
   document.cookie = `pf_${name}=${value}; Path=/; Max-Age=${value === 'auto' ? 0 : 31536000}; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`;
 }
 

@@ -10,6 +10,7 @@ export interface IncomeRevisionRecord {
   createdAt: string;
 }
 export interface IncomeRecord {
+  image: string | null;
   latestEffectiveFromMonth: string;
   id: string;
   version: number;
@@ -42,6 +43,7 @@ export interface IncomeStore {
     calculation: IncomeCalculation,
     recurrence: 'monthly' | 'once',
     month: string,
+    image?: string | null,
   ): Promise<IncomeRecord>;
   revise(
     userId: string,
@@ -51,6 +53,7 @@ export interface IncomeStore {
     expectedVersion: number,
     month: string,
     recurrence: 'monthly' | 'once',
+    image?: string | null,
   ): Promise<IncomeRecord>;
   archive(userId: string, id: string, month: string, expectedVersion: number): Promise<void>;
 }

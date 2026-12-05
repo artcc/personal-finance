@@ -19,5 +19,10 @@
   "confirmTitle": "Uscire da tutte le sessioni?",
   "confirmDescription": "Le tue sessioni verranno chiuse su tutti i dispositivi, incluso questo. Per rientrare dovrai accedere di nuovo.",
   "cancel": "Annulla",
-  "confirmAction": "Chiudi tutte le sessioni"
+  "confirmAction": "Chiudi tutte le sessioni",
+  "deleteAction": "Elimina definitivamente l’account",
+  "deleteTitle": "Eliminare definitivamente il tuo account?",
+  "deleteHint": "Il tuo account e tutti i dati finanziari saranno eliminati. Tutte le sessioni saranno chiuse. L’operazione è irreversibile.",
+  "currentPassword": "Password attuale",
+  "incorrectPassword": "La password non è corretta."
 }

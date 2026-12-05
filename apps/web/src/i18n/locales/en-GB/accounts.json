@@ -25,5 +25,6 @@
   "archiveBlocked_one": "Before archiving, change the destination for {{count}} planned item.",
   "archiveBlocked_other": "Before archiving, change the destination for {{count}} planned items. The list shows up to 20.",
   "reviewArchive": "See what will be archived",
-  "confirmArchive": "Confirm archive"
+  "confirmArchive": "Confirm archive",
+  "image": "Account image (optional)"
 }

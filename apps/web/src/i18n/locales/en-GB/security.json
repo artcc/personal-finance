@@ -19,5 +19,10 @@
   "confirmTitle": "Sign out of all sessions?",
   "confirmDescription": "You’ll be signed out on every device, including this one. You’ll need to sign in again to access your account.",
   "cancel": "Cancel",
-  "confirmAction": "Sign out everywhere"
+  "confirmAction": "Sign out everywhere",
+  "deleteAction": "Delete account permanently",
+  "deleteTitle": "Permanently delete your account?",
+  "deleteHint": "Your account and all its financial data will be permanently deleted. You will be signed out on every device. This cannot be undone.",
+  "currentPassword": "Current password",
+  "incorrectPassword": "The password is incorrect."
 }

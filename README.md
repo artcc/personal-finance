@@ -55,9 +55,11 @@ Each registered user has an independent financial workspace, and compatible JSON
 ### Accounts, income, and commitments
 
 - Organize accounts and spaces as destinations for income and payments.
+- Switch between list and card views. Accounts and income sources can have an optional thumbnail.
 - Set up monthly, annual or one-off income, including net salary and professional income.
 - Record professional-income tax and commission components.
 - Manage fixed costs, subscriptions, installment schedules, and annual provisions.
+- Browse monthly and annual payments separately and filter them by category.
 - Change future inputs while preserving the source details used by earlier plans.
 
 ### Financing and investments
@@ -71,10 +73,11 @@ Each registered user has an independent financial workspace, and compatible JSON
 
 - Register and sign in through the web interface.
 - Keep each user's accounts, plans, and financial records private to that user.
-- Manage active sessions.
-- Verify your email in **Security** to enable self-service password recovery when the operator has configured SMTP. See [email setup and operator recovery](specs/development.md#account-recovery).
-- Export financial records as application JSON.
+- Under **My account → Access and sessions**, review active sessions or sign out on other devices. You can also permanently delete your account, financial records and sessions by confirming with your current password.
+- Verify your email in **Access and sessions** to enable self-service password recovery when the operator has configured SMTP. See [email setup and operator recovery](specs/development.md#account-recovery).
+- Under **My account → Data**, export financial records as application JSON, including saved account and income thumbnails.
 - Preview and import a compatible file into an empty workspace with the same currency. The import validates relationships and saves all records together.
+- To start over, confirm **Delete all financial data** in **Data**. This clears even closed plans and history, but keeps your sign-in account. Export a copy first if you want to keep those records.
 - Under **My account → Preferences**, choose the theme, interface language, number format and date format for this browser. Workspace currency (EUR or USD) is separate and can be set before entering financial data.
 
 Personal Finance focuses on monthly planning. Financial records are entered manually or imported from a compatible application export; it does not synchronize bank accounts or track individual everyday purchases. Investment movements and valuations are recorded explicitly, without automatic market prices or realized-profit calculations.

@@ -1,13 +1,12 @@
 {
   "incomeTitle": "Inkomsten",
-  "commitmentsTitle": "Geplande betalingen",
+  "commitmentsTitle": "Betalingen",
   "incomeDescription": "Maandelijkse, jaarlijkse en eenmalige inkomsten.",
   "commitmentsDescription": "Plan je vaste lasten, termijnbetalingen en bijdragen. Geef bij een jaarlijkse betaling het totaalbedrag op en wanneer elke termijn vervalt.",
   "createIncome": "Nieuwe inkomsten",
-  "createCommitment": "Nieuwe geplande betaling",
+  "createCommitment": "Nieuwe betaling",
   "editTitle": "Prognose bewerken",
   "noIncomeThisMonth": "Geen inkomsten verwacht deze maand",
-  "noPaymentsThisMonth": "Geen geplande betalingen deze maand",
   "noIncomeFound": "Geen inkomsten gevonden",
   "noPaymentsFound": "Geen betalingen gevonden",
   "firstIncomeHint": "Voeg je eerste inkomsten voor deze maand toe.",
@@ -84,5 +83,24 @@
   "editScheduled": "Geplande wijziging voor {{month}} bewerken",
   "installmentAmount": "Termijnbedrag",
   "receiptMonth": "Maand van ontvangst",
-  "recurring": "Terugkerend"
+  "recurring": "Terugkerend",
+  "category": "Categorie",
+  "allCategories": "Alle categorieën",
+  "perYear": "{{amount}}/jaar",
+  "monthlyShare": "Maandaandeel: {{amount}}",
+  "categories": {
+    "housing": "Wonen",
+    "utilities": "Nutsvoorzieningen",
+    "groceries": "Boodschappen",
+    "transport": "Vervoer",
+    "health": "Gezondheid",
+    "insurance": "Verzekeringen",
+    "taxes": "Belastingen",
+    "subscriptions": "Abonnementen",
+    "savings": "Sparen en beleggen",
+    "other": "Overig"
+  },
+  "noMonthlyPayments": "Geen maandelijkse betalingen",
+  "noAnnualPayments": "Geen jaarlijkse betalingen",
+  "incomeImage": "Afbeelding bij de inkomsten (optioneel)"
 }

@@ -16,7 +16,7 @@
   "emptyTitle": "Keine Einnahmen oder Zahlungen in diesem Monat",
   "setupAccounts": "Konten und Unterbereiche",
   "setupIncome": "Einnahmen",
-  "setupCommitments": "Geplante Zahlungen",
+  "setupCommitments": "Zahlungen",
   "availability": "Voraussichtlich verfügbar in diesem Monat",
   "shortfall": "Erwarteter Fehlbetrag",
   "availabilityHint": "Dieser Betrag bleibt von Ihrem verfügbaren Einkommen nach Abzug von Ausgaben, Rücklagen und geplanten Einzahlungen in Anlagen. Er ist kein Kontostand.",

@@ -8,6 +8,11 @@ export class LoginDto {
   password!: string;
 }
 
+export class DeleteAccountDto {
+  @ApiProperty({ type: String, minLength: 12, maxLength: 128, writeOnly: true })
+  password!: string;
+}
+
 export class RegisterDto extends LoginDto {
   @ApiProperty({ type: String, minLength: 1, maxLength: 80 })
   displayName!: string;
