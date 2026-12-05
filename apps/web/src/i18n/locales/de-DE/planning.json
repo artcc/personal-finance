@@ -17,13 +17,13 @@
   "setupAccounts": "Konten und Unterbereiche",
   "setupIncome": "Einnahmen",
   "setupCommitments": "Zahlungen",
-  "availability": "Voraussichtlich verfügbar in diesem Monat",
+  "availability": "Diesen Monat verfügbar",
   "shortfall": "Erwarteter Fehlbetrag",
   "availabilityHint": "Dieser Betrag bleibt von Ihrem verfügbaren Einkommen nach Abzug von Ausgaben, Rücklagen und geplanten Einzahlungen in Anlagen. Er ist kein Kontostand.",
   "expectedCash": "Erwartete Zahlungseingänge",
   "taxReserve": "Steuerrücklage",
   "spendableIncome": "Verfügbares Einkommen",
-  "costs": "Monatliche Ausgaben",
+  "costs": "Monatliche Zahlungen",
   "provisions": "Monatliche Rücklage für jährliche Zahlungen",
   "investment": "Geplante Anlage",
   "revisionLabel": "Version {{revision}}",
@@ -82,5 +82,10 @@
   "closedOn": "Abgeschlossen: {{date}}",
   "spaceLabel": "Unterbereich",
   "byAccount": "Überweisungen auf die einzelnen Konten oder Unterbereiche",
-  "fixedExpenses": "Monatliche Fixkosten insgesamt"
+  "totalIncome": "Gesamteinkommen",
+  "monthlyExpenses": "Monatliche Ausgaben",
+  "totalInvestment": "Monatliche Gesamtinvestition",
+  "chartType": "Diagrammtyp",
+  "donut": "Ringdiagramm",
+  "bars": "Balkendiagramm"
 }

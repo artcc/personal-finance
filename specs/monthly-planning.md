@@ -2,6 +2,8 @@
 
 `GET /api/v1/monthly-plans/overview?month=YYYY-MM` reads the applicable sources without writing a plan. The overview groups positive tax reserves and planned charges by their configured accounts and spaces. It shows spendable income, expense and provision totals; itemised income, charges and scheduled due dates are shown only when inspecting a saved revision under Versions. Fixed monthly expenses equal monthly costs plus annual provisions. Annual instalments are never charged twice. Closed months use their saved inputs and overrides. Existing drafts and manually saved allocations are available under Versions; viewing the overview never rewrites them.
 
+The three overview cards reconcile to planned availability: total income is spendable income after tax reserves, monthly expenses are monthly costs plus the month's annual provisions, and total investment is the month's planned contributions. An annual payment due in the selected month is not added again.
+
 The overview's `transfers` list shows one nonzero total per destination, grouped by account ID and optional space ID. Direct account amounts exclude transfers to spaces. The transfer list omits source names and account subtotals; saved revisions retain the allocation details.
 
 For example, a space with a monthly bill of EUR 30 and an annual bill of EUR 240 shows a single EUR 50 transfer in each active month, including the month when the annual bill is due. Bills assigned directly to the parent account or to a different space appear on their own destination rows.

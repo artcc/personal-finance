@@ -102,7 +102,7 @@ export function PlanningPage({ view = 'overview' }: { view?: 'overview' | 'histo
               <h2>{t('emptyTitle')}</h2>
             </section>
           )}
-          <PlanSummaryView plan={plan} fixedExpenses={plan.fixedExpenses} />
+          <PlanSummaryView plan={plan} monthlyExpenses={plan.fixedExpenses} />
           <BudgetChart summary={plan.summary} />
           <section className="planning-panel">
             <h2>{t('byAccount')}</h2>
@@ -129,9 +129,20 @@ export function PlanningPage({ view = 'overview' }: { view?: 'overview' | 'histo
             )}
           </section>
           <nav className="setup-links">
-            <Link to={withMonth('/accounts', month)}>{t('setupAccounts')}</Link>
-            <Link to={withMonth('/income', month)}>{t('setupIncome')}</Link>
-            <Link to={withMonth('/commitments', month)}>{t('setupCommitments')}</Link>
+            {sortByLabel(
+              [
+                { path: '/accounts', label: t('setupAccounts') },
+                { path: '/income', label: t('setupIncome') },
+                { path: '/commitments', label: t('setupCommitments') },
+                { path: '/financing', label: t('shell:financing') },
+                { path: '/investments', label: t('shell:investments') },
+              ],
+              i18n.language,
+            ).map(({ path, label }) => (
+              <Link key={path} to={withMonth(path, month)}>
+                {label}
+              </Link>
+            ))}
           </nav>
         </>
       )}
@@ -141,12 +152,27 @@ export function PlanningPage({ view = 'overview' }: { view?: 'overview' | 'histo
 
 function PlanSummaryView({
   plan,
-  fixedExpenses,
+  monthlyExpenses,
 }: {
   plan: Overview;
-  fixedExpenses?: Overview['summary']['monthlyCosts'];
+  monthlyExpenses?: Overview['summary']['monthlyCosts'];
 }) {
-  const { t } = useTranslation('planning');
+  const { t, i18n } = useTranslation('planning');
+  const metrics = monthlyExpenses
+    ? sortByLabel(
+        [
+          { label: t('totalIncome'), value: plan.summary.spendableIncome },
+          { label: t('monthlyExpenses'), value: monthlyExpenses },
+          { label: t('totalInvestment'), value: plan.summary.plannedInvestment },
+        ],
+        i18n.language,
+      )
+    : [
+        { label: t('spendableIncome'), value: plan.summary.spendableIncome },
+        { label: t('costs'), value: plan.summary.monthlyCosts },
+        { label: t('provisions'), value: plan.summary.annualProvisions },
+        { label: t('investment'), value: plan.summary.plannedInvestment },
+      ];
   const negative = BigInt(plan.summary.plannedAvailability.minorUnits) < 0n;
   return (
     <>
@@ -161,15 +187,9 @@ function PlanSummaryView({
         </div>
       </section>
       <div className="plan-metrics">
-        {[
-          { label: 'spendableIncome', value: plan.summary.spendableIncome },
-          ...(fixedExpenses ? [{ label: 'fixedExpenses', value: fixedExpenses }] : []),
-          { label: 'costs', value: plan.summary.monthlyCosts },
-          { label: 'provisions', value: plan.summary.annualProvisions },
-          { label: 'investment', value: plan.summary.plannedInvestment },
-        ].map((item) => (
+        {metrics.map((item) => (
           <section key={item.label}>
-            <h3>{t(item.label)}</h3>
+            <h3>{item.label}</h3>
             <strong>{formatMoney(item.value)}</strong>
           </section>
         ))}

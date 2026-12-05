@@ -17,13 +17,13 @@
   "setupAccounts": "Rekeningen en potjes",
   "setupIncome": "Inkomsten",
   "setupCommitments": "Betalingen",
-  "availability": "Naar verwachting beschikbaar deze maand",
+  "availability": "Beschikbaar deze maand",
   "shortfall": "Verwacht tekort",
   "availabilityHint": "Dit is wat er van je besteedbaar inkomen overblijft na aftrek van uitgaven, reserveringen en geplande inleg in beleggingen. Het is niet het saldo van je rekeningen.",
   "expectedCash": "Verwachte ontvangsten",
   "taxReserve": "Belastingreserve",
   "spendableIncome": "Besteedbaar inkomen",
-  "costs": "Maandelijkse uitgaven",
+  "costs": "Maandelijkse betalingen",
   "provisions": "Reservering deze maand voor jaarlijkse betalingen",
   "investment": "Geplande belegging",
   "revisionLabel": "Versie {{revision}}",
@@ -82,5 +82,10 @@
   "relatedIncome": "Bijbehorende inkomsten",
   "spaceLabel": "Potje",
   "byAccount": "Overboekingen naar elke rekening of elk potje",
-  "fixedExpenses": "Totale vaste maandlasten"
+  "totalIncome": "Totale inkomsten",
+  "monthlyExpenses": "Maandelijkse uitgaven",
+  "totalInvestment": "Totale maandelijkse belegging",
+  "chartType": "Grafiektype",
+  "donut": "Ringdiagram",
+  "bars": "Horizontale balken"
 }

@@ -571,11 +571,29 @@
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
+.budget-ring-panel {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 24px;
+  align-content: start;
+  align-items: center;
+}
+.budget-ring-panel > h2,
+.budget-ring-panel > .view-switch {
+  flex-basis: 100%;
+}
+.budget-ring-panel > .view-switch {
+  margin-bottom: 16px;
+}
+.budget-ring-panel > .budget-legend-live {
+  flex: 1 1 min(100%, 16rem);
+  min-width: 0;
+}
 .budget-chart {
   display: block;
-  width: 160px;
-  height: 160px;
-  margin: 24px auto;
+  width: min(100%, 320px);
+  height: auto;
+  margin-inline: auto;
 }
 .budget-legend-live > div {
   display: flex;
@@ -600,6 +618,22 @@
 .budget-legend-live dd {
   font-variant-numeric: tabular-nums;
   font-weight: 600;
+}
+.budget-share {
+  margin-inline-end: 12px;
+  color: var(--muted-foreground);
+  font-weight: 400;
+}
+.budget-bar-track {
+  flex-basis: 100%;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--muted);
+  overflow: hidden;
+}
+.budget-bar-track span {
+  display: block;
+  height: 100%;
 }
 .allocation-group {
   border-top: 1px solid var(--border);

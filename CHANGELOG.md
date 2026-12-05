@@ -10,9 +10,10 @@ All notable changes to this project are documented here, following [Keep a Chang
 
 ### Changed
 
+- Switch the monthly breakdown between a ring and horizontal bars. Hover to identify a category and see its amount, or read the amounts and shares in the legend sorted by translated category name.
 - Label each destination in the monthly transfer list as an account or a space.
 - Restore a ZIP or legacy JSON export over existing financial records after reviewing the file and confirming replacement. Cancelling, a stale preview or a failed restore preserves the current workspace.
-- The monthly overview shows income and expense totals and a single planned transfer per account or space, without listing individual income sources, payments, provisions or due dates. Saved revisions retain these details.
+- The monthly overview shows total income, monthly expenses including annual provisions, total planned investment and a single planned transfer per account or space. Saved revisions retain the detailed breakdown.
 - Payment rows and cards show their account and optional space below the title, with the category on a separate line.
 - Download financial data as a ZIP containing JSON and separate, deduplicated PNG thumbnails. Import restores the images to their accounts and income sources; existing standalone JSON exports remain supported.
 - Account and income image uploads distinguish oversized files, unsupported formats and image processing failures.

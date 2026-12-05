@@ -17,13 +17,13 @@
   "setupAccounts": "Konton och kontofack",
   "setupIncome": "Inkomster",
   "setupCommitments": "Betalningar",
-  "availability": "Beräknat utrymme den här månaden",
+  "availability": "Disponibelt den här månaden",
   "shortfall": "Förväntat underskott",
   "availabilityHint": "Det som återstår av din disponibla inkomst efter utgifter, avsättningar och insättningar i investeringar. Det är inte saldot på dina konton.",
   "expectedCash": "Förväntade inbetalningar",
   "taxReserve": "Skattereserv",
   "spendableIncome": "Disponibel inkomst",
-  "costs": "Månadsutgifter",
+  "costs": "Månadsbetalningar",
   "provisions": "Månadens avsättning för årliga betalningar",
   "investment": "Planerad investering",
   "revisionLabel": "Version {{revision}}",
@@ -82,5 +82,10 @@
   "closedOn": "Avslutad: {{date}}",
   "spaceLabel": "Kontofack",
   "byAccount": "Överföringar till varje konto eller kontofack",
-  "fixedExpenses": "Totala fasta månadskostnader"
+  "totalIncome": "Total inkomst",
+  "monthlyExpenses": "Månadsutgifter",
+  "totalInvestment": "Månadens totala investering",
+  "chartType": "Diagramtyp",
+  "donut": "Ringdiagram",
+  "bars": "Liggande staplar"
 }

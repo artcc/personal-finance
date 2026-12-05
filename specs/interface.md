@@ -7,7 +7,7 @@ The [web app](../apps/web/src) follows the system light or dark appearance by de
 | Screen | Information and actions |
 | --- | --- |
 | Access and first use | Sign-in, registration and password recovery share a brand panel and a centred form with a task heading and full-width submit button. On phones the panel becomes a compact header. Sign-in links to recovery beside the password field and to registration below the form; both routes link back to sign-in. An empty planning month shows the setup steps and the actions to configure sources for that month. |
-| Monthly overview | Start with the page title and month picker. Show net income, fixed expenses, provisions, availability and source destinations. Provide exact values alongside charts. |
+| Monthly overview | Lead with planned availability, then show total income, monthly expenses and total investment sorted by translated title. The chart breaks expenses down into monthly payments and annual provisions. Show exact amounts and transfer destinations. |
 | Destinations and history | Group monthly commitments by account and identify nested spaces. Show dated revisions and read-only closed snapshots. |
 | Accounts, income and commitments | Search and filter records, show destinations and comparable amounts, and keep edit, revision, archive and safe deletion actions in context. |
 | Financing and investments | Display the latest reported debt or manual valuation with its date; show unknown explicitly. Both sections place the value to the right of the details in lists when space allows and below the details in cards. Actions always occupy a separate row below the value. Keep planning links distinct from reported debt, valuations and actual movements. On narrow screens movement rows carry field labels. |
@@ -16,6 +16,8 @@ The [web app](../apps/web/src) follows the system light or dark appearance by de
 
 Password fields are masked by default. Each has a keyboard-accessible eye button to show or hide only that field without submitting the form.
 
+The monthly breakdown defaults to a ring, with the enlarged chart on the left and its legend filling the remaining width on the right. When the panel is narrow, the legend takes the full width below the ring. A chart type switch also offers horizontal bars on the same spendable-income scale. Hovering a segment or bar identifies its category and amount. The legend lists categories alphabetically by their translated labels in the active interface language, with each category's exact amount and share of spendable income visible to touch users. With nonpositive spendable income or a shortfall, show the signed amounts and explanation without a chart or percentages.
+
 Each planned transfer shows a colour-coded **Account** or **Space** badge beside the destination name. Rows are sorted alphabetically by their displayed title (`Account` or `Account / Space`) using the interface language.
 
 All option selectors, including filters, preferences, month choices, segmented controls and record action menus, sort by their visible labels using the active interface language. User-entered names retain their spelling. A prompt for a missing selection can precede the choices; actual choices such as All, Other and Automatic participate in the sort. Option order never determines a stored identifier, calendar month or default.
@@ -23,6 +25,8 @@ All option selectors, including filters, preferences, month choices, segmented c
 Each account, space, income, payment, financing and investment exposes edit (or view), archive and delete in a single Options menu named for that record. Menu items respect read-only and archived states. The menu supports keyboard navigation, Escape and dismissal outside it. Archive and delete retain their separate confirmation workflows.
 
 The sidebar and mobile drawer start with **Monthly overview**, which opens the overview. **Plan setup** groups direct links to Accounts and spaces, Income and Payments, in that order. **Financial tracking** groups Financing and Investments. Neither group requires an extra click. **My account** remains separate.
+
+The shortcuts at the bottom of the monthly overview open Accounts and spaces, Income, Payments, Financing and Investments for the selected month, sorted alphabetically by their labels in the active interface language.
 
 Accounts and spaces, Income, Payments, Financing and Investments share a compact list and a card view. The browser remembers the view across these screens; switching preserves the current filters, page, amounts and available actions. Accounts and their nested spaces sort by title in either direction. Income and payments also sort by start date or the displayed amount for the selected month (spendable income, monthly planning charge or configured annual payment total). Sorting applies to the whole filtered result before pagination.
 

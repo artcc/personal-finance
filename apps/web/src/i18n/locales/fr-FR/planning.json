@@ -17,13 +17,13 @@
   "setupAccounts": "Comptes et espaces",
   "setupIncome": "Revenus",
   "setupCommitments": "Paiements",
-  "availability": "Disponible prévu pour le mois",
+  "availability": "Disponible du mois",
   "shortfall": "Déficit prévu",
   "availabilityHint": "C’est ce qui reste de vos revenus disponibles après déduction des dépenses, des provisions et des versements sur vos investissements. Ce n’est pas le solde de vos comptes.",
   "expectedCash": "Encaissement prévu",
   "taxReserve": "Réserve fiscale",
   "spendableIncome": "Revenus disponibles",
-  "costs": "Dépenses mensuelles",
+  "costs": "Paiements mensuels",
   "provisions": "Provision du mois pour les paiements annuels",
   "investment": "Investissement prévu",
   "revisionLabel": "Version {{revision}}",
@@ -82,5 +82,10 @@
   "closedOn": "Clôturée le {{date}}",
   "spaceLabel": "Espace",
   "byAccount": "Virements vers chaque compte ou espace",
-  "fixedExpenses": "Total des charges fixes mensuelles"
+  "totalIncome": "Revenus totaux",
+  "monthlyExpenses": "Dépenses mensuelles",
+  "totalInvestment": "Investissement mensuel total",
+  "chartType": "Type de graphique",
+  "donut": "Anneau",
+  "bars": "Barres horizontales"
 }

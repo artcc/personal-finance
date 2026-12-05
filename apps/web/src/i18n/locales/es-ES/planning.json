@@ -17,13 +17,13 @@
   "setupAccounts": "Cuentas y espacios",
   "setupIncome": "Ingresos",
   "setupCommitments": "Pagos",
-  "availability": "Disponible previsto del mes",
+  "availability": "Disponible del mes",
   "shortfall": "Déficit previsto",
   "availabilityHint": "Es lo que queda de tus ingresos disponibles tras descontar gastos, provisiones y aportaciones a inversiones. No es el saldo de tus cuentas.",
   "expectedCash": "Cobro previsto",
   "taxReserve": "Reserva fiscal",
   "spendableIncome": "Ingresos disponibles",
-  "costs": "Gastos mensuales",
+  "costs": "Pagos mensuales",
   "provisions": "Provisión del mes para pagos anuales",
   "investment": "Inversión prevista",
   "revisionLabel": "Versión {{revision}}",
@@ -82,5 +82,10 @@
   "relatedIncome": "Ingreso asociado",
   "spaceLabel": "Espacio",
   "byAccount": "Transferencias a cada cuenta o espacio",
-  "fixedExpenses": "Gasto fijo mensual total"
+  "totalIncome": "Ingresos totales",
+  "monthlyExpenses": "Gastos mensuales",
+  "totalInvestment": "Inversión mensual total",
+  "chartType": "Tipo de gráfica",
+  "donut": "Circular",
+  "bars": "Barras horizontales"
 }

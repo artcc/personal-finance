@@ -16,6 +16,8 @@ test('the overview reads configured income and payments without saving a monthly
   await page.getByLabel(auth.confirmation, { exact: true }).fill('A monthly planning password 42');
   await page.getByRole('button', { name: auth.registerAction, exact: true }).click();
   await expect(page.getByRole('heading', { name: planning.emptyTitle })).toBeVisible();
+  await expect(page.getByText(planning.zeroIncomeChartHint)).toBeVisible();
+  await expect(page.getByRole('group', { name: planning.chartType })).toHaveCount(0);
   if (!baseURL) throw new Error('Missing browser base URL');
   const sessionResponse = await page.request.get(`${baseURL}/api/v1/auth/session`);
   expect(sessionResponse.status()).toBe(200);
@@ -115,9 +117,38 @@ test('the overview reads configured income and payments without saving a monthly
 
   await page.reload();
   await expect(page.locator('.plan-hero-amount')).toContainText('840,00');
-  await expect(
-    page.getByRole('heading', { name: planning.spendableIncome, exact: true }),
-  ).toBeVisible();
+  const metrics = page.locator('.plan-metrics');
+  await expect(metrics.getByRole('heading')).toHaveText([
+    planning.monthlyExpenses,
+    planning.totalIncome,
+    planning.totalInvestment,
+  ]);
+  await expect(metrics.locator('strong')).toContainText(['1.160,00', '2.000,00', '0,00']);
+  const chartControls = page.getByRole('group', { name: planning.chartType });
+  const ring = page.getByRole('img', { name: planning.donut, exact: true });
+  await expect(ring.locator('path title').first()).toContainText(planning.costs);
+  const legend = page.locator('.budget-legend-live');
+  const expectedLabels = [
+    planning.availability,
+    planning.totalInvestment,
+    planning.costs,
+    planning.provisions,
+  ];
+  await expect(legend.locator('dt')).toHaveText(expectedLabels);
+  const amounts = legend.locator('dd:not([aria-hidden])');
+  const ringAmounts = await amounts.allTextContents();
+  await chartControls.getByRole('button', { name: planning.bars }).click();
+  await expect(ring).toHaveCount(0);
+  await expect(legend.locator('.budget-bar-track')).toHaveCount(4);
+  await expect(legend.locator('dt')).toHaveText(expectedLabels);
+  const costs = legend
+    .locator('div')
+    .filter({ has: page.getByText(planning.costs, { exact: true }) });
+  await expect(costs).toHaveAttribute('title', /1\.130,00/);
+  await expect(costs.locator('.budget-share')).toContainText('56,5');
+  await expect(amounts).toHaveText(ringAmounts);
+  await chartControls.getByRole('button', { name: planning.donut }).click();
+  await expect(ring).toBeVisible();
   await expect(page.getByRole('heading', { name: planning.incomeBreakdown })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: planning.chargeBreakdown })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: planning.duePayments })).toHaveCount(0);

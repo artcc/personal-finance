@@ -17,13 +17,13 @@
   "setupAccounts": "Rachunki i przegródki",
   "setupIncome": "Dochody",
   "setupCommitments": "Płatności",
-  "availability": "Przewidywane wolne środki na ten miesiąc",
+  "availability": "Wolne środki na ten miesiąc",
   "shortfall": "Spodziewany niedobór",
   "availabilityHint": "To kwota, która zostaje z dochodu do dyspozycji po odjęciu wydatków, rezerw i wpłat na inwestycje. Nie jest to saldo Twoich rachunków.",
   "expectedCash": "Planowane wpływy",
   "taxReserve": "Rezerwa podatkowa",
   "spendableIncome": "Dochód do dyspozycji",
-  "costs": "Wydatki miesięczne",
+  "costs": "Płatności miesięczne",
   "provisions": "Miesięczna rezerwa na płatności roczne",
   "investment": "Planowana inwestycja",
   "revisionLabel": "Wersja {{revision}}",
@@ -82,5 +82,10 @@
   "closedOn": "Zamknięto: {{date}}",
   "spaceLabel": "Przegródka",
   "byAccount": "Przelewy na poszczególne rachunki lub do przegródek",
-  "fixedExpenses": "Łączne miesięczne koszty stałe"
+  "totalIncome": "Łączny dochód",
+  "monthlyExpenses": "Wydatki miesięczne",
+  "totalInvestment": "Łączna kwota inwestycji w miesiącu",
+  "chartType": "Typ wykresu",
+  "donut": "Pierścieniowy",
+  "bars": "Poziome słupki"
 }

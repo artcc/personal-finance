@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../lib/api';
@@ -5,6 +6,9 @@ import { requireData } from '../../lib/api-error';
 import { formatMoney } from '../finance/presentation';
 import type { Money } from '../finance/presentation';
 import { monthLabel } from '../../i18n/dates';
+import { numberLocale } from '../../i18n/preferences';
+import { sortByLabel } from '../../i18n/options';
+import { Button } from '../../components/ui/button';
 import type { MonthlyPlan, PlanTrend } from './planning-api';
 
 // Geometry only: exact API amounts remain the labels and the financial source of truth.
@@ -123,6 +127,12 @@ function AvailabilityTrend({ points }: { points: PlanTrend[] }) {
   );
 }
 
+// Separate arcs give each colour its own pointer target, including where two slices meet.
+function arcPoint(share: number) {
+  const angle = share * 2 * Math.PI - Math.PI / 2;
+  return `${80 + 55 * Math.cos(angle)} ${80 + 55 * Math.sin(angle)}`;
+}
+
 export function BudgetChart({
   summary,
 }: {
@@ -135,62 +145,99 @@ export function BudgetChart({
     | 'plannedInvestment'
   >;
 }) {
-  const { t } = useTranslation('planning');
+  const { t, i18n } = useTranslation('planning');
+  const [view, setView] = useState<'donut' | 'bars'>('donut');
   const income = BigInt(summary.spendableIncome.minorUnits);
   const available = BigInt(summary.plannedAvailability.minorUnits);
+  const canChart = income > 0n && available >= 0n;
   const values: Array<{ key: string; amount: Money; color: string }> = [
     { key: 'costs', amount: summary.monthlyCosts, color: 'var(--chart-costs)' },
     { key: 'provisions', amount: summary.annualProvisions, color: 'var(--chart-provisions)' },
-    { key: 'investment', amount: summary.plannedInvestment, color: 'var(--chart-investment)' },
+    { key: 'totalInvestment', amount: summary.plannedInvestment, color: 'var(--chart-investment)' },
     { key: 'availability', amount: summary.plannedAvailability, color: 'var(--primary)' },
   ];
-  let offset = 0;
+  const percent = new Intl.NumberFormat(numberLocale(), {
+    style: 'percent',
+    maximumFractionDigits: 1,
+  });
+  let offset = 0n;
   const slices = values.map((value) => {
-    const size = ratio(BigInt(value.amount.minorUnits), income);
-    const start = offset;
-    offset += size;
-    return { ...value, size, start };
+    const cents = BigInt(value.amount.minorUnits);
+    const start = canChart ? Number(offset) / Number(income) : 0;
+    offset += cents;
+    const end = canChart ? Number(offset) / Number(income) : 0;
+    const share = canChart ? Number(cents) / Number(income) : 0;
+    const label = t(value.key);
+    const amount = formatMoney(value.amount);
+    return { ...value, start, end, share, label, amount, description: `${label}: ${amount}` };
   });
   return (
-    <section className="planning-panel">
+    <section
+      className={canChart && view === 'donut' ? 'planning-panel budget-ring-panel' : 'planning-panel'}
+    >
       <h2>{t('budgetTitle')}</h2>
-      {income > 0n && available >= 0n ? (
-        <svg
-          className="budget-chart"
-          viewBox="0 0 160 160"
-          role="img"
-          aria-label={t('budgetTitle')}
-        >
-          <g transform="rotate(-90 80 80)">
-            {slices.map((slice) => (
-              <circle
-                key={slice.key}
-                cx="80"
-                cy="80"
-                r="55"
-                fill="none"
-                stroke={slice.color}
-                strokeWidth="15"
-                pathLength="1000"
-                strokeDasharray={`${slice.size} ${1000 - slice.size}`}
-                strokeDashoffset={-slice.start}
-              />
+      {canChart ? (
+        <>
+          <div className="view-switch" role="group" aria-label={t('chartType')}>
+            {sortByLabel(
+              (['donut', 'bars'] as const).map((value) => ({ value, label: t(value) })),
+              i18n.language,
+            ).map(({ value, label }) => (
+              <Button
+                key={value}
+                variant={view === value ? 'default' : 'outline'}
+                aria-pressed={view === value}
+                onClick={() => setView(value)}
+              >
+                {label}
+              </Button>
             ))}
-          </g>
-        </svg>
+          </div>
+          {view === 'donut' && (
+            <svg className="budget-chart" viewBox="0 0 160 160" role="img" aria-label={t('donut')}>
+              <g fill="none" strokeWidth="15">
+                {slices
+                  .filter((slice) => slice.share > 0)
+                  .map((slice) =>
+                    slice.share === 1 ? (
+                      <circle key={slice.key} cx="80" cy="80" r="55" stroke={slice.color}>
+                        <title>{slice.description}</title>
+                      </circle>
+                    ) : (
+                      <path
+                        key={slice.key}
+                        d={`M ${arcPoint(slice.start)} A 55 55 0 ${slice.share > 0.5 ? 1 : 0} 1 ${arcPoint(slice.end)}`}
+                        stroke={slice.color}
+                      >
+                        <title>{slice.description}</title>
+                      </path>
+                    ),
+                  )}
+              </g>
+            </svg>
+          )}
+        </>
       ) : (
         <p className="chart-empty-copy">
           {t(available < 0n ? 'shortfallChartHint' : 'zeroIncomeChartHint')}
         </p>
       )}
       <dl className="budget-legend-live">
-        {values.map((value) => (
-          <div key={value.key}>
+        {sortByLabel(slices, i18n.language).map((slice) => (
+          <div key={slice.key} title={slice.description}>
             <dt>
-              <span style={{ background: value.color }} aria-hidden="true" />
-              {t(value.key)}
+              <span style={{ background: slice.color }} aria-hidden="true" />
+              {slice.label}
             </dt>
-            <dd>{formatMoney(value.amount)}</dd>
+            <dd>
+              {canChart && <span className="budget-share">{percent.format(slice.share)}</span>}
+              {slice.amount}
+            </dd>
+            {canChart && view === 'bars' && (
+              <dd className="budget-bar-track" aria-hidden="true">
+                <span style={{ width: `${slice.share * 100}%`, background: slice.color }} />
+              </dd>
+            )}
           </div>
         ))}
       </dl>

@@ -17,13 +17,13 @@
   "setupAccounts": "Accounts and spaces",
   "setupIncome": "Income",
   "setupCommitments": "Payments",
-  "availability": "Amount expected to be available this month",
+  "availability": "Available this month",
   "shortfall": "Expected shortfall",
   "availabilityHint": "What’s left of your available income after expenses, provisions and planned investment contributions. This is not your account balance.",
   "expectedCash": "Amount you expect to receive",
   "taxReserve": "Tax reserve",
   "spendableIncome": "Available income",
-  "costs": "Monthly expenses",
+  "costs": "Monthly payments",
   "provisions": "This month’s provision for annual payments",
   "investment": "Planned investment",
   "revisionLabel": "Revision {{revision}}",
@@ -82,5 +82,10 @@
   "closedOn": "Closed: {{date}}",
   "spaceLabel": "Space",
   "byAccount": "Transfers to each account or space",
-  "fixedExpenses": "Total monthly fixed expenses"
+  "totalIncome": "Total income",
+  "monthlyExpenses": "Monthly expenses",
+  "totalInvestment": "Total monthly investment",
+  "chartType": "Chart type",
+  "donut": "Ring chart",
+  "bars": "Horizontal bars"
 }
