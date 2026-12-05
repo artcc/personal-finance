@@ -4,14 +4,17 @@ All notable changes to this project are documented here, following [Keep a Chang
 
 ## [Unreleased]
 
+## [0.0.13] - 2026-12-05
+
 ### Added
 
 - Contributions-mode investments can start with a confirmed opening amount and accept manual contributions directly from the list. A monthly plan can suggest the opening amount; cumulative planned contributions are shown separately from recorded capital.
 
 ### Changed
 
+- Expand a monthly transfer to see the payments, annual provisions, investment contributions and tax reserves behind its total, sorted by title in the interface language.
 - Switch the monthly breakdown between a ring and horizontal bars. Hover to identify a category and see its amount, or read the amounts and shares in the legend sorted by translated category name.
-- Label each destination in the monthly transfer list as an account or a space.
+- Label each transfer destination as an account or a space. The overview's shortcuts include financing and investments and open each section for the selected month.
 - Restore a ZIP or legacy JSON export over existing financial records after reviewing the file and confirming replacement. Cancelling, a stale preview or a failed restore preserves the current workspace.
 - The monthly overview shows total income, monthly expenses including annual provisions, total planned investment and a single planned transfer per account or space. Saved revisions retain the detailed breakdown.
 - Payment rows and cards show their account and optional space below the title, with the category on a separate line.

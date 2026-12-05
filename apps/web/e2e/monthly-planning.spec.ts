@@ -165,6 +165,20 @@ test('the overview reads configured income and payments without saving a monthly
     await expect(row.getByText(badge, { exact: true })).toBeVisible();
     await expect(row.locator('strong')).toContainText(expected);
   }
+  const bills = transfers.filter({ hasText: 'Month account / Bills' });
+  const billsSummary = bills.locator('summary');
+  await expect(bills.locator('dl')).toBeHidden();
+  await billsSummary.focus();
+  await billsSummary.press('Enter');
+  await expect(bills.locator('dt span')).toHaveText(['Bills annual', 'Bills monthly']);
+  await expect(bills.locator('dt small')).toHaveText([
+    planning.buckets.provision,
+    planning.buckets.cost,
+  ]);
+  await expect(bills.locator('dd')).toContainText(['20,00', '30,00']);
+  await expect(transfers.first().locator('dl')).toBeHidden();
+  await billsSummary.click();
+  await expect(bills.locator('dl')).toBeHidden();
   const saved = await page.request.get(`${baseURL}/api/v1/monthly-plans?month=${context.month}`);
   expect(saved.status()).toBe(404);
   const revision = await page.request.post(`${baseURL}/api/v1/commitments/${cost.id}/revisions`, {

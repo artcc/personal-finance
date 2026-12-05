@@ -2167,6 +2167,57 @@ body:has(.resource-dialog[open]) {
   gap: 4px 8px;
   min-width: 0;
 }
+.transfer-list > li {
+  display: block;
+  padding: 0;
+  border-bottom: 1px solid var(--border);
+}
+.transfer-list summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 0;
+  cursor: pointer;
+}
+.transfer-list summary::-webkit-details-marker {
+  display: none;
+}
+.transfer-list summary::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border: solid var(--muted-foreground);
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+}
+.transfer-list details[open] > summary::before {
+  transform: rotate(45deg);
+}
+.transfer-list summary:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.transfer-lines {
+  margin: 0 0 12px 20px;
+  padding-inline-start: 12px;
+  border-inline-start: 2px solid var(--border);
+}
+.transfer-lines > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+}
+.transfer-lines small {
+  display: block;
+  color: var(--muted-foreground);
+}
+.transfer-lines dd {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
 .stage-badge--account,
 .stage-badge--space {
   padding: 2px 8px;

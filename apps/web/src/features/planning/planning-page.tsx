@@ -50,14 +50,6 @@ export function PlanningPage({ view = 'overview' }: { view?: 'overview' | 'histo
       </section>
     );
   const plan = result.data;
-  const transfers = sortByLabel(
-    (plan?.transfers ?? []).map(({ destination, amount }) => ({
-      destination,
-      amount,
-      label: [destination.accountName, destination.spaceName].filter(Boolean).join(' / '),
-    })),
-    i18n.language,
-  );
   const path = `/planning/${month}`;
   return (
     <>
@@ -104,30 +96,7 @@ export function PlanningPage({ view = 'overview' }: { view?: 'overview' | 'histo
           )}
           <PlanSummaryView plan={plan} monthlyExpenses={plan.fixedExpenses} />
           <BudgetChart summary={plan.summary} />
-          <section className="planning-panel">
-            <h2>{t('byAccount')}</h2>
-            {transfers.length === 0 ? (
-              <p className="chart-empty-copy">{t('noCharges')}</p>
-            ) : (
-              <ul className="planned-amount-list">
-                {transfers.map(({ destination, amount, label }) => (
-                  <li key={`${destination.accountId}:${destination.spaceId ?? ''}`}>
-                    <div className="transfer-destination">
-                      <span>{label}</span>
-                      {destination.spaceId === null ? (
-                        <span className="stage-badge stage-badge--account">
-                          {t('finance:account')}
-                        </span>
-                      ) : (
-                        <span className="stage-badge stage-badge--space">{t('spaceLabel')}</span>
-                      )}
-                    </div>
-                    <strong>{formatMoney(amount)}</strong>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
+          <PlannedTransfers plan={plan} />
           <nav className="setup-links">
             {sortByLabel(
               [
@@ -147,6 +116,92 @@ export function PlanningPage({ view = 'overview' }: { view?: 'overview' | 'histo
         </>
       )}
     </>
+  );
+}
+
+function destinationKey({ accountId, spaceId }: components['schemas']['PlanDestinationDto']) {
+  return `${accountId}:${spaceId ?? ''}`;
+}
+
+function PlannedTransfers({ plan }: { plan: components['schemas']['MonthOverviewDto'] }) {
+  const { t, i18n } = useTranslation(['planning', 'finance']);
+  const transfers = sortByLabel(
+    plan.transfers.map(({ destination, amount }) => ({
+      destination,
+      amount,
+      label: [destination.accountName, destination.spaceName].filter(Boolean).join(' / '),
+    })),
+    i18n.language,
+  );
+  const lines = [
+    ...plan.charges.map(({ id, name, bucket, amount, destination }) => ({
+      id,
+      label: name,
+      type: t(`buckets.${bucket}`),
+      amount,
+      destination,
+    })),
+    ...plan.incomes
+      .filter((line) => BigInt(line.taxReserve.minorUnits) > 0n)
+      .map((line) => ({
+        id: line.id,
+        label: line.name,
+        type: t('taxReserve'),
+        amount: line.taxReserve,
+        destination: line.destination,
+      })),
+  ];
+  const byDestination = new Map<string, typeof lines>();
+  for (const line of lines) {
+    if (line.amount.minorUnits === '0') continue;
+    const key = destinationKey(line.destination);
+    const items = byDestination.get(key);
+    if (items) items.push(line);
+    else byDestination.set(key, [line]);
+  }
+  return (
+    <section className="planning-panel">
+      <h2>{t('byAccount')}</h2>
+      {transfers.length === 0 ? (
+        <p className="chart-empty-copy">{t('noCharges')}</p>
+      ) : (
+        <ul className="planned-amount-list transfer-list">
+          {transfers.map(({ destination, amount, label }) => {
+            const key = destinationKey(destination);
+            return (
+              <li key={key}>
+                <details>
+                  <summary>
+                    <span className="transfer-destination">
+                      <span>{label}</span>
+                      {destination.spaceId === null ? (
+                        <span className="stage-badge stage-badge--account">
+                          {t('finance:account')}
+                        </span>
+                      ) : (
+                        <span className="stage-badge stage-badge--space">{t('spaceLabel')}</span>
+                      )}
+                    </span>
+                    <strong>{formatMoney(amount)}</strong>
+                  </summary>
+                  <dl className="transfer-lines">
+                    {sortByLabel(byDestination.get(key) ?? [], i18n.language).map((line) => (
+                      <div key={line.id}>
+                        <dt>
+                          <span>{line.label}</span>
+                          <small>{line.type}</small>
+                        </dt>
+                        <dd>{formatMoney(line.amount)}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </details>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
   );
 }
 

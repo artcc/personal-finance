@@ -173,7 +173,9 @@ export function BudgetChart({
   });
   return (
     <section
-      className={canChart && view === 'donut' ? 'planning-panel budget-ring-panel' : 'planning-panel'}
+      className={
+        canChart && view === 'donut' ? 'planning-panel budget-ring-panel' : 'planning-panel'
+      }
     >
       <h2>{t('budgetTitle')}</h2>
       {canChart ? (
