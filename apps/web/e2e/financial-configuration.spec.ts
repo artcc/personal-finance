@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import type { Locator } from '@playwright/test';
 import { test, expect } from './fixtures';
 import auth from '../src/i18n/locales/es-ES/auth.json' with { type: 'json' };
 import accounts from '../src/i18n/locales/es-ES/accounts.json' with { type: 'json' };
@@ -6,6 +7,18 @@ import finance from '../src/i18n/locales/es-ES/finance.json' with { type: 'json'
 import sources from '../src/i18n/locales/es-ES/sources.json' with { type: 'json' };
 import planning from '../src/i18n/locales/es-ES/planning.json' with { type: 'json' };
 import shell from '../src/i18n/locales/es-ES/shell.json' with { type: 'json' };
+
+async function expectCenteredLogo(card: Locator) {
+  const image = card.locator('.record-image img');
+  await expect(image).toBeVisible();
+  const offset = await card.evaluate((element) => {
+    const logo = element.querySelector('.record-image img')!.getBoundingClientRect();
+    const title = element.querySelector('h2')!;
+    const description = title.nextElementSibling!.getBoundingClientRect();
+    return (logo.top + logo.bottom - title.getBoundingClientRect().top - description.bottom) / 2;
+  });
+  expect(Math.abs(offset)).toBeLessThanOrEqual(1);
+}
 
 test('a user configures an account, salary, and annual commitment without a preview step', async ({
   page,
@@ -69,7 +82,7 @@ test('a user configures an account, salary, and annual commitment without a prev
   await dialog.getByRole('button', { name: finance.save, exact: true }).click();
   await expect(dialog).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Planning account', exact: true })).toBeVisible();
-  await expect(page.locator('.account-card .record-image img')).toBeVisible();
+  await expectCenteredLogo(page.locator('.records--list .account-card'));
   const emptySpaces = page.getByRole('button', {
     name: accounts.spacesCount_other.replace('{{count}}', '0'),
   });
@@ -90,7 +103,7 @@ test('a user configures an account, salary, and annual commitment without a prev
   await spaceToggle.click();
   await expect(page.getByRole('heading', { name: accounts.spacesTitle })).toBeVisible();
   await page.getByRole('button', { name: finance.display.cards, exact: true }).click();
-  await expect(page.locator('.records--cards .record-image img')).toBeVisible();
+  await expectCenteredLogo(page.locator('.records--cards .account-card'));
   await expect(
     page.getByRole('button', { name: finance.display.cards, exact: true }),
   ).toHaveAttribute('aria-pressed', 'true');
@@ -140,9 +153,9 @@ test('a user configures an account, salary, and annual commitment without a prev
   ).toBeVisible();
 
   const salary = page.getByRole('article').filter({ hasText: 'Net salary fixture' });
-  await expect(salary.locator('.record-image img')).toBeVisible();
+  await expectCenteredLogo(salary);
   await page.getByRole('button', { name: finance.display.cards, exact: true }).click();
-  await expect(salary.locator('.record-image img')).toBeVisible();
+  await expectCenteredLogo(salary);
   await page.goto('/commitments');
   await page.getByRole('button', { name: sources.annual, exact: true }).click();
   await page.getByRole('button', { name: sources.createCommitment, exact: true }).first().click();

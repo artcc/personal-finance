@@ -1,5 +1,5 @@
 import { RecordActions } from '../finance/record-actions';
-import { RecordEmblem, RecordImageField } from '../finance/record-image';
+import { RecordHeading, RecordImageField } from '../finance/record-image';
 import { RecordDisplay } from '../finance/record-display';
 import { titleOrders, useRecordView } from '../finance/use-record-view';
 import { SourceEditor } from '../finance/source-editor';
@@ -250,17 +250,15 @@ function AccountCard({
   });
   return (
     <article className="account-card">
-      <div className="account-card-heading">
-        <RecordEmblem image={account.image} icon="accounts" />
-        <div>
-          <h2>{account.name}</h2>
-          <p>
-            {[account.institution, account.reference].filter(Boolean).join(' · ') ||
-              t('noReference')}
-          </p>
-        </div>
-        <span className="stage-badge">{account.currency}</span>
-      </div>
+      <RecordHeading
+        image={account.image}
+        icon="accounts"
+        title={account.name}
+        description={
+          [account.institution, account.reference].filter(Boolean).join(' · ') || t('noReference')
+        }
+        badge={<span className="stage-badge">{account.currency}</span>}
+      />
       {account.archivedFromMonth && (
         <p className="record-status">
           {t(

@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../../components/ui/button';
 import { Icon } from '../../components/ui/icon';
@@ -10,6 +10,25 @@ export function RecordEmblem({ image, icon }: EmblemProps) {
     <span className="account-emblem record-image" aria-hidden="true">
       {image ? <img src={`data:image/png;base64,${image}`} alt="" /> : <Icon name={icon} />}
     </span>
+  );
+}
+
+export function RecordHeading({
+  image,
+  icon,
+  title,
+  description,
+  badge,
+}: EmblemProps & { title: string; description: string; badge?: ReactNode }) {
+  return (
+    <div className="record-heading">
+      <RecordEmblem image={image} icon={icon} />
+      <div>
+        <h2>{title}</h2>
+        <p>{description}</p>
+      </div>
+      {badge}
+    </div>
   );
 }
 

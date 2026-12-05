@@ -1,5 +1,7 @@
 # Application interface
 
+Reuse existing components and layout patterns wherever they meet the interaction and accessibility needs of a screen. When two screens present the same information in the same way, share the implementation rather than copying markup and adjusting styles separately. For example, Accounts and Income use the same record heading in both list and card views so the logo, title and description stay aligned on desktop and mobile.
+
 The [web app](../apps/web/src) follows the system light or dark appearance by default, including live system changes. A browser can override it with a fixed light or dark theme under **My account → Preferences → Appearance**. The choice applies immediately and persists across reloads and sign-in. Shared tokens define backgrounds, text, controls, focus, chart series and status colors. Serif page titles establish hierarchy; numeric values use tabular figures. Icons supplement text. Navigation becomes a drawer on narrow screens.
 
 | Screen | Information and actions |
@@ -26,7 +28,7 @@ Lists use one compact, full-width row per record, with its own border, rounded c
 
 Payments remembers the last frequency in this browser, defaulting to Monthly. Select Monthly or Annual to filter by frequency, or All to see both in a single paginated list ordered by the selected criterion. In All, amount ordering compares monthly charges, new payments default to monthly, and saving keeps All selected. In the frequency-specific views, new payments default to the selected frequency. Annual entries show the annual total first and the selected month’s exact provision underneath. All three filters work with category filtering and both layouts.
 
-Each payment shows its account and optional space directly beneath its title, followed by its category without an effective-month label.
+Each payment shows its account and optional space directly beneath its title, followed by its category without an effective-month label. In list view, income and payment status badges have a 16 px gap above them.
 
 Investments remembers the last instrument kind in this browser, defaulting to All. Its type switch lists only kinds present in the portfolio for the selected month and archive setting. Search and pagination do not hide type choices. List and card views share the selection; if the saved kind is unavailable, the selection and its saved preference return to All. Investment kind and payment frequency use separate one-year cookies, independent of the list/card preference.
 

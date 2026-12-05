@@ -1,7 +1,7 @@
 import { Select } from '../../components/ui/select';
 import { RecordActions } from '../finance/record-actions';
 import { RecordDisplay } from './record-display';
-import { RecordEmblem } from './record-image';
+import { RecordHeading } from './record-image';
 import { sourceOrders, useRecordFilter, useRecordView } from './use-record-view';
 import { useState } from 'react';
 import { sortByLabel } from '../../i18n/options';
@@ -360,47 +360,51 @@ export function SourcesPage({ kind }: { kind: SourceKind }) {
                     : 'kinds.professionalIncome',
                 )
               : t(`categories.${row.revision.input.category ?? 'other'}`);
+            const startLabel =
+              order === 'dateAsc' || order === 'dateDesc'
+                ? `${t('startsOn')}: ${formatCalendarDate(row.revision.input.startsOn)}`
+                : null;
+            const status = (
+              <span className={`record-status ${active ? 'record-status--active' : ''}`}>
+                {t(archived ? 'archived' : active ? 'active' : 'notActive')}
+              </span>
+            );
             return (
               <article className="source-card" key={row.id}>
-                <div className="source-card-main">
-                  {income ? (
-                    <RecordEmblem image={row.image} icon="income" />
-                  ) : (
+                {income ? (
+                  <div>
+                    <RecordHeading
+                      image={row.image}
+                      icon="income"
+                      title={row.revision.input.name}
+                      description={[
+                        label,
+                        t(row.recurrence),
+                        t('effectiveSince', {
+                          month: monthLabel(row.revision.input.effectiveFromMonth),
+                        }),
+                        startLabel,
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    />
+                    {status}
+                  </div>
+                ) : (
+                  <div className="source-card-main">
                     <span className="account-emblem payment-emblem" aria-hidden="true">
                       <Icon name={row.revision.input.category ?? 'other'} />
                     </span>
-                  )}
-                  <div>
-                    <h2>{row.revision.input.name}</h2>
-                    {!income && (
+                    <div>
+                      <h2>{row.revision.input.name}</h2>
                       <p className="payment-destination">
                         {[row.accountName, row.spaceName].filter(Boolean).join(' / ')}
                       </p>
-                    )}
-                    <p>
-                      {label}
-                      {income && (
-                        <>
-                          {' · '}
-                          {t(row.recurrence)}
-                          {' · '}
-                          {t('effectiveSince', {
-                            month: monthLabel(row.revision.input.effectiveFromMonth),
-                          })}
-                        </>
-                      )}
-                      {(order === 'dateAsc' || order === 'dateDesc') && (
-                        <>
-                          {' '}
-                          · {t('startsOn')}: {formatCalendarDate(row.revision.input.startsOn)}
-                        </>
-                      )}
-                    </p>
-                    <span className={`record-status ${active ? 'record-status--active' : ''}`}>
-                      {t(archived ? 'archived' : active ? 'active' : 'notActive')}
-                    </span>
+                      <p>{[label, startLabel].filter(Boolean).join(' · ')}</p>
+                      {status}
+                    </div>
                   </div>
-                </div>
+                )}
                 <div className="source-card-value">
                   {annual ? (
                     <>

@@ -1667,20 +1667,20 @@ dialog::backdrop {
   border: 1px solid var(--border);
   border-radius: 16px;
 }
-.account-card-heading {
+.record-heading {
   display: flex;
   gap: 12px;
-  align-items: flex-start;
+  align-items: center;
 }
-.account-card-heading > div {
+.record-heading > div {
   flex: 1;
   min-width: 0;
 }
-.account-card h2 {
+.record-heading h2 {
   font-size: 19px;
   overflow-wrap: anywhere;
 }
-.account-card-heading p {
+.record-heading p {
   font-size: 12px;
   color: var(--muted-foreground);
   margin-top: 6px;
@@ -1936,8 +1936,7 @@ body:has(.resource-dialog[open]) {
   gap: 8px 16px;
   padding: 12px 16px;
 }
-.records--list .account-card-heading {
-  align-items: center;
+.records--list .account-card > .record-heading {
   flex: 1 1 180px;
 }
 .records--list .asset-card header {
@@ -1990,6 +1989,9 @@ body:has(.resource-dialog[open]) {
 .records--list .record-status {
   margin-top: 0;
 }
+.records--list .source-card .record-status {
+  margin-block-start: 16px;
+}
 .records--list .account-spaces {
   flex-basis: 100%;
   margin: 0;
@@ -2013,7 +2015,7 @@ body:has(.resource-dialog[open]) {
   box-shadow: var(--panel-shadow);
 }
 .records--list .source-card-main h2,
-.records--list .account-card h2 {
+.records--list .record-heading h2 {
   font-size: 15px;
 }
 .records--list .source-card-value strong {
