@@ -30,6 +30,8 @@ export const incomeDefinitionSchema = z
     annualReceiptMonth: z.number().int().min(1).max(12).optional(),
     kind: z.enum(['salary', 'professional']),
     netSalary: moneySchema.nullable(),
+    annualGrossSalary: moneySchema.optional(),
+    maximumBonusRate: exactDecimal.optional(),
     base: moneySchema.nullable(),
     hourlyRate: exactDecimal.nullable(),
     hours: exactDecimal.nullable(),

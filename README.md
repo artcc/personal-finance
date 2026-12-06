@@ -26,7 +26,7 @@
   <a href="https://github.com/artcc/personal-finance/issues"><strong>Feedback</strong></a>
 </p>
 
-Personal Finance answers two questions: **How much is available this month?** and **How much should I set aside in each account or space?** Each user has a private workspace in EUR or USD. You enter your own figures; the planner does not connect to your bank, execute transfers or track everyday purchases.
+Personal Finance answers two questions: **How much is available this month?** and **How much should I set aside in each account or space?** Each user has a private workspace in EUR, USD, GBP, PLN or SEK. You enter your own figures; the planner does not connect to your bank, execute transfers or track everyday purchases.
 
 > [!IMPORTANT]
 > **For personal use on a private network.** Run Personal Finance on your own local server with Docker Compose. Do not expose it to the public internet through port forwarding, a public reverse proxy, or a public tunnel. If you need access away from home, connect to your network through a private VPN.
@@ -74,7 +74,7 @@ Income, Financing, Payments and Investments calculate totals across all records 
 - Under **My account → Data**, download a ZIP containing `data.json` and the saved account and income thumbnails as PNG files.
 - Preview a ZIP or an earlier application JSON export in a workspace with the same currency. Confirming replacement permanently replaces your financial records and their images, including closed plans and history. Cancelling or a failed import keeps your current data intact.
 - To start over, confirm **Delete all financial data** in **Data**. This clears even closed plans and history, but keeps your sign-in account. Export a copy first if you want to keep those records.
-- Under **My account → Preferences**, choose the theme, interface language, number format and date format for this browser. Workspace currency (EUR or USD) is separate and can be set before entering financial data.
+- Under **My account → Preferences**, choose the theme, interface language, number format and date format for this browser. Workspace currency (EUR, USD, GBP, PLN or SEK) is separate and can be set before entering financial data.
 
 ## Getting started
 

@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { useForm, useFieldArray, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { skipToken, useMutation, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import {
   formatCalendarDate,
@@ -26,7 +26,13 @@ import { Field, FinanceError, Pagination, ResourceDialog } from './shared';
 import { DestinationPicker } from './destination-picker';
 import { RecordImageField } from './record-image';
 import { refreshAssets } from '../assets/asset-api';
-import { decimalInput, moneyInput, parseDecimalInput, parseMoneyInput } from './presentation';
+import {
+  decimalInput,
+  formatMoney,
+  moneyInput,
+  parseDecimalInput,
+  parseMoneyInput,
+} from './presentation';
 
 import {
   paymentCategories,
@@ -52,6 +58,8 @@ const baseSchema = z.object({
   incomeKind: z.enum(['salary', 'professional']),
   incomeMethod: z.enum(['fixed', 'hourly']),
   netSalary: z.string(),
+  annualGrossSalary: z.string(),
+  maximumBonusRate: z.string(),
   base: z.string(),
   hourlyRate: z.string(),
   hours: z.string(),
@@ -95,6 +103,14 @@ function requestFrom(values: Values, kind: SourceKind): SourceRequest {
         kind: values.incomeKind,
         ...(values.recurrence === 'annual' && { annualReceiptMonth: Number(values.receiptMonth) }),
         netSalary: salary ? parseMoneyInput(values.netSalary) : null,
+        ...(salary &&
+          values.annualGrossSalary && {
+            annualGrossSalary: parseMoneyInput(values.annualGrossSalary),
+          }),
+        ...(salary &&
+          values.maximumBonusRate && {
+            maximumBonusRate: parseDecimalInput(values.maximumBonusRate, true),
+          }),
         base: !salary && values.incomeMethod === 'fixed' ? parseMoneyInput(values.base) : null,
         hourlyRate:
           !salary && values.incomeMethod === 'hourly' ? parseDecimalInput(values.hourlyRate) : null,
@@ -144,6 +160,8 @@ function defaults(
     incomeKind: 'salary',
     incomeMethod: 'fixed',
     netSalary: '0',
+    annualGrossSalary: '',
+    maximumBonusRate: '',
     base: '0',
     hourlyRate: '',
     hours: '',
@@ -182,6 +200,8 @@ function defaults(
       incomeKind: income.kind,
       incomeMethod: income.hourlyRate === null ? 'fixed' : 'hourly',
       netSalary: moneyInput(income.netSalary),
+      annualGrossSalary: moneyInput(income.annualGrossSalary ?? null),
+      maximumBonusRate: decimalInput(income.maximumBonusRate ?? null, true),
       base: moneyInput(income.base),
       hourlyRate: decimalInput(income.hourlyRate),
       hours: decimalInput(income.hours),
@@ -206,6 +226,55 @@ function defaults(
     });
   }
   return result;
+}
+
+function SalaryMaximum({ gross, rate, userId }: { gross: string; rate: string; userId: string }) {
+  const { t } = useTranslation('sources');
+  let terms: components['schemas']['SalaryTermsDto'] | null;
+  try {
+    terms = {
+      annualGrossSalary: parseMoneyInput(gross),
+      ...(rate && { maximumBonusRate: parseDecimalInput(rate, true) }),
+    };
+  } catch {
+    // Incomplete or invalid input is handled by the corresponding form field.
+    terms = null;
+  }
+  const preview = useQuery({
+    queryKey: ['salary-maximum', userId, terms],
+    queryFn: terms
+      ? async ({ signal }) =>
+          requireData(
+            await api.POST('/api/v1/income/salary-terms/preview', {
+              signal,
+              params: { header: csrfHeaders() },
+              body: terms,
+            }),
+          )
+      : skipToken,
+  });
+  if (!terms) return null;
+  if (preview.isError) return <FinanceError error={preview.error} />;
+  return (
+    <div className="field-grid" aria-busy={preview.isPending}>
+      {rate && (
+        <Field id="maximum-bonus" label={t('maximumBonus')}>
+          <Input
+            id="maximum-bonus"
+            readOnly
+            value={preview.data ? formatMoney(preview.data.maximumBonus) : ''}
+          />
+        </Field>
+      )}
+      <Field id="maximum-annual-gross" label={t('maximumAnnualGross')} hint={t('salaryTermsHint')}>
+        <Input
+          id="maximum-annual-gross"
+          readOnly
+          value={preview.data ? formatMoney(preview.data.maximumAnnualGross) : ''}
+        />
+      </Field>
+    </div>
+  );
 }
 
 export function SourceEditor({
@@ -327,8 +396,14 @@ function SourceForm({
         if (kind === 'income') {
           if (value.recurrence === 'once' && value.startsOn.slice(0, 7) > value.effectiveFromMonth)
             fail(['startsOn'], 'invalidDate');
-          if (value.incomeKind === 'salary') parse('netSalary', true);
-          else {
+          if (value.incomeKind === 'salary') {
+            parse('netSalary', true);
+            if (value.annualGrossSalary) parse('annualGrossSalary', true);
+            if (value.maximumBonusRate) {
+              parse('maximumBonusRate', false, true);
+              if (!value.annualGrossSalary) fail(['annualGrossSalary'], 'required');
+            }
+          } else {
             if (value.incomeMethod === 'fixed') parse('base', true);
             else {
               parse('hourlyRate', false);
@@ -418,6 +493,8 @@ function SourceForm({
   const numeric = (
     name:
       | 'netSalary'
+      | 'annualGrossSalary'
+      | 'maximumBonusRate'
       | 'base'
       | 'hourlyRate'
       | 'hours'
@@ -512,7 +589,20 @@ function SourceForm({
                   </Field>
                 )}
                 {values.incomeKind === 'salary' ? (
-                  numeric('netSalary')
+                  <>
+                    {numeric('netSalary')}
+                    <div className="field-grid">
+                      {numeric('annualGrossSalary')}
+                      {numeric('maximumBonusRate')}
+                    </div>
+                    {values.annualGrossSalary && (
+                      <SalaryMaximum
+                        gross={values.annualGrossSalary}
+                        rate={values.maximumBonusRate ?? ''}
+                        userId={userId}
+                      />
+                    )}
+                  </>
                 ) : (
                   <>
                     <Field id="income-method" label={t('sources:incomeMethod')}>

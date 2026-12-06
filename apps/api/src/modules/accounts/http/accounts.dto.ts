@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { currencies, type Currency } from '../../../shared/domain/currency.js';
 import { ThumbnailDto } from '../../../shared/http/thumbnail.dto.js';
 import { PageDto, SourceArchiveDto } from '../../../shared/http/financial.dto.js';
 
@@ -6,7 +7,7 @@ export class AccountInputDto extends ThumbnailDto {
   @ApiProperty({ type: String, maxLength: 120 }) name!: string;
   @ApiProperty({ type: String, nullable: true, maxLength: 120 }) institution!: string | null;
   @ApiProperty({ type: String, nullable: true, maxLength: 120 }) reference!: string | null;
-  @ApiProperty({ type: String, enum: ['EUR', 'USD'] }) currency!: 'EUR' | 'USD';
+  @ApiProperty({ type: String, enum: [...currencies] }) currency!: Currency;
 }
 export class AccountUpdateDto extends AccountInputDto {
   @ApiProperty({ type: Number, minimum: 1 }) expectedVersion!: number;

@@ -26,7 +26,7 @@ The exact file schema lives in `apps/api/src/modules/data-portability/applicatio
 - `format`: `personal-finance`.
 - `formatVersion`: `1`.
 - `exportedAt`: UTC ISO timestamp.
-- `currency`: the workspace currency (`EUR` or `USD`). Set the empty destination workspace to that currency before importing. Earlier EUR files remain compatible.
+- `currency`: the workspace currency (`EUR`, `USD`, `GBP`, `PLN` or `SEK`). Set the empty destination workspace to that currency before importing. Earlier EUR and USD files remain compatible.
 - `moneyEncoding`: `integer-cents-as-strings`.
 - `data`: all 15 required collection arrays, even when empty.
 

@@ -19,6 +19,9 @@
   "currency": "Workspace currency",
   "eur": "Euro (EUR)",
   "usd": "US dollar (USD)",
+  "gbp": "Pound sterling (GBP)",
+  "pln": "Polish złoty (PLN)",
+  "sek": "Swedish krona (SEK)",
   "currencyHint": "Choose the currency before entering or importing financial data. It applies on all your devices.",
   "currencyLocked": "You already have saved data. You can’t change the currency or convert the amounts.",
   "dates": "Date format"

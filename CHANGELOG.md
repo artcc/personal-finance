@@ -4,6 +4,18 @@ All notable changes to this project are documented here, following [Keep a Chang
 
 ## [Unreleased]
 
+## [0.1.5] - 2026-12-06
+
+### Added
+
+- Choose pound sterling (GBP), Polish złoty (PLN) or Swedish krona (SEK) as the workspace currency alongside EUR and USD, before entering or restoring financial data.
+- Salary entries can record a fixed gross annual salary and an optional maximum bonus percentage. List and card views show the maximum gross annual pay and its bonus component below net pay. Only net pay counts towards the monthly plan.
+
+### Changed
+
+- On narrow screens the top bar keeps the menu and profile within reach while scrolling. The navigation menu slides in and out unless reduced motion is enabled, and the page behind it stays in place until the menu closes.
+- In the Financing and Investments lists on narrow screens, the latest reported debt or valuation now fills the row between the record details and its actions.
+
 ## [0.1.1] - 2026-12-05
 
 ### Added

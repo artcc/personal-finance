@@ -19,6 +19,9 @@
   "currency": "Waluta obszaru roboczego",
   "eur": "Euro (EUR)",
   "usd": "Dolar amerykański (USD)",
+  "gbp": "Funt szterling (GBP)",
+  "pln": "Złoty polski (PLN)",
+  "sek": "Korona szwedzka (SEK)",
   "currencyHint": "Wybierz walutę przed wprowadzeniem lub importem danych. Będzie obowiązywać na wszystkich urządzeniach.",
   "currencyLocked": "W tym obszarze są już zapisane dane. Nie można zmienić waluty ani przeliczyć kwot.",
   "dates": "Format daty"

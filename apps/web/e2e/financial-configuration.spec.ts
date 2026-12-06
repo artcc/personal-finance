@@ -158,6 +158,12 @@ test('a user configures an account, salary, and annual commitment without a prev
   await dialog.getByLabel(sources.incomeImage).setInputFiles(imageFile);
   await expect(dialog.locator('.record-image img')).toBeVisible();
   await dialog.getByLabel(sources.netSalary, { exact: true }).fill('1000,00');
+  await dialog.getByLabel(sources.annualGrossSalary, { exact: true }).fill('40000');
+  await dialog.getByLabel(sources.maximumBonusRate, { exact: true }).fill('10');
+  await expect(dialog.getByLabel(sources.maximumBonus, { exact: true })).toHaveValue(/4\.000,00/);
+  await expect(dialog.getByLabel(sources.maximumAnnualGross, { exact: true })).toHaveValue(
+    /44\.000,00/,
+  );
   await dialog
     .getByLabel(finance.account, { exact: true })
     .selectOption({ label: 'Planning account' });
@@ -171,8 +177,11 @@ test('a user configures an account, salary, and annual commitment without a prev
   const totals = page.getByRole('region', { name: finance.sectionTotals, exact: true });
   await expect(totals.getByRole('heading', { level: 3 })).toHaveText([planning.totalIncome]);
   await expect(totals.locator('strong')).toContainText('1.000,00');
+  const salaryMaximums = salary.locator('.salary-maximum dd');
+  await expect(salaryMaximums).toHaveText([/44\.000,00/, /4\.000,00.*10\s*%/]);
   await expectCenteredLogo(salary);
   await page.getByRole('button', { name: finance.display.cards, exact: true }).click();
+  await expect(salaryMaximums).toHaveText([/44\.000,00/, /4\.000,00.*10\s*%/]);
   await expectCenteredLogo(salary);
   await page.goto('/commitments');
   await page.getByRole('button', { name: sources.annual, exact: true }).click();

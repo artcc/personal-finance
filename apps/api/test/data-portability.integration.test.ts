@@ -209,6 +209,8 @@ describe('Private JSON export and atomic import', () => {
         destination: { accountId: created.json<AccountDto>().id, spaceId: null },
         kind: 'salary',
         netSalary: { currency: 'USD', minorUnits: '123456' },
+        annualGrossSalary: { currency: 'USD', minorUnits: '4000000' },
+        maximumBonusRate: '0.1',
         base: null,
         hours: null,
         hourlyRate: null,
@@ -241,6 +243,17 @@ describe('Private JSON export and atomic import', () => {
     ).toBe(200);
     const restored = await request(recipient, 'GET', 'monthly-plans?month=2026-02');
     expect(restored.json<MonthlyPlanDto>().summary).toEqual(saved.json<MonthlyPlanDto>().summary);
+    const restoredIncome = await request(recipient, 'GET', 'income-sources?month=2026-02');
+    expect(restoredIncome.json().items[0].revision).toMatchObject({
+      input: {
+        annualGrossSalary: { currency: 'USD', minorUnits: '4000000' },
+        maximumBonusRate: '0.1',
+      },
+      salaryMaximum: {
+        maximumBonus: { currency: 'USD', minorUnits: '400000' },
+        maximumAnnualGross: { currency: 'USD', minorUnits: '4400000' },
+      },
+    });
   });
   it('exports only the current user financial data and omits authentication state', async () => {
     const response = await request(source, 'GET', 'data/export');

@@ -1,10 +1,14 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 
-export const currencies = ['EUR', 'USD'] as const;
+export const currencies = ['EUR', 'USD', 'GBP', 'PLN', 'SEK'] as const;
 export type Currency = (typeof currencies)[number];
 
+export function isCurrency(value: unknown): value is Currency {
+  return currencies.some((currency) => currency === value);
+}
+
 export function storedCurrency(value: string): Currency {
-  if (value === 'EUR' || value === 'USD') return value;
+  if (isCurrency(value)) return value;
   throw new Error('Unsupported stored currency');
 }
 

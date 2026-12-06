@@ -19,6 +19,9 @@
   "currency": "Valuta dello spazio finanziario",
   "eur": "Euro (EUR)",
   "usd": "Dollaro statunitense (USD)",
+  "gbp": "Sterlina britannica (GBP)",
+  "pln": "Zloty polacco (PLN)",
+  "sek": "Corona svedese (SEK)",
   "currencyHint": "Scegli la valuta prima di inserire o importare dati. Si applica a tutti i tuoi dispositivi.",
   "currencyLocked": "Ci sono già dati salvati. Non è possibile cambiare la valuta né convertire gli importi.",
   "dates": "Formato della data"

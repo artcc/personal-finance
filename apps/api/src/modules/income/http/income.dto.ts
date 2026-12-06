@@ -13,6 +13,16 @@ export class IncomeDefinitionDto extends DefinitionDto implements IncomeDefiniti
   @ApiPropertyOptional({ type: Number, minimum: 1, maximum: 12 }) annualReceiptMonth?:
     number | undefined;
   @ApiProperty({ type: () => MoneyInputDto, nullable: true }) netSalary!: MoneyInputDto | null;
+  @ApiPropertyOptional({
+    type: () => MoneyInputDto,
+    description: 'Fixed gross annual salary, for reference only.',
+  })
+  annualGrossSalary?: MoneyInputDto | undefined;
+  @ApiPropertyOptional({
+    type: String,
+    description: 'Maximum annual bonus as a fraction of fixed gross salary (0 to 1).',
+  })
+  maximumBonusRate?: string | undefined;
   @ApiProperty({ type: () => MoneyInputDto, nullable: true }) base!: MoneyInputDto | null;
   @ApiProperty({ type: String, nullable: true }) hourlyRate!: string | null;
   @ApiProperty({ type: String, nullable: true }) hours!: string | null;
@@ -22,6 +32,14 @@ export class IncomeDefinitionDto extends DefinitionDto implements IncomeDefiniti
 }
 export class IncomePreviewDto {
   @ApiProperty({ type: () => IncomeDefinitionDto }) input!: IncomeDefinitionDto;
+}
+export class SalaryTermsDto {
+  @ApiProperty({ type: () => MoneyInputDto }) annualGrossSalary!: MoneyInputDto;
+  @ApiPropertyOptional({ type: String, example: '0.10' }) maximumBonusRate?: string;
+}
+export class SalaryMaximumDto {
+  @ApiProperty({ type: () => MoneyDto }) maximumBonus!: MoneyDto;
+  @ApiProperty({ type: () => MoneyDto }) maximumAnnualGross!: MoneyDto;
 }
 export class IncomeWriteDto extends ThumbnailDto {
   @ApiProperty({ type: () => IncomeDefinitionDto }) input!: IncomeDefinitionDto;
@@ -41,6 +59,7 @@ export class IncomeCalculationDto extends IncomeTotalsDto {
   @ApiProperty({ type: () => MoneyDto }) taxReserve!: MoneyDto;
 }
 export class IncomeRevisionDto extends IncomePreviewDto {
+  @ApiPropertyOptional({ type: () => SalaryMaximumDto }) salaryMaximum?: SalaryMaximumDto;
   @ApiProperty({ type: String, format: 'uuid' }) id!: string;
   @ApiProperty({ type: Number }) version!: number;
   @ApiProperty({ type: String, format: 'date-time' }) createdAt!: string;

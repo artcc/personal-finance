@@ -3,7 +3,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { IncomeRevision, IncomeSource } from '../../../generated/prisma/client.js';
 import { DatabaseService } from '../../../shared/database.service.js';
 import { FinancialError } from '../../../shared/domain/financial-error.js';
-import { incomeActiveInMonth, incomeTotals } from '../domain/income.js';
+import { incomeActiveInMonth, incomeTotals, salaryMaximum } from '../domain/income.js';
 import { boundedEndMonth } from '../../../shared/domain/source-period.js';
 import { money } from '../../../shared/domain/money.js';
 import { incomeDefinitionSchema } from '../../../shared/application/financial-input.js';
@@ -27,10 +27,14 @@ type StoredSource = IncomeSource & { revisions: IncomeRevision[] };
 function revisionRecord(revision: IncomeRevision): IncomeRevisionRecord {
   if (revision.calculationVersion !== 'income-v1')
     throw new Error('Unsupported income calculation version');
+  const input = incomeDefinitionSchema.parse(revision.input);
   return {
     id: revision.id,
     version: revision.version,
-    input: incomeDefinitionSchema.parse(revision.input),
+    input,
+    ...(input.annualGrossSalary && {
+      salaryMaximum: salaryMaximum(input.annualGrossSalary, input.maximumBonusRate),
+    }),
     createdAt: revision.createdAt.toISOString(),
     calculation: {
       base: money(revision.baseCents),

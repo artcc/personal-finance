@@ -186,26 +186,29 @@ describe('Financial JSON file contract', () => {
       expect('category' in input).toBe(category !== undefined);
     },
   );
-  it('checks the file denomination and account currency against the destination workspace', () => {
-    const document = emptyDocument();
-    document.currency = 'USD';
-    expect(() => parseDocument(document)).toThrow('DATA_CURRENCY_MISMATCH');
-    currencyScope.run('USD', () => {
-      expect(parseDocument(document).currency).toBe('USD');
-      document.data.accounts.push({
-        id: randomUUID(),
-        name: 'Mismatch',
-        currency: 'EUR',
-        institution: null,
-        reference: null,
-        version: 1,
-        archivedFromMonth: null,
-        createdAt: document.exportedAt,
-        updatedAt: document.exportedAt,
+  it.each(['USD', 'GBP', 'PLN', 'SEK'] as const)(
+    'checks a %s file against its destination workspace and account currencies',
+    (currency) => {
+      const document = emptyDocument();
+      document.currency = currency;
+      expect(() => parseDocument(document)).toThrow('DATA_CURRENCY_MISMATCH');
+      currencyScope.run(currency, () => {
+        expect(parseDocument(document).currency).toBe(currency);
+        document.data.accounts.push({
+          id: randomUUID(),
+          name: 'Mismatch',
+          currency: 'EUR',
+          institution: null,
+          reference: null,
+          version: 1,
+          archivedFromMonth: null,
+          createdAt: document.exportedAt,
+          updatedAt: document.exportedAt,
+        });
+        expect(() => parseDocument(document)).toThrow('INVALID_DATA_FILE');
       });
-      expect(() => parseDocument(document)).toThrow('INVALID_DATA_FILE');
-    });
-  });
+    },
+  );
   it('requires the exact supported file version and every collection', () => {
     expect(parseDocument(emptyDocument()).formatVersion).toBe(1);
     expect(() => parseDocument({ ...emptyDocument(), formatVersion: 2 })).toThrow(

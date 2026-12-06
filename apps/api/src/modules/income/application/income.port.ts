@@ -1,4 +1,9 @@
-import type { IncomeCalculation, IncomeDefinition, incomeTotals } from '../domain/income.js';
+import type {
+  IncomeCalculation,
+  IncomeDefinition,
+  incomeTotals,
+  salaryMaximum,
+} from '../domain/income.js';
 import type { ListInput, SourceListInput } from '../../../shared/application/financial-input.js';
 
 export const INCOME_STORE = Symbol('INCOME_STORE');
@@ -6,6 +11,7 @@ export interface IncomeRevisionRecord {
   id: string;
   version: number;
   input: IncomeDefinition;
+  salaryMaximum?: ReturnType<typeof salaryMaximum>;
   calculation: IncomeCalculation;
   createdAt: string;
 }

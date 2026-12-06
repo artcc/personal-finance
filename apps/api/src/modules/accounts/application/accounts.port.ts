@@ -1,4 +1,5 @@
 import type { AccountListInput } from '../../../shared/application/financial-input.js';
+import type { Currency } from '../../../shared/domain/currency.js';
 import type { DestinationUsage } from '../../../shared/application/destination-usage.js';
 
 export const ACCOUNTS_STORE = Symbol('ACCOUNTS_STORE');
@@ -7,7 +8,7 @@ export interface AccountInput {
   institution: string | null;
   image?: string | null | undefined;
   reference: string | null;
-  currency: 'EUR' | 'USD';
+  currency: Currency;
 }
 export interface AccountRecord extends AccountInput {
   id: string;

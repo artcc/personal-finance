@@ -20,6 +20,7 @@ export function AppShell() {
   const { t, i18n } = useTranslation(['shell', 'common', 'preferences', 'planning']);
   const session = useSession();
   const drawer = useRef<HTMLDialogElement>(null);
+  const drawerOpenedOn = useRef('');
   const main = useRef<HTMLElement>(null);
   const { pathname } = useLocation();
   const { month } = useWorkspaceMonth();
@@ -32,7 +33,29 @@ export function AppShell() {
   useEffect(() => {
     main.current?.focus();
   }, [pathname, session.data?.user.id]);
+  useEffect(() => {
+    const narrowScreen = window.matchMedia('(max-width: 1000px)');
+    function dismissOnDesktop() {
+      if (!narrowScreen.matches && drawer.current?.open) {
+        drawer.current.close();
+        main.current?.focus({ preventScroll: true });
+      }
+    }
+    narrowScreen.addEventListener('change', dismissOnDesktop);
+    return () => narrowScreen.removeEventListener('change', dismissOnDesktop);
+  }, []);
   const signOut = useMutation({ mutationFn: () => logout() });
+  async function closeDrawer() {
+    const dialog = drawer.current;
+    if (!dialog?.open || dialog.hasAttribute('data-closing')) return;
+    dialog.setAttribute('data-closing', '');
+    const transitions = dialog.getAnimations();
+    if (transitions.length) {
+      await Promise.allSettled(transitions.map((transition) => transition.finished));
+    }
+    dialog.close();
+    dialog.removeAttribute('data-closing');
+  }
   if (session.isPending) return <LoadingState />;
   if (session.isError) return <ConnectionError retry={() => void session.refetch()} />;
   if (!session.data) return <Navigate to="/login" replace />;
@@ -42,13 +65,13 @@ export function AppShell() {
     .sort((a, b) => a.title.localeCompare(b.title, i18n.resolvedLanguage));
   const navigation = (mobile = false) => (
     <>
-      <Brand to={overviewPath} onClick={() => drawer.current?.close()} />
+      <Brand to={overviewPath} onClick={closeDrawer} />
       <nav aria-label={t('navigation')} className="app-navigation">
         <p className="nav-section-label">{t('workspace')}</p>
         <Link
           to={overviewPath}
           aria-current={inMonthlyPlan ? 'location' : undefined}
-          onClick={() => drawer.current?.close()}
+          onClick={closeDrawer}
         >
           <Icon name="overview" />
           {t('planning:title')}
@@ -57,11 +80,7 @@ export function AppShell() {
           <div className="workspace-nav-group" role="group" aria-label={t(label)} key={label}>
             <p className="nav-section-label">{t(label)}</p>
             {items.map((item) => (
-              <NavLink
-                key={item}
-                to={withMonth(`/${item}`, planningMonth)}
-                onClick={() => drawer.current?.close()}
-              >
+              <NavLink key={item} to={withMonth(`/${item}`, planningMonth)} onClick={closeDrawer}>
                 <Icon name={item} />
                 {t(item === 'accounts' ? 'accounts:title' : item)}
               </NavLink>
@@ -73,7 +92,7 @@ export function AppShell() {
           <NavLink
             key={item}
             to={withMonth(`/settings/${item}`, planningMonth)}
-            onClick={() => drawer.current?.close()}
+            onClick={closeDrawer}
           >
             <Icon name={item} />
             {title}
@@ -85,7 +104,7 @@ export function AppShell() {
           variant="outline"
           disabled={signOut.isPending}
           onClick={() => {
-            if (mobile) drawer.current?.close();
+            if (mobile) void closeDrawer();
             signOut.mutate();
           }}
         >
@@ -102,11 +121,22 @@ export function AppShell() {
         {t('common:skipToContent')}
       </a>
       <aside className="desktop-sidebar">{navigation()}</aside>
-      <dialog className="mobile-drawer" ref={drawer} aria-label={t('navigation')}>
+      <dialog
+        className="mobile-drawer"
+        ref={drawer}
+        aria-label={t('navigation')}
+        onCancel={(event) => {
+          event.preventDefault();
+          void closeDrawer();
+        }}
+        onClose={() => {
+          if (drawerOpenedOn.current !== pathname) main.current?.focus();
+        }}
+      >
         <Button
           className="drawer-close"
           variant="outline"
-          onClick={() => drawer.current?.close()}
+          onClick={closeDrawer}
           aria-label={t('closeNavigation')}
         >
           <Icon name="close" />
@@ -119,7 +149,10 @@ export function AppShell() {
             <Button
               className="mobile-menu"
               variant="outline"
-              onClick={() => drawer.current?.showModal()}
+              onClick={() => {
+                drawerOpenedOn.current = pathname;
+                drawer.current?.showModal();
+              }}
               aria-label={t('openNavigation')}
             >
               <Icon name="menu" />

@@ -48,6 +48,9 @@ export function PreferencesPage() {
   const currencyOptions = [
     { value: 'EUR', label: t('eur') },
     { value: 'USD', label: t('usd') },
+    { value: 'GBP', label: t('gbp') },
+    { value: 'PLN', label: t('pln') },
+    { value: 'SEK', label: t('sek') },
   ];
   const currency = useQuery({
     queryKey: ['workspace-currency', session.user.id],

@@ -13,14 +13,15 @@ import { applyDecorators, UseInterceptors } from '@nestjs/common';
 import { CurrencyInterceptor } from './currency.interceptor.js';
 import { HttpErrorDto } from '../http-error.dto.js';
 import type { Money } from '../domain/money.js';
+import { currencies, type Currency } from '../domain/currency.js';
 import { sourceOrders, titleOrders } from '../application/financial-input.js';
 
 export class MoneyDto implements Money {
-  @ApiProperty({ type: String, enum: ['EUR', 'USD'] }) currency!: 'EUR' | 'USD';
+  @ApiProperty({ type: String, enum: [...currencies] }) currency!: Currency;
   @ApiProperty({ type: String, pattern: '^-?(0|[1-9][0-9]*)$' }) minorUnits!: string;
 }
 export class MoneyInputDto implements Money {
-  @ApiProperty({ type: String, enum: ['EUR', 'USD'] }) currency!: 'EUR' | 'USD';
+  @ApiProperty({ type: String, enum: [...currencies] }) currency!: Currency;
   @ApiProperty({ type: String, pattern: '^(0|[1-9][0-9]{0,14})$', maxLength: 15 })
   minorUnits!: string;
 }

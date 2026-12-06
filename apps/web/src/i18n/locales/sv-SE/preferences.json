@@ -19,6 +19,9 @@
   "currency": "Arbetsytans valuta",
   "eur": "Euro (EUR)",
   "usd": "Amerikansk dollar (USD)",
+  "gbp": "Brittiskt pund (GBP)",
+  "pln": "Polsk zloty (PLN)",
+  "sek": "Svensk krona (SEK)",
   "currencyHint": "Välj valuta innan du lägger in eller importerar uppgifter. Valutan gäller på alla dina enheter.",
   "currencyLocked": "Det finns redan sparade uppgifter. Det går inte att byta valuta eller räkna om beloppen till en annan valuta.",
   "dates": "Datumformat"

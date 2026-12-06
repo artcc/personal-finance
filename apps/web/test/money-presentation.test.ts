@@ -160,6 +160,19 @@ describe('English numbers and independent language preferences', () => {
     expect(parseDecimalInput('12\u00a0345,67')).toBe('12345.67');
     expect(() => parseDecimalInput('12 34,67')).toThrow('invalidDecimal');
   });
+  it.each([
+    ['GBP', 'en-GB'],
+    ['PLN', 'pl-PL'],
+    ['SEK', 'sv-SE'],
+  ] as const)('preserves one minor unit in a %s workspace', (currency, locale) => {
+    vi.spyOn(preferences, 'numberLocale').mockReturnValue('es-ES');
+    queryClient.setQueryData(sessionKey, { user: { currency } });
+    const parsed = parseMoneyInput('0,01');
+    expect(parsed).toEqual({ currency, minorUnits: '1' });
+    expect(formatMoney(parsed, locale)).toBe(
+      new Intl.NumberFormat(locale, { style: 'currency', currency }).format(0.01),
+    );
+  });
   it('parses the chosen punctuation exactly without accepting mixed conventions', () => {
     vi.spyOn(preferences, 'numberLocale').mockReturnValue('en-GB');
     queryClient.setQueryData(sessionKey, { user: { currency: 'USD' } });

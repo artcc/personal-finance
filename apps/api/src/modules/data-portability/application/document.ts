@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { thumbnailSchema } from '../../../shared/application/thumbnail.js';
-import { workspaceCurrency } from '../../../shared/domain/currency.js';
+import { isCurrency, workspaceCurrency } from '../../../shared/domain/currency.js';
 import {
   workspaceCurrencySchema,
   incomeDefinitionSchema,
@@ -279,11 +279,7 @@ export function parseDocument(value: unknown): FinancialDocument {
     value.formatVersion !== DATA_VERSION
   )
     throw new DataFileError('INCOMPATIBLE_DATA_FILE');
-  if (
-    'currency' in value &&
-    (value.currency === 'EUR' || value.currency === 'USD') &&
-    value.currency !== workspaceCurrency()
-  )
+  if ('currency' in value && isCurrency(value.currency) && value.currency !== workspaceCurrency())
     throw new DataFileError('DATA_CURRENCY_MISMATCH');
   const parsed = documentSchema.safeParse(value);
   if (!parsed.success) throw new DataFileError('INVALID_DATA_FILE');

@@ -30,6 +30,7 @@ import { z } from 'zod';
 import { useWorkspaceMonth } from './workspace-month';
 import { MonthPicker } from './month-picker';
 import { formatCalendarDate, monthLabel } from '../../i18n/dates';
+import { numberLocale } from '../../i18n/preferences';
 import {
   paymentCategories,
   type PaymentCategory,
@@ -465,6 +466,27 @@ export function SourcesPage({ kind }: { kind: SourceKind }) {
                       <strong>{formatMoney(amount)}</strong>
                       <span>{t(income ? 'calculation.spendableIncome' : 'monthlyImpact')}</span>
                     </>
+                  )}
+                  {income && row.revision.salaryMaximum && (
+                    <dl className="salary-maximum">
+                      <div>
+                        <dt>{t('maximumAnnualGross')}</dt>
+                        <dd>{formatMoney(row.revision.salaryMaximum.maximumAnnualGross)}</dd>
+                      </div>
+                      {row.revision.input.maximumBonusRate !== undefined && (
+                        <div>
+                          <dt>{t('maximumBonus')}</dt>
+                          <dd>
+                            {formatMoney(row.revision.salaryMaximum.maximumBonus)} (
+                            {new Intl.NumberFormat(numberLocale(), {
+                              style: 'percent',
+                              maximumFractionDigits: 6,
+                            }).format(row.revision.input.maximumBonusRate as `${number}`)}
+                            )
+                          </dd>
+                        </div>
+                      )}
+                    </dl>
                   )}
                 </div>
                 <div className="record-actions">

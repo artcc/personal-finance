@@ -9,7 +9,7 @@ import {
 import { z } from 'zod';
 import { CurrentSession } from '../../modules/identity/http/access.js';
 import type { SessionRecord } from '../../modules/identity/application/identity.ports.js';
-import { currencies, workspaceCurrency } from '../domain/currency.js';
+import { currencies, workspaceCurrency, type Currency } from '../domain/currency.js';
 import { parseFinancial } from '../application/financial-input.js';
 import { WorkspaceSettings } from '../infrastructure/workspace-settings.js';
 import { FinancialClock } from '../application/financial-clock.js';
@@ -18,7 +18,7 @@ import { CsrfHeader, FinancialApi } from './financial.dto.js';
 class FinancialContextDto {
   @ApiProperty({ type: String }) month!: string;
   @ApiProperty({ type: String, format: 'date' }) today!: string;
-  @ApiProperty({ type: String, enum: ['EUR', 'USD'] }) currency!: 'EUR' | 'USD';
+  @ApiProperty({ type: String, enum: [...currencies] }) currency!: Currency;
 }
 @FinancialApi()
 @ApiTags('financial-context')

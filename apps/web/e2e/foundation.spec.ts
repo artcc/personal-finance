@@ -122,15 +122,19 @@ test('browser-local preferences survive reload independently of the workspace cu
   await expect(page.getByText('Example: 12.345,67')).toBeVisible();
   await page.locator('#dates').selectOption('ymd');
   await expect(page.getByText('Example: 2026-12-31')).toBeVisible();
-  const [currencyUpdate] = await Promise.all([
-    page.waitForResponse(
-      (response) =>
-        response.url().endsWith('/api/v1/financial-context/currency') &&
-        response.request().method() === 'PUT',
-    ),
-    page.locator('#currency').selectOption('USD'),
-  ]);
-  expect(currencyUpdate.ok()).toBe(true);
+  for (const currency of ['GBP', 'PLN', 'SEK', 'USD']) {
+    const [currencyUpdate] = await Promise.all([
+      page.waitForResponse(
+        (response) =>
+          response.url().endsWith('/api/v1/financial-context/currency') &&
+          response.request().method() === 'PUT',
+      ),
+      page.locator('#currency').selectOption(currency),
+    ]);
+    expect(currencyUpdate.ok()).toBe(true);
+    await expect(page.locator('#currency')).toHaveValue(currency);
+    await expect(page.locator('#currency')).toBeEnabled();
+  }
   await page.reload();
   await expect(page.locator('#language')).toHaveValue('en-GB');
   await expect(theme).toHaveValue('dark');
@@ -164,8 +168,40 @@ test('registration, session persistence, mobile navigation, and logout protect t
     true,
   );
   await page.screenshot({ path: testInfo.outputPath('workspace.png'), fullPage: true });
-  if (isMobile) await page.getByRole('button', { name: shell.openNavigation }).click();
   const menu = page.locator(isMobile ? '.mobile-drawer' : '.desktop-sidebar');
+  if (isMobile) {
+    const openMenu = page.getByRole('button', { name: shell.openNavigation });
+    const closeMenu = menu.getByRole('button', { name: shell.closeNavigation });
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+    await expect(page.getByRole('banner')).toBeInViewport({ ratio: 1 });
+    await openMenu.click();
+    await expect(page.locator('body')).toHaveCSS('overflow-y', 'hidden');
+    await closeMenu.click({ trial: true });
+    const slidingOut = await closeMenu.evaluate((button: HTMLButtonElement) => {
+      const dialog = button.closest('dialog')!;
+      button.click();
+      return (
+        dialog.matches(':modal') &&
+        dialog.getAnimations().some((animation) => {
+          return animation instanceof CSSTransition && animation.transitionProperty === 'transform';
+        })
+      );
+    });
+    expect(slidingOut).toBe(true);
+    await expect(menu).toBeHidden();
+    await expect(page.locator('body')).not.toHaveCSS('overflow-y', 'hidden');
+    await expect(openMenu).toBeFocused();
+    await openMenu.click();
+    const viewport = page.viewportSize()!;
+    await page.setViewportSize({ width: 1100, height: viewport.height });
+    await expect(menu).toBeHidden();
+    await expect(page.getByRole('main')).toBeFocused();
+    await expect(page.locator('body')).not.toHaveCSS('overflow-y', 'hidden');
+    await page.setViewportSize(viewport);
+    await openMenu.click();
+  }
   await expect(menu.getByRole('group', { name: shell.planSetup }).getByRole('link')).toHaveText([
     accounts.title,
     shell.income,

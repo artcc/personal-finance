@@ -33,6 +33,7 @@
   --backdrop: rgb(16 43 50 / 40%);
   --display-font: 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
   --panel-shadow: 0 2px 6px rgb(23 43 50 / 4%);
+  --workspace-header-height: 64px;
   --brand-pattern: repeating-linear-gradient(
     130deg,
     transparent 0 14px,
@@ -1445,7 +1446,7 @@ textarea.form-input {
   font-size: 0.75rem;
 }
 .workspace-header {
-  min-height: 64px;
+  min-height: var(--workspace-header-height);
   padding: 0 40px;
   border-bottom: 1px solid var(--border);
   display: flex;
@@ -1685,6 +1686,9 @@ dialog::backdrop {
   display: none;
 }
 .mobile-drawer {
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
   margin: 0;
   height: 100dvh;
   max-height: 100dvh;
@@ -1697,7 +1701,30 @@ dialog::backdrop {
 }
 .mobile-drawer[open] {
   display: flex;
-  flex-direction: column;
+}
+@media (max-width: 1000px) and (prefers-reduced-motion: no-preference) {
+  .mobile-drawer {
+    transform: translateX(-100%);
+    transition: transform 200ms ease-out;
+  }
+  .mobile-drawer[open]:not([data-closing]) {
+    transform: translateX(0);
+  }
+  .mobile-drawer::backdrop {
+    opacity: 0;
+    transition: opacity 200ms ease-out;
+  }
+  .mobile-drawer[open]:not([data-closing])::backdrop {
+    opacity: 1;
+  }
+  @starting-style {
+    .mobile-drawer[open]:not([data-closing]) {
+      transform: translateX(-100%);
+    }
+    .mobile-drawer[open]:not([data-closing])::backdrop {
+      opacity: 0;
+    }
+  }
 }
 
 /* Shared financial configuration screens. */
@@ -1989,7 +2016,7 @@ dialog::backdrop {
 .resource-dialog select {
   scroll-margin-block: 80px;
 }
-body:has(.resource-dialog[open]) {
+body:has(.resource-dialog[open], .mobile-drawer[open]) {
   overflow: hidden;
 }
 .form-intro {
@@ -2199,6 +2226,19 @@ body:has(.resource-dialog[open]) {
   color: var(--muted-foreground);
   font-size: 11px;
   margin-top: 6px;
+}
+.salary-maximum {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.salary-maximum dt {
+  color: var(--muted-foreground);
+}
+.salary-maximum dd {
+  font-variant-numeric: tabular-nums;
 }
 .source-fields {
   min-width: 0;
@@ -2444,7 +2484,13 @@ body:has(.resource-dialog[open]) {
 }
 
 @media (max-width: 1000px) {
+  html:has(.authenticated-layout) {
+    scroll-padding-top: calc(var(--workspace-header-height) + 8px);
+  }
   .workspace-header {
+    position: sticky;
+    top: 0;
+    z-index: 6;
     padding: 0;
   }
   .workspace-header-inner {
@@ -2520,6 +2566,10 @@ body:has(.resource-dialog[open]) {
   .records--list .source-card-value {
     text-align: end;
   }
+  .records--list .source-card-value:has(.salary-maximum) {
+    grid-column: 1 / -1;
+    text-align: start;
+  }
   .records--list .source-card > .record-actions {
     padding: 0;
     border: 0;
@@ -2583,9 +2633,12 @@ body:has(.resource-dialog[open]) {
 }
 
 @media (max-width: 767px) {
-  .workspace-header {
-    min-height: 72px;
-    padding: 0;
+  :root {
+    --workspace-header-height: 72px;
+  }
+  .records--list .asset-card > .reported-value {
+    flex-basis: 100%;
+    margin-inline-start: 0;
   }
   .profile-name {
     display: none;

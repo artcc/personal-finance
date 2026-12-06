@@ -3,6 +3,7 @@ import {
   calculateIncome,
   incomeActiveInMonth,
   incomeTotals,
+  salaryMaximum,
 } from '../src/modules/income/domain/income.js';
 import type { IncomeDefinition } from '../src/modules/income/domain/income.js';
 import { projectCommitment } from '../src/modules/commitments/domain/commitment.js';
@@ -107,7 +108,7 @@ describe('Approved financial calculation policies', () => {
     expect(result.spendableIncome.minorUnits).toBe('12378');
   });
   it('uses an explicit net salary without gross-pay inference', () => {
-    const result = calculateIncome({
+    const salary: IncomeDefinition = {
       ...professional,
       kind: 'salary',
       netSalary: money(316000n),
@@ -115,10 +116,28 @@ describe('Approved financial calculation policies', () => {
       vatRate: '0',
       withholdingRate: '0',
       commissionRate: '0',
+    };
+    const fixed = money(4000000n);
+    const result = calculateIncome({
+      ...salary,
+      annualGrossSalary: fixed,
+      maximumBonusRate: '0.1',
     });
+    expect(result).toEqual(calculateIncome(salary));
     expect(result.expectedCash.minorUnits).toBe('316000');
     expect(result.taxReserve.minorUnits).toBe('0');
     expect(result.spendableIncome.minorUnits).toBe('316000');
+    expect(() => calculateIncome({ ...salary, maximumBonusRate: '0.1' })).toThrow();
+    expect(() => calculateIncome({ ...professional, annualGrossSalary: fixed })).toThrow();
+  });
+  it('keeps the fixed gross separate and rounds the maximum bonus to cents', () => {
+    const fixed = money(4000005n);
+    expect(salaryMaximum(fixed, '0.10')).toEqual({
+      maximumBonus: money(400001n),
+      maximumAnnualGross: money(4400006n),
+    });
+    expect(salaryMaximum(fixed)).toEqual({ maximumBonus: money(0n), maximumAnnualGross: fixed });
+    expect(() => salaryMaximum(fixed, '1.001')).toThrow();
   });
   it('preserves every cent across the full annual provision cycle', () => {
     const shares = Array.from(

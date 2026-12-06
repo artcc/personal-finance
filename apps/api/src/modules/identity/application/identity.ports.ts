@@ -1,3 +1,5 @@
+import type { Currency } from '../../../shared/domain/currency.js';
+
 export const IDENTITY_STORE = Symbol('IDENTITY_STORE');
 export const PASSWORD_HASHER = Symbol('PASSWORD_HASHER');
 export const TOKEN_CODEC = Symbol('TOKEN_CODEC');
@@ -22,7 +24,7 @@ export interface MailDelivery {
 }
 
 export interface UserIdentity {
-  currency: 'EUR' | 'USD';
+  currency: Currency;
   id: string;
   email: string;
   displayName: string;

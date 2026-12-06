@@ -14,7 +14,7 @@ The shared account and income image picker reports the 4 MiB limit for oversized
 
 ## Currency
 
-The currency setting exposes the current denomination and whether the workspace is empty. A change to EUR or USD requires the expected current currency. A stale denomination or a change in a nonempty workspace is rejected. No exchange rate or conversion is applied.
+The currency setting exposes the current denomination and whether the workspace is empty. A change to EUR, USD, GBP, PLN or SEK requires the expected current currency. A stale denomination or a change in a nonempty workspace is rejected. No exchange rate or conversion is applied.
 
 ## Archiving
 

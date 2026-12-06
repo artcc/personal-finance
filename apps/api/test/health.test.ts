@@ -80,6 +80,24 @@ describe('Health HTTP contract', () => {
     expect(usd.json().expectedCash).toEqual({ currency: 'USD', minorUnits: '12345' });
     expect(eur.json().expectedCash).toEqual({ currency: 'EUR', minorUnits: '12345' });
     expect(mixed.statusCode).toBe(422);
+    const salaryMaximum = await app.inject({
+      method: 'POST',
+      url: '/api/v1/income/salary-terms/preview',
+      headers: {
+        origin: 'http://127.0.0.1:5173',
+        cookie: 'pf_session=usd',
+        'x-csrf-token': 'test',
+      },
+      payload: {
+        annualGrossSalary: { currency: 'USD', minorUnits: '4000005' },
+        maximumBonusRate: '0.1',
+      },
+    });
+    expect(salaryMaximum.statusCode).toBe(200);
+    expect(salaryMaximum.json()).toEqual({
+      maximumBonus: { currency: 'USD', minorUnits: '400001' },
+      maximumAnnualGross: { currency: 'USD', minorUnits: '4400006' },
+    });
   });
   it('reports liveness without querying PostgreSQL', async () => {
     const ping = vi.spyOn(DatabaseService.prototype, 'ping');

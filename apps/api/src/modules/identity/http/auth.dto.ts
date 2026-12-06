@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { currencies, type Currency } from '../../../shared/domain/currency.js';
 import { mailLocales, type MailLocale } from '../application/identity.ports.js';
 
 export class LoginDto {
@@ -20,7 +21,7 @@ export class RegisterDto extends LoginDto {
 
 export class UserIdentityDto {
   @ApiProperty({ type: Boolean }) emailVerified!: boolean;
-  @ApiProperty({ type: String, enum: ['EUR', 'USD'] }) currency!: 'EUR' | 'USD';
+  @ApiProperty({ type: String, enum: [...currencies] }) currency!: Currency;
   @ApiProperty({ type: String, format: 'uuid' })
   id!: string;
   @ApiProperty({ type: String, format: 'email' })

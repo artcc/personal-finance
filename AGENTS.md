@@ -16,7 +16,7 @@ Keep one Markdown file per subject directly under `specs/`. Link every spec here
 | Identity and workspace | [Authentication and recovery](specs/authentication.md), [accounts, spaces and currency](specs/accounts.md) |
 | Planning | [Income](specs/income.md), [commitments](specs/commitments.md), [monthly plans, allocation and history](specs/monthly-planning.md) |
 | Assets and data | [Financing](specs/financing.md), [investments](specs/investments.md), [JSON portability](specs/data-portability.md) |
-| Presentation | [Application interface](specs/interface.md), [public website](specs/project-website.md) |
+| Presentation | [Application interface](specs/interface.md), [adding an interface language](specs/languages.md), [public website](specs/project-website.md) |
 | Engineering and delivery | [Development and verification](specs/development.md), [deployment and images](specs/release-images.md), [versioning](specs/versioning.md), [changelog management](specs/changelog.md) |
 
 ## Language
@@ -51,7 +51,7 @@ Keep one Markdown file per subject directly under `specs/`. Link every spec here
 
 ## Financial integrity
 
-- Use exact cents in the workspace currency (EUR or USD) and exact decimal arithmetic for quantities, rates, and cost calculations.
+- Use exact minor units in the workspace currency (EUR, USD, GBP, PLN or SEK) and exact decimal arithmetic for quantities, rates, and cost calculations.
 - Serialize money and decimals according to [money and calendar](specs/architecture.md#money-and-calendar); never rely on binary floating-point arithmetic for financial results.
 - Keep calendar dates, planning months, and UTC audit timestamps distinct.
 - Separate expected cash, spendable income, provisions, payments, and allocations.

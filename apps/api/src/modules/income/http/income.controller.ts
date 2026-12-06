@@ -13,6 +13,7 @@ import { thumbnailSchema, thumbnailWriteBodyLimit } from '../../../shared/applic
 import { CurrentSession } from '../../identity/http/access.js';
 import type { SessionRecord } from '../../identity/application/identity.ports.js';
 import { IncomeService } from '../application/income.service.js';
+import { salaryMaximum } from '../domain/income.js';
 import {
   incomeDefinitionSchema,
   listSchema,
@@ -37,9 +38,14 @@ import {
   IncomeRecordDto,
   IncomeRevisionWriteDto,
   IncomeWriteDto,
+  SalaryMaximumDto,
+  SalaryTermsDto,
 } from './income.dto.js';
 
 const previewSchema = z.object({ input: incomeDefinitionSchema }).strict();
+const salaryTermsSchema = incomeDefinitionSchema
+  .pick({ annualGrossSalary: true, maximumBonusRate: true })
+  .required({ annualGrossSalary: true });
 const writeSchema = previewSchema.extend({ image: thumbnailSchema });
 const reviseSchema = writeSchema.extend({ expectedVersion: versionSchema });
 @FinancialApi()
@@ -160,5 +166,15 @@ export class IncomeController {
   @ApiOkResponse({ type: IncomeCalculationDto })
   preview(@Body() body: unknown): IncomeCalculationDto {
     return this.income.preview(parseFinancial(previewSchema, body).input);
+  }
+
+  @Post('income/salary-terms/preview')
+  @HttpCode(200)
+  @CsrfHeader()
+  @ApiBody({ type: SalaryTermsDto })
+  @ApiOkResponse({ type: SalaryMaximumDto })
+  previewSalaryTerms(@Body() body: unknown): SalaryMaximumDto {
+    const terms = parseFinancial(salaryTermsSchema, body);
+    return salaryMaximum(terms.annualGrossSalary, terms.maximumBonusRate);
   }
 }

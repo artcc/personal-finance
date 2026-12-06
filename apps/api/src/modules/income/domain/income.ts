@@ -17,6 +17,8 @@ export interface IncomeDefinition extends EffectivePeriod {
   kind: 'salary' | 'professional';
   annualReceiptMonth?: number | undefined;
   netSalary: Money | null;
+  annualGrossSalary?: Money | undefined;
+  maximumBonusRate?: string | undefined;
   base: Money | null;
   hourlyRate: string | null;
   hours: string | null;
@@ -53,10 +55,21 @@ export function incomeActiveInMonth(input: IncomeDefinition, month: string): boo
   );
 }
 
+export function salaryMaximum(annualGrossSalary: Money, maximumBonusRate = '0') {
+  const fixed = cents(annualGrossSalary);
+  const bonus = applyRate(fixed, maximumBonusRate);
+  return { maximumBonus: money(bonus), maximumAnnualGross: money(fixed + bonus) };
+}
+
 export function calculateIncome(input: IncomeDefinition): IncomeCalculation {
   validatePeriod(input);
   if (!input.name.trim() || input.name.length > 120)
     throw new FinancialError('INVALID_FINANCIAL_INPUT');
+  if (input.annualGrossSalary !== undefined || input.maximumBonusRate !== undefined) {
+    if (input.kind !== 'salary' || !input.annualGrossSalary)
+      throw new FinancialError('INVALID_FINANCIAL_INPUT');
+    salaryMaximum(input.annualGrossSalary, input.maximumBonusRate);
+  }
   if (input.kind === 'salary') {
     if (
       !input.netSalary ||
