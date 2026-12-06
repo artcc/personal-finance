@@ -322,7 +322,7 @@ export function SourceEditor({
   });
   if (id && (detail.isPending || detail.isFetching))
     return (
-      <ResourceDialog title={t('loading')} onClose={onClose}>
+      <ResourceDialog title={t('edit')} onClose={onClose}>
         <LoadingState />
       </ResourceDialog>
     );
@@ -868,7 +868,7 @@ function RevisionHistory({ kind, id, userId }: { kind: SourceKind; id: string; u
   return (
     <details className="revision-history" onToggle={(event) => setOpen(event.currentTarget.open)}>
       <summary>{t('history')}</summary>
-      {history.isPending ? (
+      {!open ? null : history.isPending ? (
         <LoadingState />
       ) : history.isError ? (
         <FinanceError error={history.error} />

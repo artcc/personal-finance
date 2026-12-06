@@ -1,4 +1,20 @@
-import { Body, Controller, Delete, Get, HttpCode, Inject, Param, Post, Res } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Inject,
+  Param,
+  Patch,
+  Post,
+  Res,
+} from '@nestjs/common';
+import { RouteConfig } from '@nestjs/platform-fastify';
+import {
+  maxThumbnailLength,
+  thumbnailWriteBodyLimit,
+} from '../../../shared/application/thumbnail.js';
 import {
   ApiBadRequestResponse,
   ApiBody,
@@ -23,7 +39,11 @@ import type { Environment } from '../../../shared/environment.js';
 import { HttpErrorDto } from '../../../shared/http-error.dto.js';
 import { IdentityService } from '../application/identity.service.js';
 import { RecoveryService } from '../application/recovery.service.js';
-import { mailLocales, type SessionRecord } from '../application/identity.ports.js';
+import {
+  mailLocales,
+  type SessionRecord,
+  type UserProfile,
+} from '../application/identity.ports.js';
 import { CurrentSession, Public } from './access.js';
 import {
   ActiveSessionDto,
@@ -40,23 +60,26 @@ import {
 import {
   emailSchema,
   passwordSchema,
+  displayNamePattern,
   loginSchema,
   parseAuthInput,
   registerSchema,
+  profileSchema,
 } from './auth.validation.js';
 import { clearSessionCookie, writeSessionCookie } from './session-cookie.js';
 
 const mailLanguage = z.strictObject({ locale: z.enum(mailLocales) });
 const mailToken = z.strictObject({ token: z.string().regex(/^[A-Za-z0-9_-]{43}$/) });
 
-function currentSessionDto(session: SessionRecord): CurrentSessionDto {
+function currentSessionDto(session: SessionRecord, profile: UserProfile): CurrentSessionDto {
   return {
     user: {
       currency: session.user.currency,
       id: session.user.id,
       email: session.user.email,
       emailVerified: session.user.emailVerified,
-      displayName: session.user.displayName,
+      displayName: profile.displayName,
+      photo: profile.photo,
     },
     sessionId: session.id,
     csrfToken: session.csrfToken,
@@ -92,7 +115,7 @@ export class AuthController {
   ): Promise<CurrentSessionDto> {
     const result = await this.identity.register(parseAuthInput(registerSchema, body));
     writeSessionCookie(reply, this.environment, result.token, result.session.expiresAt);
-    return currentSessionDto(result.session);
+    return currentSessionDto(result.session, result.profile);
   }
 
   @Public()
@@ -108,7 +131,7 @@ export class AuthController {
     const input = parseAuthInput(loginSchema, body);
     const result = await this.identity.login(input.email, input.password);
     writeSessionCookie(reply, this.environment, result.token, result.session.expiresAt);
-    return currentSessionDto(result.session);
+    return currentSessionDto(result.session, result.profile);
   }
 
   @Public()
@@ -166,8 +189,43 @@ export class AuthController {
 
   @Get('session')
   @ApiOkResponse({ type: CurrentSessionDto })
-  session(@CurrentSession() session: SessionRecord): CurrentSessionDto {
-    return currentSessionDto(session);
+  async session(@CurrentSession() session: SessionRecord): Promise<CurrentSessionDto> {
+    return currentSessionDto(session, await this.identity.readProfile(session));
+  }
+
+  @Patch('profile')
+  @HttpCode(204)
+  @RouteConfig({ bodyLimit: thumbnailWriteBodyLimit })
+  @ApiOperation({
+    operationId: 'updateProfile',
+    summary: 'Update the signed-in user’s name, photo or both.',
+  })
+  @ApiHeader({ name: 'X-CSRF-Token', required: true })
+  @ApiBody({
+    schema: {
+      type: 'object',
+      minProperties: 1,
+      additionalProperties: false,
+      properties: {
+        displayName: {
+          type: 'string',
+          minLength: 1,
+          maxLength: 80,
+          pattern: displayNamePattern,
+          description: 'Display name after trimming surrounding whitespace.',
+        },
+        photo: {
+          type: 'string',
+          nullable: true,
+          maxLength: maxThumbnailLength,
+          description: 'Base64 PNG, up to 96 × 96 pixels. Send null to remove.',
+        },
+      },
+    },
+  })
+  @ApiNoContentResponse()
+  async updateProfile(@CurrentSession() session: SessionRecord, @Body() body: unknown) {
+    await this.identity.updateProfile(session, parseAuthInput(profileSchema, body));
   }
 
   @Get('sessions')

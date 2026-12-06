@@ -1,4 +1,5 @@
 import { Select } from '../../components/ui/select';
+import { LoadingState } from '../../components/ui/feedback';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -61,6 +62,7 @@ export function DestinationPicker({
   });
   return (
     <div className="destination-fields">
+      {(accounts.isLoading || spaces.isLoading) && <LoadingState />}
       <Field id="destination-search" label={t('searchAccount')}>
         <Input
           id="destination-search"
@@ -79,7 +81,7 @@ export function DestinationPicker({
               onAccount(event.target.value);
               onSpace('');
             }}
-            placeholder={t(accounts.isPending ? 'loading' : 'chooseAccount')}
+            placeholder={t('chooseAccount')}
             options={[
               ...(accountId && !accounts.data?.items.some((item) => item.id === accountId)
                 ? [{ value: accountId, label: t('currentDestination') }]

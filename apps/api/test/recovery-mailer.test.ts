@@ -18,16 +18,16 @@ describe('SMTP recovery messages', () => {
   const token = 'a'.repeat(43);
 
   it.each([
-    ['de-DE', 'Zugang und Sitzungen', 'Neues Passwort wählen'],
-    ['en-GB', 'Access and sessions', 'Choose a new password'],
-    ['en-US', 'Access and sessions', 'Choose a new password'],
-    ['es-ES', 'Acceso y sesiones', 'Elegir nueva contraseña'],
-    ['fr-FR', 'Accès et sessions', 'Choisir un nouveau mot de passe'],
-    ['it-IT', 'Accesso e sessioni', 'Scegli una nuova password'],
-    ['nl-NL', 'Toegang en sessies', 'Nieuw wachtwoord kiezen'],
-    ['pl-PL', 'Dostęp i sesje', 'Ustaw nowe hasło'],
-    ['pt-PT', 'Acesso e sessões', 'Escolher nova palavra-passe'],
-    ['sv-SE', 'Åtkomst och sessioner', 'Välj ett nytt lösenord'],
+    ['de-DE', 'Sicherheit', 'Neues Passwort wählen'],
+    ['en-GB', 'Security', 'Choose a new password'],
+    ['en-US', 'Security', 'Choose a new password'],
+    ['es-ES', 'Seguridad', 'Elegir nueva contraseña'],
+    ['fr-FR', 'Sécurité', 'Choisir un nouveau mot de passe'],
+    ['it-IT', 'Sicurezza', 'Scegli una nuova password'],
+    ['nl-NL', 'Beveiliging', 'Nieuw wachtwoord kiezen'],
+    ['pl-PL', 'Bezpieczeństwo', 'Ustaw nowe hasło'],
+    ['pt-PT', 'Segurança', 'Escolher nova palavra-passe'],
+    ['sv-SE', 'Säkerhet', 'Välj ett nytt lösenord'],
   ] as const)('renders both messages in %s', async (locale, settings, resetAction) => {
     const mailer = new RecoveryMailer(env);
     for (const [purpose, localizedText] of [

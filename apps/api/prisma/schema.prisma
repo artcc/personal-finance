@@ -33,6 +33,7 @@ model Credential {
   userId       String    @id @map("user_id") @db.Uuid
   email        String    @unique @db.VarChar(254)
   displayName  String    @map("display_name") @db.VarChar(80)
+  photo        String?   @db.Text
   passwordHash String    @map("password_hash")
   emailVerified Boolean  @default(false) @map("email_verified")
   mailTokenHash String?  @unique @map("mail_token_hash") @db.Char(64)

@@ -25,10 +25,11 @@ type Overview = Pick<
 export function PlanningPage({ view = 'overview' }: { view?: 'overview' | 'history' }) {
   const { t, i18n } = useTranslation(['planning', 'finance']);
   const session = useOutletContext<Session>();
-  const context = useFinancialContext(session.user.id);
   const params = useParams<{ month: string }>();
   const { month: queryMonth } = useWorkspaceMonth();
-  const month = params.month ?? (queryMonth || context.data?.month || '');
+  const selectedMonth = params.month ?? queryMonth;
+  const context = useFinancialContext(session.user.id, !selectedMonth);
+  const month = selectedMonth || context.data?.month || '';
   const navigate = useNavigate();
   const result = useQuery({
     queryKey: ['month-overview', session.user.id, month],
@@ -39,9 +40,7 @@ export function PlanningPage({ view = 'overview' }: { view?: 'overview' | 'histo
         await api.GET('/api/v1/monthly-plans/overview', { signal, params: { query: { month } } }),
       ),
   });
-  if (!month && context.isPending) return <LoadingState />;
-  if (!month && context.isError) return <ConnectionError retry={() => void context.refetch()} />;
-  if (!monthPattern.test(month))
+  if (month && !monthPattern.test(month))
     return (
       <section className="data-empty">
         <h1>{t('invalidMonth')}</h1>
@@ -64,6 +63,7 @@ export function PlanningPage({ view = 'overview' }: { view?: 'overview' | 'histo
             <MonthPicker
               key={month}
               month={month}
+              disabled={!month}
               onChange={(next) =>
                 navigate(`/planning/${next}${view === 'history' ? '/history' : ''}`)
               }
@@ -81,7 +81,9 @@ export function PlanningPage({ view = 'overview' }: { view?: 'overview' | 'histo
           </Link>
         </nav>
       )}
-      {result.isPending ? (
+      {!month && context.isError ? (
+        <ConnectionError retry={() => void context.refetch()} />
+      ) : result.isPending ? (
         <LoadingState />
       ) : result.isError || !plan ? (
         <ConnectionError retry={() => void result.refetch()} />

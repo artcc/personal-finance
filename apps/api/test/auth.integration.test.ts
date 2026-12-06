@@ -171,6 +171,49 @@ describe('Registration and private session boundaries', () => {
     expect(response.json<CurrentSessionDto>().user.id).toBe(first.session.user.id);
   });
 
+  it('updates only the current profile, preserves omitted fields and validates thumbnails atomically', async () => {
+    const photo =
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGOQaHD4DwADZAHY4hyFrAAAAABJRU5ErkJggg==';
+    const patch = (payload: Record<string, unknown>, csrf = first.session.csrfToken) =>
+      running.app.inject({
+        method: 'PATCH',
+        url: '/api/v1/auth/profile',
+        headers: { origin, cookie: first.cookie, 'x-csrf-token': csrf },
+        payload,
+      });
+    const read = async (account: LoginResult) =>
+      (
+        await running.app.inject({
+          method: 'GET',
+          url: '/api/v1/auth/session',
+          headers: { cookie: account.cookie },
+        })
+      ).json<CurrentSessionDto>();
+    expect((await patch({ displayName: 'Blocked' }, '')).statusCode).toBe(403);
+    expect((await patch({})).statusCode).toBe(422);
+    expect(
+      (await patch({ userId: second.session.user.id, displayName: 'Blocked' })).statusCode,
+    ).toBe(422);
+    expect((await patch({ displayName: '   ' })).statusCode).toBe(422);
+    for (const displayName of ['A\0B', 'A\uD800', '\uDC00B']) {
+      expect((await patch({ displayName, photo })).statusCode).toBe(422);
+    }
+    expect((await patch({ photo })).statusCode).toBe(204);
+    expect((await patch({ displayName: ' New name ' })).statusCode).toBe(204);
+    expect((await patch({ displayName: 'Rejected', photo: 'not-a-thumbnail' })).statusCode).toBe(
+      422,
+    );
+    expect(await read(first)).toMatchObject({
+      sessionId: first.session.sessionId,
+      user: { displayName: 'New name', photo },
+    });
+    expect((await read(second)).user).toEqual(second.session.user);
+    const newSession = await signIn(first.session.user.email);
+    expect(newSession.session.user).toMatchObject({ displayName: 'New name', photo });
+    expect((await patch({ photo: null })).statusCode).toBe(204);
+    expect((await read(newSession)).user).toMatchObject({ displayName: 'New name', photo: null });
+  });
+
   it('does not allow one user to enumerate or revoke another user sessions', async () => {
     const list = await running.app.inject({
       method: 'GET',

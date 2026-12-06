@@ -1,7 +1,8 @@
+import type { operations } from '@personal-finance/api-client';
 import { api } from '../../lib/api';
 import { requireData, requireSuccess } from '../../lib/api-error';
 import { csrfHeaders } from '../../lib/csrf';
-import { currentSessionId, queryClient } from '../../app/query-client';
+import { currentSessionId, queryClient, revalidateSessionAcrossTabs } from '../../app/query-client';
 import { clearSession, sessionKey } from './session';
 import type { Session } from './session';
 
@@ -15,6 +16,25 @@ export async function register(input: {
   password: string;
 }): Promise<Session> {
   return requireData(await api.POST('/api/v1/auth/register', { body: input }));
+}
+
+export async function saveProfile(
+  session: Session,
+  changes: operations['updateProfile']['requestBody']['content']['application/json'],
+) {
+  requireSuccess(
+    await api.PATCH('/api/v1/auth/profile', {
+      params: { header: { 'X-CSRF-Token': session.csrfToken } },
+      body: changes,
+    }),
+  );
+  const updated = queryClient.setQueryData<Session | null>(sessionKey, (current) =>
+    current?.sessionId === session.sessionId
+      ? { ...current, user: { ...current.user, ...changes } }
+      : undefined,
+  );
+  if (updated) void revalidateSessionAcrossTabs();
+  return updated?.user;
 }
 
 export async function logout(all = false): Promise<void> {

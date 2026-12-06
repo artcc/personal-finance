@@ -1149,6 +1149,30 @@ h3 {
   text-align: center;
   color: var(--muted-foreground);
 }
+#root > .page-feedback {
+  min-height: 100dvh;
+}
+.loading-request {
+  display: none;
+}
+.app-loading {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  width: fit-content;
+  height: fit-content;
+  margin: auto;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 16px 24px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: var(--panel-shadow);
+  pointer-events: none;
+}
 .loading-indicator {
   width: 28px;
   height: 28px;
@@ -1360,6 +1384,13 @@ textarea.form-input {
   color: var(--danger);
   border: 1px solid var(--danger-border);
 }
+.feedback-banner--connection {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
 .authenticated-layout {
   display: grid;
   grid-template-columns: 248px minmax(0, 1fr);
@@ -1479,6 +1510,12 @@ textarea.form-input {
   color: var(--accent-ink);
   font-size: 14px;
   font-weight: 650;
+}
+.profile-avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
 }
 .private-content {
   overflow-wrap: anywhere;
@@ -2009,7 +2046,9 @@ dialog::backdrop {
 .resource-dialog-heading button {
   flex: none;
 }
-.resource-dialog .page-feedback {
+.resource-dialog .page-feedback,
+.resource-dialog > .loading-request {
+  display: flex;
   min-height: 200px;
 }
 .resource-dialog input,

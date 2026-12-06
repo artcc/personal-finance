@@ -1,6 +1,9 @@
 {
   "eyebrow": "A minha conta",
-  "title": "Acesso e sessões",
+  "title": "Segurança",
+  "photo": "Fotografia de perfil",
+  "emailReadOnlyHint": "Este é o endereço de e-mail que utiliza para iniciar sessão. Não pode ser alterado.",
+  "profileSaved": "Perfil guardado.",
   "description": "Veja onde iniciou sessão e termine as sessões que já não utiliza.",
   "identityTitle": "A sua conta",
   "verificationTitle": "Verificação do endereço de e-mail",

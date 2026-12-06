@@ -5,14 +5,18 @@ import { clearWorkspace } from '../../../shared/infrastructure/clear-workspace.j
 import type { Credential, Session } from '../../../generated/prisma/client.js';
 import type {
   IdentityStore,
+  ProfileChanges,
   SessionInput,
   SessionRecord,
   UserIdentity,
 } from '../application/identity.ports.js';
 import { IdentityError } from '../domain/identity-error.js';
 
-type WorkspaceCredential = Credential & { user: { currency: string } };
-const withWorkspace = { user: { select: { currency: true } } } as const;
+type WorkspaceCredential = Omit<Credential, 'photo'> & { user: { currency: string } };
+const credentialDetails = {
+  include: { user: { select: { currency: true } } },
+  omit: { photo: true },
+} as const;
 function identity(credential: WorkspaceCredential): UserIdentity {
   return {
     id: credential.userId,
@@ -43,6 +47,26 @@ function sessionRecord(session: Session & { credential: WorkspaceCredential }): 
 export class PrismaIdentityStore implements IdentityStore {
   constructor(@Inject(DatabaseService) private readonly database: DatabaseService) {}
 
+  async readProfile(userId: string) {
+    const record = await this.database.client.credential.findUnique({
+      where: { userId },
+      select: { displayName: true, photo: true },
+    });
+    if (!record) throw new IdentityError('AUTH_REQUIRED');
+    return record;
+  }
+
+  async updateProfile(userId: string, version: number, changes: ProfileChanges) {
+    const result = await this.database.client.credential.updateMany({
+      where: { userId, version },
+      data: {
+        ...(changes.displayName !== undefined && { displayName: changes.displayName }),
+        ...(changes.photo !== undefined && { photo: changes.photo }),
+      },
+    });
+    return result.count === 1;
+  }
+
   async deleteAccount(userId: string, version: number): Promise<void> {
     await this.database.client.$transaction(
       async (transaction) => {
@@ -64,7 +88,7 @@ export class PrismaIdentityStore implements IdentityStore {
     try {
       const user = await this.database.client.user.create({
         data: { credential: { create: input } },
-        include: { credential: { include: withWorkspace } },
+        include: { credential: credentialDetails },
       });
       if (!user.credential) throw new Error('Missing newly created credential');
       return identity(user.credential);
@@ -84,23 +108,24 @@ export class PrismaIdentityStore implements IdentityStore {
   async findCredential(email: string) {
     const credential = await this.database.client.credential.findUnique({
       where: { email },
-      include: withWorkspace,
+      ...credentialDetails,
     });
     return credential ? { ...identity(credential), passwordHash: credential.passwordHash } : null;
   }
 
-  async createSession(input: SessionInput): Promise<SessionRecord> {
+  async createSession(input: SessionInput) {
     const session = await this.database.client.session.create({
       data: input,
-      include: { credential: { include: withWorkspace } },
+      include: { credential: { include: credentialDetails.include } },
     });
-    return sessionRecord(session);
+    const { displayName, photo } = session.credential;
+    return { session: sessionRecord(session), profile: { displayName, photo } };
   }
 
   async findSession(tokenHash: string): Promise<SessionRecord | null> {
     const session = await this.database.client.session.findUnique({
       where: { tokenHash },
-      include: { credential: { include: withWorkspace } },
+      include: { credential: credentialDetails },
     });
     return session ? sessionRecord(session) : null;
   }
@@ -135,7 +160,7 @@ export class PrismaIdentityStore implements IdentityStore {
       },
       orderBy: { createdAt: 'desc' },
       take: 50,
-      include: { credential: { include: withWorkspace } },
+      include: { credential: credentialDetails },
     });
     return sessions.map(sessionRecord);
   }

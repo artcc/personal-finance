@@ -1,6 +1,9 @@
 {
   "eyebrow": "Moje konto",
-  "title": "Dostęp i sesje",
+  "title": "Bezpieczeństwo",
+  "photo": "Zdjęcie profilowe",
+  "emailReadOnlyHint": "Ten adres e-mail służy do logowania. Nie można go zmienić.",
+  "profileSaved": "Zapisano profil.",
   "description": "Sprawdź, gdzie masz aktywne sesje, i zakończ te, których już nie używasz.",
   "identityTitle": "Twoje konto",
   "verificationTitle": "Weryfikacja adresu e-mail",

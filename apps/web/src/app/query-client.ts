@@ -40,8 +40,7 @@ export function notifySessionChanged(): void {
   channel?.postMessage('changed');
 }
 
-// A reset link may belong to a different account than this browser's session.
-export function revalidateAfterPasswordReset() {
+export function revalidateSessionAcrossTabs() {
   channel?.postMessage('revalidate');
   return queryClient.invalidateQueries({ queryKey: sessionKey, exact: true, refetchType: 'all' });
 }

@@ -4,7 +4,7 @@ import { Button } from '../../components/ui/button';
 import { Icon } from '../../components/ui/icon';
 import { encodeThumbnail } from './thumbnail';
 
-type EmblemProps = { image: string | null | undefined; icon: 'accounts' | 'income' };
+type EmblemProps = { image: string | null | undefined; icon: 'accounts' | 'income' | 'profile' };
 export function RecordEmblem({ image, icon }: EmblemProps) {
   return (
     <span className="account-emblem record-image" aria-hidden="true">

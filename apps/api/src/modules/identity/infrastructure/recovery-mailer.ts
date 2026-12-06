@@ -8,7 +8,7 @@ import type { MailDelivery, MailLocale, MailPurpose } from '../application/ident
 const english = {
   verify: {
     subject: 'Verify your Personal Finance email',
-    instruction: 'Go to Access and sessions and enter this code. It expires in one hour.',
+    instruction: 'Go to Security and enter this code. It expires in one hour.',
   },
   reset: {
     subject: 'Reset your Personal Finance password',
@@ -27,7 +27,7 @@ const copy = {
     verify: {
       subject: 'E-Mail-Adresse für Personal Finance bestätigen',
       instruction:
-        'Öffnen Sie „Zugang und Sitzungen“ und geben Sie diesen Code ein. Er ist eine Stunde gültig.',
+        'Öffnen Sie „Sicherheit“ und geben Sie diesen Code ein. Er ist eine Stunde gültig.',
     },
     reset: {
       subject: 'Passwort für Personal Finance zurücksetzen',
@@ -42,7 +42,7 @@ const copy = {
   'es-ES': {
     verify: {
       subject: 'Verifica tu correo de Personal Finance',
-      instruction: 'Ve a «Acceso y sesiones» e introduce este código. Caduca en una hora.',
+      instruction: 'Ve a «Seguridad» e introduce este código. Caduca en una hora.',
     },
     reset: {
       subject: 'Restablece tu contraseña de Personal Finance',
@@ -56,7 +56,7 @@ const copy = {
   'fr-FR': {
     verify: {
       subject: 'Confirmez votre adresse e-mail pour Personal Finance',
-      instruction: 'Ouvrez « Accès et sessions » et saisissez ce code. Il expire dans une heure.',
+      instruction: 'Ouvrez « Sécurité » et saisissez ce code. Il expire dans une heure.',
     },
     reset: {
       subject: 'Réinitialisez votre mot de passe Personal Finance',
@@ -70,7 +70,7 @@ const copy = {
   'it-IT': {
     verify: {
       subject: 'Verifica il tuo indirizzo email per Personal Finance',
-      instruction: 'Apri «Accesso e sessioni» e inserisci questo codice. Scade tra un’ora.',
+      instruction: 'Apri «Sicurezza» e inserisci questo codice. Scade tra un’ora.',
     },
     reset: {
       subject: 'Reimposta la password di Personal Finance',
@@ -84,8 +84,7 @@ const copy = {
   'nl-NL': {
     verify: {
       subject: 'Verifieer je e-mailadres voor Personal Finance',
-      instruction:
-        'Ga naar ‘Toegang en sessies’ en vul deze code in. De code verloopt over een uur.',
+      instruction: 'Ga naar ‘Beveiliging’ en vul deze code in. De code verloopt over een uur.',
     },
     reset: {
       subject: 'Stel je wachtwoord voor Personal Finance opnieuw in',
@@ -99,7 +98,7 @@ const copy = {
   'pl-PL': {
     verify: {
       subject: 'Potwierdź adres e-mail w Personal Finance',
-      instruction: 'Otwórz sekcję „Dostęp i sesje” i wpisz ten kod. Kod wygaśnie za godzinę.',
+      instruction: 'Otwórz sekcję „Bezpieczeństwo” i wpisz ten kod. Kod wygaśnie za godzinę.',
     },
     reset: {
       subject: 'Zresetuj hasło do Personal Finance',
@@ -112,8 +111,7 @@ const copy = {
   'pt-PT': {
     verify: {
       subject: 'Verifique o seu endereço de e-mail no Personal Finance',
-      instruction:
-        'Abra «Acesso e sessões» e introduza este código. O código expira dentro de uma hora.',
+      instruction: 'Abra «Segurança» e introduza este código. O código expira dentro de uma hora.',
     },
     reset: {
       subject: 'Reponha a sua palavra-passe do Personal Finance',
@@ -127,7 +125,7 @@ const copy = {
   'sv-SE': {
     verify: {
       subject: 'Verifiera din e-postadress för Personal Finance',
-      instruction: 'Öppna ”Åtkomst och sessioner” och ange koden. Den är giltig i en timme.',
+      instruction: 'Öppna ”Säkerhet” och ange koden. Den är giltig i en timme.',
     },
     reset: {
       subject: 'Återställ ditt lösenord för Personal Finance',

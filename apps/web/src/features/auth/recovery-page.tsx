@@ -8,7 +8,7 @@ import { AccessLayout } from './access-layout';
 import { Input } from '../../components/ui/input';
 import { PasswordInput } from '../../components/ui/password-input';
 import { ConnectionError, LoadingState } from '../../components/ui/feedback';
-import { revalidateAfterPasswordReset } from '../../app/query-client';
+import { revalidateSessionAcrossTabs } from '../../app/query-client';
 import { recoveryError, requestReset, submitReset, useRecoverySettings } from './recovery-api';
 
 export function RecoveryPage({ reset }: { reset: boolean }) {
@@ -30,7 +30,7 @@ function RecoveryForm({ token }: { token: string | undefined }) {
     mutationFn: async () => {
       if (reset) {
         await submitReset(token, form.getValues('password'));
-        await revalidateAfterPasswordReset();
+        await revalidateSessionAcrossTabs();
       } else {
         await requestReset(form.getValues('email'));
       }

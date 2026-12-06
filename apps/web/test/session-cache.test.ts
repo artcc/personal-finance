@@ -1,14 +1,16 @@
 import { QueryObserver } from '@tanstack/react-query';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { queryClient } from '../src/app/query-client';
 import { clearSession, replaceSession, sessionKey } from '../src/features/auth/session';
 import type { Session } from '../src/features/auth/session';
 import { api } from '../src/lib/api';
+import { saveProfile } from '../src/features/auth/auth-api';
 
 const session: Session = {
   user: {
     currency: 'EUR',
     emailVerified: false,
+    photo: null,
     id: 'user-a',
     email: 'user-a@example.test',
     displayName: 'Example user',
@@ -24,6 +26,40 @@ afterEach(() => {
 });
 
 describe('Observable authentication cache transitions', () => {
+  it('keeps a confirmed profile edit and concurrent changes when session revalidation fails', async () => {
+    const current = { ...session, user: { ...session.user, photo: 'updated-in-another-tab' } };
+    queryClient.setQueryData(sessionKey, current);
+    const observer = new QueryObserver(queryClient, {
+      queryKey: sessionKey,
+      queryFn: async () => {
+        throw new Error('Offline');
+      },
+    });
+    const unsubscribe = observer.subscribe(() => {});
+    try {
+      vi.spyOn(api, 'PATCH').mockResolvedValue({
+        data: undefined,
+        response: new Response(null, { status: 204 }),
+      });
+      const updated = await saveProfile(session, { displayName: 'New name' });
+      await vi.waitFor(() => expect(observer.getCurrentResult().isRefetchError).toBe(true));
+      expect(updated).toEqual({ ...current.user, displayName: 'New name' });
+      expect(queryClient.getQueryData(sessionKey)).toEqual({ ...current, user: updated });
+    } finally {
+      unsubscribe();
+    }
+  });
+
+  it('does not apply a confirmed profile edit to a replacement session', async () => {
+    await replaceSession(session);
+    const next = { ...session, sessionId: 'session-b', user: { ...session.user, id: 'user-b' } };
+    vi.spyOn(api, 'PATCH').mockImplementation(async () => {
+      await replaceSession(next);
+      return { data: undefined, response: new Response(null, { status: 204 }) };
+    });
+    expect(await saveProfile(session, { displayName: 'Old session edit' })).toBeUndefined();
+    expect(queryClient.getQueryData(sessionKey)).toEqual(next);
+  });
   it('ignores a late 401 after another session has replaced the requesting session', async () => {
     await replaceSession(session);
     const next = { ...session, sessionId: 'session-b' };

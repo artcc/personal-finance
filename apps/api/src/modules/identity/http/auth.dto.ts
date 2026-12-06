@@ -1,6 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { currencies, type Currency } from '../../../shared/domain/currency.js';
 import { mailLocales, type MailLocale } from '../application/identity.ports.js';
+import { displayNamePattern } from './auth.validation.js';
 
 export class LoginDto {
   @ApiProperty({ type: String, format: 'email', maxLength: 254 })
@@ -15,11 +16,13 @@ export class DeleteAccountDto {
 }
 
 export class RegisterDto extends LoginDto {
-  @ApiProperty({ type: String, minLength: 1, maxLength: 80 })
+  @ApiProperty({ type: String, minLength: 1, maxLength: 80, pattern: displayNamePattern })
   displayName!: string;
 }
 
 export class UserIdentityDto {
+  @ApiProperty({ type: String, nullable: true, description: 'Base64 PNG profile thumbnail.' })
+  photo!: string | null;
   @ApiProperty({ type: Boolean }) emailVerified!: boolean;
   @ApiProperty({ type: String, enum: [...currencies] }) currency!: Currency;
   @ApiProperty({ type: String, format: 'uuid' })

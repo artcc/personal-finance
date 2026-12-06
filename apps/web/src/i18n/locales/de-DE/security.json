@@ -1,6 +1,9 @@
 {
   "eyebrow": "Mein Konto",
-  "title": "Zugang und Sitzungen",
+  "title": "Sicherheit",
+  "photo": "Profilfoto",
+  "emailReadOnlyHint": "Mit dieser E-Mail-Adresse melden Sie sich an. Sie kann nicht geändert werden.",
+  "profileSaved": "Profil gespeichert.",
   "description": "Hier sehen Sie, wo Sie angemeldet sind. Beenden Sie Sitzungen, die Sie nicht mehr nutzen.",
   "identityTitle": "Ihr Konto",
   "verificationTitle": "E-Mail-Bestätigung",

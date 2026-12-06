@@ -1,6 +1,9 @@
 {
   "eyebrow": "Il mio account",
-  "title": "Accesso e sessioni",
+  "title": "Sicurezza",
+  "photo": "Foto del profilo",
+  "emailReadOnlyHint": "Questo è l’indirizzo email che usi per accedere. Non può essere modificato.",
+  "profileSaved": "Profilo salvato.",
   "description": "Controlla dove hai effettuato l’accesso e chiudi le sessioni che non usi più.",
   "identityTitle": "Il tuo account",
   "verificationTitle": "Verifica dell’indirizzo email",

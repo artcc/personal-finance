@@ -69,8 +69,9 @@ Income, Financing, Payments and Investments calculate totals across all records 
 
 - Register and sign in through the web interface.
 - Keep each user's accounts, plans, and financial records private to that user.
-- Under **My account → Access and sessions**, review active sessions or sign out on other devices. You can also permanently delete your account, financial records and sessions by confirming with your current password.
-- Verify your email in **Access and sessions** to enable self-service password recovery when the operator has configured SMTP. See [email setup and operator recovery](specs/development.md#account-recovery).
+- Open **My account → Profile** or select your avatar to change your display name and photo.
+- Under **My account → Security**, review active sessions or sign out on other devices. You can also permanently delete your account, financial records and sessions by confirming with your current password.
+- Verify your email in **Security** to enable self-service password recovery when the operator has configured SMTP. See [email setup and operator recovery](specs/development.md#account-recovery).
 - Under **My account → Data**, download a ZIP containing `data.json` and the saved account and income thumbnails as PNG files.
 - Preview a ZIP or an earlier application JSON export in a workspace with the same currency. Confirming replacement permanently replaces your financial records and their images, including closed plans and history. Cancelling or a failed import keeps your current data intact.
 - To start over, confirm **Delete all financial data** in **Data**. This clears even closed plans and history, but keeps your sign-in account. Export a copy first if you want to keep those records.

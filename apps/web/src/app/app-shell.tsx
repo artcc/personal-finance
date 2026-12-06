@@ -16,6 +16,8 @@ const workspaceGroups = [
   { label: 'financialTracking', items: ['financing', 'investments'] },
 ] as const;
 
+const initials = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter() : undefined;
+
 export function AppShell() {
   const { t, i18n } = useTranslation(['shell', 'common', 'preferences', 'planning']);
   const session = useSession();
@@ -57,10 +59,11 @@ export function AppShell() {
     dialog.removeAttribute('data-closing');
   }
   if (session.isPending) return <LoadingState />;
-  if (session.isError) return <ConnectionError retry={() => void session.refetch()} />;
+  if (session.isError && !session.data)
+    return <ConnectionError retry={() => void session.refetch()} />;
   if (!session.data) return <Navigate to="/login" replace />;
   const name = session.data.user.displayName;
-  const accountLinks = (['preferences', 'security', 'data'] as const)
+  const accountLinks = (['preferences', 'profile', 'security', 'data'] as const)
     .map((item) => ({ item, title: t(item === 'preferences' ? 'preferences:title' : item) }))
     .sort((a, b) => a.title.localeCompare(b.title, i18n.resolvedLanguage));
   const navigation = (mobile = false) => (
@@ -158,18 +161,28 @@ export function AppShell() {
               <Icon name="menu" />
             </Button>
             <NavLink
-              to={withMonth('/settings/security', planningMonth)}
+              to={withMonth('/settings/profile', planningMonth)}
               className="profile-link"
               aria-label={t('openProfile', { name })}
             >
               <span className="profile-name">{name}</span>
               <span className="profile-avatar" aria-hidden="true">
-                {name.slice(0, 1).toLocaleUpperCase()}
+                {session.data.user.photo ? (
+                  <img src={`data:image/png;base64,${session.data.user.photo}`} alt="" />
+                ) : (
+                  (initials
+                    ?.segment(name)
+                    .containing(0)
+                    ?.segment.toLocaleUpperCase(i18n.language) ?? <Icon name="profile" />)
+                )}
               </span>
             </NavLink>
           </div>
         </header>
         <main id="private-content" className="private-content" tabIndex={-1} ref={main}>
+          {session.isRefetchError && (
+            <ConnectionError inline retry={() => void session.refetch()} />
+          )}
           {signOut.isError && (
             <p className="feedback-banner feedback-banner--error" role="alert">
               {t('logoutError')}

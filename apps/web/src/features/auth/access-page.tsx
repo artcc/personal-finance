@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useMutation } from '@tanstack/react-query';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../../components/ui/button';
 import { AccessLayout } from './access-layout';
@@ -16,7 +16,6 @@ import { replaceSession, useSession } from './session';
 
 export function AccessPage({ mode }: { mode: 'login' | 'register' }) {
   const { t } = useTranslation(['auth', 'common']);
-  const navigate = useNavigate();
   const session = useSession();
   const schema = useMemo(
     () =>
@@ -58,21 +57,18 @@ export function AccessPage({ mode }: { mode: 'login' | 'register' }) {
     onSuccess: async (data) => {
       await replaceSession(data);
       form.reset();
-      navigate('/', { replace: true });
     },
   });
   const action = t(mode === 'login' ? 'loginAction' : 'registerAction');
-  if (session.isPending || session.isError)
+  if (session.isPending) return <LoadingState />;
+  if (session.data)
     return (
-      <AccessLayout title={action} showRegistration={mode === 'login'}>
-        {session.isPending ? (
-          <LoadingState />
-        ) : (
-          <ConnectionError retry={() => void session.refetch()} />
-        )}
-      </AccessLayout>
+      <>
+        <LoadingState />
+        <Navigate to="/" replace />
+      </>
     );
-  if (session.data) return <Navigate to="/" replace />;
+  if (session.isError) return <ConnectionError retry={() => void session.refetch()} />;
 
   const fieldError = (field: keyof FormInput) => {
     const message = form.formState.errors[field]?.message;

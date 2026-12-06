@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import { ErrorPage } from './app/error-page';
+import { LoadingProvider } from './components/ui/feedback';
 import { PlanningPage } from './features/planning/planning-page';
 import { AssetsPage } from './features/assets/assets-page';
 import {
@@ -13,6 +14,7 @@ import { AppShell } from './app/app-shell';
 import { AccessPage } from './features/auth/access-page';
 import { RecoveryPage } from './features/auth/recovery-page';
 import { SecurityPage } from './features/auth/security-page';
+import { ProfilePage } from './features/auth/profile-page';
 import { AccountsPage } from './features/accounts/accounts-page';
 import { DataPage } from './features/data/data-page';
 import { PreferencesPage } from './features/preferences/preferences-page';
@@ -62,6 +64,7 @@ const router = createBrowserRouter([
       { path: 'income', element: <SourcesPage key="income" kind="income" /> },
       { path: 'commitments', element: <SourcesPage key="commitments" kind="commitments" /> },
       { path: 'settings/security', element: <SecurityPage /> },
+      { path: 'settings/profile', element: <ProfilePage /> },
       { path: 'settings/data', element: <DataPage /> },
       { path: 'settings/preferences', element: <PreferencesPage /> },
       { path: 'financing', element: <AssetsPage key="financing" kind="financing" /> },
@@ -77,7 +80,9 @@ if (!root) throw new Error('Missing application root');
 createRoot(root).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
+      <LoadingProvider>
+        <RouterProvider router={router} />
+      </LoadingProvider>
     </QueryClientProvider>
   </StrictMode>,
 );

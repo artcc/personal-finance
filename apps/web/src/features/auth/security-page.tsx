@@ -34,18 +34,9 @@ export function SecurityPage() {
       </header>
       <section className="security-profile" aria-labelledby="identity-heading">
         <h2 id="identity-heading">{t('identityTitle')}</h2>
-        <dl>
-          <div>
-            <dt>{t('name')}</dt>
-            <dd>{session.user.displayName}</dd>
-          </div>
-          <div>
-            <dt>{t('email')}</dt>
-            <dd>{session.user.email}</dd>
-          </div>
-        </dl>
         <section className="mail-verification">
           <h3>{t('verificationTitle')}</h3>
+          <p>{session.user.email}</p>
           <MailVerification key={session.sessionId} verified={session.user.emailVerified} />
         </section>
         <section aria-labelledby="delete-account-heading">

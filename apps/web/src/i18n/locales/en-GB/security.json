@@ -1,6 +1,9 @@
 {
   "eyebrow": "My account",
-  "title": "Access and sessions",
+  "title": "Security",
+  "photo": "Profile photo",
+  "emailReadOnlyHint": "This is the email address you use to sign in. It cannot be changed.",
+  "profileSaved": "Profile saved.",
   "description": "See where you’re signed in and end any sessions you no longer use.",
   "identityTitle": "Your account",
   "verificationTitle": "Email verification",

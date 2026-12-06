@@ -1,6 +1,9 @@
 {
   "eyebrow": "Mijn account",
-  "title": "Toegang en sessies",
+  "title": "Beveiliging",
+  "photo": "Profielfoto",
+  "emailReadOnlyHint": "Met dit e-mailadres log je in. Je kunt het niet wijzigen.",
+  "profileSaved": "Profiel opgeslagen.",
   "description": "Bekijk waar je bent ingelogd en beëindig de sessies die je niet meer gebruikt.",
   "identityTitle": "Je account",
   "verificationTitle": "E-mailadres verifiëren",

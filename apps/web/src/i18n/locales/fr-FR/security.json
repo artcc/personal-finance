@@ -1,6 +1,9 @@
 {
   "eyebrow": "Mon compte",
-  "title": "Accès et sessions",
+  "title": "Sécurité",
+  "photo": "Photo de profil",
+  "emailReadOnlyHint": "Cette adresse e-mail vous sert à vous connecter. Elle ne peut pas être modifiée.",
+  "profileSaved": "Profil enregistré.",
   "description": "Consultez vos connexions actives et fermez les sessions que vous n’utilisez plus.",
   "identityTitle": "Votre compte",
   "verificationTitle": "Vérification de l’adresse e-mail",

@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { IDENTITY_CLOCK, IDENTITY_STORE, PASSWORD_HASHER, TOKEN_CODEC } from './identity.ports.js';
 import type {
   IdentityStore,
+  ProfileChanges,
   PasswordHasher,
   TokenCodec,
   SessionRecord,
@@ -19,13 +20,11 @@ export class IdentityService {
     @Inject(IDENTITY_CLOCK) private readonly clock: () => Date,
   ) {}
 
-  private async issueSession(
-    user: UserIdentity,
-  ): Promise<{ token: string; session: SessionRecord }> {
+  private async issueSession(user: UserIdentity) {
     const now = this.clock();
     const expiresAt = new Date(now.getTime() + SESSION_ABSOLUTE_MS);
     const token = this.tokens.create();
-    const session = await this.store.createSession({
+    const { session, profile } = await this.store.createSession({
       userId: user.id,
       credentialVersion: user.credentialVersion,
       tokenHash: this.tokens.hash(token),
@@ -39,7 +38,7 @@ export class IdentityService {
       await this.store.revokeSession(user.id, session.id, now);
       throw new IdentityError('INVALID_CREDENTIALS');
     }
-    return { token, session };
+    return { token, session, profile };
   }
 
   async register(input: { email: string; displayName: string; password: string }) {
@@ -78,6 +77,15 @@ export class IdentityService {
 
   listSessions(session: SessionRecord): Promise<SessionRecord[]> {
     return this.store.listSessions(session.user.id, session.user.credentialVersion, this.clock());
+  }
+
+  readProfile(session: SessionRecord) {
+    return this.store.readProfile(session.user.id);
+  }
+
+  async updateProfile(session: SessionRecord, changes: ProfileChanges) {
+    if (!(await this.store.updateProfile(session.user.id, session.credentialVersion, changes)))
+      throw new IdentityError('AUTH_REQUIRED');
   }
 
   async revokeSession(session: SessionRecord, sessionId: string): Promise<void> {

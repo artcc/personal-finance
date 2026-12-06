@@ -1,6 +1,9 @@
 {
   "eyebrow": "Mitt konto",
-  "title": "Åtkomst och sessioner",
+  "title": "Säkerhet",
+  "photo": "Profilbild",
+  "emailReadOnlyHint": "Du använder den här e-postadressen för att logga in. Den går inte att ändra.",
+  "profileSaved": "Profilen har sparats.",
   "description": "Se var du är inloggad och logga ut från sessioner som du inte längre använder.",
   "identityTitle": "Ditt konto",
   "verificationTitle": "Verifiering av e-postadress",

@@ -1,7 +1,10 @@
 {
   "verificationTitle": "Verificación del correo",
   "eyebrow": "Mi cuenta",
-  "title": "Acceso y sesiones",
+  "title": "Seguridad",
+  "photo": "Foto de perfil",
+  "emailReadOnlyHint": "Este es el correo que usas para iniciar sesión. No se puede cambiar.",
+  "profileSaved": "Perfil guardado.",
   "description": "Consulta dónde has iniciado sesión y cierra las sesiones que ya no uses.",
   "identityTitle": "Tu cuenta",
   "name": "Nombre",

@@ -310,6 +310,8 @@ test('a user configures an account, salary, and annual commitment without a prev
     await page.getByRole('button', { name: shell.openNavigation }).click();
   await page.getByRole('link', { name: planning.title, exact: true }).click();
   await expect(page).toHaveURL('/planning/2032-02');
+  await page.locator('.profile-link').click();
+  await expect(page).toHaveURL('/settings/profile?month=2032-02');
   if (testInfo.project.name === 'mobile-chromium')
     await page.getByRole('button', { name: shell.openNavigation }).click();
   await page.getByRole('link', { name: shell.security, exact: true }).click();

@@ -9,6 +9,7 @@ import { monthLabel } from '../../i18n/dates';
 import { numberLocale } from '../../i18n/preferences';
 import { sortByLabel } from '../../i18n/options';
 import { Button } from '../../components/ui/button';
+import { LoadingState } from '../../components/ui/feedback';
 import type { MonthlyPlan, PlanTrend } from './planning-api';
 
 // Geometry only: exact API amounts remain the labels and the financial source of truth.
@@ -38,8 +39,10 @@ export function PlanningCharts({ plan, userId }: { plan: MonthlyPlan; userId: st
         <p className="field-hint">{t('trendHint')}</p>
         {trend.isError ? (
           <p className="field-hint">{t('chartUnavailable')}</p>
+        ) : trend.isPending ? (
+          <LoadingState />
         ) : !trend.data || trend.data.length < 2 ? (
-          <p className="chart-empty-copy">{t(trend.isPending ? 'chartLoading' : 'noHistory')}</p>
+          <p className="chart-empty-copy">{t('noHistory')}</p>
         ) : (
           <AvailabilityTrend points={trend.data} />
         )}

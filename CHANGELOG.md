@@ -4,6 +4,21 @@ All notable changes to this project are documented here, following [Keep a Chang
 
 ## [Unreleased]
 
+## [0.1.10] - 2026-12-06
+
+### Added
+
+- My account → Profile lets you update your display name and add, replace or remove a private profile photo. The header avatar opens Profile. Security retains email verification, session management and account deletion.
+
+### Changed
+
+- The app, favicon and project website now share a stacked-coin logo with an equals sign.
+
+### Fixed
+
+- Opening sign-in or registration with an existing session no longer flashes the access page. The initial session check shows a loading indicator and label centred in the viewport. A failed background session check offers a retry without closing the workspace or discarding open forms.
+- Session restoration, the monthly overview, lists and dialogs share one centred loading indicator, including when several sections load at once. The monthly overview keeps its heading visible, and links to a specific month skip the current-month lookup.
+
 ## [0.1.5] - 2026-12-06
 
 ### Added

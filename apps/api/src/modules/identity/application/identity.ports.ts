@@ -61,6 +61,8 @@ export interface SessionInput {
 }
 
 export interface IdentityStore {
+  readProfile(userId: string): Promise<UserProfile>;
+  updateProfile(userId: string, version: number, changes: ProfileChanges): Promise<boolean>;
   deleteAccount(userId: string, credentialVersion: number): Promise<void>;
   register(input: {
     email: string;
@@ -68,7 +70,7 @@ export interface IdentityStore {
     passwordHash: string;
   }): Promise<UserIdentity>;
   findCredential(email: string): Promise<CredentialRecord | null>;
-  createSession(input: SessionInput): Promise<SessionRecord>;
+  createSession(input: SessionInput): Promise<{ session: SessionRecord; profile: UserProfile }>;
   findSession(tokenHash: string): Promise<SessionRecord | null>;
   touchSession(session: SessionRecord, now: Date, idleExpiresAt: Date): Promise<boolean>;
   listSessions(userId: string, credentialVersion: number, now: Date): Promise<SessionRecord[]>;
@@ -91,6 +93,16 @@ export interface IdentityStore {
     mailTokenHash?: string,
   ): Promise<boolean>;
   pruneSessions(now: Date): Promise<number>;
+}
+
+export interface UserProfile {
+  displayName: string;
+  photo: string | null;
+}
+
+export interface ProfileChanges {
+  displayName?: string | undefined;
+  photo?: string | null | undefined;
 }
 
 export interface PasswordHasher {

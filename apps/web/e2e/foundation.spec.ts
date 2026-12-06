@@ -8,6 +8,7 @@ import shell from '../src/i18n/locales/es-ES/shell.json' with { type: 'json' };
 import planning from '../src/i18n/locales/es-ES/planning.json' with { type: 'json' };
 import accounts from '../src/i18n/locales/es-ES/accounts.json' with { type: 'json' };
 import security from '../src/i18n/locales/es-ES/security.json' with { type: 'json' };
+import finance from '../src/i18n/locales/es-ES/finance.json' with { type: 'json' };
 
 const password = 'A browser example password 42';
 
@@ -94,6 +95,86 @@ async function closeAllSessions(page: Page) {
   await expect(page).toHaveURL('/login');
 }
 
+test('session restoration stays neutral until the workspace can open', async ({ page }) => {
+  await page.addInitScript(() => Reflect.deleteProperty(Intl, 'Segmenter'));
+  await registerUser(page);
+  await expect(page.locator('.profile-avatar svg')).toBeVisible();
+  const sessionUrl = '**/api/v1/auth/session';
+  const contextUrl = '**/api/v1/financial-context';
+  const heading = page.getByRole('heading', { name: planning.title, exact: true });
+  for (const path of ['/login', '/register', '/']) {
+    const session = Promise.withResolvers<void>();
+    await page.route(sessionUrl, async (route) => {
+      await session.promise;
+      await route.continue();
+    });
+    try {
+      await page.goto(path);
+      const loading = page.getByRole('status');
+      await expect(loading).toHaveText(common.loading);
+      await expect(page.locator('.access-layout, .authenticated-layout')).toHaveCount(0);
+      const offset = await loading.evaluate((status) => {
+        const content = document.createRange();
+        content.selectNodeContents(status);
+        const bounds = content.getBoundingClientRect();
+        return {
+          x: Math.abs(bounds.left + bounds.width / 2 - window.innerWidth / 2),
+          y: Math.abs(bounds.top + bounds.height / 2 - window.innerHeight / 2),
+        };
+      });
+      expect(offset.x).toBeLessThanOrEqual(1);
+      expect(offset.y).toBeLessThanOrEqual(1);
+    } finally {
+      session.resolve();
+    }
+    await expect(page.getByRole('heading', { name: planning.emptyTitle })).toBeVisible();
+    await expect(page).toHaveURL('/');
+    await page.unroute(sessionUrl);
+  }
+
+  const context = Promise.withResolvers<void>();
+  const overview = Promise.withResolvers<void>();
+  await page.route(contextUrl, async (route) => {
+    await context.promise;
+    await route.fulfill({ status: 503, body: '{}' });
+  });
+  await page.route('**/api/v1/monthly-plans/overview?*', async (route) => {
+    await overview.promise;
+    await route.continue();
+  });
+  try {
+    await page.reload();
+    const picker = page.locator('.planning-period button');
+    await expect(heading).toBeVisible();
+    await expect(picker).toBeDisabled();
+    await expect(page.getByRole('status')).toHaveText(common.loading);
+    await expect(page.locator('.loading-indicator')).toHaveCount(1);
+    context.resolve();
+    await expect(page.getByRole('alert')).toHaveText(common.connectionError);
+    await expect(page.locator('.loading-indicator')).toHaveCount(0);
+    await page.unroute(contextUrl);
+    await page.getByRole('button', { name: common.retry }).click();
+    await expect(picker).toBeEnabled();
+    await expect(heading).toBeVisible();
+    await expect(page.getByRole('status')).toHaveText(common.loading);
+    await expect(page.locator('.loading-indicator')).toHaveCount(1);
+  } finally {
+    context.resolve();
+    overview.resolve();
+  }
+  await expect(page.getByRole('heading', { name: planning.emptyTitle })).toBeVisible();
+  await expect(page.locator('.loading-indicator')).toHaveCount(0);
+
+  let contextRequests = 0;
+  await page.route(contextUrl, (route) => {
+    contextRequests++;
+    return route.fulfill({ status: 503, body: '{}' });
+  });
+  await page.goto('/planning/2026-01');
+  await expect(page.getByRole('heading', { name: planning.emptyTitle })).toBeVisible();
+  expect(contextRequests).toBe(0);
+});
+
 test('browser-local preferences survive reload independently of the workspace currency', async ({
   page,
 }) => {
@@ -105,9 +186,14 @@ test('browser-local preferences survive reload independently of the workspace cu
   await expect(sections).toHaveText(['Ekonomisk arbetsyta', 'Språk och format', 'Utseende']);
   await page.locator('#language').selectOption('auto');
   const accountLinks = page.locator('.desktop-sidebar nav a[href^="/settings/"]');
-  await expect(accountLinks).toHaveText([shell.security, shell.data, 'Preferencias']);
+  await expect(accountLinks).toHaveText([
+    shell.data,
+    shell.profile,
+    'Preferencias',
+    shell.security,
+  ]);
   await page.locator('#language').selectOption('en-GB');
-  await expect(accountLinks).toHaveText(['Access and sessions', 'Data', 'Preferences']);
+  await expect(accountLinks).toHaveText(['Data', 'Preferences', 'Profile', 'Security']);
   await expect(page.locator('html')).toHaveAttribute('lang', 'en-GB');
   await expect(page.getByRole('heading', { level: 1, name: 'Preferences' })).toBeVisible();
   const theme = page.getByLabel('Theme', { exact: true });
@@ -157,9 +243,69 @@ test('registration, session persistence, mobile navigation, and logout protect t
   await expect(page).toHaveTitle(common.documentTitle);
   await page.screenshot({ path: testInfo.outputPath('login.png'), fullPage: true });
   await registerUser(page);
+  await page.locator('.profile-link').click();
+  await expect(page.getByRole('heading', { name: shell.profile, exact: true })).toBeVisible();
+  const nameInput = page.getByLabel(security.name, { exact: true });
+  const saveProfile = page.getByRole('button', { name: finance.save, exact: true });
+  await nameInput.fill(' Updated name ');
+  await page.getByLabel(security.photo).setInputFiles({
+    name: 'avatar.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGOQaHD4DwADZAHY4hyFrAAAAABJRU5ErkJggg==',
+      'base64',
+    ),
+  });
+  await expect(page.getByRole('button', { name: finance.removeImage })).toBeVisible();
+  await saveProfile.click();
+  await expect(page.locator('.profile-link')).toHaveAccessibleName(
+    shell.openProfile.replace('{{name}}', 'Updated name'),
+  );
+  await expect(nameInput).toHaveValue('Updated name');
+  await expect(saveProfile).toBeDisabled();
+  await page.reload();
+  await expect(page.locator('.profile-avatar img')).toBeVisible();
+  await expect(nameInput).toHaveValue('Updated name');
+  const pendingName = '🧑‍💻 Pending name';
+  await nameInput.fill(pendingName);
   const otherTab = await page.context().newPage();
-  await otherTab.goto('/settings/security');
-  await expect(otherTab.getByRole('heading', { name: security.currentSession })).toBeVisible();
+  await otherTab.goto('/settings/profile');
+  await otherTab.getByRole('button', { name: finance.removeImage }).click();
+  await otherTab.getByRole('button', { name: finance.save, exact: true }).click();
+  await expect(page.locator('.profile-avatar')).toHaveText('U');
+  await expect(nameInput).toHaveValue(pendingName);
+  const [profileRequest] = await Promise.all([
+    page.waitForRequest(
+      (request) =>
+        request.method() === 'PATCH' && new URL(request.url()).pathname === '/api/v1/auth/profile',
+    ),
+    saveProfile.click(),
+  ]);
+  expect(profileRequest.postDataJSON()).toEqual({ displayName: pendingName });
+  await expect(otherTab.locator('.profile-avatar')).toHaveText('🧑‍💻');
+  await page.goto('/');
+  const sessions = Promise.withResolvers<void>();
+  const recovery = Promise.withResolvers<void>();
+  await otherTab.route('**/api/v1/auth/sessions', async (route) => {
+    await sessions.promise;
+    await route.continue();
+  });
+  await otherTab.route('**/api/v1/auth/recovery', async (route) => {
+    await recovery.promise;
+    await route.continue();
+  });
+  try {
+    await otherTab.goto('/settings/security');
+    await expect(otherTab.getByRole('heading', { name: security.sessionsTitle })).toBeVisible();
+    await expect(otherTab.locator('.loading-indicator')).toHaveCount(1);
+    sessions.resolve();
+    await expect(otherTab.getByRole('heading', { name: security.currentSession })).toBeVisible();
+    await expect(otherTab.locator('.loading-indicator')).toHaveCount(1);
+  } finally {
+    sessions.resolve();
+    recovery.resolve();
+  }
+  await expect(otherTab.locator('.loading-indicator')).toHaveCount(0);
   await page.bringToFront();
   await page.reload();
   await expect(page.getByRole('heading', { name: planning.emptyTitle })).toBeVisible();
@@ -240,9 +386,18 @@ test('login rejects invalid credentials and session loading recovers from a netw
   await page.getByLabel(auth.password, { exact: true }).fill(password);
   await page.getByRole('button', { name: auth.loginAction, exact: true }).click();
   await expect(page).toHaveURL('/');
+  await expect(page.getByRole('heading', { name: planning.emptyTitle })).toBeVisible();
   await page.route('**/api/v1/auth/session', (route) => route.fulfill({ status: 503, body: '{}' }));
-  await page.reload();
+  await page.evaluate(() => {
+    const channel = new BroadcastChannel('personal-finance-auth');
+    channel.postMessage('revalidate');
+    channel.close();
+  });
   await expect(page.getByRole('alert')).toHaveText(common.connectionError);
+  await expect(page.getByRole('heading', { name: planning.emptyTitle })).toBeVisible();
+  await page.goto('/login');
+  await expect(page.getByRole('alert')).toHaveText(common.connectionError);
+  await expect(page.locator('.access-layout, .authenticated-layout')).toHaveCount(0);
   await page.unroute('**/api/v1/auth/session');
   await page.getByRole('button', { name: common.retry, exact: true }).click();
   await expect(page.getByRole('heading', { name: planning.emptyTitle })).toBeVisible();
