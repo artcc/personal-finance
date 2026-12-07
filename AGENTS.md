@@ -45,6 +45,7 @@ Keep one Markdown file per subject directly under `specs/`. Link every spec here
 - Keep HTTP controllers thin. Validate at boundaries and enforce domain invariants inside the domain.
 - Use narrow module interfaces. Do not import another module's persistence adapters or Prisma models into domain code.
 - Derive the current user from the authenticated server-side session or, only on the MCP transport, the validated personal token. Scope financial reads, writes, exports, and relationship checks to that user; never trust a caller-supplied user ID to authorize access. Do not expose whether another user's resource exists.
+- Review the MCP impact of every API feature. When adding, changing or removing a financial capability within [the MCP scope](specs/integrations.md#financial-capabilities), update the affected tools, permissions, tests and specification in the same change. Keep web-only operations outside MCP.
 - Introduce ports where a real boundary needs isolation; avoid generic repositories or abstractions that add no domain value.
 - Generate the frontend API client from OpenAPI. Do not maintain duplicate handwritten response types or edit generated code manually.
 - Use TanStack Query for remote state and React Hook Form/Zod for form validation. Final calculations come from the API.

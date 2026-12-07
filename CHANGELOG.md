@@ -4,6 +4,10 @@ All notable changes to this project are documented here, following [Keep a Chang
 
 ## [Unreleased]
 
+### Changed
+
+- The [personal MCP access guide](specs/integrations.md) explains how the API authenticates tool calls, enforces permissions and returns results or errors.
+
 ## [0.1.15] - 2026-12-07
 
 ### Added

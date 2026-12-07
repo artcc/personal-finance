@@ -2,6 +2,15 @@
 
 My account → Integrations (`/settings/integrations`) manages one personal credential per user. Access starts disabled. Activation defaults to read-only; opting into writes grants the financial tools listed below. All clients using that token share the same access. A model provider may receive the data its client reads.
 
+## How a tool call works
+
+The [MCP endpoint](../apps/api/src/modules/mcp/endpoint.ts) runs inside the existing API process and uses the same port. The web interface manages the token; the agent sends MCP requests directly to `/api/v1/mcp`.
+
+1. For each request, the [credential lookup](../apps/api/src/modules/identity/infrastructure/mcp-access.ts) checks the token digest, updates its last-use timestamp and returns the owner, workspace currency and write permission. The agent does not supply a user ID.
+2. `tools/list` exposes only the tools available to that token. `tools/call` checks the same list before dispatch: calling a write tool by name with a read-only token returns `Unknown tool`. Each [tool definition](../apps/api/src/modules/mcp/tool.ts) uses the same schema to describe its inputs to clients and validate them on the server.
+3. Financial operations use the existing application services with the authenticated owner and currency. For example, `get_month_overview` reads a projection without saving a plan; `generate_plan` requires write access. Version checks and transaction boundaries apply just as they do in the web interface.
+4. A successful call returns a text content item containing JSON. A rejected financial operation sets `isError` and returns a domain code; an unexpected tool failure returns `INTERNAL_ERROR` without internal details. Clients must inspect the tool result even when HTTP succeeds.
+
 ## Credential lifecycle
 
 - Session-authenticated `GET /api/v1/integrations/mcp` returns the public grant ID, write permission, creation and last-use timestamps. While disabled the ID and timestamps are null.
@@ -58,7 +67,7 @@ For OpenCode, add this to `opencode.jsonc`:
 
 ## Financial capabilities
 
-`tools/list` supplies exact names, descriptions and input schemas for the current access level; `tools/call` enforces that same set. All tools derive the owner and currency server-side. Money uses exact integer-string minor units. Dates and months use the planning calendar. Financial errors return safe domain codes. Use the original expected version when retrying a movement: a stale version cannot record a second movement. If a create request has an unknown outcome, inspect the records before deciding to create again.
+Money uses exact integer-string minor units. Dates and months use the planning calendar. Use the original expected version when retrying a movement: a stale version cannot record a second movement. If a create request has an unknown outcome, inspect the records before deciding to create again.
 
 | Area | Read-only access | Additional write access |
 | --- | --- | --- |
