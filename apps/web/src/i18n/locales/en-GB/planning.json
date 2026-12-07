@@ -91,6 +91,6 @@
   "monthlyExpenses": "Monthly expenses",
   "totalInvestment": "Total monthly investment",
   "chartType": "Chart type",
-  "donut": "Ring chart",
+  "pie": "Pie chart",
   "bars": "Horizontal bars"
 }

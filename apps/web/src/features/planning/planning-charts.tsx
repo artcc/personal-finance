@@ -130,10 +130,11 @@ function AvailabilityTrend({ points }: { points: PlanTrend[] }) {
   );
 }
 
-// Separate arcs give each colour its own pointer target, including where two slices meet.
+const pieRadius = 62.5;
+
 function arcPoint(share: number) {
   const angle = share * 2 * Math.PI - Math.PI / 2;
-  return `${80 + 55 * Math.cos(angle)} ${80 + 55 * Math.sin(angle)}`;
+  return `${80 + pieRadius * Math.cos(angle)} ${80 + pieRadius * Math.sin(angle)}`;
 }
 
 export function BudgetChart({
@@ -149,7 +150,7 @@ export function BudgetChart({
   >;
 }) {
   const { t, i18n } = useTranslation('planning');
-  const [view, setView] = useState<'donut' | 'bars'>('donut');
+  const [view, setView] = useState<'pie' | 'bars'>('pie');
   const income = BigInt(summary.spendableIncome.minorUnits);
   const available = BigInt(summary.plannedAvailability.minorUnits);
   const canChart = income > 0n && available >= 0n;
@@ -176,16 +177,14 @@ export function BudgetChart({
   });
   return (
     <section
-      className={
-        canChart && view === 'donut' ? 'planning-panel budget-ring-panel' : 'planning-panel'
-      }
+      className={canChart && view === 'pie' ? 'planning-panel budget-pie-panel' : 'planning-panel'}
     >
       <h2>{t('budgetTitle')}</h2>
       {canChart ? (
         <>
           <div className="view-switch" role="group" aria-label={t('chartType')}>
             {sortByLabel(
-              (['donut', 'bars'] as const).map((value) => ({ value, label: t(value) })),
+              (['pie', 'bars'] as const).map((value) => ({ value, label: t(value) })),
               i18n.language,
             ).map(({ value, label }) => (
               <Button
@@ -198,27 +197,25 @@ export function BudgetChart({
               </Button>
             ))}
           </div>
-          {view === 'donut' && (
-            <svg className="budget-chart" viewBox="0 0 160 160" role="img" aria-label={t('donut')}>
-              <g fill="none" strokeWidth="15">
-                {slices
-                  .filter((slice) => slice.share > 0)
-                  .map((slice) =>
-                    slice.share === 1 ? (
-                      <circle key={slice.key} cx="80" cy="80" r="55" stroke={slice.color}>
-                        <title>{slice.description}</title>
-                      </circle>
-                    ) : (
-                      <path
-                        key={slice.key}
-                        d={`M ${arcPoint(slice.start)} A 55 55 0 ${slice.share > 0.5 ? 1 : 0} 1 ${arcPoint(slice.end)}`}
-                        stroke={slice.color}
-                      >
-                        <title>{slice.description}</title>
-                      </path>
-                    ),
-                  )}
-              </g>
+          {view === 'pie' && (
+            <svg className="budget-chart" viewBox="0 0 160 160" role="img" aria-label={t('pie')}>
+              {slices
+                .filter((slice) => slice.share > 0)
+                .map((slice) =>
+                  slice.share === 1 ? (
+                    <circle key={slice.key} cx="80" cy="80" r={pieRadius} fill={slice.color}>
+                      <title>{slice.description}</title>
+                    </circle>
+                  ) : (
+                    <path
+                      key={slice.key}
+                      d={`M 80 80 L ${arcPoint(slice.start)} A ${pieRadius} ${pieRadius} 0 ${slice.share > 0.5 ? 1 : 0} 1 ${arcPoint(slice.end)} Z`}
+                      fill={slice.color}
+                    >
+                      <title>{slice.description}</title>
+                    </path>
+                  ),
+                )}
             </svg>
           )}
         </>

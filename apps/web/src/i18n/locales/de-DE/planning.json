@@ -91,6 +91,6 @@
   "monthlyExpenses": "Monatliche Ausgaben",
   "totalInvestment": "Monatliche Gesamtinvestition",
   "chartType": "Diagrammtyp",
-  "donut": "Ringdiagramm",
+  "pie": "Kreisdiagramm",
   "bars": "Balkendiagramm"
 }

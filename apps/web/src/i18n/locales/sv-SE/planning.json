@@ -91,6 +91,6 @@
   "monthlyExpenses": "Månadsutgifter",
   "totalInvestment": "Månadens totala investering",
   "chartType": "Diagramtyp",
-  "donut": "Ringdiagram",
+  "pie": "Cirkeldiagram",
   "bars": "Liggande staplar"
 }

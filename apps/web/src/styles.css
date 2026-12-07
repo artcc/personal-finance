@@ -659,21 +659,21 @@
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
-.budget-ring-panel {
+.budget-pie-panel {
   display: flex;
   flex-wrap: wrap;
   column-gap: 24px;
   align-content: start;
   align-items: center;
 }
-.budget-ring-panel > h2,
-.budget-ring-panel > .view-switch {
+.budget-pie-panel > h2,
+.budget-pie-panel > .view-switch {
   flex-basis: 100%;
 }
-.budget-ring-panel > .view-switch {
+.budget-pie-panel > .view-switch {
   margin-bottom: 16px;
 }
-.budget-ring-panel > .budget-legend-live {
+.budget-pie-panel > .budget-legend-live {
   flex: 1 1 min(100%, 16rem);
   min-width: 0;
 }

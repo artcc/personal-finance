@@ -91,6 +91,6 @@
   "monthlyExpenses": "Dépenses mensuelles",
   "totalInvestment": "Investissement mensuel total",
   "chartType": "Type de graphique",
-  "donut": "Anneau",
+  "pie": "Circulaire",
   "bars": "Barres horizontales"
 }

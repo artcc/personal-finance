@@ -93,6 +93,6 @@
   "monthlyExpenses": "Wydatki miesięczne",
   "totalInvestment": "Łączna kwota inwestycji w miesiącu",
   "chartType": "Typ wykresu",
-  "donut": "Pierścieniowy",
+  "pie": "Kołowy",
   "bars": "Poziome słupki"
 }

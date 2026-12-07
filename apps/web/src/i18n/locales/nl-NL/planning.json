@@ -91,6 +91,6 @@
   "monthlyExpenses": "Maandelijkse uitgaven",
   "totalInvestment": "Totale maandelijkse belegging",
   "chartType": "Grafiektype",
-  "donut": "Ringdiagram",
+  "pie": "Cirkeldiagram",
   "bars": "Horizontale balken"
 }

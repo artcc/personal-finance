@@ -144,8 +144,8 @@ test('the overview reads configured income and payments without saving a monthly
   ]);
   await expect(metrics.locator('strong')).toContainText(['1.160,00', '2.000,00', '0,00']);
   const chartControls = page.getByRole('group', { name: planning.chartType });
-  const ring = page.getByRole('img', { name: planning.donut, exact: true });
-  await expect(ring.locator('path title').first()).toContainText(planning.costs);
+  const pie = page.getByRole('img', { name: planning.pie, exact: true });
+  await expect(pie.locator('path title').first()).toContainText(planning.costs);
   const legend = page.locator('.budget-legend-live');
   const expectedLabels = [
     planning.availability,
@@ -155,9 +155,9 @@ test('the overview reads configured income and payments without saving a monthly
   ];
   await expect(legend.locator('dt')).toHaveText(expectedLabels);
   const amounts = legend.locator('dd:not([aria-hidden])');
-  const ringAmounts = await amounts.allTextContents();
+  const pieAmounts = await amounts.allTextContents();
   await chartControls.getByRole('button', { name: planning.bars }).click();
-  await expect(ring).toHaveCount(0);
+  await expect(pie).toHaveCount(0);
   await expect(legend.locator('.budget-bar-track')).toHaveCount(4);
   await expect(legend.locator('dt')).toHaveText(expectedLabels);
   const costs = legend
@@ -165,9 +165,9 @@ test('the overview reads configured income and payments without saving a monthly
     .filter({ has: page.getByText(planning.costs, { exact: true }) });
   await expect(costs).toHaveAttribute('title', /1\.130,00/);
   await expect(costs.locator('.budget-share')).toContainText('56,5');
-  await expect(amounts).toHaveText(ringAmounts);
-  await chartControls.getByRole('button', { name: planning.donut }).click();
-  await expect(ring).toBeVisible();
+  await expect(amounts).toHaveText(pieAmounts);
+  await chartControls.getByRole('button', { name: planning.pie }).click();
+  await expect(pie).toBeVisible();
   await expect(page.getByRole('heading', { name: planning.incomeBreakdown })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: planning.chargeBreakdown })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: planning.duePayments })).toHaveCount(0);
