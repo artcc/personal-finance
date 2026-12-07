@@ -36,7 +36,8 @@
     "investmentValuations": "Wyceny",
     "monthlyPlans": "Plany miesięczne",
     "monthlyPlanRevisions": "Wersje planów",
-    "financialEvents": "Historia zmian"
+    "financialEvents": "Historia zmian",
+    "expenses": "Wydatki"
   },
   "deleteAction": "Usuń wszystkie dane finansowe",
   "deleteTitle": "Potwierdzenie usunięcia danych",

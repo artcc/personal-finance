@@ -18,5 +18,6 @@
   "logout": "Esci",
   "logoutError": "Impossibile uscire. Controlla la connessione e riprova.",
   "openProfile": "Visualizza il profilo di {{name}}",
-  "version": "Versione {{version}}"
+  "version": "Versione {{version}}",
+  "expenses": "Spese"
 }

@@ -44,7 +44,7 @@ Each account, space, income, payment, financing and investment exposes edit (or 
 
 On narrow screens the navigation drawer slides in from the left and slides back out as its backdrop fades. The page behind it cannot scroll until the drawer closes, but the drawer itself can scroll when its contents exceed the screen height. The close button, Escape and navigation links keep the drawer modal until the exit transition finishes. Both opening and closing are immediate when the user prefers reduced motion. Switching to the desktop layout dismisses an open drawer and restores page scrolling.
 
-The sidebar and mobile drawer start with **Monthly overview**, which opens the overview. **Plan setup** groups direct links to Accounts and spaces, Income and Payments, in that order. **Financial tracking** groups Financing and Investments. Neither group requires an extra click. **My account** remains separate.
+The sidebar and mobile drawer start with **Monthly overview**, which opens the overview. **Plan setup** groups direct links to Accounts and spaces, Income, Payments and [Expenses](monthly-expenses.md). **Financial tracking** groups Financing and Investments. Links within each group sort alphabetically by their translated titles. Neither group requires an extra click. **My account** remains separate.
 
 The shortcuts at the bottom of the monthly overview open Accounts and spaces, Income, Payments, Financing and Investments for the selected month, sorted alphabetically by their labels in the active interface language.
 

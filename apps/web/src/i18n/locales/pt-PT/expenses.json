@@ -1,0 +1,25 @@
+{
+  "add": "Adicionar despesa",
+  "description": "Registe o que já gastou neste mês.",
+  "spent": "Montante gasto",
+  "empty": "Sem despesas registadas",
+  "emptyHint": "Adicione a primeira despesa deste mês.",
+  "future": "Escolha o mês atual ou um mês anterior para registar despesas.",
+  "categories": {
+    "clothing": "Vestuário e calçado",
+    "school": "Educação",
+    "fuel": "Combustível",
+    "gifts": "Presentes",
+    "groceries": "Alimentação",
+    "health": "Saúde e farmácia",
+    "housing": "Casa",
+    "leisure": "Lazer e cultura",
+    "other": "Outros",
+    "personalCare": "Cuidados pessoais",
+    "pets": "Animais de estimação",
+    "restaurants": "Restaurantes e cafés",
+    "transport": "Transportes",
+    "travel": "Viagens",
+    "vehicleMaintenance": "Manutenção do veículo"
+  }
+}

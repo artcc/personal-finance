@@ -35,7 +35,8 @@
     "invalidRecordDate": "Introduza uma data válida que não seja posterior à data de hoje.",
     "invalidDay": "Introduza um dia entre 1 e 31.",
     "accountRequired": "Selecione uma conta de destino.",
-    "invalidInput": "Verifique este valor."
+    "invalidInput": "Verifique este valor.",
+    "positiveMoney": "Introduza um montante positivo com até duas casas decimais."
   },
   "errors": {
     "conflict": "O registo mudou. Feche e volte a abrir o formulário para rever a versão atual antes de guardar.",

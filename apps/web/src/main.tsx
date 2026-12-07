@@ -20,6 +20,7 @@ import { AccountsPage } from './features/accounts/accounts-page';
 import { DataPage } from './features/data/data-page';
 import { PreferencesPage } from './features/preferences/preferences-page';
 import { SourcesPage } from './features/finance/sources-page';
+import { ExpensesPage } from './features/expenses/expenses-page';
 import { queryClient } from './app/query-client';
 import i18n from './i18n';
 import { applyTheme } from './i18n/preferences';
@@ -62,6 +63,7 @@ const router = createBrowserRouter([
       { path: 'planning/:month/history', element: <PlanningPage view="history" /> },
       { path: 'allocation', element: <PlanningPage /> },
       { path: 'accounts', element: <AccountsPage /> },
+      { path: 'expenses', element: <ExpensesPage /> },
       { path: 'income', element: <SourcesPage key="income" kind="income" /> },
       { path: 'commitments', element: <SourcesPage key="commitments" kind="commitments" /> },
       { path: 'settings/security', element: <SecurityPage /> },

@@ -1,0 +1,65 @@
+# Monthly expenses
+
+**Plan setup → Expenses** records actual spending independently of the monthly overview.
+
+## What an expense represents
+
+An expense records money the user has already spent in the selected month. For example, after spending EUR 80 on fuel in March, the user can record Fuel for EUR 80 in March. The amount can cover several purchases under the same label; no itemised purchase history, receipts or payment dates are required. The section total is the sum of the expenses the user has recorded for that month.
+
+- Each entry belongs to one workspace and one planning month (`YYYY-MM`). Opening another month shows only that month's entries. A new month starts empty; nothing repeats or carries forward automatically.
+- Users can browse future months but can record spending only in the current planning-zone month or earlier.
+- The form requires a free-text label, one expense category and a positive amount in the workspace currency, stored in exact minor units under the [money rules](architecture.md#money-and-calendar). Reject blank labels, unknown or missing categories and invalid amounts. No account or space is required.
+- A user can add, edit and delete entries. Editing changes the label, category or amount within the same month. Using the same label or category in another month creates no relationship between the entries.
+
+## Expense categories
+
+The catalogue has 15 choices, including Other. For example, an entry labelled “March supermarket shops” can use Groceries. Multiple entries may share a category. Reclassifying an entry does not change the month's total.
+
+| Category | Icon |
+| --- | --- |
+| Clothing and footwear | T-shirt |
+| Education | Graduation cap |
+| Fuel | Fuel pump |
+| Gifts | Wrapped present |
+| Groceries | Shopping basket |
+| Health and pharmacy | Medical cross |
+| Home and household | House |
+| Leisure and culture | Admission ticket |
+| Other | Tag |
+| Personal care | Comb |
+| Pets | Paw print |
+| Restaurants and cafés | Fork and knife |
+| Transport | Car |
+| Travel | Suitcase |
+| Vehicle maintenance | Spanner |
+
+Use the shared category selector pattern and icon component. Show the icon alongside the translated category name in the form and in both list and card views. Sort choices by their translated labels in the active locale; store a stable identifier independent of the label and icon. Reuse existing icons where they match and draw missing ones in the same style.
+
+## Section behaviour
+
+Add **Expenses** (“Gastos”) under **Plan setup** in the sidebar and mobile drawer. Sort all links within the group alphabetically by their visible translated labels using the active interface locale. Apply the same order on desktop and mobile, and update it when the language changes. Preserve the selected planning month on navigation and reload; when none is selected, use the workspace's current planning month.
+
+Show the month picker, an **Add expense** action, the entries ordered by label and the month's total recorded expenses. The form identifies the month of spending and asks for the **Amount spent**. Each entry shows its label and amount spent, with edit and delete actions. Deletion requires confirmation identifying the entry and month. An empty month shows a zero total and invites the user to add the first expense; a loading or failed request must not appear as an empty month.
+
+### Design and component reuse
+
+Use [Income and Payments](../apps/web/src/features/finance/sources-page.tsx) as the screen reference and follow the [application interface](interface.md) for spacing, typography, focus and narrow-screen layout. Reuse the shared month picker, list/card selector and its saved workspace view preference, section totals, record actions menu, form fields, dialogs and feedback components. Show only actions applicable to a monthly expense: edit and delete. Use the existing localized money formatting and semantic theme tokens.
+
+For visual acceptance, switch Payments to cards and open Expenses: the month and layout should carry over. On a phone, the amount and options for each expense must remain readable and reachable without horizontal scrolling. Changing layout must leave the entries and total unchanged.
+
+## Acceptance example
+
+| Action | Expected result |
+| --- | --- |
+| Record EUR 320 already spent on groceries and EUR 80 on fuel in March. | March shows two entries and EUR 400 in recorded expenses. |
+| Open April for the first time. | April has no entries and totals EUR 0. |
+| Record EUR 275 spent on groceries in April. Then correct March's groceries amount to EUR 350. | March totals EUR 430; April still totals EUR 275. |
+| Delete March's Fuel after confirmation. | March totals EUR 350. April is unchanged. |
+
+Throughout the example, the monthly overview, availability, transfers, payment schedule and saved plan versions retain their existing values. Expenses are not payment commitments.
+
+## Workspace data
+
+`GET /api/v1/expenses?month=YYYY-MM` returns an ordered page and the full month's `totalSpent`. `POST /api/v1/expenses` records spending; `PATCH` and `DELETE /api/v1/expenses/{id}` require the observed `expectedVersion`. All writes add an audit event in the same transaction.
+
+Entries follow the existing workspace ownership, stale-edit and financial data portability rules. Export and restore must preserve their month, label, category identifier and exact amount; older exports without expenses restore with none. Workspace clearing also clears expenses. Personal MCP access follows the existing read-only and write permissions for financial records.

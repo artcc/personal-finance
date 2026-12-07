@@ -81,6 +81,7 @@ export function Field({
   const known = [
     'required',
     'invalidMoney',
+    'positiveMoney',
     'invalidDecimal',
     'invalidMonth',
     'invalidDate',

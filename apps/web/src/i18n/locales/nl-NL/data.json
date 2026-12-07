@@ -36,7 +36,8 @@
     "investmentValuations": "Waarderingen",
     "monthlyPlans": "Maandplannen",
     "monthlyPlanRevisions": "Planversies",
-    "financialEvents": "Wijzigingsgeschiedenis"
+    "financialEvents": "Wijzigingsgeschiedenis",
+    "expenses": "Uitgaven"
   },
   "deleteAction": "Alle financiële gegevens verwijderen",
   "deleteTitle": "Verwijdering van financiële gegevens bevestigen",

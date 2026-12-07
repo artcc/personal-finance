@@ -35,7 +35,8 @@
     "invalidDay": "Vul een dag van 1 tot 31 in.",
     "accountRequired": "Kies een doelrekening.",
     "invalidInput": "Controleer deze waarde.",
-    "invalidRecordDate": "Vul een geldige datum in die niet na vandaag ligt."
+    "invalidRecordDate": "Vul een geldige datum in die niet na vandaag ligt.",
+    "positiveMoney": "Voer een positief bedrag in met maximaal twee decimalen."
   },
   "errors": {
     "conflict": "Dit record is gewijzigd. Sluit het formulier en open het opnieuw om de huidige versie te bekijken voordat je opslaat.",

@@ -1,10 +1,10 @@
-import { useId, useState, type ReactNode } from 'react';
+import { useId, useState, type ComponentProps, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../../components/ui/button';
 import { Icon } from '../../components/ui/icon';
 import { encodeThumbnail } from './thumbnail';
 
-type EmblemProps = { image: string | null | undefined; icon: 'accounts' | 'income' | 'profile' };
+type EmblemProps = { image?: string | null | undefined; icon: ComponentProps<typeof Icon>['name'] };
 export function RecordEmblem({ image, icon }: EmblemProps) {
   return (
     <span className="account-emblem record-image" aria-hidden="true">

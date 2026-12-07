@@ -1,0 +1,25 @@
+{
+  "add": "Dodaj wydatek",
+  "description": "Zapisz wydatki poniesione w tym miesiącu.",
+  "spent": "Wydana kwota",
+  "empty": "Brak zapisanych wydatków",
+  "emptyHint": "Dodaj pierwszy wydatek w tym miesiącu.",
+  "future": "Wybierz bieżący lub wcześniejszy miesiąc, aby zapisać wydatek.",
+  "categories": {
+    "clothing": "Odzież i obuwie",
+    "school": "Edukacja",
+    "fuel": "Paliwo",
+    "gifts": "Prezenty",
+    "groceries": "Artykuły spożywcze",
+    "health": "Zdrowie i apteka",
+    "housing": "Dom",
+    "leisure": "Rozrywka i kultura",
+    "other": "Inne",
+    "personalCare": "Higiena osobista",
+    "pets": "Zwierzęta domowe",
+    "restaurants": "Restauracje i kawiarnie",
+    "transport": "Transport",
+    "travel": "Podróże",
+    "vehicleMaintenance": "Utrzymanie pojazdu"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "add": "Ausgabe hinzufügen",
+  "description": "Erfasse die tatsächlichen Ausgaben für diesen Monat.",
+  "spent": "Ausgegebener Betrag",
+  "empty": "Keine Ausgaben erfasst",
+  "emptyHint": "Erfasse die erste Ausgabe für diesen Monat.",
+  "future": "Wähle den aktuellen oder einen früheren Monat, um Ausgaben zu erfassen.",
+  "categories": {
+    "clothing": "Kleidung und Schuhe",
+    "school": "Bildung",
+    "fuel": "Kraftstoff",
+    "gifts": "Geschenke",
+    "groceries": "Lebensmittel",
+    "health": "Gesundheit und Apotheke",
+    "housing": "Haushalt",
+    "leisure": "Freizeit und Kultur",
+    "other": "Sonstiges",
+    "personalCare": "Körperpflege",
+    "pets": "Haustiere",
+    "restaurants": "Restaurants und Cafés",
+    "transport": "Verkehr",
+    "travel": "Reisen",
+    "vehicleMaintenance": "Fahrzeugwartung"
+  }
+}

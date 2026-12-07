@@ -1,0 +1,25 @@
+{
+  "add": "Lägg till utgift",
+  "description": "Registrera vad du redan har spenderat den här månaden.",
+  "spent": "Spenderat belopp",
+  "empty": "Inga registrerade utgifter",
+  "emptyHint": "Lägg till månadens första utgift.",
+  "future": "Välj innevarande eller en tidigare månad för att registrera utgifter.",
+  "categories": {
+    "clothing": "Kläder och skor",
+    "school": "Utbildning",
+    "fuel": "Drivmedel",
+    "gifts": "Presenter",
+    "groceries": "Livsmedel",
+    "health": "Hälsa och apotek",
+    "housing": "Hem och hushåll",
+    "leisure": "Fritid och kultur",
+    "other": "Övrigt",
+    "personalCare": "Personlig vård",
+    "pets": "Husdjur",
+    "restaurants": "Restauranger och kaféer",
+    "transport": "Transport",
+    "travel": "Resor",
+    "vehicleMaintenance": "Fordonsunderhåll"
+  }
+}

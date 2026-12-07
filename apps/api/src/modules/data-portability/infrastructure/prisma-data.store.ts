@@ -91,6 +91,13 @@ export class PrismaDataStore implements DataStore {
         } else if (!(await workspaceIsEmpty(transaction, userId)))
           throw new DataFileError('IMPORT_REQUIRES_EMPTY_WORKSPACE');
         const data = remapData(document.data);
+        await transaction.expense.createMany({
+          data: data.expenses.map((row) => ({
+            ...row,
+            userId,
+            amountCents: BigInt(row.amountCents),
+          })),
+        });
         await transaction.account.createMany({
           data: data.accounts.map((row) => ({ ...row, userId, image: row.image ?? null })),
         });

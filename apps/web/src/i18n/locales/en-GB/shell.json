@@ -18,5 +18,6 @@
   "logout": "Sign out",
   "logoutError": "Could not sign out. Check your connection and try again.",
   "openProfile": "View {{name}}’s profile",
-  "version": "Version {{version}}"
+  "version": "Version {{version}}",
+  "expenses": "Expenses"
 }

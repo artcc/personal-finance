@@ -38,6 +38,7 @@ function exactDecimal(left: string, right: string): boolean {
 export function validateDocument(document: FinancialDocument, today: string): void {
   try {
     const data = document.data;
+    for (const row of data.expenses) ensure(row.month <= today.slice(0, 7));
     for (const rows of Object.values(data))
       if (rows.length && 'id' in rows[0]!) unique(rows as Array<{ id: string }>, (row) => row.id);
     const accounts = new Map(data.accounts.map((row) => [row.id, row]));

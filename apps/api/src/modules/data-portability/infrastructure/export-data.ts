@@ -29,6 +29,11 @@ export async function readExport(
     select: { currency: true },
   });
   if (owner.currency !== workspaceCurrency()) throw new FinancialError('VERSION_CONFLICT');
+  const expenses = await transaction.expense.findMany({
+    where: { userId },
+    orderBy: { id: 'asc' },
+    select: { id: true, name: true, month: true, category: true, version: true, amountCents: true },
+  });
   const accounts = await transaction.account.findMany({
     where: { userId },
     orderBy: { id: 'asc' },
@@ -242,6 +247,7 @@ export async function readExport(
       currency: workspaceCurrency(),
       moneyEncoding: 'integer-cents-as-strings',
       data: {
+        expenses,
         accounts,
         spaces,
         incomeSources,

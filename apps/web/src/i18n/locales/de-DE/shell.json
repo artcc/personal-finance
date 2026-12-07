@@ -18,5 +18,6 @@
   "logout": "Abmelden",
   "logoutError": "Abmeldung fehlgeschlagen. Prüfen Sie die Verbindung und versuchen Sie es erneut.",
   "openProfile": "Profil von {{name}} anzeigen",
-  "version": "Version {{version}}"
+  "version": "Version {{version}}",
+  "expenses": "Ausgaben"
 }

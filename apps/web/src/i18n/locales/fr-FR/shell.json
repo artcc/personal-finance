@@ -18,5 +18,6 @@
   "logout": "Se déconnecter",
   "logoutError": "Déconnexion impossible. Vérifiez votre connexion et réessayez.",
   "openProfile": "Voir le profil de {{name}}",
-  "version": "Version {{version}}"
+  "version": "Version {{version}}",
+  "expenses": "Dépenses"
 }

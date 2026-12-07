@@ -35,7 +35,8 @@
     "invalidRecordDate": "Saisissez une date valide qui ne soit pas postérieure à aujourd’hui.",
     "invalidDay": "Saisissez un jour entre 1 et 31.",
     "accountRequired": "Choisissez un compte de destination.",
-    "invalidInput": "Vérifiez cette valeur."
+    "invalidInput": "Vérifiez cette valeur.",
+    "positiveMoney": "Saisissez un montant positif avec deux décimales au maximum."
   },
   "errors": {
     "conflict": "Cet enregistrement a changé. Fermez puis rouvrez le formulaire pour consulter la version actuelle avant d’enregistrer.",

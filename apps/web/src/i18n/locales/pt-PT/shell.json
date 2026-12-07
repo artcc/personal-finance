@@ -18,5 +18,6 @@
   "logout": "Terminar sessão",
   "logoutError": "Não foi possível terminar sessão. Verifique a ligação e tente novamente.",
   "openProfile": "Ver o perfil de {{name}}",
-  "version": "Versão {{version}}"
+  "version": "Versão {{version}}",
+  "expenses": "Despesas"
 }

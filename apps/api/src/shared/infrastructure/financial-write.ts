@@ -150,6 +150,7 @@ export async function workspaceIsEmpty(
   userId: string,
 ): Promise<boolean> {
   const counts = await Promise.all([
+    transaction.expense.count({ where: { userId } }),
     transaction.account.count({ where: { userId } }),
     transaction.incomeSource.count({ where: { userId } }),
     transaction.commitmentSource.count({ where: { userId } }),

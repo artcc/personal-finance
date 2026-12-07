@@ -47,7 +47,7 @@ let incomeInput: IncomeDefinition;
 let commitmentInput: CommitmentDefinition;
 
 async function request(
-  method: 'GET' | 'POST' | 'PATCH' | 'PUT',
+  method: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE',
   path: string,
   payload: object | null = null,
   actor = first,
@@ -140,6 +140,51 @@ afterAll(async () => {
 });
 
 describe('User-scoped financial configuration and transactions', () => {
+  it('records actual spending independently of plans, other months and other owners', async () => {
+    const month = '2025-03';
+    const overviewPath = `monthly-plans/overview?month=${month}`;
+    const overview = await request('GET', overviewPath);
+    expect(overview.statusCode).toBe(200);
+    const fields = { name: 'Fuel', category: 'fuel', amount: money(8015n) };
+    const create = (amount: string, category = 'fuel') =>
+      request('POST', 'expenses', {
+        ...fields,
+        month,
+        category,
+        amount: { ...fields.amount, minorUnits: amount },
+      });
+    expect((await create('0')).statusCode).toBe(422);
+    expect((await create('1', 'unknown')).statusCode).toBe(422);
+    expect((await request('POST', 'expenses', { ...fields, month: '9999-12' })).statusCode).toBe(
+      422,
+    );
+    const created = await create('8015');
+    expect(created.statusCode).toBe(201);
+    const path = `expenses/${created.json<{ id: string }>().id}`;
+    expect((await create('1')).statusCode).toBe(201);
+    const list = `expenses?month=${month}&pageSize=1`;
+    expect((await request('GET', list)).json()).toMatchObject({
+      total: 2,
+      totalSpent: money(8016n),
+    });
+    expect((await request('GET', list, null, second)).json()).toMatchObject({
+      items: [],
+      totalSpent: money(0n),
+    });
+    expect((await request('GET', 'expenses?month=2025-04')).json()).toMatchObject({
+      items: [],
+      totalSpent: money(0n),
+    });
+    const edit = { ...fields, amount: money(9000n), expectedVersion: 1 };
+    expect((await request('PATCH', path, edit, second)).statusCode).toBe(404);
+    const writes = await Promise.all([request('PATCH', path, edit), request('PATCH', path, edit)]);
+    expect(writes.map((r) => r.statusCode).sort()).toEqual([204, 409]);
+    expect((await request('DELETE', path, { expectedVersion: 1 })).statusCode).toBe(409);
+    expect((await request('GET', list)).json()).toMatchObject({ totalSpent: money(9001n) });
+    expect((await request('GET', overviewPath)).json()).toEqual(overview.json());
+    expect((await request('DELETE', path, { expectedVersion: 2 })).statusCode).toBe(204);
+    expect((await request('GET', list)).json()).toMatchObject({ total: 1, totalSpent: money(1n) });
+  });
   it('issues one stable MCP token and isolates its reads, writes and revocation', async () => {
     const enable = () => request('POST', 'integrations/mcp', { write: true });
     const attempts = await Promise.all([enable(), enable()]);

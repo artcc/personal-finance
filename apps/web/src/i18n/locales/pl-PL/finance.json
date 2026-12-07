@@ -35,7 +35,8 @@
     "invalidRecordDate": "Podaj prawidłową datę, nie późniejszą niż dzisiejsza.",
     "invalidDay": "Podaj dzień od 1 do 31.",
     "accountRequired": "Wybierz rachunek docelowy.",
-    "invalidInput": "Sprawdź tę wartość."
+    "invalidInput": "Sprawdź tę wartość.",
+    "positiveMoney": "Podaj kwotę dodatnią z maksymalnie dwoma miejscami po przecinku."
   },
   "errors": {
     "conflict": "Wpis został zmieniony. Zamknij i ponownie otwórz formularz, aby sprawdzić aktualną wersję przed zapisem.",

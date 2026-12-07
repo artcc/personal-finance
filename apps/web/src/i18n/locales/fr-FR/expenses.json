@@ -1,0 +1,25 @@
+{
+  "add": "Ajouter une dépense",
+  "description": "Enregistrez les dépenses déjà effectuées ce mois-ci.",
+  "spent": "Montant dépensé",
+  "empty": "Aucune dépense enregistrée",
+  "emptyHint": "Ajoutez votre première dépense du mois.",
+  "future": "Choisissez le mois en cours ou un mois antérieur pour saisir une dépense.",
+  "categories": {
+    "clothing": "Vêtements et chaussures",
+    "school": "Éducation",
+    "fuel": "Carburant",
+    "gifts": "Cadeaux",
+    "groceries": "Alimentation",
+    "health": "Santé et pharmacie",
+    "housing": "Maison",
+    "leisure": "Loisirs et culture",
+    "other": "Autres",
+    "personalCare": "Soins personnels",
+    "pets": "Animaux de compagnie",
+    "restaurants": "Restaurants et cafés",
+    "transport": "Transports",
+    "travel": "Voyages",
+    "vehicleMaintenance": "Entretien du véhicule"
+  }
+}

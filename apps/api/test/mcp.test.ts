@@ -6,6 +6,7 @@ import { readEnvironment } from '../dist/shared/environment.js';
 import { McpAccess } from '../dist/modules/identity/infrastructure/mcp-access.js';
 import { IdentityError } from '../dist/modules/identity/domain/identity-error.js';
 import { InvestmentsService } from '../dist/modules/investments/application/investments.service.js';
+import { ExpensesService } from '../dist/modules/expenses/expenses.service.js';
 import { DatabaseService } from '../dist/shared/database.service.js';
 
 const origin = 'http://127.0.0.1:5173';
@@ -80,6 +81,8 @@ describe('MCP transport and financial tools', () => {
       const read = await client.listTools();
       expect(read.tools.every((tool) => tool.annotations?.readOnlyHint)).toBe(true);
       expect(read.tools.map((tool) => tool.name)).toContain('get_month_overview');
+      expect(read.tools.map((tool) => tool.name)).toContain('list_expenses');
+      await expect(client.callTool({ name: 'create_expense' })).rejects.toThrow();
       expect((await client.callTool({ name: 'get_workspace_context' })).content).toEqual([
         { type: 'text', text: expect.stringContaining('"currency":"PLN"') },
       ]);
@@ -93,6 +96,39 @@ describe('MCP transport and financial tools', () => {
       const writable = (await client.listTools()).tools;
       expect(new Set(writable.map((tool) => tool.name)).size).toBe(writable.length);
       expect(writable.map((tool) => tool.name)).toContain('record_movement');
+      expect(writable.map((tool) => tool.name)).toEqual(
+        expect.arrayContaining(['create_expense', 'edit_expense', 'delete_expense']),
+      );
+      const create = vi
+        .spyOn(running.app.get(ExpensesService), 'create')
+        .mockResolvedValue({ id: 'expense-id' });
+      const expense = {
+        name: 'Fuel',
+        category: 'fuel',
+        month: '2025-03',
+        amount: { currency: 'PLN', minorUnits: '8015' },
+      };
+      expect(
+        (
+          await client.callTool({
+            name: 'create_expense',
+            arguments: { ...expense, userId: 'other' },
+          })
+        ).isError,
+      ).toBe(true);
+      expect(
+        (
+          await client.callTool({
+            name: 'create_expense',
+            arguments: { ...expense, amount: { currency: 'EUR', minorUnits: '8015' } },
+          })
+        ).isError,
+      ).toBe(true);
+      expect(create).not.toHaveBeenCalled();
+      expect(
+        (await client.callTool({ name: 'create_expense', arguments: expense })).isError,
+      ).not.toBe(true);
+      expect(create).toHaveBeenCalledWith('owner', expense);
       const write = vi
         .spyOn(running.app.get(InvestmentsService), 'writeEntry')
         .mockRejectedValue(new Error('private database details'));

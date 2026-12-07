@@ -36,7 +36,8 @@
     "investmentValuations": "Värderingar",
     "monthlyPlans": "Månadsplaner",
     "monthlyPlanRevisions": "Planversioner",
-    "financialEvents": "Ändringshistorik"
+    "financialEvents": "Ändringshistorik",
+    "expenses": "Utgifter"
   },
   "deleteAction": "Radera alla ekonomiska uppgifter",
   "deleteTitle": "Bekräfta radering av ekonomiska uppgifter",

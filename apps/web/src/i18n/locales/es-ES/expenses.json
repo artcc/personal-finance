@@ -1,0 +1,25 @@
+{
+  "add": "Añadir gasto",
+  "description": "Registra lo que ya has gastado este mes.",
+  "spent": "Importe gastado",
+  "empty": "Sin gastos registrados",
+  "emptyHint": "Añade el primer gasto de este mes.",
+  "future": "Elige el mes actual o uno anterior para registrar gastos.",
+  "categories": {
+    "clothing": "Ropa y calzado",
+    "school": "Educación",
+    "fuel": "Combustible",
+    "gifts": "Regalos",
+    "groceries": "Alimentación",
+    "health": "Salud y farmacia",
+    "housing": "Hogar",
+    "leisure": "Ocio y cultura",
+    "other": "Otros",
+    "personalCare": "Cuidado personal",
+    "pets": "Mascotas",
+    "restaurants": "Restaurantes y cafeterías",
+    "transport": "Transporte",
+    "travel": "Viajes",
+    "vehicleMaintenance": "Mantenimiento del vehículo"
+  }
+}

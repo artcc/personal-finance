@@ -18,5 +18,6 @@
   "logout": "Wyloguj się",
   "logoutError": "Nie udało się wylogować. Sprawdź połączenie i spróbuj ponownie.",
   "openProfile": "Pokaż profil: {{name}}",
-  "version": "Wersja {{version}}"
+  "version": "Wersja {{version}}",
+  "expenses": "Wydatki"
 }

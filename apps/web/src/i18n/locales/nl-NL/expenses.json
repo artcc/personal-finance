@@ -1,0 +1,25 @@
+{
+  "add": "Uitgave toevoegen",
+  "description": "Leg vast wat je deze maand al hebt uitgegeven.",
+  "spent": "Uitgegeven bedrag",
+  "empty": "Geen uitgaven vastgelegd",
+  "emptyHint": "Voeg de eerste uitgave voor deze maand toe.",
+  "future": "Kies de huidige maand of een eerdere maand om uitgaven vast te leggen.",
+  "categories": {
+    "clothing": "Kleding en schoenen",
+    "school": "Onderwijs",
+    "fuel": "Brandstof",
+    "gifts": "Cadeaus",
+    "groceries": "Boodschappen",
+    "health": "Gezondheid en apotheek",
+    "housing": "Huishouden",
+    "leisure": "Vrije tijd en cultuur",
+    "other": "Overig",
+    "personalCare": "Persoonlijke verzorging",
+    "pets": "Huisdieren",
+    "restaurants": "Restaurants en cafés",
+    "transport": "Vervoer",
+    "travel": "Reizen",
+    "vehicleMaintenance": "Voertuigonderhoud"
+  }
+}

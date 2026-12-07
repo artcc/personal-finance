@@ -35,7 +35,8 @@
     "invalidRecordDate": "Inserisci una data valida che non sia successiva a oggi.",
     "invalidDay": "Inserisci un giorno da 1 a 31.",
     "accountRequired": "Seleziona un conto di destinazione.",
-    "invalidInput": "Controlla questo valore."
+    "invalidInput": "Controlla questo valore.",
+    "positiveMoney": "Inserisci un importo positivo con al massimo due decimali."
   },
   "errors": {
     "conflict": "La voce è cambiata. Chiudi e riapri il modulo per controllare la versione attuale prima di salvare.",

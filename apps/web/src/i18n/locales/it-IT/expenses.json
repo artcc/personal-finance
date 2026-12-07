@@ -1,0 +1,25 @@
+{
+  "add": "Aggiungi spesa",
+  "description": "Registra le spese già sostenute questo mese.",
+  "spent": "Importo speso",
+  "empty": "Nessuna spesa registrata",
+  "emptyHint": "Aggiungi la prima spesa del mese.",
+  "future": "Scegli il mese corrente o uno precedente per registrare una spesa.",
+  "categories": {
+    "clothing": "Abbigliamento e calzature",
+    "school": "Istruzione",
+    "fuel": "Carburante",
+    "gifts": "Regali",
+    "groceries": "Alimentari",
+    "health": "Salute e farmacia",
+    "housing": "Casa",
+    "leisure": "Tempo libero e cultura",
+    "other": "Altro",
+    "personalCare": "Cura personale",
+    "pets": "Animali domestici",
+    "restaurants": "Ristoranti e bar",
+    "transport": "Trasporti",
+    "travel": "Viaggi",
+    "vehicleMaintenance": "Manutenzione del veicolo"
+  }
+}

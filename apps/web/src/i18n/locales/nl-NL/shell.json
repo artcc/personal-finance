@@ -18,5 +18,6 @@
   "logout": "Uitloggen",
   "logoutError": "Uitloggen is mislukt. Controleer je verbinding en probeer het opnieuw.",
   "openProfile": "Profiel van {{name}} bekijken",
-  "version": "Versie {{version}}"
+  "version": "Versie {{version}}",
+  "expenses": "Uitgaven"
 }

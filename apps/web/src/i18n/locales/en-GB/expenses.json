@@ -1,0 +1,25 @@
+{
+  "add": "Add expense",
+  "description": "Record what you have already spent this month.",
+  "spent": "Amount spent",
+  "empty": "No expenses recorded",
+  "emptyHint": "Add your first expense for this month.",
+  "future": "Choose the current month or an earlier month to record spending.",
+  "categories": {
+    "clothing": "Clothing and footwear",
+    "school": "Education",
+    "fuel": "Fuel",
+    "gifts": "Gifts",
+    "groceries": "Groceries",
+    "health": "Health and pharmacy",
+    "housing": "Home and household",
+    "leisure": "Leisure and culture",
+    "other": "Other",
+    "personalCare": "Personal care",
+    "pets": "Pets",
+    "restaurants": "Restaurants and cafés",
+    "transport": "Transport",
+    "travel": "Travel",
+    "vehicleMaintenance": "Vehicle maintenance"
+  }
+}

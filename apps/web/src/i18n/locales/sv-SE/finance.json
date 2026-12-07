@@ -35,7 +35,8 @@
     "invalidRecordDate": "Ange ett giltigt datum som inte ligger efter dagens datum.",
     "invalidDay": "Ange en dag från 1 till 31.",
     "accountRequired": "Välj ett målkonto.",
-    "invalidInput": "Kontrollera värdet."
+    "invalidInput": "Kontrollera värdet.",
+    "positiveMoney": "Ange ett positivt belopp med högst två decimaler."
   },
   "errors": {
     "conflict": "Posten har ändrats. Stäng och öppna formuläret igen för att granska aktuell version innan du sparar.",

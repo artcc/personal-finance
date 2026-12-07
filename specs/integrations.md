@@ -75,6 +75,7 @@ Money uses exact integer-string minor units. Dates and months use the planning c
 | Accounts and spaces | Search destinations and preview archival impact | Create, edit and archive |
 | Income and commitments | Search, read revisions, preview income, salary terms and scheduled commitments | Create, revise and archive recurring sources, one-off income and commitments |
 | Monthly plans | Overview without generation, saved plans, trend, revision history and refresh preview | Generate, override or restore a line, allocate, save suggestions, refresh, close and reopen |
+| Recorded expenses | `list_expenses`: paginated records and the full month's actual spending | `create_expense`, `edit_expense`, `delete_expense`; edits and deletion require the observed version |
 | Financing | List and inspect debt and balance history | Create, edit, record debt balances and archive |
 | Investments | Positions, opening estimates, movement and valuation history | Create, edit, record/correct/void movements, record valuations and archive |
 | Record lifecycle | — | Delete one eligible unused financial record under existing relationship and version checks |

@@ -4,9 +4,14 @@ All notable changes to this project are documented here, following [Keep a Chang
 
 ## [Unreleased]
 
+### Added
+
+- **Plan setup → Expenses** records actual monthly spending by category, with independent monthly totals, editing and deletion. Expenses are included in financial exports and personal MCP access and do not change the monthly overview.
+
 ### Changed
 
 - The monthly breakdown now defaults to a pie chart instead of a ring chart.
+- Workspace navigation links within Plan setup and Financial tracking follow the alphabetical order of their translated labels.
 - The [personal MCP access guide](specs/integrations.md) explains how the API authenticates tool calls, enforces permissions and returns results or errors.
 
 ## [0.1.15] - 2026-12-07

@@ -35,7 +35,8 @@
     "invalidRecordDate": "Geben Sie ein gültiges Datum ein, das nicht in der Zukunft liegt.",
     "invalidDay": "Geben Sie einen Tag von 1 bis 31 ein.",
     "accountRequired": "Wählen Sie ein Zielkonto.",
-    "invalidInput": "Prüfen Sie diesen Wert."
+    "invalidInput": "Prüfen Sie diesen Wert.",
+    "positiveMoney": "Gib einen positiven Betrag mit höchstens zwei Nachkommastellen ein."
   },
   "errors": {
     "conflict": "Der Eintrag wurde geändert. Öffnen Sie das Formular erneut und prüfen Sie die aktuelle Version vor dem Speichern.",

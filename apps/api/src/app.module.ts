@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import type { DynamicModule } from '@nestjs/common';
 import { HealthController } from './modules/system/health.controller.js';
+import { ExpensesModule } from './modules/expenses/expenses.module.js';
 import { HealthService } from './modules/system/health.service.js';
 import { InfrastructureModule } from './shared/infrastructure.module.js';
 import { IdentityModule } from './modules/identity/identity.module.js';
@@ -30,6 +31,7 @@ export class AppModule {
         AccountsModule,
         IncomeModule,
         CommitmentsModule,
+        ExpensesModule,
         PlanningModule,
         FinancingModule,
         InvestmentsModule,

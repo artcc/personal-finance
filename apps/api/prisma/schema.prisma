@@ -20,6 +20,7 @@ model User {
   accounts        Account[]
   incomeSources   IncomeSource[]
   commitments     CommitmentSource[]
+  expenses        Expense[]
   financialEvents FinancialEvent[]
   monthlyPlans    MonthlyPlan[]
   financings      Financing[]
@@ -27,6 +28,20 @@ model User {
 
   @@unique([id, currency])
   @@map("users")
+}
+
+model Expense {
+  id          String @id @default(uuid()) @db.Uuid
+  userId      String @map("user_id") @db.Uuid
+  month       String @db.Char(7)
+  name        String @db.VarChar(120)
+  category    String @db.VarChar(32)
+  amountCents BigInt @map("amount_cents")
+  version     Int @default(1)
+  user        User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, month, name, id])
+  @@map("expenses")
 }
 
 model Credential {

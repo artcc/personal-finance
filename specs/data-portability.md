@@ -28,9 +28,9 @@ The exact file schema lives in `apps/api/src/modules/data-portability/applicatio
 - `exportedAt`: UTC ISO timestamp.
 - `currency`: the workspace currency (`EUR`, `USD`, `GBP`, `PLN` or `SEK`). Set the empty destination workspace to that currency before importing. Earlier EUR and USD files remain compatible.
 - `moneyEncoding`: `integer-cents-as-strings`.
-- `data`: all 15 required collection arrays, even when empty.
+- `data`: all collection arrays, even when empty. Older version-1 files without `expenses` restore with an empty expenses collection.
 
-Collections: accounts, spaces, income sources/revisions, commitment sources/revisions/installments, financings/debt reports, investments/entries/valuations, monthly plans/revisions, and financial audit events.
+Collections: accounts, spaces, income sources/revisions, commitment sources/revisions/installments, recorded expenses, financings/debt reports, investments/entries/valuations, monthly plans/revisions, and financial audit events.
 
 Financial money columns retain their `Cents` suffix and are decimal integer strings. Nested source and monthly snapshots retain their Money objects. Quantities/rates are exact plain decimal strings. Calendar dates use `YYYY-MM-DD`; audit timestamps remain UTC ISO timestamps. No binary floating-point conversion is used for money.
 

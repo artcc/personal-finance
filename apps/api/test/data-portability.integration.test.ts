@@ -73,6 +73,16 @@ beforeAll(async () => {
   });
   expect(response.statusCode).toBe(201);
   const account = response.json<AccountDto>();
+  expect(
+    (
+      await request(source, 'POST', 'expenses', {
+        month: '2025-03',
+        name: 'Fuel',
+        category: 'fuel',
+        amount: money(8015n),
+      })
+    ).statusCode,
+  ).toBe(201);
   const period = {
     effectiveFromMonth: '2026-01',
     startsOn: '2026-01-01',
@@ -342,6 +352,13 @@ describe('Private JSON export and atomic import', () => {
     const copied = parseDocument((await request(target, 'GET', 'data/export')).json());
     expect(copied.data.accounts[0]?.id).not.toBe(document.data.accounts[0]?.id);
     expect(copied.data.accounts[0]?.image).toBe(accountThumbnail);
+    expect(copied.data.expenses[0]).toMatchObject({
+      month: '2025-03',
+      category: 'fuel',
+      amountCents: '8015',
+      name: 'Fuel',
+    });
+    expect(copied.data.expenses[0]?.id).not.toBe(document.data.expenses[0]?.id);
     expect(document.data.incomeSources[0]?.image).toBe(accountThumbnail);
     expect(copied.data.incomeSources[0]?.image).toBe(accountThumbnail);
     expect(copied.data.incomeRevisions[0]?.accountId).toBe(copied.data.accounts[0]?.id);

@@ -28,6 +28,7 @@ function emptyDocument(): FinancialDocument {
     currency: 'EUR',
     moneyEncoding: 'integer-cents-as-strings',
     data: {
+      expenses: [],
       accounts: [],
       spaces: [],
       incomeSources: [],
@@ -48,6 +49,36 @@ function emptyDocument(): FinancialDocument {
 }
 
 describe('Financial JSON file contract', () => {
+  it('accepts earlier exports and remaps expense history without changing recorded spending', () => {
+    const doc = emptyDocument();
+    const legacy = JSON.parse(JSON.stringify(doc));
+    delete legacy.data.expenses;
+    expect(parseDocument(legacy).data.expenses).toEqual([]);
+    const row = {
+      id: randomUUID(),
+      month: '2026-03',
+      name: 'Weekly shop',
+      category: 'groceries' as const,
+      amountCents: '8599',
+      version: 2,
+    };
+    doc.data.expenses.push(row);
+    doc.data.financialEvents.push({
+      id: randomUUID(),
+      entityType: 'expense',
+      entityId: row.id,
+      action: 'updated',
+      payload: {},
+      createdAt: doc.exportedAt,
+    });
+    const copied = remapData(parseDocument(doc).data);
+    expect(copied.expenses[0]).toEqual({ ...row, id: copied.financialEvents[0]?.entityId });
+    expect(copied.expenses[0]?.id).not.toBe(row.id);
+    expect(() => validateDocument(doc, '2026-02-28')).toThrow('INVALID_DATA_FILE');
+    expect(() =>
+      parseDocument({ ...doc, data: { ...doc.data, expenses: [{ ...row, amountCents: '0' }] } }),
+    ).toThrow('INVALID_DATA_FILE');
+  });
   it('accepts web thumbnails with transparency and full-sized detailed images', async () => {
     const account = { name: 'Bank', institution: null, reference: null, currency: 'EUR' };
     const pixel = Uint8ClampedArray.of(17, 91, 135, 120);

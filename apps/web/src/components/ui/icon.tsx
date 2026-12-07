@@ -1,4 +1,13 @@
 const paths = {
+  expenses: 'M5 3h14v18l-3-2-4 2-4-2-3 2z M8 8h8m-8 4h5',
+  clothing: 'm8 3-6 4 3 5 3-2v11h8V10l3 2 3-5-6-4a4 4 0 0 1-8 0z',
+  fuel: 'M3 21V4h10v17 M2 21h12 M4 10h8 M13 12h2a2 2 0 0 1 2 2v3a2 2 0 0 0 4 0V9l-5-5 M18 6v4h3',
+  gifts: 'M3 9h18v4H3z M5 13v8h14v-8 M12 9v12 M12 9C2 9 6 0 10 5z M12 9c10 0 6-9 2-4z',
+  leisure: 'm2 12 12-10 3 4a2 2 0 0 0 3 3l2 3-12 10-3-4a2 2 0 0 0-3-3z',
+  personalCare: 'M3 5h18v5H3z M4 10v8m3-8v8m3-8v8m3-8v8m3-8v8m3-8v8',
+  pets: 'M7 17c0-2 3-6 5-6s5 4 5 6-2 3-5 2c-3 1-5 0-5-2z M5 8a2 3 0 1 0 .1 0 M10 3a1.5 3 0 1 0 .1 0 M16 3a1.5 3 0 1 0 .1 0 M20 8a2 3 0 1 0 .1 0',
+  restaurants: 'M4 3v6a3 3 0 0 0 6 0V3 M7 3v18 M19 3c-3 2-4 6-4 10h4m0-10v18',
+  travel: 'M3 8h18v12H3z M8 8V5h8v3 M7 9v10m10-10v10',
   housing: 'M3 11 12 3l9 8 M5 10v11h5v-6h4v6h5V10',
   utilities: 'M13 2 4 14h7l-1 8 10-13h-8z',
   groceries: 'M3 9h18l-2 11H5z M7 9l4-6m6 6-4-6 M10 13v3m4-3v3',

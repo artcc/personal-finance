@@ -4,6 +4,7 @@ import type { FinancialTransaction } from './financial-write.js';
 // follow their parent; remove planning links before the referenced sources.
 export async function clearWorkspace(transaction: FinancialTransaction, userId: string) {
   const where = { userId };
+  await transaction.expense.deleteMany({ where });
   await transaction.monthlyPlan.deleteMany({ where });
   await transaction.financing.deleteMany({ where });
   await transaction.investment.deleteMany({ where });

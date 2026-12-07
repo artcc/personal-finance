@@ -35,7 +35,8 @@
     "invalidRecordDate": "Enter a valid date no later than today.",
     "invalidDay": "Enter a day from 1 to 31.",
     "accountRequired": "Select a destination account.",
-    "invalidInput": "Check this value."
+    "invalidInput": "Check this value.",
+    "positiveMoney": "Enter a positive amount with up to two decimal places."
   },
   "errors": {
     "conflict": "This record has changed. Close and reopen the form to review its current version before saving.",

@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
+import { expenseCategory } from '../../expenses/expense.js';
 import { thumbnailSchema } from '../../../shared/application/thumbnail.js';
 import { isCurrency, workspaceCurrency } from '../../../shared/domain/currency.js';
 import {
@@ -48,6 +49,16 @@ const revisions = {
   createdAt: timestamp,
 };
 const tables = {
+  expenses: z.array(
+    z.strictObject({
+      id,
+      month,
+      name: name.trim().min(1),
+      category: expenseCategory,
+      amountCents: z.string().regex(/^[1-9]\d{0,14}$/),
+      version,
+    }),
+  ),
   accounts: z.array(
     z
       .object({
@@ -281,10 +292,19 @@ export function parseDocument(value: unknown): FinancialDocument {
     throw new DataFileError('INCOMPATIBLE_DATA_FILE');
   if ('currency' in value && isCurrency(value.currency) && value.currency !== workspaceCurrency())
     throw new DataFileError('DATA_CURRENCY_MISMATCH');
-  const parsed = documentSchema.safeParse(value);
+  // Version-1 exports from before expense tracking have no expenses collection.
+  const source =
+    'data' in value &&
+    value.data &&
+    typeof value.data === 'object' &&
+    !Array.isArray(value.data) &&
+    !('expenses' in value.data)
+      ? { ...value, data: { ...value.data, expenses: [] } }
+      : value;
+  const parsed = documentSchema.safeParse(source);
   if (!parsed.success) throw new DataFileError('INVALID_DATA_FILE');
   // Reject unrecognized fields or implicit normalization instead of silently losing data.
-  if (canonical(value) !== canonical(parsed.data)) throw new DataFileError('INVALID_DATA_FILE');
+  if (canonical(source) !== canonical(parsed.data)) throw new DataFileError('INVALID_DATA_FILE');
   if (
     tableNames.reduce((sum, key) => sum + parsed.data.data[key].length, 0) > MAX_DOCUMENT_ROWS ||
     Buffer.byteLength(JSON.stringify(parsed.data), 'utf8') > MAX_DOCUMENT_BYTES

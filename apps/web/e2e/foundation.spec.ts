@@ -11,6 +11,8 @@ import accounts from '../src/i18n/locales/es-ES/accounts.json' with { type: 'jso
 import security from '../src/i18n/locales/es-ES/security.json' with { type: 'json' };
 import integrations from '../src/i18n/locales/es-ES/integrations.json' with { type: 'json' };
 import finance from '../src/i18n/locales/es-ES/finance.json' with { type: 'json' };
+import expenses from '../src/i18n/locales/es-ES/expenses.json' with { type: 'json' };
+import sources from '../src/i18n/locales/es-ES/sources.json' with { type: 'json' };
 
 const password = 'A browser example password 42';
 
@@ -392,6 +394,7 @@ test('registration, session persistence, mobile navigation, and logout protect t
   }
   await expect(menu.getByRole('group', { name: shell.planSetup }).getByRole('link')).toHaveText([
     accounts.title,
+    shell.expenses,
     shell.income,
     shell.commitments,
   ]);
@@ -413,6 +416,35 @@ test('registration, session persistence, mobile navigation, and logout protect t
   await otherTab.close();
   await page.goto('/settings/security');
   await expect(page).toHaveURL('/login');
+});
+
+test('records spending in one month, retains its category and confirms deletion', async ({
+  page,
+}) => {
+  await registerUser(page);
+  await page.goto('/expenses?month=2025-03');
+  await expect(page.getByRole('heading', { name: expenses.empty })).toBeVisible();
+  await page.locator('header').getByRole('button', { name: expenses.add }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel(sources.name).fill('March petrol');
+  await dialog.getByLabel(sources.category).selectOption('fuel');
+  await dialog.getByLabel(expenses.spent).fill('80,15');
+  await dialog.getByRole('button', { name: finance.save }).click();
+  const row = page.getByRole('article').filter({ hasText: 'March petrol' });
+  await expect(row.getByText(expenses.categories.fuel)).toBeVisible();
+  await page.goto('/expenses?month=2025-04');
+  await expect(page.getByRole('heading', { name: expenses.empty })).toBeVisible();
+  await page.goto('/expenses?month=2025-03');
+  await row.getByRole('button').click();
+  await page.getByRole('menuitem', { name: finance.edit }).click();
+  await dialog.getByLabel(expenses.spent).fill('85');
+  await dialog.getByRole('button', { name: finance.save }).click();
+  await expect(row.getByText(/85,00/)).toBeVisible();
+  await row.getByRole('button').click();
+  await page.getByRole('menuitem', { name: finance.delete }).click();
+  await expect(dialog).toHaveAccessibleName(/March petrol.*marzo/i);
+  await dialog.getByRole('button', { name: finance.delete }).click();
+  await expect(page.getByRole('heading', { name: expenses.empty })).toBeVisible();
 });
 
 test('login rejects invalid credentials and session loading recovers from a network error', async ({

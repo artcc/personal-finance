@@ -69,6 +69,7 @@ export function remapData(original: FinancialData): FinancialData {
     })),
   });
   const eventTables: Record<string, TableName> = {
+    expense: 'expenses',
     account: 'accounts',
     space: 'spaces',
     income: 'incomeSources',
@@ -110,6 +111,7 @@ export function remapData(original: FinancialData): FinancialData {
     return table && /^[0-9a-f-]{36}$/i.test(value) ? id(table, value) : value;
   };
   data.accounts = data.accounts.map((row) => ({ ...row, id: id('accounts', row.id) }));
+  data.expenses = data.expenses.map((row) => ({ ...row, id: id('expenses', row.id) }));
   data.spaces = data.spaces.map((row) => ({
     ...row,
     id: id('spaces', row.id),

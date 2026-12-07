@@ -1,3 +1,4 @@
+import { sortByLabel } from '../i18n/options';
 import { useEffect, useRef } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import {
@@ -21,7 +22,7 @@ import { version } from '../../../../package.json';
 import { monthPattern, useWorkspaceMonth, withMonth } from '../features/finance/workspace-month';
 
 const workspaceGroups = [
-  { label: 'planSetup', items: ['accounts', 'income', 'commitments'] },
+  { label: 'planSetup', items: ['accounts', 'income', 'commitments', 'expenses'] },
   { label: 'financialTracking', items: ['financing', 'investments'] },
 ] as const;
 
@@ -97,10 +98,16 @@ export function AppShell() {
         {workspaceGroups.map(({ label, items }) => (
           <div className="workspace-nav-group" role="group" aria-label={t(label)} key={label}>
             <p className="nav-section-label">{t(label)}</p>
-            {items.map((item) => (
+            {sortByLabel(
+              items.map((item) => ({
+                item,
+                label: t(item === 'accounts' ? 'accounts:title' : item),
+              })),
+              i18n.language,
+            ).map(({ item, label }) => (
               <NavLink key={item} to={withMonth(`/${item}`, planningMonth)} onClick={closeDrawer}>
                 <Icon name={item} />
-                {t(item === 'accounts' ? 'accounts:title' : item)}
+                {label}
               </NavLink>
             ))}
           </div>

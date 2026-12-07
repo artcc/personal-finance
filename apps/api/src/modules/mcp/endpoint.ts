@@ -29,7 +29,9 @@ import {
 } from '../../shared/infrastructure/workspace-settings.js';
 import { DatabaseService } from '../../shared/database.service.js';
 import { currencies, currencyScope, workspaceCurrency } from '../../shared/domain/currency.js';
-import { tool } from './tool.js';
+import { identifier, tool } from './tool.js';
+import { createExpense, editExpense, deleteExpense, listExpenses } from '../expenses/expense.js';
+import { ExpensesService } from '../expenses/expenses.service.js';
 import { configurationTools } from './configuration-tools.js';
 import { planningTools } from './planning-tools.js';
 import { assetTools } from './asset-tools.js';
@@ -45,7 +47,36 @@ export function registerMcp(
   const history = app.get(FinancialHistory);
   const database = app.get(DatabaseService);
   const settings = app.get(WorkspaceSettings);
+  const expenses = app.get(ExpensesService);
   const tools = [
+    tool(
+      'list_expenses',
+      'Read a page of recorded expenses and total spent across the whole month.',
+      'read',
+      listExpenses,
+      (user, args) => expenses.list(user, args),
+    ),
+    tool(
+      'create_expense',
+      'Record an amount already spent in the specified month.',
+      'write',
+      createExpense,
+      (user, args) => expenses.create(user, args),
+    ),
+    tool(
+      'edit_expense',
+      'Correct a recorded expense within its original month.',
+      'write',
+      editExpense.extend(identifier),
+      (user, { id, ...args }) => expenses.edit(user, id, args),
+    ),
+    tool(
+      'delete_expense',
+      'Delete one recorded expense at its observed version.',
+      'write',
+      deleteExpense.extend(identifier),
+      (user, args) => expenses.remove(user, args.id, args.expectedVersion),
+    ),
     tool(
       'set_workspace_currency',
       'Set the denomination of an empty financial workspace. Requires the observed current currency; never converts existing money.',
