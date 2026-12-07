@@ -74,6 +74,12 @@ describe('Financial JSON file contract', () => {
     const copied = remapData(parseDocument(doc).data);
     expect(copied.expenses[0]).toEqual({ ...row, id: copied.financialEvents[0]?.entityId });
     expect(copied.expenses[0]?.id).not.toBe(row.id);
+    doc.data.expenses[0]!.date = '2026-03-07';
+    expect(remapData(parseDocument(doc).data).expenses[0]?.date).toBe('2026-03-07');
+    expect(() => validateDocument(doc, '2026-03-06')).toThrow('INVALID_DATA_FILE');
+    expect(() => validateDocument(doc, '2026-03-07')).not.toThrow();
+    doc.data.expenses[0]!.date = '2026-02-28';
+    expect(() => validateDocument(doc, '2026-03-07')).toThrow('INVALID_DATA_FILE');
     expect(() => validateDocument(doc, '2026-02-28')).toThrow('INVALID_DATA_FILE');
     expect(() =>
       parseDocument({ ...doc, data: { ...doc.data, expenses: [{ ...row, amountCents: '0' }] } }),

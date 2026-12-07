@@ -16,6 +16,7 @@ import {
   ApiNoContentResponse,
   ApiOkResponse,
   ApiProperty,
+  ApiPropertyOptional,
   ApiQuery,
   ApiTags,
 } from '@nestjs/swagger';
@@ -44,6 +45,13 @@ class ExpenseFieldsDto {
   category!: (typeof expenseCategories)[number];
 }
 class ExpenseInputDto extends ExpenseFieldsDto {
+  @ApiPropertyOptional({
+    type: String,
+    format: 'date',
+    description:
+      'Spending date within the expense month. Omit on edit to preserve the stored date.',
+  })
+  date?: string;
   @ApiProperty({
     type: MoneyInputDto,
     description: 'Positive amount already spent, in workspace currency.',
@@ -63,6 +71,7 @@ class ExpenseIdDto {
   @ApiProperty({ type: String, format: 'uuid' }) id!: string;
 }
 class ExpenseRecordDto extends ExpenseFieldsDto {
+  @ApiProperty({ type: String, format: 'date', nullable: true }) date!: string | null;
   @ApiProperty({ type: String, format: 'uuid' }) id!: string;
   @ApiProperty({ type: MoneyDto }) amount!: MoneyDto;
   @ApiProperty({ type: Number }) version!: number;

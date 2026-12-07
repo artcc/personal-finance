@@ -5,6 +5,8 @@ import { FinancialError } from '../../shared/domain/financial-error.js';
 import {
   financialWrite,
   financialEvent,
+  calendarDate,
+  sqlDate,
   type FinancialTransaction,
 } from '../../shared/infrastructure/financial-write.js';
 import { expenseCategory } from './expense.js';
@@ -22,7 +24,14 @@ export class PrismaExpensesStore implements ExpensesStore {
           orderBy: [{ name: 'asc' }, { id: 'asc' }],
           skip: (page - 1) * pageSize,
           take: pageSize,
-          select: { id: true, name: true, category: true, version: true, amountCents: true },
+          select: {
+            id: true,
+            name: true,
+            category: true,
+            version: true,
+            amountCents: true,
+            date: true,
+          },
         }),
         // PostgreSQL sums bigint columns as numeric. Keep even very large totals exact.
         this.database.client.$queryRaw<{ count: number; cents: string }[]>`
@@ -37,8 +46,9 @@ export class PrismaExpensesStore implements ExpensesStore {
       page,
       pageSize,
       total: summary.count,
-      items: records.map(({ amountCents, category, ...row }) => ({
+      items: records.map(({ amountCents, category, date, ...row }) => ({
         ...row,
+        date: date && calendarDate(date),
         category: expenseCategory.parse(category),
         amount: money(amountCents),
       })),
@@ -53,6 +63,7 @@ export class PrismaExpensesStore implements ExpensesStore {
           userId,
           name: input.name,
           month: input.month,
+          date: input.date ? sqlDate(input.date) : null,
           category: input.category,
           amountCents: cents(input.amount),
         },
@@ -64,7 +75,9 @@ export class PrismaExpensesStore implements ExpensesStore {
 
   edit(userId: string, id: string, input: ExpenseEdit) {
     return financialWrite(this.database, userId, async (tx) => {
-      await this.checkVersion(tx, userId, id, input.expectedVersion);
+      const { month } = await this.checkVersion(tx, userId, id, input.expectedVersion);
+      if (input.date && input.date.slice(0, 7) !== month)
+        throw new FinancialError('INVALID_FINANCIAL_INPUT');
       await tx.expense.update({
         where: { id, userId },
         data: {
@@ -72,6 +85,7 @@ export class PrismaExpensesStore implements ExpensesStore {
           category: input.category,
           amountCents: cents(input.amount),
           version: { increment: 1 },
+          ...(input.date && { date: sqlDate(input.date) }),
         },
       });
       await financialEvent(tx, userId, 'expense', id, 'updated', input);
@@ -92,8 +106,12 @@ export class PrismaExpensesStore implements ExpensesStore {
     id: string,
     version: number,
   ) {
-    const row = await tx.expense.findFirst({ where: { id, userId }, select: { version: true } });
+    const row = await tx.expense.findFirst({
+      where: { id, userId },
+      select: { version: true, month: true },
+    });
     if (!row) throw new FinancialError('RECORD_NOT_FOUND');
     if (row.version !== version) throw new FinancialError('VERSION_CONFLICT');
+    return row;
   }
 }

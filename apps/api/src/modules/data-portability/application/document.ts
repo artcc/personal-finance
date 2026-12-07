@@ -55,6 +55,7 @@ const tables = {
       month,
       name: name.trim().min(1),
       category: expenseCategory,
+      date: date.nullable().optional(),
       amountCents: z.string().regex(/^[1-9]\d{0,14}$/),
       version,
     }),

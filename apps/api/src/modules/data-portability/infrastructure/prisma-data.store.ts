@@ -95,6 +95,7 @@ export class PrismaDataStore implements DataStore {
           data: data.expenses.map((row) => ({
             ...row,
             userId,
+            date: row.date ? sqlDate(row.date) : null,
             amountCents: BigInt(row.amountCents),
           })),
         });

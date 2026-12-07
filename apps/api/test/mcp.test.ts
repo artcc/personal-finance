@@ -106,6 +106,7 @@ describe('MCP transport and financial tools', () => {
         name: 'Fuel',
         category: 'fuel',
         month: '2025-03',
+        date: '2025-03-07',
         amount: { currency: 'PLN', minorUnits: '8015' },
       };
       expect(

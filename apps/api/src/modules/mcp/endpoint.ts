@@ -58,14 +58,14 @@ export function registerMcp(
     ),
     tool(
       'create_expense',
-      'Record an amount already spent in the specified month.',
+      'Record an amount already spent in the specified month, with its calendar date when known.',
       'write',
       createExpense,
       (user, args) => expenses.create(user, args),
     ),
     tool(
       'edit_expense',
-      'Correct a recorded expense within its original month.',
+      'Correct a recorded expense, including its spending date within the original month. Omit date to keep it.',
       'write',
       editExpense.extend(identifier),
       (user, { id, ...args }) => expenses.edit(user, id, args),

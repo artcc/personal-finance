@@ -422,13 +422,25 @@ test('records spending in one month, retains its category and confirms deletion'
   page,
 }) => {
   await registerUser(page);
+  const { today } = await (await page.request.get('/api/v1/financial-context')).json();
+  await page.goto('/expenses');
+  await page.locator('header').getByRole('button', { name: expenses.add }).click();
+  await expect(page.getByRole('dialog').locator('input[type=date]')).toHaveValue(today);
+  await page.getByRole('dialog').getByRole('button', { name: finance.cancel }).click();
   await page.goto('/expenses?month=2025-03');
   await expect(page.getByRole('heading', { name: expenses.empty })).toBeVisible();
   await page.locator('header').getByRole('button', { name: expenses.add }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByLabel(sources.name).fill('March petrol');
+  const nameBox = await dialog.getByLabel(sources.name).boundingBox();
+  expect(nameBox).not.toBeNull();
+  expect(await dialog.getByLabel(sources.category).boundingBox()).toMatchObject({
+    x: nameBox!.x,
+    width: nameBox!.width,
+  });
   await dialog.getByLabel(sources.category).selectOption('fuel');
   await dialog.getByLabel(expenses.spent).fill('80,15');
+  await dialog.locator('input[type=date]').fill('2025-03-07');
   await dialog.getByRole('button', { name: finance.save }).click();
   const row = page.getByRole('article').filter({ hasText: 'March petrol' });
   await expect(row.getByText(expenses.categories.fuel)).toBeVisible();
@@ -438,8 +450,14 @@ test('records spending in one month, retains its category and confirms deletion'
   await row.getByRole('button').click();
   await page.getByRole('menuitem', { name: finance.edit }).click();
   await dialog.getByLabel(expenses.spent).fill('85');
+  await expect(dialog.locator('input[type=date]')).toHaveValue('2025-03-07');
+  await dialog.locator('input[type=date]').fill('2025-03-08');
   await dialog.getByRole('button', { name: finance.save }).click();
   await expect(row.getByText(/85,00/)).toBeVisible();
+  await row.getByRole('button').click();
+  await page.getByRole('menuitem', { name: finance.edit }).click();
+  await expect(dialog.locator('input[type=date]')).toHaveValue('2025-03-08');
+  await dialog.getByRole('button', { name: finance.cancel }).click();
   await row.getByRole('button').click();
   await page.getByRole('menuitem', { name: finance.delete }).click();
   await expect(dialog).toHaveAccessibleName(/March petrol.*marzo/i);

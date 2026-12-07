@@ -1311,6 +1311,20 @@ textarea.form-input {
 .form-input:disabled {
   background: var(--muted);
 }
+.select-with-icon {
+  position: relative;
+  display: grid;
+}
+.select-with-icon .form-input {
+  padding-inline-start: 40px;
+}
+.select-with-icon > svg {
+  position: absolute;
+  inset-inline-start: 12px;
+  align-self: center;
+  color: var(--muted-foreground);
+  pointer-events: none;
+}
 .password-input {
   position: relative;
 }

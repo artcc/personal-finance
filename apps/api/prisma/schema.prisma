@@ -34,6 +34,7 @@ model Expense {
   id          String @id @default(uuid()) @db.Uuid
   userId      String @map("user_id") @db.Uuid
   month       String @db.Char(7)
+  date        DateTime? @db.Date
   name        String @db.VarChar(120)
   category    String @db.VarChar(32)
   amountCents BigInt @map("amount_cents")

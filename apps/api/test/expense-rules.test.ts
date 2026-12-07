@@ -37,4 +37,17 @@ describe('Recorded monthly spending', () => {
     ).toThrow('INVALID_FINANCIAL_INPUT');
     expect(store.edit).not.toHaveBeenCalled();
   });
+
+  it('accepts a calendar date in the selected month and rejects future or mismatched dates', () => {
+    vi.spyOn(clock, 'context').mockReturnValueOnce({ month: '2025-03', today: '2025-03-07' });
+    expect(() => expenses.create('owner', { ...record, date: '2025-03-08' })).toThrow(
+      'FUTURE_RECORD_DATE',
+    );
+    expect(() => expenses.create('owner', { ...record, date: '2025-02-28' })).toThrow(
+      'INVALID_FINANCIAL_INPUT',
+    );
+    expect(createExpense.safeParse({ ...record, date: '2025-02-29' }).success).toBe(false);
+    expenses.create('owner', { ...record, date: '2025-03-07' });
+    expect(store.create).toHaveBeenCalledWith('owner', { ...record, date: '2025-03-07' });
+  });
 });

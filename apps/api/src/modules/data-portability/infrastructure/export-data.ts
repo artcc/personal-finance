@@ -32,7 +32,15 @@ export async function readExport(
   const expenses = await transaction.expense.findMany({
     where: { userId },
     orderBy: { id: 'asc' },
-    select: { id: true, name: true, month: true, category: true, version: true, amountCents: true },
+    select: {
+      id: true,
+      name: true,
+      month: true,
+      date: true,
+      category: true,
+      version: true,
+      amountCents: true,
+    },
   });
   const accounts = await transaction.account.findMany({
     where: { userId },

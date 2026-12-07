@@ -79,6 +79,7 @@ beforeAll(async () => {
         month: '2025-03',
         name: 'Fuel',
         category: 'fuel',
+        date: '2025-03-07',
         amount: money(8015n),
       })
     ).statusCode,
@@ -355,6 +356,7 @@ describe('Private JSON export and atomic import', () => {
     expect(copied.data.expenses[0]).toMatchObject({
       month: '2025-03',
       category: 'fuel',
+      date: '2025-03-07',
       amountCents: '8015',
       name: 'Fuel',
     });

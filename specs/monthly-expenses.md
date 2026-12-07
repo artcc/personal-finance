@@ -4,12 +4,13 @@
 
 ## What an expense represents
 
-An expense records money the user has already spent in the selected month. For example, after spending EUR 80 on fuel in March, the user can record Fuel for EUR 80 in March. The amount can cover several purchases under the same label; no itemised purchase history, receipts or payment dates are required. The section total is the sum of the expenses the user has recorded for that month.
+An expense records money the user has already spent in the selected month. For example, after spending EUR 80 on fuel on 7 March, the user can record Fuel for EUR 80 on that date. The amount can cover several purchases under the same label; no receipts or itemised purchase history are required. The section total is the sum of the expenses the user has recorded for that month.
 
 - Each entry belongs to one workspace and one planning month (`YYYY-MM`). Opening another month shows only that month's entries. A new month starts empty; nothing repeats or carries forward automatically.
 - Users can browse future months but can record spending only in the current planning-zone month or earlier.
 - The form requires a free-text label, one expense category and a positive amount in the workspace currency, stored in exact minor units under the [money rules](architecture.md#money-and-calendar). Reject blank labels, unknown or missing categories and invalid amounts. No account or space is required.
-- A user can add, edit and delete entries. Editing changes the label, category or amount within the same month. Using the same label or category in another month creates no relationship between the entries.
+- New web entries require a calendar date in the selected month, no later than today in the planning time zone. The default is today for the current month. In an earlier month the form suggests the same day number, clamped to month end. Editing starts with the stored date and can correct it within the original month. Earlier undated records stay undated unless explicitly dated.
+- A user can add, edit and delete entries. Using the same label or category in another month creates no relationship between the entries.
 
 ## Expense categories
 
@@ -43,6 +44,8 @@ Show the month picker, an **Add expense** action, the entries ordered by label a
 
 ### Design and component reuse
 
+The add and edit forms stack name, category, amount and spending date at equal width. The category label aligns with the other labels; the selected icon sits inside the control beside its translated value. Rows and cards show known dates using the user's date preference.
+
 Use [Income and Payments](../apps/web/src/features/finance/sources-page.tsx) as the screen reference and follow the [application interface](interface.md) for spacing, typography, focus and narrow-screen layout. Reuse the shared month picker, list/card selector and its saved workspace view preference, section totals, record actions menu, form fields, dialogs and feedback components. Show only actions applicable to a monthly expense: edit and delete. Use the existing localized money formatting and semantic theme tokens.
 
 For visual acceptance, switch Payments to cards and open Expenses: the month and layout should carry over. On a phone, the amount and options for each expense must remain readable and reachable without horizontal scrolling. Changing layout must leave the entries and total unchanged.
@@ -62,4 +65,4 @@ Throughout the example, the monthly overview, availability, transfers, payment s
 
 `GET /api/v1/expenses?month=YYYY-MM` returns an ordered page and the full month's `totalSpent`. `POST /api/v1/expenses` records spending; `PATCH` and `DELETE /api/v1/expenses/{id}` require the observed `expectedVersion`. All writes add an audit event in the same transaction.
 
-Entries follow the existing workspace ownership, stale-edit and financial data portability rules. Export and restore must preserve their month, label, category identifier and exact amount; older exports without expenses restore with none. Workspace clearing also clears expenses. Personal MCP access follows the existing read-only and write permissions for financial records.
+Entries follow the existing workspace ownership, stale-edit and financial data portability rules. Export and restore preserve month, date when known, label, category identifier and exact amount. Older exports without expenses restore with none. HTTP and MCP clients may omit `date` (`YYYY-MM-DD`): a create then records only the month; an edit preserves the existing date. Workspace clearing also clears expenses.

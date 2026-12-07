@@ -12,6 +12,7 @@ export interface ExpensePage extends ExpenseQuery {
     name: string;
     category: z.output<typeof expenseCategory>;
     amount: Money;
+    date: string | null;
   }[];
   total: number;
   totalSpent: Money;

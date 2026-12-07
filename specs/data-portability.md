@@ -71,4 +71,6 @@ Asset archive months and annual income receipt months are preserved on export an
 
 Payment categories are optional in version 1. Import preserves the category on each revision and keeps the field absent in older documents, including saved plan inputs.
 
+An expense's optional `date` is a calendar date within its recorded month and cannot be in the future. Import preserves it; missing or null dates remain unknown.
+
 Account and income images travel as separate PNG files in a ZIP or as inline base64 in standalone JSON. Both preserve the exact thumbnails shown by the app. The original upload is not stored. Version-1 documents without an image import with the corresponding default icon. Browser-local interface preferences are outside the financial document.

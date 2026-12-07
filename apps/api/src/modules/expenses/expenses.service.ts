@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { FinancialClock } from '../../shared/application/financial-clock.js';
 import { parseFinancial, versionSchema } from '../../shared/application/financial-input.js';
-import { validMonth } from '../../shared/domain/calendar.js';
+import { reportedDate, validMonth } from '../../shared/domain/calendar.js';
 import { FinancialError } from '../../shared/domain/financial-error.js';
 import { cents, type Money } from '../../shared/domain/money.js';
 import {
@@ -27,12 +27,15 @@ export class ExpensesService {
     return this.store.list(userId, query);
   }
   create(userId: string, input: ExpenseCreate) {
-    if (validMonth(input.month) > this.clock.context().month)
-      throw new FinancialError('FUTURE_RECORD_DATE');
+    const { month, today } = this.clock.context();
+    if (validMonth(input.month) > month) throw new FinancialError('FUTURE_RECORD_DATE');
+    if (input.date && reportedDate(input.date, today).slice(0, 7) !== input.month)
+      throw new FinancialError('INVALID_FINANCIAL_INPUT');
     assertSpent(input.amount);
     return this.store.create(userId, input);
   }
   edit(userId: string, id: string, input: ExpenseEdit) {
+    if (input.date) reportedDate(input.date, this.clock.context().today);
     assertSpent(input.amount);
     // Imported records may already be at the highest portable version.
     parseFinancial(versionSchema, input.expectedVersion + 1);

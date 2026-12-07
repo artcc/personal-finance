@@ -175,7 +175,8 @@ describe('User-scoped financial configuration and transactions', () => {
       items: [],
       totalSpent: money(0n),
     });
-    const edit = { ...fields, amount: money(9000n), expectedVersion: 1 };
+    const edit = { ...fields, date: '2025-03-07', amount: money(9000n), expectedVersion: 1 };
+    expect((await request('PATCH', path, { ...edit, date: '2025-04-01' })).statusCode).toBe(422);
     expect((await request('PATCH', path, edit, second)).statusCode).toBe(404);
     const writes = await Promise.all([request('PATCH', path, edit), request('PATCH', path, edit)]);
     expect(writes.map((r) => r.statusCode).sort()).toEqual([204, 409]);

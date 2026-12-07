@@ -9,10 +9,9 @@ import type { components } from '@personal-finance/api-client';
 import { ActionMenu } from '../../components/ui/action-menu';
 import { Button } from '../../components/ui/button';
 import { ConnectionError, LoadingState } from '../../components/ui/feedback';
-import { Icon } from '../../components/ui/icon';
 import { Input } from '../../components/ui/input';
 import { Select } from '../../components/ui/select';
-import { monthLabel } from '../../i18n/dates';
+import { formatCalendarDate, lastDayOfMonth, monthLabel } from '../../i18n/dates';
 import { api } from '../../lib/api';
 import { requireData, requireSuccess } from '../../lib/api-error';
 import { csrfHeaders } from '../../lib/csrf';
@@ -45,7 +44,7 @@ const categories = [
   'travel',
   'vehicleMaintenance',
 ] as const satisfies readonly Expense['category'][];
-const schema = z.object({
+const expenseFormFields = z.object({
   name: z.string().trim().min(1, 'required').max(120),
   category: z.enum(categories),
   amount: z.string().transform((value, ctx) => {
@@ -64,23 +63,42 @@ type Dialog = { action: 'add' } | { action: 'edit' | 'delete'; row: Expense };
 function ExpenseDialog({
   dialog,
   month,
+  today,
   userId,
   close,
 }: {
   dialog: Dialog;
   month: string;
+  today: string;
   userId: string;
   close: () => void;
 }) {
   const { t, i18n } = useTranslation(['expenses', 'finance', 'sources']);
   const client = useQueryClient();
   const row = 'row' in dialog ? dialog.row : null;
+  const firstDay = `${month}-01`;
+  const lastDay = month === today.slice(0, 7) ? today : lastDayOfMonth(month);
+  const defaultDate = `${month}-${today.slice(8)}`;
+  const allowUndated = row?.date === null;
+  const schema = expenseFormFields
+    .extend({
+      date: z
+        .string()
+        .refine(
+          (value) =>
+            (allowUndated && value === '') ||
+            (z.iso.date().safeParse(value).success && value >= firstDay && value <= lastDay),
+          'invalidRecordDate',
+        ),
+    })
+    .transform(({ date, ...fields }) => ({ ...fields, ...(date && { date }) }));
   const form = useForm<z.input<typeof schema>, unknown, z.output<typeof schema>>({
     resolver: zodResolver(schema),
     defaultValues: {
       name: row?.name ?? '',
       amount: moneyInput(row?.amount ?? null),
       category: row?.category ?? 'other',
+      date: row ? (row.date ?? '') : defaultDate > lastDay ? lastDay : defaultDate,
     },
   });
   const category = useWatch({ control: form.control, name: 'category' });
@@ -139,22 +157,30 @@ function ExpenseDialog({
             <Field label={t('sources:name')} id="expense-name" error={errors.name?.message}>
               <Input id="expense-name" maxLength={120} {...form.register('name')} />
             </Field>
-            <div className="source-card-main">
-              <Icon name={category} />
-              <Field
-                label={t('sources:category')}
+            <Field
+              label={t('sources:category')}
+              id="expense-category"
+              error={errors.category?.message}
+            >
+              <Select
                 id="expense-category"
-                error={errors.category?.message}
-              >
-                <Select
-                  id="expense-category"
-                  {...form.register('category')}
-                  options={categories.map((value) => ({ value, label: t(`categories.${value}`) }))}
-                />
-              </Field>
-            </div>
+                leadingIcon={category}
+                {...form.register('category')}
+                options={categories.map((value) => ({ value, label: t(`categories.${value}`) }))}
+              />
+            </Field>
             <Field label={t('spent')} id="expense-amount" error={errors.amount?.message}>
               <Input id="expense-amount" inputMode="decimal" {...form.register('amount')} />
+            </Field>
+            <Field label={t('assets:date')} id="expense-date" error={errors.date?.message}>
+              <Input
+                id="expense-date"
+                type="date"
+                min={firstDay}
+                max={lastDay}
+                required={!allowUndated}
+                {...form.register('date')}
+              />
             </Field>
           </fieldset>
         )}
@@ -242,7 +268,12 @@ export function ExpensesPage() {
                   <RecordHeading
                     icon={row.category}
                     title={row.name}
-                    description={t(`categories.${row.category}`)}
+                    description={[
+                      t(`categories.${row.category}`),
+                      row.date && formatCalendarDate(row.date),
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
                   />
                   <div className="source-card-value">
                     <strong>{formatMoney(row.amount)}</strong>
@@ -254,12 +285,16 @@ export function ExpensesPage() {
                         {
                           id: 'edit',
                           label: t('finance:edit'),
-                          run: () => setDialog({ action: 'edit', row, month: activeMonth }),
+                          run: context.data
+                            ? () => setDialog({ action: 'edit', row, month: activeMonth })
+                            : undefined,
                         },
                         {
                           id: 'delete',
                           label: t('finance:delete'),
-                          run: () => setDialog({ action: 'delete', row, month: activeMonth }),
+                          run: context.data
+                            ? () => setDialog({ action: 'delete', row, month: activeMonth })
+                            : undefined,
                         },
                       ]}
                     />
@@ -278,10 +313,11 @@ export function ExpensesPage() {
       ) : (
         (!context.isError || activeMonth) && <LoadingState />
       )}
-      {dialog && dialog.month === activeMonth && (
+      {dialog && context.data && dialog.month === activeMonth && (
         <ExpenseDialog
           dialog={dialog}
           month={activeMonth}
+          today={context.data.today}
           userId={userId}
           close={() => setDialog(null)}
         />
