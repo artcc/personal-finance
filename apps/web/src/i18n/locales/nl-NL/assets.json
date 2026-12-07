@@ -72,6 +72,10 @@
   "movementPageHint": "Je ziet hier alleen de transacties die je hebt vastgelegd. Geplande inleg staat hier niet bij.",
   "noMovements": "Nog geen transacties. Had je de belegging al, begin dan met een openingspositie.",
   "movementKind": "Transactie",
+  "purchaseDate": "Aankoopdatum",
+  "saleDate": "Verkoopdatum",
+  "averagePurchasePrice": "Gemiddelde aankoopprijs per eenheid",
+  "noPurchases": "Geen aankopen geregistreerd",
   "movementKinds": {
     "opening": "Openingspositie",
     "contribution": "Inleg",

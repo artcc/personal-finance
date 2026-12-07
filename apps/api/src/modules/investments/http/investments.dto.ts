@@ -37,6 +37,14 @@ export class InvestmentUpdateDto extends InvestmentMetadataDto {
 }
 export class MovementSummaryDto {
   @ApiProperty({ type: String, nullable: true }) units!: string | null;
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description:
+      'Weighted mean price per unit in major workspace currency units for active purchases only. Null without purchases.',
+    example: '50000.125',
+  })
+  averagePurchasePrice!: string | null;
   @ApiProperty({ type: () => MoneyDto }) moneyIn!: MoneyDto;
   @ApiProperty({ type: () => MoneyDto }) moneyOut!: MoneyDto;
   @ApiProperty({ type: () => MoneyDto }) netCashFlow!: MoneyDto;

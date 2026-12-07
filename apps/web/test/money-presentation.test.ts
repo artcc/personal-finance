@@ -17,6 +17,7 @@ import {
   decimalInput,
   formatMoneyShare,
   formatMoney,
+  formatUnitPrice,
   parseDecimalInput,
   parseMoneyInput,
 } from '../src/features/finance/presentation';
@@ -39,6 +40,10 @@ describe('Exact Spanish financial input and presentation', () => {
       '9.999.999.999.999,99',
     );
     expect(formatMoney({ currency: 'EUR', minorUnits: '-1' })).toContain('-0,01');
+  });
+  it('displays fractional unit prices without rounding to cents or losing integer precision', () => {
+    expect(formatUnitPrice('0.000000000001', 'EUR')).toContain('0,000000000001');
+    expect(formatUnitPrice('9007199254740993.25', 'EUR')).toContain('9.007.199.254.740.993,25');
   });
   it('rounds income shares to one decimal, including shortfalls, and omits undefined shares', () => {
     const eur = (minorUnits: string) => ({ currency: 'EUR' as const, minorUnits });

@@ -11,12 +11,14 @@ import { ApiError, requireData } from '../../lib/api-error';
 import { csrfHeaders } from '../../lib/csrf';
 import { Input } from '../../components/ui/input';
 import { Button } from '../../components/ui/button';
+import { ActionMenu } from '../../components/ui/action-menu';
 import { LoadingState, ConnectionError } from '../../components/ui/feedback';
 import { Field, FinanceError, Pagination, ResourceDialog } from '../finance/shared';
 import { useFinancialContext } from '../finance/use-financial-context';
 import {
   decimalInput,
   formatMoney,
+  formatUnitPrice,
   moneyInput,
   parseDecimalInput,
   parseMoneyInput,
@@ -72,13 +74,16 @@ export function InvestmentMovementsPage() {
           >
             {t('addMovement')}
           </Button>
-          <Button
-            variant="outline"
-            disabled={!context.data || Boolean(record.archivedFromMonth)}
-            onClick={() => setReport(true)}
-          >
-            {t('reportValuation')}
-          </Button>
+          <ActionMenu
+            name={record.name}
+            actions={[
+              {
+                id: 'reportValuation',
+                label: t('reportValuation'),
+                run: context.data && !record.archivedFromMonth ? () => setReport(true) : undefined,
+              },
+            ]}
+          />
         </div>
       </header>
       <Link to={withMonth('/investments', month)} className="back-link">
@@ -101,6 +106,19 @@ export function InvestmentMovementsPage() {
           <span>
             {t('units')}
             <strong>{decimalInput(record.summary.units)}</strong>
+          </span>
+        )}
+        {record.mode === 'units' && (
+          <span>
+            {t('averagePurchasePrice')}
+            <strong>
+              {record.summary.averagePurchasePrice === null
+                ? t('noPurchases')
+                : formatUnitPrice(
+                    record.summary.averagePurchasePrice,
+                    record.summary.moneyIn.currency,
+                  )}
+            </strong>
           </span>
         )}
       </div>
@@ -132,7 +150,9 @@ export function InvestmentMovementsPage() {
                 {entries.data.items.map((entry) => (
                   <tr key={entry.id}>
                     <td data-label={t('date')}>
-                      {formatCalendarDate(entry.date, i18n.resolvedLanguage)}
+                      <time dateTime={entry.date}>
+                        {formatCalendarDate(entry.date, i18n.resolvedLanguage)}
+                      </time>
                     </td>
                     <td data-label={t('movementKind')}>{t(`movementKinds.${entry.kind}`)}</td>
                     <td className="amount-column" data-label={t('amount')}>
@@ -279,6 +299,9 @@ export function MovementEditor({
     },
   });
   const watched = useWatch({ control: form.control });
+  const dateLabels = { buy: 'purchaseDate', sell: 'saleDate' } as const;
+  const dateLabel =
+    watched.kind === 'buy' || watched.kind === 'sell' ? dateLabels[watched.kind] : 'date';
   const save = useMutation({
     mutationFn: async (values: z.output<typeof schema>) => {
       const input = {
@@ -321,9 +344,6 @@ export function MovementEditor({
     >
       <form noValidate onSubmit={form.handleSubmit((values) => save.mutate(values))}>
         <fieldset disabled={save.isPending}>
-          <Field id="movement-date" label={t('date')} error={form.formState.errors.date?.message}>
-            <Input id="movement-date" type="date" max={today} {...form.register('date')} />
-          </Field>
           {!contributionOnly && (
             <fieldset disabled={existing?.kind === 'opening'}>
               <Field id="movement-kind" label={t('movementKind')}>
@@ -339,6 +359,13 @@ export function MovementEditor({
               </Field>
             </fieldset>
           )}
+          <Field
+            id="movement-date"
+            label={t(dateLabel)}
+            error={form.formState.errors.date?.message}
+          >
+            <Input id="movement-date" type="date" max={today} {...form.register('date')} />
+          </Field>
           {units && (
             <Field
               id="movement-quantity"

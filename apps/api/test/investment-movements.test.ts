@@ -105,6 +105,25 @@ function entry(
   };
 }
 describe('Investment movements without cost-basis accounting', () => {
+  it('weights active purchases by quantity even after selling the entire position', () => {
+    const result = summarizeMovements('units', [
+      entry('opening', 'opening', '1', 100n, 0),
+      { ...entry('old', 'buy', '0.1', 40000n, 1), voidedAt: '2026-01-03T00:00:00Z' },
+      { ...entry('replacement', 'buy', '0.01', 60000n, 3), replacesId: 'old', orderSequence: 1 },
+      entry('second', 'buy', '0.02', 90000n, 2),
+      entry('sale', 'sell', '1.03', 3500000n, 4),
+    ]);
+    expect(result.units).toBe('0');
+    expect(result.averagePurchasePrice).toBe('50000');
+  });
+  it('distinguishes no purchases from zero-cost and sub-cent purchases', () => {
+    expect(summarizeMovements('units', []).averagePurchasePrice).toBeNull();
+    const price = (quantity: string, cost: bigint) =>
+      summarizeMovements('units', [entry('buy', 'buy', quantity, cost, 1)]).averagePurchasePrice;
+    expect(price('3', 0n)).toBe('0');
+    expect(price('3', 2n)).toBe('0.00666667');
+    expect(price('10000000000', 1n)).toBe('0.000000000001');
+  });
   it('preserves eight-place unit precision and reports cash flows rather than profit', () => {
     const result = summarizeMovements('units', [
       entry('buy', 'buy', '1.00000001', 10000n, 1),

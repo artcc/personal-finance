@@ -3,9 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { sortByLabel } from '../../i18n/options';
 import { Button } from './button';
 
-type Action = { id: string; label: string; run: (() => void) | undefined };
+export type MenuAction = { id: string; label: string; run: (() => void) | undefined };
 
-export function ActionMenu({ name, actions }: { name: string; actions: Action[] }) {
+export function ActionMenu({ name, actions }: { name: string; actions: MenuAction[] }) {
   const { t, i18n } = useTranslation('finance');
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -49,6 +49,7 @@ export function ActionMenu({ name, actions }: { name: string; actions: Action[] 
         variant="outline"
         aria-label={label}
         aria-haspopup="menu"
+        disabled={actions.every((action) => !action.run)}
         aria-expanded={open}
         aria-controls={open ? id : undefined}
         onClick={() => setOpen(!open)}

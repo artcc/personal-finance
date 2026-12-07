@@ -119,9 +119,7 @@ test('session restoration stays neutral until the workspace can open', async ({ 
       await expect(loading).toHaveText(common.loading);
       await expect(page.locator('.access-layout, .authenticated-layout')).toHaveCount(0);
       const offset = await loading.evaluate((status) => {
-        const content = document.createRange();
-        content.selectNodeContents(status);
-        const bounds = content.getBoundingClientRect();
+        const bounds = status.getBoundingClientRect();
         return {
           x: Math.abs(bounds.left + bounds.width / 2 - window.innerWidth / 2),
           y: Math.abs(bounds.top + bounds.height / 2 - window.innerHeight / 2),
@@ -153,7 +151,13 @@ test('session restoration stays neutral until the workspace can open', async ({ 
     await expect(heading).toBeVisible();
     await expect(picker).toBeDisabled();
     await expect(page.getByRole('status')).toHaveText(common.loading);
-    await expect(page.locator('.loading-indicator')).toHaveCount(1);
+    const indicator = page.locator('.loading-indicator');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await expect(indicator).toHaveCSS('animation-name', 'loading-spin');
+    await expect(indicator).toHaveCSS('animation-iteration-count', 'infinite');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(indicator).toBeVisible();
+    await expect(indicator).toHaveCSS('animation-name', 'none');
     context.resolve();
     await expect(page.getByRole('alert')).toHaveText(common.connectionError);
     await expect(page.locator('.loading-indicator')).toHaveCount(0);

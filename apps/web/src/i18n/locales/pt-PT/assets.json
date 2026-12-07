@@ -87,6 +87,10 @@
   "movementPageHint": "Aqui só aparecem os movimentos que registou. As entregas previstas não estão incluídas.",
   "noMovements": "Ainda não há movimentos. Se já detinha este investimento, pode começar com uma posição inicial.",
   "movementKind": "Movimento",
+  "purchaseDate": "Data de compra",
+  "saleDate": "Data de venda",
+  "averagePurchasePrice": "Preço médio de compra por unidade",
+  "noPurchases": "Sem compras registadas",
   "movementKinds": {
     "opening": "Posição inicial",
     "contribution": "Entrega",

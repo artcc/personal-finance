@@ -77,7 +77,7 @@ Money uses exact integer-string minor units. Dates and months use the planning c
 | Monthly plans | Overview with total expenses, distinct recorded expense categories and availability after recorded spending, without generation; saved plans, trend, revision history and refresh preview | Generate, override or restore a line, allocate, save suggestions, refresh, close and reopen |
 | Recorded expenses | `list_expenses`: paginated records by spending date, newest first and undated last, and the full month's actual spending | `create_expense`, `edit_expense`, `delete_expense`; optional `date` must fall within the original month and cannot be in the future. Omitting it on edit preserves the date. Edits and deletion require the observed version |
 | Financing | List and inspect debt and balance history | Create, edit, record debt balances and archive |
-| Investments | Positions, opening estimates, movement and valuation history | Create, edit, record/correct/void movements, record valuations and archive |
+| Investments | Positions with the weighted average price per unit of recorded purchases, opening estimates, movement and valuation history | Create, edit, record/correct/void dated movements, record valuations and archive |
 | Record lifecycle | — | Delete one eligible unused financial record under existing relationship and version checks |
 
 Try “How much should I set aside in each space this month?” or “Compare my last two reported debt balances.” Writes record facts or plans; they do not execute bank transfers. Identity, grant administration, bulk export/import, workspace replacement and erasure remain web operations.

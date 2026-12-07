@@ -87,6 +87,10 @@
   "movementPageHint": "Tutaj widać tylko zapisane operacje. Planowane wpłaty nie pojawiają się w historii.",
   "noMovements": "Brak operacji. Jeśli inwestycja już istniała, możesz zacząć od pozycji początkowej.",
   "movementKind": "Operacja",
+  "purchaseDate": "Data zakupu",
+  "saleDate": "Data sprzedaży",
+  "averagePurchasePrice": "Średnia cena zakupu za jednostkę",
+  "noPurchases": "Brak zarejestrowanych zakupów",
   "movementKinds": {
     "opening": "Pozycja początkowa",
     "contribution": "Wpłata",

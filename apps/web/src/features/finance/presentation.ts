@@ -78,6 +78,16 @@ export function formatMoneyShare(amount: Money, basis: Money): string | null {
   }).format(`${thousandths}e-3` as `${number}`);
 }
 
+export function formatUnitPrice(price: string, currency: Money['currency']): string {
+  return new Intl.NumberFormat(numberLocale(), {
+    style: 'currency',
+    currency,
+    currencyDisplay: currency === 'USD' ? 'code' : 'symbol',
+    useGrouping: 'always',
+    maximumFractionDigits: Math.max(2, price.split('.')[1]?.length ?? 0),
+  }).format(price as `${number}`);
+}
+
 export function parseDecimalInput(value: string, percent = false): string {
   const { whole, fraction } = numericParts(value, 8, 'invalidDecimal');
   const scale = fraction.length + (percent ? 2 : 0);

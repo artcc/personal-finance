@@ -1,5 +1,5 @@
 import { reportedDate } from '../../../shared/domain/calendar.js';
-import { aggregateMoney, cents, decimal, money } from '../../../shared/domain/money.js';
+import { aggregateMoney, cents, decimal, money, roundRatio } from '../../../shared/domain/money.js';
 import type { Money } from '../../../shared/domain/money.js';
 
 export type InvestmentMode = 'contributions' | 'units';
@@ -28,6 +28,7 @@ export interface Movement extends MovementInput {
 }
 export interface MovementSummary {
   units: string | null;
+  averagePurchasePrice: string | null;
   moneyIn: Money;
   moneyOut: Money;
   netCashFlow: Money;
@@ -92,6 +93,20 @@ export function investmentTotals(
   };
 }
 
+function averagePurchasePrice(paidCents: bigint, boughtAtoms: bigint): string | null {
+  if (boughtAtoms === 0n) return null;
+  if (paidCents === 0n) return '0';
+  const numerator = paidCents * scale;
+  const denominator = boughtAtoms * 100n;
+  // Keep eight decimal places, extending precision for very small token prices.
+  const places = Math.max(8, denominator.toString().length - numerator.toString().length + 4);
+  const digits = roundRatio(numerator * 10n ** BigInt(places), denominator)
+    .toString()
+    .padStart(places + 1, '0');
+  const fraction = digits.slice(-places).replace(/0+$/, '');
+  return digits.slice(0, -places) + (fraction ? `.${fraction}` : '');
+}
+
 export function summarizeMovements(mode: InvestmentMode, entries: Movement[]): MovementSummary {
   const active = entries
     .filter((entry) => entry.voidedAt === null)
@@ -100,6 +115,8 @@ export function summarizeMovements(mode: InvestmentMode, entries: Movement[]): M
   if (openings.length > 1 || (openings[0] && active[0]?.id !== openings[0].id))
     throw new InvestmentError('INVALID_OPENING_RECORD');
   let units = 0n;
+  let boughtAtoms = 0n;
+  let paidCents = 0n;
   let incoming = 0n;
   let outgoing = 0n;
   let unknown = false;
@@ -111,6 +128,10 @@ export function summarizeMovements(mode: InvestmentMode, entries: Movement[]): M
     if (mode === 'units') {
       if (entry.quantity === null) throw new InvestmentError('INVALID_INVESTMENT_INPUT');
       const quantity = quantityAtoms(entry.quantity);
+      if (entry.kind === 'buy') {
+        boughtAtoms += quantity;
+        paidCents += amount;
+      }
       units += entry.kind === 'sell' ? -quantity : quantity;
       if (units < 0n) throw new InvestmentError('INSUFFICIENT_UNITS');
       quantityText(units);
@@ -118,6 +139,7 @@ export function summarizeMovements(mode: InvestmentMode, entries: Movement[]): M
   }
   return {
     units: mode === 'units' ? quantityText(units) : null,
+    averagePurchasePrice: averagePurchasePrice(paidCents, boughtAtoms),
     moneyIn: money(incoming),
     moneyOut: money(outgoing),
     netCashFlow: money(incoming - outgoing),

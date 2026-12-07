@@ -79,14 +79,14 @@ export function assetTools(
     ),
     tool(
       'list_investments',
-      'List investment positions and their totals.',
+      'List investment positions with per-position average purchase prices and separate portfolio totals.',
       'read',
       investmentListSchema,
       (user, args) => investments.list(user, args),
     ),
     tool(
       'get_investment',
-      'Read an investment position and planning link.',
+      'Read a position, its planning link and the weighted average price per unit of recorded purchases.',
       'read',
       idInput,
       (user, { id }) => investments.detail(user, id),

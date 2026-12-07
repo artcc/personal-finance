@@ -82,6 +82,9 @@ describe('MCP transport and financial tools', () => {
       expect(read.tools.every((tool) => tool.annotations?.readOnlyHint)).toBe(true);
       expect(read.tools.map((tool) => tool.name)).toContain('get_month_overview');
       expect(read.tools.map((tool) => tool.name)).toContain('list_expenses');
+      expect(read.tools.map((tool) => tool.name)).toEqual(
+        expect.arrayContaining(['get_investment', 'list_investments']),
+      );
       await expect(client.callTool({ name: 'create_expense' })).rejects.toThrow();
       expect((await client.callTool({ name: 'get_workspace_context' })).content).toEqual([
         { type: 'text', text: expect.stringContaining('"currency":"PLN"') },

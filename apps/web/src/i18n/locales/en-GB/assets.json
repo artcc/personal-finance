@@ -87,6 +87,10 @@
   "movementPageHint": "Only transactions you’ve recorded appear here. Planned contributions aren’t included.",
   "noMovements": "No transactions recorded yet. If you already held this investment, you can enter your opening position.",
   "movementKind": "Transaction",
+  "purchaseDate": "Purchase date",
+  "saleDate": "Sale date",
+  "averagePurchasePrice": "Average purchase price per unit",
+  "noPurchases": "No recorded purchases",
   "movementKinds": {
     "opening": "Opening position",
     "contribution": "Contribution",

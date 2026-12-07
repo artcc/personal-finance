@@ -9,11 +9,12 @@ import { useTranslation } from 'react-i18next';
 import { api } from '../../lib/api';
 import { requireData } from '../../lib/api-error';
 import { Button } from '../../components/ui/button';
+import type { MenuAction } from '../../components/ui/action-menu';
 import { Input } from '../../components/ui/input';
 import { LoadingState, ConnectionError } from '../../components/ui/feedback';
 import { Field, Pagination } from '../finance/shared';
 import { useFinancialContext } from '../finance/use-financial-context';
-import { formatMoney, decimalInput } from '../finance/presentation';
+import { formatMoney, formatUnitPrice, decimalInput } from '../finance/presentation';
 import { SourceEditor } from '../finance/source-editor';
 import type { Session } from '../auth/session';
 import { AssetEditor } from './asset-editor';
@@ -94,6 +95,48 @@ export function AssetsPage({ kind }: { kind: AssetKind }) {
     setPage(1);
   }
   const activeMonth = month || records.data?.month || context.data?.month || '';
+  function renderRecordActions(record: Financing | Investment) {
+    const editable = Boolean(context.data) && !record.archivedFromMonth;
+    const financing = 'lender' in record;
+    const reportAction = financing ? 'reportDebt' : 'reportValuation';
+    const menuActions: MenuAction[] = [
+      {
+        id: reportAction,
+        label: t(reportAction),
+        run: editable ? () => setReporting(record) : undefined,
+      },
+    ];
+    const plan = record.planning;
+    if (plan) {
+      const editPlan = financing ? 'editInstalment' : 'editContribution';
+      menuActions.push({
+        id: editPlan,
+        label: t(editPlan),
+        run: editable ? () => setSourceId(plan.id) : undefined,
+      });
+    }
+    if (!financing && record.mode === 'contributions') {
+      menuActions.push({
+        id: 'addContribution',
+        label: t('addContribution'),
+        run: editable ? () => setContributing(record) : undefined,
+      });
+    }
+    return (
+      <RecordActions
+        kind={financing ? 'financing' : 'investment'}
+        userId={session.user.id}
+        month={activeMonth}
+        onEdit={editable ? () => setEditing({ record }) : undefined}
+        archived={Boolean(record.archivedFromMonth)}
+        id={record.id}
+        name={record.name}
+        version={record.version}
+        planningVersion={plan?.version ?? null}
+        additionalActions={menuActions}
+      />
+    );
+  }
   return (
     <>
       <header className="financial-page-heading">
@@ -248,6 +291,17 @@ export function AssetsPage({ kind }: { kind: AssetKind }) {
                           <dd>{decimalInput(record.summary.units)}</dd>
                         </div>
                       )}
+                      {record.summary.averagePurchasePrice !== null && (
+                        <div>
+                          <dt>{t('averagePurchasePrice')}</dt>
+                          <dd>
+                            {formatUnitPrice(
+                              record.summary.averagePurchasePrice,
+                              record.summary.moneyIn.currency,
+                            )}
+                          </dd>
+                        </div>
+                      )}
                     </dl>
                     {record.summary.openingCapitalUnknown && (
                       <p className="field-hint">{t('partialCapital')}</p>
@@ -265,46 +319,7 @@ export function AssetsPage({ kind }: { kind: AssetKind }) {
               </div>
               <ReportedValue record={record} />
               <div className="record-actions">
-                <RecordActions
-                  kind={kind === 'financing' ? kind : 'investment'}
-                  userId={session.user.id}
-                  month={activeMonth}
-                  onEdit={
-                    context.data && !record.archivedFromMonth
-                      ? () => setEditing({ record })
-                      : undefined
-                  }
-                  archived={Boolean(record.archivedFromMonth)}
-                  id={record.id}
-                  name={record.name}
-                  version={record.version}
-                  planningVersion={record.planning?.version ?? null}
-                />
-                <Button
-                  variant="outline"
-                  disabled={!context.data || Boolean(record.archivedFromMonth)}
-                  onClick={() => setReporting(record)}
-                >
-                  {t(kind === 'financing' ? 'reportDebt' : 'reportValuation')}
-                </Button>
-                {record.planning && (
-                  <Button
-                    variant="outline"
-                    disabled={!context.data || Boolean(record.archivedFromMonth)}
-                    onClick={() => setSourceId(record.planning?.id ?? null)}
-                  >
-                    {t(kind === 'financing' ? 'editInstalment' : 'editContribution')}
-                  </Button>
-                )}
-                {'summary' in record && record.mode === 'contributions' && (
-                  <Button
-                    variant="outline"
-                    disabled={!context.data || Boolean(record.archivedFromMonth)}
-                    onClick={() => setContributing(record)}
-                  >
-                    {t('addContribution')}
-                  </Button>
-                )}
+                {renderRecordActions(record)}
                 {'summary' in record && (
                   <Button asChild>
                     <Link to={withMonth(`/investments/${record.id}`, month)}>{t('movements')}</Link>

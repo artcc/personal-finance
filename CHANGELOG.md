@@ -4,6 +4,22 @@ All notable changes to this project are documented here, following [Keep a Chang
 
 ## [Unreleased]
 
+## [0.1.25] - 2026-12-07
+
+### Added
+
+- Unit-tracked investments show the average price paid per unit across recorded purchases. Purchase and sale forms label the transaction date explicitly.
+
+### Changed
+
+- **Record valuation** is now in the investment's **Options** menu in the list, cards and movement history.
+- Financing lists and cards now offer **Record outstanding debt** and **Edit instalment** in each financing's **Options** menu.
+- All investment types now keep **Edit planned contribution** and **Add contribution** in their **Options** menu.
+
+### Fixed
+
+- The loading ring now spins while the app is loading and stays still when reduced motion is enabled.
+
 ## [0.1.20] - 2026-12-07
 
 ### Added

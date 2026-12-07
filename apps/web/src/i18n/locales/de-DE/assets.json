@@ -87,6 +87,10 @@
   "movementPageHint": "Hier sehen Sie nur die von Ihnen erfassten Bewegungen. Geplante Einzahlungen erscheinen hier nicht.",
   "noMovements": "Noch keine Bewegungen. Für eine bereits gehaltene Anlage können Sie einen Anfangsbestand erfassen.",
   "movementKind": "Bewegung",
+  "purchaseDate": "Kaufdatum",
+  "saleDate": "Verkaufsdatum",
+  "averagePurchasePrice": "Durchschnittlicher Kaufpreis pro Einheit",
+  "noPurchases": "Keine erfassten Käufe",
   "movementKinds": {
     "opening": "Anfangsbestand",
     "contribution": "Einzahlung",

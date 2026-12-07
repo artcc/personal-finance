@@ -7,7 +7,7 @@ import { csrfHeaders } from '../../lib/csrf';
 import { Button } from '../../components/ui/button';
 import { ResourceDialog, FinanceError } from './shared';
 import { MonthPicker } from './month-picker';
-import { ActionMenu } from '../../components/ui/action-menu';
+import { ActionMenu, type MenuAction } from '../../components/ui/action-menu';
 
 type Props = {
   id: string;
@@ -16,6 +16,7 @@ type Props = {
   userId: string;
   onEdit: (() => void) | undefined;
   editLabel?: string;
+  additionalActions?: MenuAction[];
 } & (
   | { kind: 'account' | 'space' | 'commitment' | 'income'; onArchive: (() => void) | undefined }
   | {
@@ -80,6 +81,7 @@ export function RecordActions(props: Props) {
             run: asset ? (props.archived ? undefined : () => open('archive')) : props.onArchive,
           },
           { id: 'delete', label: t('delete'), run: () => open('delete') },
+          ...(props.additionalActions ?? []),
         ]}
       />
       {confirmation && (

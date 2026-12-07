@@ -76,7 +76,11 @@ test('a user records a financing, debt, unit movements, and a manual valuation',
   await dialog.getByLabel(finance.account, { exact: true }).selectOption({ label: 'Asset bank' });
   await dialog.getByRole('button', { name: finance.save, exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Loan fixture', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: assets.reportDebt, exact: true }).click();
+  const financingOptions = page.getByRole('button', {
+    name: finance.optionsFor.replace('{{name}}', 'Loan fixture'),
+  });
+  await financingOptions.click();
+  await page.getByRole('menuitem', { name: assets.reportDebt, exact: true }).click();
   dialog = page.getByRole('dialog');
   await dialog.getByLabel(assets.debtAmount, { exact: true }).fill('950,00');
   await dialog.getByRole('button', { name: finance.save, exact: true }).click();
@@ -89,6 +93,10 @@ test('a user records a financing, debt, unit movements, and a manual valuation',
   await page.getByRole('button', { name: finance.display.list, exact: true }).click();
   await expect(page.getByLabel(finance.includeArchived, { exact: true })).toBeChecked();
   await expect(page.locator('.records--list')).toContainText('950,00');
+  await financingOptions.click();
+  await page.getByRole('menuitem', { name: assets.editInstalment, exact: true }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.getByRole('button', { name: finance.cancel, exact: true }).click();
 
   await page.goto('/investments');
   const kinds = page.getByRole('group', { name: assets.kind, exact: true });
@@ -117,9 +125,17 @@ test('a user records a financing, debt, unit movements, and a manual valuation',
     'true',
   );
   await expect(page.locator('.records--cards')).toContainText('Unit asset fixture');
+  const options = page.getByRole('button', {
+    name: finance.optionsFor.replace('{{name}}', 'Unit asset fixture'),
+  });
+  const valuationAction = page.getByRole('menuitem', { name: assets.reportValuation, exact: true });
+  await options.click();
+  await expect(valuationAction).toBeEnabled();
+  await valuationAction.press('Escape');
   await page.getByRole('link', { name: assets.movements, exact: true }).click();
   await page.getByRole('button', { name: assets.addMovement, exact: true }).click();
   dialog = page.getByRole('dialog');
+  await dialog.getByLabel(assets.purchaseDate, { exact: true }).fill('2020-03-04');
   await dialog.getByLabel(assets.movementUnits, { exact: true }).fill('2');
   await dialog.getByLabel(assets.amount, { exact: true }).fill('100,00');
   await dialog.getByRole('button', { name: finance.save, exact: true }).click();
@@ -129,13 +145,27 @@ test('a user records a financing, debt, unit movements, and a manual valuation',
   await page.getByRole('button', { name: assets.addMovement, exact: true }).click();
   dialog = page.getByRole('dialog');
   await dialog.getByLabel(assets.movementKind, { exact: true }).selectOption('sell');
+  await dialog.getByLabel(assets.saleDate, { exact: true }).fill('2020-03-09');
   await dialog.getByLabel(assets.movementUnits, { exact: true }).fill('1');
   await dialog.getByLabel(assets.amount, { exact: true }).fill('80,00');
   await dialog.getByRole('button', { name: finance.save, exact: true }).click();
   await expect(
     page.locator('.asset-summary-strip > span').filter({ hasText: assets.units }).locator('strong'),
   ).toHaveText('1');
-  await page.getByRole('button', { name: assets.reportValuation, exact: true }).click();
+  await expect(
+    page.locator('.asset-summary-strip > span').filter({ hasText: assets.averagePurchasePrice }),
+  ).toContainText('50,00');
+  const rows = page.getByRole('row');
+  await expect(rows.filter({ hasText: assets.movementKinds.buy }).locator('time')).toHaveAttribute(
+    'datetime',
+    '2020-03-04',
+  );
+  await expect(rows.filter({ hasText: assets.movementKinds.sell }).locator('time')).toHaveAttribute(
+    'datetime',
+    '2020-03-09',
+  );
+  await options.click();
+  await valuationAction.click();
   dialog = page.getByRole('dialog');
   await dialog.getByLabel(assets.valuationAmount, { exact: true }).fill('130,00');
   await dialog.getByRole('button', { name: finance.save, exact: true }).click();
@@ -155,6 +185,7 @@ test('a confirmed opening and a manual contribution stay separate from the month
   await page.getByRole('button', { name: assets.createInvestment, exact: true }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByLabel(assets.name, { exact: true }).fill('Monthly savings');
+  await dialog.getByLabel(assets.kind, { exact: true }).selectOption('crypto');
   await dialog.getByLabel(assets.planningChoice).selectOption('create');
   const monthly = dialog.getByLabel(assets.monthlyContribution, { exact: true });
   await monthly.fill('100,00');
@@ -181,7 +212,11 @@ test('a confirmed opening and a manual contribution stay separate from the month
     .filter({ has: page.getByText(assets.recordedIn, { exact: true }) })
     .locator('dd');
   await expect(recorded).toContainText('500,00');
-  await card.getByRole('button', { name: assets.addContribution }).click();
+  await card
+    .getByRole('button', { name: finance.optionsFor.replace('{{name}}', 'Monthly savings') })
+    .click();
+  await expect(card.getByRole('menuitem', { name: assets.editContribution })).toBeEnabled();
+  await card.getByRole('menuitem', { name: assets.addContribution }).click();
   await dialog.getByLabel(assets.amount, { exact: true }).fill('75,00');
   await dialog.getByRole('button', { name: finance.save, exact: true }).click();
   await expect(recorded).toContainText('575,00');

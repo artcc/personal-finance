@@ -26,7 +26,7 @@ Password fields are masked by default. Each has a keyboard-accessible eye button
 
 The app and project website use the same mark for the brand and favicon: two offset coins with an equals sign stamped into the top coin.
 
-The application has one loading indicator, centred in the viewport. The session check, pages and dialogs share it: it stays visible while any displayed section needs loading feedback and disappears after the last one finishes or is dismissed. It does not take focus or block input. Errors and retry actions stay with the affected content. Refreshing already displayed data normally needs no indicator.
+The application has one loading indicator, centred in the viewport. Its ring rotates continuously unless the user prefers reduced motion, in which case the ring stays still. The session check, pages and dialogs share it: it stays visible while any displayed section needs loading feedback and disappears after the last one finishes or is dismissed. It does not take focus or block input. Errors and retry actions stay with the affected content. Refreshing already displayed data normally needs no indicator.
 
 The monthly overview shows its heading as soon as the session is known. The same indicator stays centred while the current month and its overview load. Without a selected month, the period picker remains disabled while the server supplies the current planning month. A failed request offers a retry beneath the heading. A month in the URL loads its overview directly without requesting the financial context.
 
@@ -45,6 +45,8 @@ Immediately above transfers, the live overview shows **Recorded expenses for the
 Month choices always run from January to December, with labels in the active interface language. Other option selectors, including filters, preferences, segmented controls and record action menus, sort by their visible labels using the active interface language. User-entered names retain their spelling. A prompt for a missing selection can precede the choices; actual choices such as All, Other and Automatic participate in the sort. Option order never determines a stored identifier, calendar month or default.
 
 Each account, space, income, payment, financing and investment exposes edit (or view), archive and delete in a single Options menu named for that record. Menu items respect read-only and archived states. The menu supports keyboard navigation, Escape and dismissal outside it. Archive and delete retain their separate confirmation workflows.
+
+Financing lists and cards include **Record outstanding debt** and **Edit instalment** in each record's **Options** menu. On investment lists, cards and the movement detail page, use **Options → Record valuation** to enter a dated manual valuation.
 
 On narrow screens the navigation drawer slides in from the left and slides back out as its backdrop fades. The page behind it cannot scroll until the drawer closes, but the drawer itself can scroll when its contents exceed the screen height. The close button, Escape and navigation links keep the drawer modal until the exit transition finishes. Both opening and closing are immediate when the user prefers reduced motion. Switching to the desktop layout dismisses an open drawer and restores page scrolling.
 
@@ -68,7 +70,11 @@ Below the payment totals, a collapsed category breakdown ranks matching categori
 
 Investments remembers the last instrument kind in this browser, defaulting to All. Its type switch lists only kinds present in the portfolio for the selected month and archive setting. Search and pagination do not hide type choices. List and card views share the selection; if the saved kind is unavailable, the selection and its saved preference return to All. Investment kind and payment frequency use separate one-year cookies, independent of the list/card preference.
 
+Unit-tracked investments show their weighted average purchase price per unit in the list, cards and movement history when purchases exist. With no purchases, the detail says so explicitly. When recording or correcting a purchase or sale, the date field identifies the transaction type. Each movement retains its own calendar date in the history.
+
 Investment rows and cards show cumulative planned contributions separately from recorded capital. In contributions mode, **Add contribution** opens a dated manual entry for that instrument. At creation the opening amount is optional and editable; changing a new monthly schedule clears a suggestion derived from it but preserves a manually entered amount.
+
+For every investment kind, rows and cards put **Edit planned contribution** (when a plan is linked) and **Add contribution** (in contributions mode) in the instrument's **Options** menu, including in the All view.
 
 Financial forms distinguish expected income and planned payments (“Pagos” in Spanish) from recorded debt, valuations and transactions. The payment amount label follows the selected frequency; an annual total is distinct from its individual instalments. Destination forms group account and space below the account search and stack them on phones. Financial field hints and validation errors are linked to the corresponding control.
 

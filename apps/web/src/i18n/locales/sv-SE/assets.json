@@ -87,6 +87,10 @@
   "movementPageHint": "Här visas bara de transaktioner du har registrerat, inte planerade insättningar.",
   "noMovements": "Inga transaktioner ännu. Ägde du redan investeringen kan du börja med en ingående position.",
   "movementKind": "Transaktion",
+  "purchaseDate": "Köpdatum",
+  "saleDate": "Försäljningsdatum",
+  "averagePurchasePrice": "Genomsnittligt inköpspris per enhet",
+  "noPurchases": "Inga registrerade köp",
   "movementKinds": {
     "opening": "Ingående position",
     "contribution": "Insättning",

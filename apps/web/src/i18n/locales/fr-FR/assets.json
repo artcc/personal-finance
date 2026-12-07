@@ -87,6 +87,10 @@
   "movementPageHint": "Seules les opérations que vous avez enregistrées figurent ici. Les versements prévus n’y figurent pas.",
   "noMovements": "Aucune opération. Si vous déteniez déjà cet investissement, saisissez une position initiale.",
   "movementKind": "Opération",
+  "purchaseDate": "Date d’achat",
+  "saleDate": "Date de vente",
+  "averagePurchasePrice": "Prix d’achat moyen par unité",
+  "noPurchases": "Aucun achat enregistré",
   "movementKinds": {
     "opening": "Position initiale",
     "contribution": "Versement",

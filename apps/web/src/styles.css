@@ -1181,6 +1181,12 @@ h3 {
   border: 3px solid var(--border);
   border-top-color: var(--primary);
   border-radius: 50%;
+  animation: loading-spin 1s linear infinite;
+}
+@keyframes loading-spin {
+  to {
+    transform: rotate(1turn);
+  }
 }
 .access-layout {
   min-height: 100dvh;

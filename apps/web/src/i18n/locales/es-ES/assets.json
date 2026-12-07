@@ -72,6 +72,10 @@
   "movementPageHint": "Aquí solo aparecen los movimientos que has registrado, no las aportaciones previstas.",
   "noMovements": "No hay movimientos registrados. Si ya tenías esta inversión, puedes introducir tu posición inicial.",
   "movementKind": "Movimiento",
+  "purchaseDate": "Fecha de compra",
+  "saleDate": "Fecha de venta",
+  "averagePurchasePrice": "Precio medio de compra por unidad",
+  "noPurchases": "Sin compras registradas",
   "movementKinds": {
     "opening": "Posición inicial",
     "contribution": "Aportación",
