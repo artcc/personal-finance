@@ -1,0 +1,20 @@
+{
+  "title": "Integrationer",
+  "agentAccess": "Åtkomst för agenter (MCP)",
+  "explanation": "Anslut en agent till din ekonomiska arbetsyta. Agentens AI-leverantör kan få tillgång till uppgifterna som läses. Om du stänger av åtkomsten återkallas token omedelbart för alla klienter.",
+  "secret": "Kopiera din personliga token nu. Den visas inte igen.",
+  "enabledWrite": "Aktiverad · Läs och skriv",
+  "enabledRead": "Aktiverad · Endast läsning",
+  "disabled": "Åtkomst avstängd",
+  "neverUsed": "Ännu inte använd",
+  "allowWrites": "Tillåt agenten att ändra ekonomiska uppgifter",
+  "enable": "Aktivera MCP",
+  "disable": "Stäng av MCP",
+  "endpoint": "Serveradress",
+  "instructions": "Ange PERSONAL_FINANCE_MCP_TOKEN i klientens miljö. Kopiera exemplet och ersätt exempeladressen med serveradressen som visas ovan.",
+  "configuration": "Klientkonfiguration",
+  "example": "Prova att fråga: hur mycket ska jag lägga undan på varje konto den här månaden?",
+  "copy": "Kopiera",
+  "copied": "Kopierat",
+  "copyManually": "Markera texten och kopiera den manuellt."
+}

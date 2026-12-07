@@ -13,6 +13,7 @@ import { AppModule } from './app.module.js';
 import type { Environment } from './shared/environment.js';
 import { HttpErrorFilter } from './shared/http-error.filter.js';
 import { sessionCookieName } from './modules/identity/http/session-cookie.js';
+import { registerMcp } from './modules/mcp/endpoint.js';
 
 const { version } = createRequire(import.meta.url)('../package.json') as { version: string };
 
@@ -75,6 +76,9 @@ export async function createApplication(
   app.setGlobalPrefix('api/v1');
   app.useGlobalFilters(new HttpErrorFilter());
   app.enableShutdownHooks();
+  server.register(async (scope) => {
+    registerMcp(app, scope, environment.APP_ORIGIN, version);
+  });
 
   const document = SwaggerModule.createDocument(
     app,

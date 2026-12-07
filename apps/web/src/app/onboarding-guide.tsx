@@ -29,6 +29,8 @@ const steps = [
       ['recordedContribution', '15000'],
     ],
   },
+  { name: 'agentAccess', example: [] },
+  { name: 'farewell', example: [] },
 ] as const;
 
 export function OnboardingGuide({

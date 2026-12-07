@@ -4,9 +4,12 @@ All notable changes to this project are documented here, following [Keep a Chang
 
 ## [Unreleased]
 
+## [0.1.15] - 2026-12-07
+
 ### Added
 
-- A skippable five-page welcome guide introduces monthly planning after registration and each new sign-in.
+- A skippable seven-page welcome guide introduces monthly planning and optional MCP access after registration and each new sign-in.
+- My account → Integrations connects compatible MCP clients to your financial workspace with a revocable personal token and includes setup examples for OpenCode, Codex and Claude Code (Anthropic). Choose read-only access or allow financial changes. Existing accounts start with access disabled.
 
 ## [0.1.10] - 2026-12-06
 

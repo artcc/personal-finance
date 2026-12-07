@@ -1,0 +1,20 @@
+{
+  "title": "Integrationen",
+  "agentAccess": "Agentenzugriff (MCP)",
+  "explanation": "Verbinde einen Agenten mit deinem Finanzbereich. Sein KI-Anbieter kann die gelesenen Daten erhalten. Beim Deaktivieren wird das Token sofort für alle Clients widerrufen.",
+  "secret": "Kopiere jetzt dein persönliches Token. Es wird nur einmal angezeigt.",
+  "enabledWrite": "Aktiv · Lesen und Schreiben",
+  "enabledRead": "Aktiv · Nur Lesen",
+  "disabled": "Zugriff deaktiviert",
+  "neverUsed": "Noch nicht verwendet",
+  "allowWrites": "Dem Agenten erlauben, Finanzdaten zu ändern",
+  "enable": "MCP aktivieren",
+  "disable": "MCP deaktivieren",
+  "endpoint": "Server-URL",
+  "instructions": "Setze PERSONAL_FINANCE_MCP_TOKEN in der Umgebung deines Clients. Kopiere das Beispiel und ersetze die Beispiel-URL durch die oben angezeigte Server-URL.",
+  "configuration": "Client-Konfiguration",
+  "example": "Beispielfrage: Wie viel soll ich diesen Monat auf jedem Konto zurücklegen?",
+  "copy": "Kopieren",
+  "copied": "Kopiert",
+  "copyManually": "Markiere den Text und kopiere ihn manuell."
+}

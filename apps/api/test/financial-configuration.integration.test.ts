@@ -140,6 +140,45 @@ afterAll(async () => {
 });
 
 describe('User-scoped financial configuration and transactions', () => {
+  it('issues one stable MCP token and isolates its reads, writes and revocation', async () => {
+    const enable = () => request('POST', 'integrations/mcp', { write: true });
+    const attempts = await Promise.all([enable(), enable()]);
+    expect(attempts.map((r) => r.statusCode).sort()).toEqual([201, 409]);
+    const { id, token } = attempts
+      .find((r) => r.statusCode === 201)!
+      .json<{ id: string; token: string }>();
+    const status = await request('GET', 'integrations/mcp');
+    expect(status.json()).toMatchObject({ id, write: true, lastUsedAt: null });
+    expect(status.body).not.toContain(token);
+    const call = (name: string, args: object) =>
+      running.app.inject({
+        method: 'POST',
+        url: '/api/v1/mcp',
+        headers: {
+          authorization: `Bearer ${token}`,
+          accept: 'application/json, text/event-stream',
+        },
+        payload: { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } },
+      });
+    expect((await call('list_accounts', {})).body).not.toContain(foreign.id);
+    expect((await call('list_accounts', {})).body).toContain(account.id);
+    expect(
+      (await call('create_space', { accountId: foreign.id, name: 'Test' })).json().result,
+    ).toMatchObject({ isError: true, content: [{ type: 'text', text: 'ACCOUNT_NOT_FOUND' }] });
+    const revoke = (actor: Actor) =>
+      running.app.inject({
+        method: 'DELETE',
+        url: `/api/v1/integrations/mcp/${id}`,
+        headers: actor.headers,
+      });
+    expect((await revoke(second)).statusCode).toBe(409);
+    expect((await revoke(first)).statusCode).toBe(204);
+    expect((await call('list_accounts', {})).statusCode).toBe(401);
+    const fresh = await enable();
+    expect(fresh.json().token).not.toBe(token);
+    expect((await revoke(first)).statusCode).toBe(409);
+    expect((await call('list_accounts', {})).statusCode).toBe(401);
+  });
   it('accepts detailed thumbnails on both account write routes', async () => {
     const image = await detailedThumbnail();
     expect(image.length).toBeGreaterThan(32 * 1024);

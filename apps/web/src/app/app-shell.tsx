@@ -75,8 +75,11 @@ export function AppShell() {
     return <ConnectionError retry={() => void session.refetch()} />;
   if (!session.data) return <Navigate to="/login" replace />;
   const name = session.data.user.displayName;
-  const accountLinks = (['preferences', 'profile', 'security', 'data'] as const)
-    .map((item) => ({ item, title: t(item === 'preferences' ? 'preferences:title' : item) }))
+  const accountLinks = (['preferences', 'profile', 'security', 'data', 'integrations'] as const)
+    .map((item) => ({
+      item,
+      title: t(item === 'preferences' || item === 'integrations' ? `${item}:title` : item),
+    }))
     .sort((a, b) => a.title.localeCompare(b.title, i18n.resolvedLanguage));
   const navigation = (mobile = false) => (
     <>

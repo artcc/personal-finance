@@ -17,6 +17,7 @@ import type { Environment } from './shared/environment.js';
 
 import { RecordLifecycleController } from './shared/http/record-lifecycle.controller.js';
 import { RecordLifecycle } from './shared/infrastructure/record-lifecycle.js';
+import { FinancialHistory } from './shared/infrastructure/financial-history.js';
 
 @Module({})
 export class AppModule {
@@ -35,7 +36,7 @@ export class AppModule {
         DataPortabilityModule,
       ],
       controllers: [HealthController, FinancialContextController, RecordLifecycleController],
-      providers: [HealthService, WorkspaceSettings, RecordLifecycle],
+      providers: [HealthService, WorkspaceSettings, RecordLifecycle, FinancialHistory],
     };
   }
 }

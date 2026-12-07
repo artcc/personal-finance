@@ -14,10 +14,13 @@ import { AuthController } from './http/auth.controller.js';
 import { AuthGuard } from './http/auth.guard.js';
 import { RecoveryService } from './application/recovery.service.js';
 import { RecoveryMailer } from './infrastructure/recovery-mailer.js';
+import { IntegrationsController } from './http/integrations.controller.js';
+import { McpAccess } from './infrastructure/mcp-access.js';
 
 @Module({
-  controllers: [AuthController],
+  controllers: [AuthController, IntegrationsController],
   providers: [
+    McpAccess,
     IdentityService,
     RecoveryService,
     { provide: RECOVERY_MAILER, useClass: RecoveryMailer },

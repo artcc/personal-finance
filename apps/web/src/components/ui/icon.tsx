@@ -24,6 +24,7 @@ const paths = {
   financing: 'M3 9 12 4l9 5H3z M6 12v5m6-5v5m6-5v5 M3 20h18',
   investments: 'M3 4v16h18 M6 15l4-5 4 2 6-7',
   preferences: 'M4 7h6m4 0h6 M4 17h10m4 0h2 M10 4v6m4 4v6',
+  integrations: 'M8 3v5m8-5v5 M6 8h12v3a6 6 0 0 1-12 0z M12 17v4',
   profile: 'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M4 21v-2a8 6 0 0 1 16 0v2',
   security: 'M12 3 4 6v5c0 5 4 8 8 10 4-2 8-5 8-10V6z M8 12l3 3 5-6',
   data: 'M5 3h9l5 5v13H5z M14 3v6h5 M8 13h8m-8 4h6',

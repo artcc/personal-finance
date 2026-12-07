@@ -79,6 +79,8 @@ The browser receives public identity/session DTOs only. Password hashes, token d
 
 Health endpoints remain public and contain no financial data. Controllers require authentication unless explicitly marked public. Financial operations also check resource ownership.
 
+The separate [MCP transport](integrations.md) authenticates every request with a personal bearer token, never a browser cookie. Browser sessions manage that credential. Both password recovery paths invalidate it in the password-reset transaction; signing out does not.
+
 Registration and profile edits reject display names containing NUL or unpaired UTF-16 surrogates with 422. The public session DTO includes `user.photo`, initially null. Uploads use the same validated static PNG thumbnails as account images (base64, up to 96 × 96 pixels and 65,536 encoded characters); sending null removes the photo. The browser accepts PNG, JPEG or WebP up to 4 MiB and converts the image locally before upload.
 
 ## Recovery

@@ -14,6 +14,7 @@ Keep one Markdown file per subject directly under `specs/`. Link every spec here
 | --- | --- |
 | Scope and architecture | [Product](specs/product.md), [architecture, money and dates](specs/architecture.md) |
 | Identity and workspace | [Authentication and recovery](specs/authentication.md), [accounts, spaces and currency](specs/accounts.md) |
+| Agent integrations | [Personal MCP access and tools](specs/integrations.md) |
 | Planning | [Income](specs/income.md), [commitments](specs/commitments.md), [monthly plans, allocation and history](specs/monthly-planning.md) |
 | Assets and data | [Financing](specs/financing.md), [investments](specs/investments.md), [JSON portability](specs/data-portability.md) |
 | Presentation | [Application interface](specs/interface.md), [adding an interface language](specs/languages.md), [public website](specs/project-website.md) |
@@ -43,7 +44,7 @@ Keep one Markdown file per subject directly under `specs/`. Link every spec here
 - Put use-case orchestration and transaction requirements in application services; implement external interfaces in infrastructure.
 - Keep HTTP controllers thin. Validate at boundaries and enforce domain invariants inside the domain.
 - Use narrow module interfaces. Do not import another module's persistence adapters or Prisma models into domain code.
-- Derive the current user from the authenticated server-side session. Scope financial reads, writes, exports, and relationship checks to that user; never trust a caller-supplied user ID to authorize access. Do not expose whether another user's resource exists.
+- Derive the current user from the authenticated server-side session or, only on the MCP transport, the validated personal token. Scope financial reads, writes, exports, and relationship checks to that user; never trust a caller-supplied user ID to authorize access. Do not expose whether another user's resource exists.
 - Introduce ports where a real boundary needs isolation; avoid generic repositories or abstractions that add no domain value.
 - Generate the frontend API client from OpenAPI. Do not maintain duplicate handwritten response types or edit generated code manually.
 - Use TanStack Query for remote state and React Hook Form/Zod for form validation. Final calculations come from the API.

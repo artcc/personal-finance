@@ -15,6 +15,7 @@ import { AccessPage } from './features/auth/access-page';
 import { RecoveryPage } from './features/auth/recovery-page';
 import { SecurityPage } from './features/auth/security-page';
 import { ProfilePage } from './features/auth/profile-page';
+import { IntegrationsPage } from './features/auth/integrations-page';
 import { AccountsPage } from './features/accounts/accounts-page';
 import { DataPage } from './features/data/data-page';
 import { PreferencesPage } from './features/preferences/preferences-page';
@@ -65,6 +66,7 @@ const router = createBrowserRouter([
       { path: 'commitments', element: <SourcesPage key="commitments" kind="commitments" /> },
       { path: 'settings/security', element: <SecurityPage /> },
       { path: 'settings/profile', element: <ProfilePage /> },
+      { path: 'settings/integrations', element: <IntegrationsPage /> },
       { path: 'settings/data', element: <DataPage /> },
       { path: 'settings/preferences', element: <PreferencesPage /> },
       { path: 'financing', element: <AssetsPage key="financing" kind="financing" /> },

@@ -4,6 +4,18 @@ import { type Currency, workspaceCurrency } from '../domain/currency.js';
 import { FinancialError } from '../domain/financial-error.js';
 import { financialWrite, workspaceIsEmpty } from './financial-write.js';
 
+export async function assertReadCurrency(
+  database: DatabaseService,
+  userId: string,
+  currency: Currency,
+) {
+  const owner = await database.client.user.findUniqueOrThrow({
+    where: { id: userId },
+    select: { currency: true },
+  });
+  if (owner.currency !== currency) throw new FinancialError('VERSION_CONFLICT');
+}
+
 @Injectable()
 export class WorkspaceSettings {
   constructor(@Inject(DatabaseService) private readonly database: DatabaseService) {}

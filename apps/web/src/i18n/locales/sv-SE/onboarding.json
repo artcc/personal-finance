@@ -1,4 +1,8 @@
 {
+  "agentAccessTitle": "Fråga en assistent om din plan",
+  "agentAccessBody": "Under Mitt konto → Integrationer finns exempel för Claude Code (Anthropic), Codex (OpenAI) och OpenCode. MCP är en standard. Om du använder en annan kompatibel assistent, följ dess anslutningsguide. Du bestämmer om assistenten bara får läsa din plan eller också ändra den.",
+  "farewellTitle": "Vi ses!",
+  "farewellBody": "Tack för att du tog dig tid att gå igenom guiden. I månadsöversikten kan du titta på dina siffror i lugn och ro.",
   "progress": "{{step}} av {{total}}",
   "start": "Visa guiden",
   "skip": "Hoppa över guiden",

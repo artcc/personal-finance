@@ -39,6 +39,11 @@ model Credential {
   mailTokenHash String?  @unique @map("mail_token_hash") @db.Char(64)
   mailTokenExpiresAt DateTime? @map("mail_token_expires_at") @db.Timestamptz(3)
   version      Int       @default(1)
+  mcpTokenHash String?   @unique @map("mcp_token_hash") @db.Char(64)
+  mcpId        String?   @map("mcp_id") @db.Uuid
+  mcpWrite     Boolean   @default(false) @map("mcp_write")
+  mcpCreatedAt DateTime? @map("mcp_created_at") @db.Timestamptz(3)
+  mcpLastUsedAt DateTime? @map("mcp_last_used_at") @db.Timestamptz(3)
   createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
   user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)

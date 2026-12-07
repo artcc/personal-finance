@@ -1,0 +1,20 @@
+{
+  "title": "Integrations",
+  "agentAccess": "Agent access (MCP)",
+  "explanation": "Connect an agent to your financial workspace. Its AI provider may receive the data it reads. Disabling access immediately revokes the token for all connected clients.",
+  "secret": "Copy your personal token now. It cannot be shown again.",
+  "enabledWrite": "Enabled · Read and write",
+  "enabledRead": "Enabled · Read only",
+  "disabled": "Access disabled",
+  "neverUsed": "Not used yet",
+  "allowWrites": "Allow this agent to change financial records",
+  "enable": "Enable MCP",
+  "disable": "Disable MCP",
+  "endpoint": "Server URL",
+  "instructions": "Set PERSONAL_FINANCE_MCP_TOKEN in your client’s environment. Copy the example and replace the example URL with the server URL shown above.",
+  "configuration": "Client configuration",
+  "example": "Try asking: How much should I set aside in each account this month?",
+  "copy": "Copy",
+  "copied": "Copied",
+  "copyManually": "Select the text and copy it manually."
+}

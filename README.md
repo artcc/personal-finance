@@ -19,6 +19,8 @@
 <p align="center">
   <a href="#features"><strong>Features</strong></a>
   &nbsp;&middot;&nbsp;
+  <a href="#agent-access-mcp"><strong>Agent access</strong></a>
+  &nbsp;&middot;&nbsp;
   <a href="#getting-started"><strong>Getting started</strong></a>
   &nbsp;&middot;&nbsp;
   <a href="#documentation"><strong>Documentation</strong></a>
@@ -50,7 +52,7 @@ Personal Finance answers two questions: **How much is available this month?** an
 
 - Organize accounts and spaces as destinations for income and payments.
 - Switch between list and card views. Accounts and income sources can have an optional thumbnail.
-- Set up monthly, annual or one-off income, including net salary and professional income.
+- Set up monthly, annual or one-off income, including net salary and professional income. Salary entries can also show gross annual pay and a maximum bonus; only net pay contributes to the plan.
 - Record professional-income tax and commission components. In either income list, **Total income** shows the spendable income for the selected month and filters.
 - Manage fixed costs, subscriptions, installment schedules, and annual provisions.
 - Filter payments by frequency and category. **Monthly** totals the month's payments; **Annual** separates the configured annual total from this month's provision; **All** combines monthly payments and provisions on the same monthly basis.
@@ -67,7 +69,7 @@ Income, Financing, Payments and Investments calculate totals across all records 
 
 ### Access and data portability
 
-- Register and sign in through the web interface.
+- Register and sign in through the web interface. A skippable welcome guide introduces the monthly overview, destinations and the difference between planned and recorded amounts.
 - Keep each user's accounts, plans, and financial records private to that user.
 - Open **My account → Profile** or select your avatar to change your display name and photo.
 - Under **My account → Security**, review active sessions or sign out on other devices. You can also permanently delete your account, financial records and sessions by confirming with your current password.
@@ -76,6 +78,18 @@ Income, Financing, Payments and Investments calculate totals across all records 
 - Preview a ZIP or an earlier application JSON export in a workspace with the same currency. Confirming replacement permanently replaces your financial records and their images, including closed plans and history. Cancelling or a failed import keeps your current data intact.
 - To start over, confirm **Delete all financial data** in **Data**. This clears even closed plans and history, but keeps your sign-in account. Export a copy first if you want to keep those records.
 - Under **My account → Preferences**, choose the theme, interface language, number format and date format for this browser. Workspace currency (EUR, USD, GBP, PLN or SEK) is separate and can be set before entering financial data.
+
+### Agent access (MCP)
+
+OpenCode, Codex, Claude Code (Anthropic) and other compatible Model Context Protocol (MCP) clients can work with your financial workspace. With read-only access, try asking **“How much should I set aside in each space this month?”** The agent can answer without creating a plan. With write access, it can also manage accounts, income, payments and monthly plans, or record debt balances and investment movements.
+
+1. In **My account → Integrations**, choose **Enable MCP**. Access is disabled by default; leave the write checkbox unchecked for read-only access.
+2. Copy the personal token when it appears and set `PERSONAL_FINANCE_MCP_TOKEN` in **the client's environment**. The token is shown only once.
+3. Copy the example for your client and replace `https://localhost_or_ip_server/api/v1/mcp` with the server URL shown on the same page. For other agents, follow their instructions for adding a remote MCP server over Streamable HTTP with a bearer token. The client must be able to reach your private HTTPS origin; no additional container or port is needed.
+
+One token serves all clients connected to your account. It does not expire or rotate on a schedule. Disabling MCP revokes it for all clients; resetting your password also revokes it. The client's AI provider may receive the data the agent reads. Exports, restores and workspace erasure remain in the web interface.
+
+See the [tool catalog and client examples](specs/integrations.md). MCP access requires Personal Finance 0.1.15 or later.
 
 ## Getting started
 
@@ -99,7 +113,7 @@ Income, Financing, Payments and Investments calculate totals across all records 
 
 4. **Connect your reverse proxy and register.** Terminate HTTPS at the proxy and forward requests to `http://127.0.0.1:8080` from the host, or `http://web:8080` from a container on a shared network with `web`. From your private network, open the URL set in `APP_ORIGIN` and register. PostgreSQL stores data in a persistent volume; the API applies pending migrations at startup.
 
-**To update:** download the new release’s Compose file and compare its environment template with your existing `.env`. Keep your credentials and database volume. If you pin versions, set `IMAGE_TAG` to the new release tag; if you use `latest`, leave it unchanged. Run the two commands in step 3 again to pull the images and recreate the containers. Publishing a release does not update a running installation.
+**To update:** keep your existing `.env`, Compose project name and database volume. Take a database backup before a schema upgrade; a user's financial ZIP does not include credentials and cannot restore the installation. Download the new release’s Compose file and compare its environment template with your `.env`. If you pin versions, set `IMAGE_TAG` to the new release tag; if you use `latest`, leave it unchanged. Run the two commands in step 3 again to pull the images and recreate the containers.
 
 See the [Docker Compose and image delivery guide](specs/release-images.md) for registry access, migrations, and Portainer usage.
 
@@ -122,6 +136,7 @@ When a new project version passes CI on `main`, GitHub Actions creates its Git t
 | React Hook Form, Zod | Forms and input validation |
 | Tailwind CSS | Interface styling |
 | NestJS, Fastify | Modular REST API |
+| MCP TypeScript SDK | Financial tools for agents over Streamable HTTP |
 | PostgreSQL, Prisma | Persistence and versioned database migrations |
 | OpenAPI | API contract and generated TypeScript client |
 | i18next, Intl | Translations and locale-aware presentation |
@@ -132,7 +147,7 @@ When a new project version passes CI on `main`, GitHub Actions creates its Git t
 
 The project is a **modular monolith in a pnpm monorepo**, with separate web and API applications. Financial rules live in the API domain layer, independent of the framework and database. Application services orchestrate use cases and transactions; infrastructure handles persistence and external boundaries.
 
-Money uses exact integer cents and decimal arithmetic. The web consumes a generated OpenAPI client, while financial calculations remain authoritative on the server.
+Money uses exact minor units in the workspace currency; quantities and rates use exact decimal arithmetic. The web uses a generated OpenAPI client. MCP clients authenticate with a personal token scoped to one user's workspace. Both interfaces use the same server-side financial rules.
 
 ```text
 apps/api/             API, domain rules, persistence, and migrations
@@ -164,18 +179,19 @@ Code and documentation are written in English. Application text lives in i18n re
 
 | Guide | Contents |
 | --- | --- |
-| [Changelog](CHANGELOG.md) | Notable changes by version |
-| [Product overview](specs/product.md) | Purpose, capabilities, and financial workflow |
-| [Monthly planning](specs/monthly-planning.md) | Availability, transfers by destination and saved revisions |
-| [Payments](specs/commitments.md), [financing](specs/financing.md) and [investments](specs/investments.md) | Payment schedules, reported debt, movements and section totals |
-| [Specification index](AGENTS.md#specifications) | Current specifications by subject |
-| [Data portability](specs/data-portability.md) | ZIP layout, import behavior, and JSON compatibility |
+| [Agent integrations](specs/integrations.md) | MCP tools, permissions, token lifecycle and client configuration |
+| [Application interface](specs/interface.md) | Design language, interaction, and accessibility |
 | [Architecture](specs/architecture.md) | Modules, layers, persistence, and consistency |
+| [Changelog](CHANGELOG.md) | Notable changes by version |
+| [Changelog management](specs/changelog.md) | Unreleased entries, categories and release notes |
+| [Data portability](specs/data-portability.md) | ZIP layout, import behavior, and JSON compatibility |
 | [Development](specs/development.md) | Local setup, scripts, generation, and CI |
 | [Docker deployment](specs/release-images.md) | Image delivery, Compose configuration, and migrations |
+| [Monthly planning](specs/monthly-planning.md) | Availability, transfers by destination and saved revisions |
+| [Payments](specs/commitments.md), [financing](specs/financing.md) and [investments](specs/investments.md) | Payment schedules, reported debt, movements and section totals |
+| [Product overview](specs/product.md) | Purpose, capabilities, and financial workflow |
 | [Project versioning](specs/versioning.md) | Release checklist and API and file compatibility versions |
-| [Changelog management](specs/changelog.md) | Unreleased entries, categories and release notes |
-| [Application interface](specs/interface.md) | Design language, interaction, and accessibility |
+| [Specification index](AGENTS.md#specifications) | Current specifications by subject |
 
 The standalone project website lives in [`docs/`](docs/). Open `docs/index.html` directly in a browser to view it; its HTML, CSS, JavaScript, and assets require no build step.
 

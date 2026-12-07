@@ -1,4 +1,8 @@
 {
+  "agentAccessTitle": "Pergunte a um assistente sobre o seu plano",
+  "agentAccessBody": "Na secção A minha conta → Integrações encontra exemplos para Claude Code (Anthropic), Codex (OpenAI) e OpenCode. O MCP é uma norma: se utilizar outro assistente compatível, consulte o respetivo guia de ligação. Pode permitir apenas a consulta do plano ou também a sua alteração.",
+  "farewellTitle": "Até à próxima!",
+  "farewellBody": "Obrigado por dedicar algum tempo a este guia. No resumo mensal, pode consultar os seus valores ao seu ritmo.",
   "progress": "{{step}} de {{total}}",
   "start": "Ver o guia",
   "skip": "Saltar guia",

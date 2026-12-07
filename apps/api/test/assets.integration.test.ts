@@ -43,31 +43,31 @@ async function request(
     ...(payload === null ? {} : { payload }),
   });
 }
+async function register(): Promise<Actor> {
+  const response = await running.app.inject({
+    method: 'POST',
+    url: '/api/v1/auth/register',
+    headers: { origin },
+    payload: {
+      email: `${randomUUID()}@example.test`,
+      displayName: 'Asset user',
+      password: 'An asset fixture password 42',
+    },
+  });
+  expect(response.statusCode).toBe(201);
+  const data = response.json<CurrentSessionDto>();
+  const raw = response.headers['set-cookie'];
+  const cookie = Array.isArray(raw) ? raw[0] : raw;
+  if (!cookie) throw new Error('Missing cookie');
+  return {
+    id: data.user.id,
+    headers: { origin, cookie: cookie.split(';')[0] ?? '', 'x-csrf-token': data.csrfToken },
+  };
+}
 beforeAll(async () => {
   running = await createApplication(
     readEnvironment({ NODE_ENV: 'test', DATABASE_URL: url, APP_ORIGIN: origin }),
   );
-  const register = async (): Promise<Actor> => {
-    const response = await running.app.inject({
-      method: 'POST',
-      url: '/api/v1/auth/register',
-      headers: { origin },
-      payload: {
-        email: `${randomUUID()}@example.test`,
-        displayName: 'Asset user',
-        password: 'An asset fixture password 42',
-      },
-    });
-    expect(response.statusCode).toBe(201);
-    const data = response.json<CurrentSessionDto>();
-    const raw = response.headers['set-cookie'];
-    const cookie = Array.isArray(raw) ? raw[0] : raw;
-    if (!cookie) throw new Error('Missing cookie');
-    return {
-      id: data.user.id,
-      headers: { origin, cookie: cookie.split(';')[0] ?? '', 'x-csrf-token': data.csrfToken },
-    };
-  };
   first = await register();
   second = await register();
   const result = await request('POST', 'accounts', {
@@ -100,6 +100,61 @@ afterAll(async () => {
 });
 
 describe('Financing and investment integrity', () => {
+  it('records a retried MCP contribution exactly once at the original version', async () => {
+    const owner = await register();
+    const created = await request(
+      'POST',
+      'investments',
+      {
+        name: 'Retry fixture',
+        kind: 'fund',
+        mode: 'contributions',
+        platform: null,
+        ticker: null,
+        planning: null,
+      },
+      owner,
+    );
+    expect(created.statusCode).toBe(201);
+    const asset = created.json<InvestmentDto>();
+    const activation = await request('POST', 'integrations/mcp', { write: true }, owner);
+    expect(activation.statusCode).toBe(201);
+    const record = () =>
+      running.app.inject({
+        method: 'POST',
+        url: '/api/v1/mcp',
+        headers: {
+          authorization: `Bearer ${activation.json().token}`,
+          accept: 'application/json, text/event-stream',
+        },
+        payload: {
+          jsonrpc: '2.0',
+          id: 1,
+          method: 'tools/call',
+          params: {
+            name: 'record_movement',
+            arguments: {
+              id: asset.id,
+              expectedVersion: asset.version,
+              input: {
+                date: '2026-01-02',
+                kind: 'contribution',
+                quantity: null,
+                amount: money(1250n),
+                note: null,
+              },
+            },
+          },
+        },
+      });
+    const results = (await Promise.all([record(), record()])).map((r) => r.json().result);
+    expect(results.filter((result) => !result.isError)).toHaveLength(1);
+    expect(results.find((result) => result.isError)?.content[0].text).toBe('VERSION_CONFLICT');
+    expect(
+      (await request('GET', `investments/${asset.id}`, null, owner)).json<InvestmentDto>().summary
+        .moneyIn,
+    ).toEqual(money(1250n));
+  });
   it('links one financing without duplicating its planning commitment', async () => {
     const body = {
       name: 'Loan',

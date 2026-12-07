@@ -1,0 +1,20 @@
+{
+  "title": "Integracje",
+  "agentAccess": "Dostęp dla agentów (MCP)",
+  "explanation": "Połącz agenta ze swoją przestrzenią finansową. Dostawca AI może otrzymać odczytane dane. Wyłączenie dostępu natychmiast unieważnia token we wszystkich klientach.",
+  "secret": "Skopiuj teraz swój token. Nie będzie można go ponownie wyświetlić.",
+  "enabledWrite": "Włączono · Odczyt i zapis",
+  "enabledRead": "Włączono · Tylko odczyt",
+  "disabled": "Dostęp wyłączony",
+  "neverUsed": "Jeszcze nie użyto",
+  "allowWrites": "Zezwól agentowi na zmianę danych finansowych",
+  "enable": "Włącz MCP",
+  "disable": "Wyłącz MCP",
+  "endpoint": "Adres URL serwera",
+  "instructions": "Ustaw PERSONAL_FINANCE_MCP_TOKEN w środowisku klienta. Skopiuj przykład i zastąp przykładowy adres URL adresem serwera podanym powyżej.",
+  "configuration": "Konfiguracja klienta",
+  "example": "Przykładowe pytanie: ile odłożyć na każdym koncie w tym miesiącu?",
+  "copy": "Kopiuj",
+  "copied": "Skopiowano",
+  "copyManually": "Zaznacz tekst i skopiuj go ręcznie."
+}

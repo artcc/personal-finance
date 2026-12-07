@@ -119,12 +119,25 @@ describe('Registration and private session boundaries', () => {
       const stored = await credentials.findUniqueOrThrow({ where });
       expect(stored.mailTokenHash).toBe(createHash('sha256').update(token).digest('hex'));
       const newPassword = 'A different example password 31';
+      const activation = await app.inject({
+        method: 'POST',
+        url: '/api/v1/integrations/mcp',
+        headers: { origin, cookie: account.cookie, 'x-csrf-token': account.session.csrfToken },
+        payload: { write: false },
+      });
+      expect(activation.statusCode).toBe(201);
+      const mcpToken = activation.json<{ token: string }>().token;
+      expect(stored.mcpTokenHash).toBeNull();
+      expect((await credentials.findUniqueOrThrow({ where })).mcpTokenHash).toBe(
+        createHash('sha256').update(mcpToken).digest('hex'),
+      );
       const reset = () => post('reset-password', { token, password: newPassword });
       await credentials.update({ where, data: { mailTokenExpiresAt: new Date(0) } });
       expect((await reset()).statusCode).toBe(422);
       await credentials.update({ where, data: { mailTokenExpiresAt: stored.mailTokenExpiresAt } });
       const responses = await Promise.all([reset(), reset()]);
       expect(responses.map((item) => item.statusCode).sort()).toEqual([204, 422]);
+      expect((await credentials.findUniqueOrThrow({ where })).mcpTokenHash).toBeNull();
       expect((await reset()).statusCode).toBe(422);
       expect((await post('login', { email, password })).statusCode).toBe(401);
       expect((await post('login', { email, password: newPassword })).statusCode).toBe(200);

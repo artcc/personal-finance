@@ -4,7 +4,7 @@ The pnpm workspace contains one [NestJS/Fastify API](../apps/api/src), one [Reac
 
 ## Boundaries
 
-- Identity owns credentials, sessions and recovery. The authenticated session supplies the user for financial operations. Ownership checks also apply to related accounts, spaces, sources, plans and asset records.
+- Identity owns credentials, sessions, personal MCP access and recovery. The authenticated browser session or [MCP credential](integrations.md) supplies the user and currency for financial operations. Ownership checks also apply to related accounts, spaces, sources, plans and asset records.
 - Financial controllers parse requests and call application services. Domain functions calculate results from explicit inputs. Infrastructure adapters query and persist data; domain calculations do not depend on the database or the web.
 - A source retains its identity across effective-dated revisions. A monthly plan stores the inputs, labels, amounts and revision identifiers used to make it. Financing and investment links refer to commitment sources rather than introducing additional charges.
 - Financial writes serialize operations for the same workspace using a database transaction and user-row lock. Version checks detect stale edits. Mutations with financial audit events commit the change and event together. The [Prisma schema and migrations](../apps/api/prisma) define persistence constraints, including ownership relationships.

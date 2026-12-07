@@ -6,7 +6,7 @@ import type { AuthenticatedRequest } from '../../modules/identity/http/access.js
 import { IdentityError } from '../../modules/identity/domain/identity-error.js';
 import { currencyScope } from '../domain/currency.js';
 import { DatabaseService } from '../database.service.js';
-import { FinancialError } from '../domain/financial-error.js';
+import { assertReadCurrency } from '../infrastructure/workspace-settings.js';
 
 @Injectable()
 export class CurrencyInterceptor implements NestInterceptor {
@@ -26,11 +26,7 @@ export class CurrencyInterceptor implements NestInterceptor {
         // authentication and this read. Never deliver its cents under the old label.
         // File downloads check the denomination inside their export snapshot.
         if (!http.getResponse<FastifyReply>().sent) {
-          const owner = await this.database.client.user.findUniqueOrThrow({
-            where: { id },
-            select: { currency: true },
-          });
-          if (owner.currency !== currency) throw new FinancialError('VERSION_CONFLICT');
+          await assertReadCurrency(this.database, id, currency);
         }
         return value;
       }),

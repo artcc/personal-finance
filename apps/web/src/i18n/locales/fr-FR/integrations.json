@@ -1,0 +1,20 @@
+{
+  "title": "Intégrations",
+  "agentAccess": "Accès des agents (MCP)",
+  "explanation": "Connectez un agent à votre espace financier. Son fournisseur d’IA peut recevoir les données consultées. Désactiver l’accès révoque immédiatement le jeton pour tous les clients.",
+  "secret": "Copiez votre jeton personnel maintenant. Il ne sera plus affiché.",
+  "enabledWrite": "Activé · Lecture et écriture",
+  "enabledRead": "Activé · Lecture seule",
+  "disabled": "Accès désactivé",
+  "neverUsed": "Jamais utilisé",
+  "allowWrites": "Autoriser l’agent à modifier les données financières",
+  "enable": "Activer MCP",
+  "disable": "Désactiver MCP",
+  "endpoint": "URL du serveur",
+  "instructions": "Définissez PERSONAL_FINANCE_MCP_TOKEN dans l’environnement de votre client. Copiez l’exemple et remplacez son URL par celle du serveur affichée ci-dessus.",
+  "configuration": "Configuration du client",
+  "example": "Essayez de demander : combien dois-je mettre de côté sur chaque compte ce mois-ci ?",
+  "copy": "Copier",
+  "copied": "Copié",
+  "copyManually": "Sélectionnez le texte et copiez-le manuellement."
+}

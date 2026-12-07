@@ -1,0 +1,20 @@
+{
+  "title": "Integraties",
+  "agentAccess": "Toegang voor agents (MCP)",
+  "explanation": "Verbind een agent met je financiële werkruimte. De AI-aanbieder kan de geraadpleegde gegevens ontvangen. Als je de toegang uitschakelt, wordt het token direct voor alle clients ingetrokken.",
+  "secret": "Kopieer nu je persoonlijke token. Het wordt maar één keer getoond.",
+  "enabledWrite": "Actief · Lezen en schrijven",
+  "enabledRead": "Actief · Alleen lezen",
+  "disabled": "Toegang uitgeschakeld",
+  "neverUsed": "Nog niet gebruikt",
+  "allowWrites": "De agent mag financiële gegevens wijzigen",
+  "enable": "MCP inschakelen",
+  "disable": "MCP uitschakelen",
+  "endpoint": "Server-URL",
+  "instructions": "Stel PERSONAL_FINANCE_MCP_TOKEN in de omgeving van je client in. Kopieer het voorbeeld en vervang de voorbeeld-URL door de server-URL hierboven.",
+  "configuration": "Clientconfiguratie",
+  "example": "Probeer te vragen: hoeveel moet ik deze maand op elke rekening opzijzetten?",
+  "copy": "Kopiëren",
+  "copied": "Gekopieerd",
+  "copyManually": "Selecteer de tekst en kopieer deze handmatig."
+}

@@ -9,6 +9,7 @@ import planning from '../src/i18n/locales/es-ES/planning.json' with { type: 'jso
 import guide from '../src/i18n/locales/es-ES/onboarding.json' with { type: 'json' };
 import accounts from '../src/i18n/locales/es-ES/accounts.json' with { type: 'json' };
 import security from '../src/i18n/locales/es-ES/security.json' with { type: 'json' };
+import integrations from '../src/i18n/locales/es-ES/integrations.json' with { type: 'json' };
 import finance from '../src/i18n/locales/es-ES/finance.json' with { type: 'json' };
 
 const password = 'A browser example password 42';
@@ -190,12 +191,19 @@ test('browser-local preferences survive reload independently of the workspace cu
   const accountLinks = page.locator('.desktop-sidebar nav a[href^="/settings/"]');
   await expect(accountLinks).toHaveText([
     shell.data,
+    integrations.title,
     shell.profile,
     'Preferencias',
     shell.security,
   ]);
   await page.locator('#language').selectOption('en-GB');
-  await expect(accountLinks).toHaveText(['Data', 'Preferences', 'Profile', 'Security']);
+  await expect(accountLinks).toHaveText([
+    'Data',
+    'Integrations',
+    'Preferences',
+    'Profile',
+    'Security',
+  ]);
   await expect(page.locator('html')).toHaveAttribute('lang', 'en-GB');
   await expect(page.getByRole('heading', { level: 1, name: 'Preferences' })).toBeVisible();
   const theme = page.getByLabel('Theme', { exact: true });
@@ -234,6 +242,38 @@ test('browser-local preferences survive reload independently of the workspace cu
   await expect(page.locator('#currency')).toHaveValue('USD');
   await page.locator('#language').selectOption('auto');
   await expect(page.locator('html')).toHaveAttribute('lang', 'es-ES');
+});
+
+test('enables read-only agent access, shows the token once and revokes it', async ({ page }) => {
+  await registerUser(page);
+  await page.goto('/settings/integrations');
+  await expect(page.getByLabel(integrations.allowWrites)).not.toBeChecked();
+  await page.getByRole('button', { name: integrations.enable, exact: true }).click();
+  await expect(page.getByLabel(integrations.secret)).toBeVisible();
+  await expect(page.getByText(integrations.enabledRead)).toBeVisible();
+  await page.reload();
+  const serverUrl = new URL('/api/v1/mcp', page.url()).href;
+  await expect(page.getByLabel(integrations.endpoint)).toHaveValue(serverUrl);
+  await expect(page.getByLabel(integrations.secret)).toHaveCount(0);
+  await expect(page.locator('.mcp-settings summary')).toHaveText([
+    'Claude Code (Anthropic) · .mcp.json',
+    'Codex (OpenAI) · config.toml',
+    'OpenCode · opencode.jsonc',
+  ]);
+  const claudeExample = page.locator('details').filter({ hasText: 'Claude Code (Anthropic)' });
+  await claudeExample.locator('summary').click();
+  const config = await claudeExample.getByLabel(integrations.configuration).inputValue();
+  expect(JSON.parse(config)).toEqual({
+    mcpServers: {
+      'personal-finance': {
+        type: 'http',
+        url: 'https://localhost_or_ip_server/api/v1/mcp',
+        headers: { Authorization: 'Bearer ${PERSONAL_FINANCE_MCP_TOKEN}' },
+      },
+    },
+  });
+  await page.getByRole('button', { name: integrations.disable, exact: true }).click();
+  await expect(page.getByText(integrations.disabled)).toBeVisible();
 });
 
 test('registration, session persistence, mobile navigation, and logout protect the workspace', async ({
@@ -403,7 +443,13 @@ test('login rejects invalid credentials and session loading recovers from a netw
   await dialog.getByRole('button', { name: finance.previous }).click();
   await expect(dialog).toHaveAccessibleName(guide.welcomeTitle);
   await dialog.getByRole('button', { name: guide.start }).click();
-  for (const title of [guide.setupTitle, guide.destinationsTitle, guide.trackingTitle]) {
+  for (const title of [
+    guide.setupTitle,
+    guide.destinationsTitle,
+    guide.trackingTitle,
+    guide.agentAccessTitle,
+    guide.farewellTitle,
+  ]) {
     await dialog.getByRole('button', { name: finance.next }).click();
     await expect(dialog.getByRole('heading', { name: title })).toBeFocused();
   }

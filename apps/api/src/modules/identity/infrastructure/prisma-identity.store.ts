@@ -1,4 +1,5 @@
 import { storedCurrency } from '../../../shared/domain/currency.js';
+import { disabledMcpAccess } from './mcp-access.js';
 import { Inject, Injectable } from '@nestjs/common';
 import { DatabaseService } from '../../../shared/database.service.js';
 import { clearWorkspace } from '../../../shared/infrastructure/clear-workspace.js';
@@ -241,6 +242,7 @@ export class PrismaIdentityStore implements IdentityStore {
         data: {
           passwordHash,
           version: { increment: 1 },
+          ...disabledMcpAccess,
           mailTokenHash: null,
           mailTokenExpiresAt: null,
         },
