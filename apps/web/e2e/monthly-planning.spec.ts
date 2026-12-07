@@ -172,7 +172,7 @@ test('the overview reads configured income and payments without saving a monthly
     planning.recordedExpenses,
     planning.totalInvestment,
     planning.costs,
-    planning.provisions,
+    planning.annualPaymentProvision,
   ];
   await expect(legend.locator('dt')).toHaveText(expectedLabels);
   const amounts = legend.locator('dd:not([aria-hidden])');
