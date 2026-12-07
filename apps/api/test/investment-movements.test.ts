@@ -116,6 +116,11 @@ describe('Investment movements without cost-basis accounting', () => {
     expect(result.units).toBe('0');
     expect(result.averagePurchasePrice).toBe('50000');
   });
+  it('keeps the same rounded unit price when purchases at that price are repeated', () => {
+    const buys = Array.from({ length: 4 }, (_, i) => entry(String(i), 'buy', '300', 1n, i + 1));
+    expect(summarizeMovements('units', buys.slice(0, 1)).averagePurchasePrice).toBe('0.00003333');
+    expect(summarizeMovements('units', buys).averagePurchasePrice).toBe('0.00003333');
+  });
   it('distinguishes no purchases from zero-cost and sub-cent purchases', () => {
     expect(summarizeMovements('units', []).averagePurchasePrice).toBeNull();
     const price = (quantity: string, cost: bigint) =>

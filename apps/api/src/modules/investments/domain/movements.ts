@@ -96,11 +96,15 @@ export function investmentTotals(
 function averagePurchasePrice(paidCents: bigint, boughtAtoms: bigint): string | null {
   if (boughtAtoms === 0n) return null;
   if (paidCents === 0n) return '0';
-  const numerator = paidCents * scale;
   const denominator = boughtAtoms * 100n;
-  // Keep eight decimal places, extending precision for very small token prices.
-  const places = Math.max(8, denominator.toString().length - numerator.toString().length + 4);
-  const digits = roundRatio(numerator * 10n ** BigInt(places), denominator)
+  let places = 8;
+  let scaledNumerator = paidCents * scale * 10n ** BigInt(places);
+  // Extend beyond eight places only when needed to retain four significant digits.
+  while (scaledNumerator < 1000n * denominator) {
+    scaledNumerator *= 10n;
+    places++;
+  }
+  const digits = roundRatio(scaledNumerator, denominator)
     .toString()
     .padStart(places + 1, '0');
   const fraction = digits.slice(-places).replace(/0+$/, '');
