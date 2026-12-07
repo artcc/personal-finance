@@ -122,8 +122,19 @@ test('the overview reads configured income and payments without saving a monthly
     expect(annual.status()).toBe(201);
   }
 
+  const recorded = await page.request.post(`${baseURL}/api/v1/expenses`, {
+    headers,
+    data: {
+      name: 'Groceries',
+      category: 'groceries',
+      month: context.month,
+      date: context.today,
+      amount: { currency: 'EUR', minorUnits: '4000' },
+    },
+  });
+  expect(recorded.status()).toBe(201);
   await page.reload();
-  await expect(page.locator('.plan-hero-amount')).toContainText('840,00');
+  await expect(page.locator('.plan-hero-amount')).toContainText('800,00');
   const agendaSummary = agenda.locator('summary');
   await expect(agendaSummary).toContainText('360,00');
   await expect(agendaSummary).toContainText(planning.today);
@@ -136,19 +147,23 @@ test('the overview reads configured income and payments without saving a monthly
   await agendaSummary.press('Space');
   await expect(agenda.getByRole('list')).toBeHidden();
   const metrics = page.locator('.plan-metrics');
-  await expect(metrics.locator('.metric-share')).toHaveText([/58\s*% de tus ingresos/]);
+  await expect(metrics.locator('.metric-share')).toHaveText([/60\s*% de tus ingresos/]);
   await expect(metrics.getByRole('heading')).toHaveText([
     planning.monthlyExpenses,
     planning.totalIncome,
     planning.totalInvestment,
   ]);
-  await expect(metrics.locator('strong')).toContainText(['1.160,00', '2.000,00', '0,00']);
+  await expect(metrics.locator('strong')).toContainText(['1.200,00', '2.000,00', '0,00']);
   const chartControls = page.getByRole('group', { name: planning.chartType });
   const pie = page.getByRole('img', { name: planning.pie, exact: true });
   await expect(pie.locator('path title').first()).toContainText(planning.costs);
+  await expect(
+    pie.locator('path title').filter({ hasText: planning.recordedExpenses }),
+  ).toContainText('40,00');
   const legend = page.locator('.budget-legend-live');
   const expectedLabels = [
     planning.availability,
+    planning.recordedExpenses,
     planning.totalInvestment,
     planning.costs,
     planning.provisions,
@@ -158,7 +173,12 @@ test('the overview reads configured income and payments without saving a monthly
   const pieAmounts = await amounts.allTextContents();
   await chartControls.getByRole('button', { name: planning.bars }).click();
   await expect(pie).toHaveCount(0);
-  await expect(legend.locator('.budget-bar-track')).toHaveCount(4);
+  await expect(legend.locator('.budget-bar-track')).toHaveCount(5);
+  const recordedRow = legend
+    .locator('div')
+    .filter({ has: page.getByText(planning.recordedExpenses, { exact: true }) });
+  await expect(recordedRow.locator('.budget-share')).toHaveText(/2\s*%/);
+  await expect(recordedRow.locator('.budget-bar-track')).toBeVisible();
   await expect(legend.locator('dt')).toHaveText(expectedLabels);
   const costs = legend
     .locator('div')
@@ -209,7 +229,7 @@ test('the overview reads configured income and payments without saving a monthly
   });
   expect(revision.status()).toBe(201);
   await page.reload();
-  await expect(page.locator('.plan-hero-amount')).toContainText('740,00');
+  await expect(page.locator('.plan-hero-amount')).toContainText('700,00');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,
   );

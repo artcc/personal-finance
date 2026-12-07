@@ -92,16 +92,26 @@ export function PlanningPage({ view = 'overview' }: { view?: 'overview' | 'histo
       ) : (
         <>
           {plan.closed && <p className="closed-plan-notice">{t('closed')}</p>}
-          {!plan.incomes.length && !plan.charges.length && (
-            <section className="data-empty">
-              <h2>{t('emptyTitle')}</h2>
-            </section>
-          )}
+          {!plan.incomes.length &&
+            !plan.charges.length &&
+            plan.recordedExpenses.minorUnits === '0' && (
+              <section className="data-empty">
+                <h2>{t('emptyTitle')}</h2>
+              </section>
+            )}
           {plan.weeklyPayments && (
             <WeeklyPayments key={plan.weeklyPayments.start} week={plan.weeklyPayments} />
           )}
-          <PlanSummaryView plan={plan} monthlyExpenses={plan.fixedExpenses} />
-          <BudgetChart summary={plan.summary} />
+          <PlanSummaryView
+            plan={plan}
+            monthlyExpenses={plan.totalMonthlyExpenses}
+            availableAmount={plan.availableAfterExpenses}
+          />
+          <BudgetChart
+            summary={plan.summary}
+            recordedExpenses={plan.recordedExpenses}
+            availableAmount={plan.availableAfterExpenses}
+          />
           <PlannedTransfers plan={plan} />
           <nav className="setup-links">
             {sortByLabel(
@@ -214,9 +224,11 @@ function PlannedTransfers({ plan }: { plan: components['schemas']['MonthOverview
 function PlanSummaryView({
   plan,
   monthlyExpenses,
+  availableAmount = plan.summary.plannedAvailability,
 }: {
   plan: Overview;
   monthlyExpenses?: Overview['summary']['monthlyCosts'];
+  availableAmount?: Money;
 }) {
   const { t, i18n } = useTranslation('planning');
   const { spendableIncome, plannedInvestment } = plan.summary;
@@ -246,7 +258,7 @@ function PlanSummaryView({
         { label: t('provisions'), value: plan.summary.annualProvisions },
         { label: t('investment'), value: plan.summary.plannedInvestment },
       ];
-  const negative = BigInt(plan.summary.plannedAvailability.minorUnits) < 0n;
+  const negative = BigInt(availableAmount.minorUnits) < 0n;
   return (
     <>
       <section
@@ -255,7 +267,7 @@ function PlanSummaryView({
       >
         <div>
           <h2 id="availability-title">{t(negative ? 'shortfall' : 'availability')}</h2>
-          <p className="plan-hero-amount">{formatMoney(plan.summary.plannedAvailability)}</p>
+          <p className="plan-hero-amount">{formatMoney(availableAmount)}</p>
           <p>{t('availabilityHint')}</p>
         </div>
       </section>

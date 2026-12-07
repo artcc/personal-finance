@@ -28,6 +28,7 @@
   --info: #334e60;
   --info-surface: #e7edf2;
   --chart-costs: #526e87;
+  --chart-recorded-expenses: #b65c42;
   --chart-provisions: #ad8437;
   --chart-investment: #80739c;
   --backdrop: rgb(16 43 50 / 40%);
@@ -67,6 +68,7 @@
   --info: #bfdcf3;
   --info-surface: #243746;
   --chart-costs: #8fb8da;
+  --chart-recorded-expenses: #ee977b;
   --chart-provisions: #dfb465;
   --chart-investment: #bca3d8;
   --backdrop: rgb(2 8 11 / 72%);

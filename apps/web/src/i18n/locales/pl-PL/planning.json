@@ -1,4 +1,5 @@
 {
+  "recordedExpenses": "Zarejestrowane wydatki",
   "shareOfIncome": "{{share}} Twoich dochodów",
   "weeklyPayments": "Płatności w tym tygodniu",
   "paymentCount_one": "{{count}} płatność",
@@ -90,7 +91,7 @@
   "spaceLabel": "Przegródka",
   "byAccount": "Przelewy na poszczególne rachunki lub do przegródek",
   "totalIncome": "Łączny dochód",
-  "monthlyExpenses": "Wydatki miesięczne",
+  "monthlyExpenses": "Łączne wydatki miesięczne",
   "totalInvestment": "Łączna kwota inwestycji w miesiącu",
   "chartType": "Typ wykresu",
   "pie": "Kołowy",

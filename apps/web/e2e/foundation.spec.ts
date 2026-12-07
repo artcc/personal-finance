@@ -444,6 +444,15 @@ test('records spending in one month, retains its category and confirms deletion'
   await dialog.getByRole('button', { name: finance.save }).click();
   const row = page.getByRole('article').filter({ hasText: 'March petrol' });
   await expect(row.getByText(expenses.categories.fuel)).toBeVisible();
+  const breakdown = page.locator('.planning-panel').filter({
+    has: page.getByRole('heading', { name: planning.budgetTitle }),
+  });
+  await page.goto('/planning/2025-03');
+  await expect(breakdown.getByText(planning.recordedExpenses)).toBeVisible();
+  await expect(page.locator('.plan-hero-amount')).toContainText('-80,15');
+  await page.goto('/planning/2025-04');
+  await expect(breakdown.getByRole('heading', { name: planning.budgetTitle })).toBeVisible();
+  await expect(breakdown.getByText(planning.recordedExpenses)).toHaveCount(0);
   await page.goto('/expenses?month=2025-04');
   await expect(page.getByRole('heading', { name: expenses.empty })).toBeVisible();
   await page.goto('/expenses?month=2025-03');

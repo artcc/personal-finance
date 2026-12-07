@@ -1,4 +1,5 @@
 {
+  "recordedExpenses": "Vastgelegde uitgaven",
   "shareOfIncome": "{{share}} van je inkomen",
   "weeklyPayments": "Betalingen deze week",
   "paymentCount_one": "{{count}} betaling",
@@ -88,7 +89,7 @@
   "spaceLabel": "Potje",
   "byAccount": "Overboekingen naar elke rekening of elk potje",
   "totalIncome": "Totale inkomsten",
-  "monthlyExpenses": "Maandelijkse uitgaven",
+  "monthlyExpenses": "Totale maandelijkse uitgaven",
   "totalInvestment": "Totale maandelijkse belegging",
   "chartType": "Grafiektype",
   "pie": "Cirkeldiagram",

@@ -1,4 +1,5 @@
 {
+  "recordedExpenses": "Erfasste Ausgaben",
   "shareOfIncome": "{{share}} deiner Einnahmen",
   "weeklyPayments": "Zahlungen diese Woche",
   "paymentCount_one": "{{count}} Zahlung",
@@ -88,7 +89,7 @@
   "spaceLabel": "Unterbereich",
   "byAccount": "Überweisungen auf die einzelnen Konten oder Unterbereiche",
   "totalIncome": "Gesamteinkommen",
-  "monthlyExpenses": "Monatliche Ausgaben",
+  "monthlyExpenses": "Monatliche Gesamtausgaben",
   "totalInvestment": "Monatliche Gesamtinvestition",
   "chartType": "Diagrammtyp",
   "pie": "Kreisdiagramm",

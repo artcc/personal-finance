@@ -139,7 +139,11 @@ function arcPoint(share: number) {
 
 export function BudgetChart({
   summary,
+  recordedExpenses,
+  availableAmount = summary.plannedAvailability,
 }: {
+  recordedExpenses?: Money;
+  availableAmount?: Money;
   summary: Pick<
     MonthlyPlan['summary'],
     | 'spendableIncome'
@@ -152,13 +156,22 @@ export function BudgetChart({
   const { t, i18n } = useTranslation('planning');
   const [view, setView] = useState<'pie' | 'bars'>('pie');
   const income = BigInt(summary.spendableIncome.minorUnits);
-  const available = BigInt(summary.plannedAvailability.minorUnits);
+  const available = BigInt(availableAmount.minorUnits);
   const canChart = income > 0n && available >= 0n;
   const values: Array<{ key: string; amount: Money; color: string }> = [
     { key: 'costs', amount: summary.monthlyCosts, color: 'var(--chart-costs)' },
     { key: 'provisions', amount: summary.annualProvisions, color: 'var(--chart-provisions)' },
     { key: 'totalInvestment', amount: summary.plannedInvestment, color: 'var(--chart-investment)' },
-    { key: 'availability', amount: summary.plannedAvailability, color: 'var(--primary)' },
+    ...(recordedExpenses && recordedExpenses.minorUnits !== '0'
+      ? [
+          {
+            key: 'recordedExpenses',
+            amount: recordedExpenses,
+            color: 'var(--chart-recorded-expenses)',
+          },
+        ]
+      : []),
+    { key: 'availability', amount: availableAmount, color: 'var(--primary)' },
   ];
   const percent = new Intl.NumberFormat(numberLocale(), {
     style: 'percent',

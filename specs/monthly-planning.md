@@ -2,13 +2,15 @@
 
 `GET /api/v1/monthly-plans/overview?month=YYYY-MM` reads the applicable sources without writing a plan. The overview groups positive tax reserves and planned charges by their configured accounts and spaces. It shows spendable income, expense and provision totals; the full income breakdown and scheduled due dates remain available when inspecting a saved revision under Versions. Fixed monthly expenses equal monthly costs plus annual provisions. Annual instalments are never charged twice. Closed months use their saved inputs and overrides. Existing drafts and manually saved allocations are available under Versions; viewing the overview never rewrites them.
 
-The three overview cards reconcile to planned availability: total income is spendable income after tax reserves, monthly expenses are monthly costs plus the month's annual provisions, and total investment is the month's planned contributions. An annual payment due in the selected month is not added again.
+The three overview cards reconcile to monthly availability: total income is spendable income after tax reserves, **Total monthly expenses** is monthly costs plus annual provisions plus the month's recorded expenses, and total investment is the month's planned contributions. Monthly availability equals total income minus total monthly expenses minus total investment. An annual payment due in the selected month is not added again.
 
 `weeklyPayments` is null outside the current planning-zone month or when no positive payment is scheduled in the current Monday–Sunday week. Otherwise it includes the planning date, inclusive week bounds, dated payments in chronological order and their exact total. Weeks spanning two months use each month's applicable sources or closed snapshot. Amounts come from the payment schedule, including annual instalments, not planning charges or provisions. The agenda does not change availability, transfers or saved revisions.
 
 The overview's `transfers` list shows one nonzero total per destination, grouped by account ID and optional space ID. Direct account amounts exclude transfers to spaces. Expanding a destination shows only the nonzero monthly costs, annual provisions, planned investment contributions and positive tax reserves included in its total. Each line uses the source title and effective amount for the selected month, including applicable overrides.
 
 For example, a space with a monthly bill of EUR 30 and an annual bill of EUR 240 shows a single EUR 50 transfer in each active month, including the month when the annual bill is due. Bills assigned directly to the parent account or to a different space appear on their own destination rows.
+
+The overview returns `recordedExpenses`, `totalMonthlyExpenses` and `availableAfterExpenses` for the authenticated workspace and month. The latter is `summary.plannedAvailability` minus `recordedExpenses`. The original `fixedExpenses` and plan summary retain their plan-only meanings. The live breakdown includes a recorded-expense category only when positive. For closed months it uses the closed plan and the current recorded expenses for that month; viewing a saved revision still shows its original chart.
 
 ## Saved-plan API compatibility
 

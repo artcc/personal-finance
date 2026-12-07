@@ -1,6 +1,6 @@
 # Monthly expenses
 
-**Plan setup → Expenses** records actual spending independently of the monthly overview.
+**Plan setup → Expenses** records actual spending for the monthly overview.
 
 ## What an expense represents
 
@@ -59,7 +59,7 @@ For visual acceptance, switch Payments to cards and open Expenses: the month and
 | Record EUR 275 spent on groceries in April. Then correct March's groceries amount to EUR 350. | March totals EUR 430; April still totals EUR 275. |
 | Delete March's Fuel after confirmation. | March totals EUR 350. April is unchanged. |
 
-Throughout the example, the monthly overview, availability, transfers, payment schedule and saved plan versions retain their existing values. Expenses are not payment commitments.
+Each month's expenses increase its live **Total monthly expenses** and decrease its **Available this month** by the same amount. In the example, deleting March's fuel reduces March's total by EUR 80 and restores EUR 80 of availability; April is unchanged. Recorded expenses have their own legend entry and chart series. They do not generate transfers, payment schedules or changes to saved plan versions.
 
 ## Workspace data
 

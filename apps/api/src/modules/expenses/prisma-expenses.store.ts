@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { DatabaseService } from '../../shared/database.service.js';
+import { monthExpenseTotals } from '../../shared/infrastructure/month-expense-totals.js';
 import { aggregateMoney, cents, money } from '../../shared/domain/money.js';
 import { FinancialError } from '../../shared/domain/financial-error.js';
 import {
@@ -33,10 +34,7 @@ export class PrismaExpensesStore implements ExpensesStore {
             date: true,
           },
         }),
-        // PostgreSQL sums bigint columns as numeric. Keep even very large totals exact.
-        this.database.client.$queryRaw<{ count: number; cents: string }[]>`
-        SELECT count(*)::int AS count, coalesce(sum(amount_cents), 0)::text AS cents
-        FROM expenses WHERE user_id = ${userId}::uuid AND month = ${month}`,
+        monthExpenseTotals(this.database.client, userId, month),
       ],
       { isolationLevel: 'RepeatableRead' },
     );

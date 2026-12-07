@@ -135,6 +135,18 @@ describe('Monthly plan financial invariants', () => {
       }).transfers,
     ).toEqual([]);
   });
+  it('counts recorded spending once in the monthly total and available amount, including deficits', () => {
+    const data = inputs();
+    const original = monthlyOverview(data);
+    for (const spent of [0n, 12345n, 90000n, 90001n, 9999999999999999n]) {
+      const result = monthlyOverview(data, [], spent);
+      expect(result.recordedExpenses.minorUnits).toBe(String(spent));
+      expect(result.totalMonthlyExpenses.minorUnits).toBe(String(90000n + spent));
+      expect(result.availableAfterExpenses.minorUnits).toBe(String(90000n - spent));
+      expect(result.summary).toEqual(original.summary);
+      expect(result.transfers).toEqual(original.transfers);
+    }
+  });
   it('keeps availability, everyday allocations, and unallocated cash distinct', () => {
     const snapshot = makeSnapshot('2026-10', inputs());
     snapshot.allocations.push(

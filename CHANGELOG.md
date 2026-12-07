@@ -6,7 +6,7 @@ All notable changes to this project are documented here, following [Keep a Chang
 
 ### Added
 
-- **Plan setup → Expenses** records actual spending by date and category, with independent monthly totals, editing and deletion. The spending date defaults to today in the current month and can be corrected later. Earlier records keep their month without an inferred day. Expenses are included in financial exports and personal MCP access and do not change the monthly overview.
+- **Plan setup → Expenses** records actual spending by date and category, with independent monthly totals, editing and deletion. The spending date defaults to today in the current month and can be corrected later. Earlier records keep their month without an inferred day. Recorded spending increases total monthly expenses, reduces monthly availability, and appears in the breakdown chart and legend. Financial exports and personal MCP access include expenses.
 
 ### Changed
 

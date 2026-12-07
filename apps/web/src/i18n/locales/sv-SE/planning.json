@@ -1,4 +1,5 @@
 {
+  "recordedExpenses": "Registrerade utgifter",
   "shareOfIncome": "{{share}} av din inkomst",
   "weeklyPayments": "Veckans betalningar",
   "paymentCount_one": "{{count}} betalning",
@@ -88,7 +89,7 @@
   "spaceLabel": "Kontofack",
   "byAccount": "Överföringar till varje konto eller kontofack",
   "totalIncome": "Total inkomst",
-  "monthlyExpenses": "Månadsutgifter",
+  "monthlyExpenses": "Totala månadsutgifter",
   "totalInvestment": "Månadens totala investering",
   "chartType": "Diagramtyp",
   "pie": "Cirkeldiagram",

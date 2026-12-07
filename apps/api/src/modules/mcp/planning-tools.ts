@@ -16,7 +16,7 @@ export function planningTools(plans: PlanningService) {
   return [
     tool(
       'get_month_overview',
-      'Read planned availability, scheduled payments and transfers by destination without creating a plan.',
+      'Read totalMonthlyExpenses and availableAfterExpenses including recorded spending, the original planned availability, scheduled payments and transfers without creating a plan.',
       'read',
       monthInput,
       (user, { month }) => plans.overview(user, month),

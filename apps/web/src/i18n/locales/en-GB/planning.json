@@ -1,4 +1,5 @@
 {
+  "recordedExpenses": "Recorded expenses",
   "shareOfIncome": "{{share}} of your income",
   "weeklyPayments": "Payments this week",
   "paymentCount_one": "{{count}} payment",
@@ -88,7 +89,7 @@
   "spaceLabel": "Space",
   "byAccount": "Transfers to each account or space",
   "totalIncome": "Total income",
-  "monthlyExpenses": "Monthly expenses",
+  "monthlyExpenses": "Total monthly expenses",
   "totalInvestment": "Total monthly investment",
   "chartType": "Chart type",
   "pie": "Pie chart",

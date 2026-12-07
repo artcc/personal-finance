@@ -1,4 +1,4 @@
-import { cents, money } from '../../../shared/domain/money.js';
+import { aggregateMoney, cents, money } from '../../../shared/domain/money.js';
 import type { Money } from '../../../shared/domain/money.js';
 import type { Destination } from '../../../shared/domain/calendar.js';
 import { validMonth } from '../../../shared/domain/calendar.js';
@@ -225,6 +225,7 @@ function transfersByDestination(rows: AllocationView[]) {
 export function monthlyOverview(
   input: Pick<PlanSnapshot, 'incomes' | 'charges'>,
   overrides: PlanSnapshot['overrides'] = [],
+  recordedExpenseCents = 0n,
 ) {
   const {
     incomes,
@@ -271,6 +272,9 @@ export function monthlyOverview(
       plannedAvailability: money(availability),
     },
     fixedExpenses: money(monthlyCosts + annualProvisions),
+    recordedExpenses: aggregateMoney(recordedExpenseCents),
+    totalMonthlyExpenses: aggregateMoney(monthlyCosts + annualProvisions + recordedExpenseCents),
+    availableAfterExpenses: aggregateMoney(availability - recordedExpenseCents),
   };
 }
 

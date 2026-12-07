@@ -140,7 +140,7 @@ afterAll(async () => {
 });
 
 describe('User-scoped financial configuration and transactions', () => {
-  it('records actual spending independently of plans, other months and other owners', async () => {
+  it('updates the live overview only for the month and owner of the recorded spending', async () => {
     const month = '2025-03';
     const overviewPath = `monthly-plans/overview?month=${month}`;
     const overview = await request('GET', overviewPath);
@@ -182,9 +182,21 @@ describe('User-scoped financial configuration and transactions', () => {
     expect(writes.map((r) => r.statusCode).sort()).toEqual([204, 409]);
     expect((await request('DELETE', path, { expectedVersion: 1 })).statusCode).toBe(409);
     expect((await request('GET', list)).json()).toMatchObject({ totalSpent: money(9001n) });
-    expect((await request('GET', overviewPath)).json()).toEqual(overview.json());
+    expect((await request('GET', overviewPath)).json()).toEqual({
+      ...overview.json(),
+      recordedExpenses: money(9001n),
+      totalMonthlyExpenses: money(9001n),
+      availableAfterExpenses: money(-9001n),
+    });
     expect((await request('DELETE', path, { expectedVersion: 2 })).statusCode).toBe(204);
     expect((await request('GET', list)).json()).toMatchObject({ total: 1, totalSpent: money(1n) });
+    expect((await request('GET', overviewPath)).json()).toMatchObject({
+      totalMonthlyExpenses: money(1n),
+      availableAfterExpenses: money(-1n),
+    });
+    expect((await request('GET', overviewPath, null, second)).json()).toMatchObject({
+      recordedExpenses: money(0n),
+    });
   });
   it('issues one stable MCP token and isolates its reads, writes and revocation', async () => {
     const enable = () => request('POST', 'integrations/mcp', { write: true });
@@ -208,6 +220,23 @@ describe('User-scoped financial configuration and transactions', () => {
       });
     expect((await call('list_accounts', {})).body).not.toContain(foreign.id);
     expect((await call('list_accounts', {})).body).toContain(account.id);
+    const month = '2025-02';
+    expect(
+      (
+        await request('POST', 'expenses', {
+          month,
+          name: 'Fuel',
+          category: 'fuel',
+          amount: money(2500n),
+        })
+      ).statusCode,
+    ).toBe(201);
+    const result = (await call('get_month_overview', { month })).json().result;
+    expect(JSON.parse(result.content[0].text)).toMatchObject({
+      recordedExpenses: money(2500n),
+      totalMonthlyExpenses: money(2500n),
+      availableAfterExpenses: money(-2500n),
+    });
     expect(
       (await call('create_space', { accountId: foreign.id, name: 'Test' })).json().result,
     ).toMatchObject({ isError: true, content: [{ type: 'text', text: 'ACCOUNT_NOT_FOUND' }] });

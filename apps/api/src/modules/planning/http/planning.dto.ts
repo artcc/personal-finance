@@ -153,6 +153,18 @@ export class MonthOverviewDto extends PickType(MonthlyPlanDto, [
       'Scheduled payments for the current planning-zone week (Monday to Sunday), ordered by date. Null for other months or an empty week. Informational only.',
   })
   weeklyPayments!: WeeklyPaymentsDto | null;
+  @ApiProperty({ type: () => MoneyDto, description: 'Actual expenses recorded for this month.' })
+  recordedExpenses!: MoneyDto;
+  @ApiProperty({
+    type: () => MoneyDto,
+    description: 'Monthly costs, annual provisions and recorded expenses.',
+  })
+  totalMonthlyExpenses!: MoneyDto;
+  @ApiProperty({
+    type: () => MoneyDto,
+    description: 'Planned availability minus recorded expenses, including any shortfall.',
+  })
+  availableAfterExpenses!: MoneyDto;
   @ApiProperty({ type: () => OverviewSummaryDto }) summary!: OverviewSummaryDto;
   @ApiProperty({ type: () => MoneyDto }) fixedExpenses!: MoneyDto;
   @ApiProperty({ type: Boolean }) closed!: boolean;

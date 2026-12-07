@@ -1,4 +1,5 @@
 {
+  "recordedExpenses": "Dépenses enregistrées",
   "shareOfIncome": "{{share}} de vos revenus",
   "weeklyPayments": "Paiements de la semaine",
   "paymentCount_one": "{{count}} paiement",
@@ -88,7 +89,7 @@
   "spaceLabel": "Espace",
   "byAccount": "Virements vers chaque compte ou espace",
   "totalIncome": "Revenus totaux",
-  "monthlyExpenses": "Dépenses mensuelles",
+  "monthlyExpenses": "Total des dépenses mensuelles",
   "totalInvestment": "Investissement mensuel total",
   "chartType": "Type de graphique",
   "pie": "Circulaire",
