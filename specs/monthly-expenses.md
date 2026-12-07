@@ -63,6 +63,8 @@ Each month's expenses increase its live **Total monthly expenses** and decrease 
 
 ## Workspace data
 
+The **Recorded expenses for the month** panel in the monthly overview lists these same entries for the selected month.
+
 `GET /api/v1/expenses?month=YYYY-MM` returns an ordered page and the full month's `totalSpent`. `POST /api/v1/expenses` records spending; `PATCH` and `DELETE /api/v1/expenses/{id}` require the observed `expectedVersion`. All writes add an audit event in the same transaction.
 
 Entries follow the existing workspace ownership, stale-edit and financial data portability rules. Export and restore preserve month, date when known, label, category identifier and exact amount. Older exports without expenses restore with none. HTTP and MCP clients may omit `date` (`YYYY-MM-DD`): a create then records only the month; an edit preserves the existing date. Workspace clearing also clears expenses.

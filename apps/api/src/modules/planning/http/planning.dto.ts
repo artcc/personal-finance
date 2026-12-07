@@ -1,5 +1,6 @@
 import { ApiProperty, ApiPropertyOptional, PickType } from '@nestjs/swagger';
 import { DestinationDto, MoneyDto, MoneyInputDto } from '../../../shared/http/financial.dto.js';
+import { expenseCategories } from '../../expenses/expense.js';
 
 export class PlanningMonthDto {
   @ApiProperty({ type: String, example: '2026-10' }) month!: string;
@@ -155,6 +156,12 @@ export class MonthOverviewDto extends PickType(MonthlyPlanDto, [
   weeklyPayments!: WeeklyPaymentsDto | null;
   @ApiProperty({ type: () => MoneyDto, description: 'Actual expenses recorded for this month.' })
   recordedExpenses!: MoneyDto;
+  @ApiProperty({
+    enum: [...expenseCategories],
+    isArray: true,
+    description: 'Distinct categories of expenses recorded in the selected month.',
+  })
+  recordedExpenseCategories!: (typeof expenseCategories)[number][];
   @ApiProperty({
     type: () => MoneyDto,
     description: 'Monthly costs, annual provisions and recorded expenses.',

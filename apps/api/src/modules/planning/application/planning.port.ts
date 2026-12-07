@@ -1,3 +1,4 @@
+import type { ExpenseCategory } from '../../expenses/expense.js';
 import type {
   PlanInputs,
   ChargeLine,
@@ -38,7 +39,7 @@ export interface PlanningWork {
   byMonth(month: string): Promise<StoredPlan | null>;
   byId(id: string, revision?: number): Promise<StoredPlan | null>;
   inputs(month: string): Promise<PlanInputs>;
-  recordedExpenseCents(month: string): Promise<bigint>;
+  recordedExpenseSummary(month: string): Promise<{ cents: bigint; categories: ExpenseCategory[] }>;
   scheduledCharges(month: string): Promise<Pick<ChargeLine, 'name' | 'duePayments'>[]>;
   destinations(month: string): Promise<PlanDestination[]>;
   create(snapshot: PlanSnapshot, summary: PlanSummary): Promise<StoredPlan>;

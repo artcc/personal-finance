@@ -122,17 +122,23 @@ test('the overview reads configured income and payments without saving a monthly
     expect(annual.status()).toBe(201);
   }
 
-  const recorded = await page.request.post(`${baseURL}/api/v1/expenses`, {
-    headers,
-    data: {
-      name: 'Groceries',
-      category: 'groceries',
-      month: context.month,
-      date: context.today,
-      amount: { currency: 'EUR', minorUnits: '4000' },
-    },
-  });
-  expect(recorded.status()).toBe(201);
+  for (const [name, category, minorUnits] of [
+    ['Taxi', 'transport', '500'],
+    ['Groceries', 'groceries', '2500'],
+    ['Fuel', 'fuel', '1000'],
+  ]) {
+    const recorded = await page.request.post(`${baseURL}/api/v1/expenses`, {
+      headers,
+      data: {
+        name,
+        category,
+        month: context.month,
+        date: context.today,
+        amount: { currency: 'EUR', minorUnits },
+      },
+    });
+    expect(recorded.status()).toBe(201);
+  }
   await page.reload();
   await expect(page.locator('.plan-hero-amount')).toContainText('800,00');
   const agendaSummary = agenda.locator('summary');
@@ -191,7 +197,22 @@ test('the overview reads configured income and payments without saving a monthly
   await expect(page.getByRole('heading', { name: planning.incomeBreakdown })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: planning.chargeBreakdown })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: planning.duePayments })).toHaveCount(0);
-  const transfers = page.locator('.planned-amount-list li');
+  const expensePanel = page.getByRole('region', { name: planning.recordedExpensesForMonth });
+  const expenseSummary = expensePanel.locator('summary');
+  await expect(expenseSummary.locator('span')).toHaveText(
+    'Gastos de alimentación, combustible y otros',
+  );
+  await expect(expenseSummary).toContainText('40,00');
+  await expect(expensePanel.getByText('Groceries')).toBeHidden();
+  await expenseSummary.press('Enter');
+  await expect(expensePanel.getByText('Groceries')).toBeVisible();
+  const groceries = expensePanel.locator('dl > div').filter({ hasText: 'Groceries' });
+  await expect(groceries.locator('time')).toHaveAttribute('datetime', context.today);
+  await expect(groceries.locator('dd')).toContainText('25,00');
+  const transferPanel = page.locator('section').filter({
+    has: page.getByRole('heading', { name: planning.byAccount }),
+  });
+  const transfers = transferPanel.locator('.planned-amount-list li');
   const expectedTransfers = [
     ['Month account', finance.account, '1.100,00'],
     ['Month account / Bills', planning.spaceLabel, '50,00'],

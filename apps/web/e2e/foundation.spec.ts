@@ -450,9 +450,15 @@ test('records spending in one month, retains its category and confirms deletion'
   await page.goto('/planning/2025-03');
   await expect(breakdown.getByText(planning.recordedExpenses)).toBeVisible();
   await expect(page.locator('.plan-hero-amount')).toContainText('-80,15');
+  await expect(
+    page.getByRole('region', { name: planning.recordedExpensesForMonth }).locator('summary span'),
+  ).toHaveText('Gastos de combustible');
   await page.goto('/planning/2025-04');
   await expect(breakdown.getByRole('heading', { name: planning.budgetTitle })).toBeVisible();
   await expect(breakdown.getByText(planning.recordedExpenses)).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: planning.recordedExpensesForMonth })).toHaveCount(
+    0,
+  );
   await page.goto('/expenses?month=2025-04');
   await expect(page.getByRole('heading', { name: expenses.empty })).toBeVisible();
   await page.goto('/expenses?month=2025-03');

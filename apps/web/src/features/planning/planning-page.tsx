@@ -16,6 +16,7 @@ import { formatMoneyShare, formatMoney, type Money } from '../finance/presentati
 import type { components } from '@personal-finance/api-client';
 import { BudgetChart, PlanningCharts } from './planning-charts';
 import { MonthPicker } from '../finance/month-picker';
+import { RecurringExpenses } from './recurring-expenses';
 import { WeeklyPayments } from './weekly-payments';
 type Overview = Pick<
   components['schemas']['MonthOverviewDto'],
@@ -112,6 +113,15 @@ export function PlanningPage({ view = 'overview' }: { view?: 'overview' | 'histo
             recordedExpenses={plan.recordedExpenses}
             availableAmount={plan.availableAfterExpenses}
           />
+          {plan.recordedExpenses.minorUnits !== '0' && (
+            <RecurringExpenses
+              key={month}
+              month={month}
+              userId={session.user.id}
+              total={plan.recordedExpenses}
+              categories={plan.recordedExpenseCategories}
+            />
+          )}
           <PlannedTransfers plan={plan} />
           <nav className="setup-links">
             {sortByLabel(

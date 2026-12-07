@@ -1,5 +1,8 @@
 {
   "recordedExpenses": "Erfasste Ausgaben",
+  "recordedExpensesForMonth": "Erfasste Ausgaben des Monats",
+  "expensesByCategory": "Ausgaben: {{categories}}",
+  "otherExpensesInList": "weitere",
   "shareOfIncome": "{{share}} deiner Einnahmen",
   "weeklyPayments": "Zahlungen diese Woche",
   "paymentCount_one": "{{count}} Zahlung",

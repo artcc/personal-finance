@@ -106,13 +106,20 @@ export class PlanningService {
     return this.store.transaction(userId, async (work) => {
       const saved = await work.byMonth(month);
       const closed = saved?.state === 'closed';
+      const expenses = await work.recordedExpenseSummary(month);
       const totals = monthlyOverview(
         closed ? saved.snapshot : await work.inputs(month),
         closed ? saved.snapshot.overrides : [],
-        await work.recordedExpenseCents(month),
+        expenses.cents,
       );
       const current = this.clock.context();
-      const overview = { month, ...totals, closed, savedPlanId: saved?.id ?? null };
+      const overview = {
+        month,
+        ...totals,
+        recordedExpenseCategories: expenses.categories,
+        closed,
+        savedPlanId: saved?.id ?? null,
+      };
       if (month !== current.month) return { ...overview, weeklyPayments: null };
       const week = planningWeek(current.today);
       const adjacentMonth = [week.start, week.end]

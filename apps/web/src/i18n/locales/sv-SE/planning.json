@@ -1,5 +1,8 @@
 {
   "recordedExpenses": "Registrerade utgifter",
+  "recordedExpensesForMonth": "Månadens registrerade utgifter",
+  "expensesByCategory": "Utgifter: {{categories}}",
+  "otherExpensesInList": "övriga",
   "shareOfIncome": "{{share}} av din inkomst",
   "weeklyPayments": "Veckans betalningar",
   "paymentCount_one": "{{count}} betalning",

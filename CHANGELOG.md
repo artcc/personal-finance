@@ -4,12 +4,15 @@ All notable changes to this project are documented here, following [Keep a Chang
 
 ## [Unreleased]
 
+## [0.1.20] - 2026-12-07
+
 ### Added
 
 - **Plan setup → Expenses** records actual spending by date and category, with independent monthly totals, editing and deletion. The spending date defaults to today in the current month and can be corrected later. Earlier records keep their month without an inferred day. Recorded spending increases total monthly expenses, reduces monthly availability, and appears in the breakdown chart and legend. Financial exports and personal MCP access include expenses.
 
 ### Changed
 
+- The monthly overview now includes an expandable **Recorded expenses for the month** panel above transfers. It previews up to two categories and the full month's total; expanding it shows the itemised detail.
 - The monthly breakdown now defaults to a pie chart instead of a ring chart.
 - Workspace navigation links within Plan setup and Financial tracking follow the alphabetical order of their translated labels.
 - The [personal MCP access guide](specs/integrations.md) explains how the API authenticates tool calls, enforces permissions and returns results or errors.

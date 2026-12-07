@@ -12,6 +12,8 @@ For example, a space with a monthly bill of EUR 30 and an annual bill of EUR 240
 
 The overview returns `recordedExpenses`, `totalMonthlyExpenses` and `availableAfterExpenses` for the authenticated workspace and month. The latter is `summary.plannedAvailability` minus `recordedExpenses`. The original `fixedExpenses` and plan summary retain their plan-only meanings. The live breakdown includes a recorded-expense category only when positive. For closed months it uses the closed plan and the current recorded expenses for that month; viewing a saved revision still shows its original chart.
 
+The overview also returns `recordedExpenseCategories`: the distinct category identifiers used across all recorded expenses for the month, or an empty array when there are none. This lets the collapsed expense panel name categories before loading any detail pages.
+
 ## Saved-plan API compatibility
 
 Generating a month creates one draft per user and month from the applicable income and commitment revisions. Generating it again returns the existing plan. The snapshot retains source identities, inputs, destination labels, calculation policy and input fingerprint. Merely opening a saved month does not refresh it.

@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { MonthlyPlan, MonthlyPlanRevision } from '../../../generated/prisma/client.js';
 import { DatabaseService } from '../../../shared/database.service.js';
 import { monthExpenseTotals } from '../../../shared/infrastructure/month-expense-totals.js';
+import { expenseCategory } from '../../expenses/expense.js';
 import {
   financialEvent,
   financialWrite,
@@ -77,10 +78,13 @@ export class PrismaPlanningStore implements PlanningStore {
           return plan ? byId(plan.id) : null;
         },
         inputs: (month) => readPlanningInputs(transaction, userId, month),
-        recordedExpenseCents: async (month) => {
+        recordedExpenseSummary: async (month) => {
           const [total] = await monthExpenseTotals(transaction, userId, month);
           if (!total) throw new Error('Missing expense summary');
-          return BigInt(total.cents);
+          return {
+            cents: BigInt(total.cents),
+            categories: expenseCategory.array().parse(total.categories),
+          };
         },
         scheduledCharges: async (month) =>
           (await readProjectedCommitments(transaction, userId, month)).map(

@@ -185,6 +185,7 @@ describe('User-scoped financial configuration and transactions', () => {
     expect((await request('GET', overviewPath)).json()).toEqual({
       ...overview.json(),
       recordedExpenses: money(9001n),
+      recordedExpenseCategories: ['fuel'],
       totalMonthlyExpenses: money(9001n),
       availableAfterExpenses: money(-9001n),
     });
@@ -196,6 +197,7 @@ describe('User-scoped financial configuration and transactions', () => {
     });
     expect((await request('GET', overviewPath, null, second)).json()).toMatchObject({
       recordedExpenses: money(0n),
+      recordedExpenseCategories: [],
     });
   });
   it('issues one stable MCP token and isolates its reads, writes and revocation', async () => {
@@ -234,6 +236,7 @@ describe('User-scoped financial configuration and transactions', () => {
     const result = (await call('get_month_overview', { month })).json().result;
     expect(JSON.parse(result.content[0].text)).toMatchObject({
       recordedExpenses: money(2500n),
+      recordedExpenseCategories: ['fuel'],
       totalMonthlyExpenses: money(2500n),
       availableAfterExpenses: money(-2500n),
     });

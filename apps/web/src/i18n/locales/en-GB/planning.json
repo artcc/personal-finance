@@ -1,5 +1,8 @@
 {
   "recordedExpenses": "Recorded expenses",
+  "recordedExpensesForMonth": "Recorded expenses for the month",
+  "expensesByCategory": "Spending on {{categories}}",
+  "otherExpensesInList": "others",
   "shareOfIncome": "{{share}} of your income",
   "weeklyPayments": "Payments this week",
   "paymentCount_one": "{{count}} payment",

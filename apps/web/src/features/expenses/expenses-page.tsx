@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useOutletContext } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { components } from '@personal-finance/api-client';
@@ -13,7 +13,7 @@ import { Input } from '../../components/ui/input';
 import { Select } from '../../components/ui/select';
 import { formatCalendarDate, lastDayOfMonth, monthLabel } from '../../i18n/dates';
 import { api } from '../../lib/api';
-import { requireData, requireSuccess } from '../../lib/api-error';
+import { requireSuccess } from '../../lib/api-error';
 import { csrfHeaders } from '../../lib/csrf';
 import type { Session } from '../auth/session';
 import { MonthPicker } from '../finance/month-picker';
@@ -25,6 +25,7 @@ import { Field, FinanceError, Pagination, ResourceDialog } from '../finance/shar
 import { useFinancialContext } from '../finance/use-financial-context';
 import { useRecordView } from '../finance/use-record-view';
 import { useWorkspaceMonth } from '../finance/workspace-month';
+import { useMonthlyExpenses } from './use-monthly-expenses';
 
 type Expense = components['schemas']['ExpenseRecordDto'];
 const categories = [
@@ -209,17 +210,7 @@ export function ExpensesPage() {
   const [location, setLocation] = useState({ month: '', page: 1 });
   const page = location.month === activeMonth ? location.page : 1;
   const [dialog, setDialog] = useState<(Dialog & { month: string }) | null>(null);
-  const rows = useQuery({
-    queryKey: ['expenses', userId, activeMonth, page],
-    enabled: Boolean(activeMonth),
-    queryFn: async ({ signal }) =>
-      requireData(
-        await api.GET('/api/v1/expenses', {
-          signal,
-          params: { query: { month: activeMonth, page } },
-        }),
-      ),
-  });
+  const rows = useMonthlyExpenses(userId, activeMonth, page);
   const future = !!context.data && activeMonth > context.data.month;
   const add = (
     <Button
