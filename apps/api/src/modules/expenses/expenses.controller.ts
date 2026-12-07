@@ -36,6 +36,7 @@ import {
   deleteExpense,
   listExpenses,
   expenseCategories,
+  positiveExpenseCents,
 } from './expense.js';
 import { ExpensesService } from './expenses.service.js';
 
@@ -43,6 +44,10 @@ class ExpenseFieldsDto {
   @ApiProperty({ type: String, minLength: 1, maxLength: 120 }) name!: string;
   @ApiProperty({ type: String, enum: [...expenseCategories] })
   category!: (typeof expenseCategories)[number];
+}
+class ExpenseAmountInputDto extends MoneyInputDto {
+  @ApiProperty({ type: String, pattern: positiveExpenseCents.source, maxLength: 15 })
+  declare minorUnits: string;
 }
 class ExpenseInputDto extends ExpenseFieldsDto {
   @ApiPropertyOptional({
@@ -53,10 +58,10 @@ class ExpenseInputDto extends ExpenseFieldsDto {
   })
   date?: string;
   @ApiProperty({
-    type: MoneyInputDto,
+    type: ExpenseAmountInputDto,
     description: 'Positive amount already spent, in workspace currency.',
   })
-  amount!: MoneyInputDto;
+  amount!: ExpenseAmountInputDto;
 }
 class CreateExpenseDto extends ExpenseInputDto {
   @ApiProperty({ type: String, example: '2026-03' }) month!: string;
@@ -91,7 +96,11 @@ export class ExpensesController {
   @ApiQuery({ name: 'month', type: String, example: '2026-03' })
   @ApiQuery({ name: 'page', type: Number, required: false })
   @ApiQuery({ name: 'pageSize', type: Number, required: false })
-  @ApiOkResponse({ type: MonthlyExpensesDto })
+  @ApiOkResponse({
+    type: MonthlyExpensesDto,
+    description:
+      'Expenses by spending date, newest first, with undated entries last. Ties are ordered by name and ID.',
+  })
   list(
     @CurrentSession() session: SessionRecord,
     @Query() query: unknown,

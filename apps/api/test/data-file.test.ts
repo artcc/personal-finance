@@ -6,7 +6,10 @@ import { accountInputSchema } from '../src/shared/application/financial-input.js
 import { Prisma } from '../src/generated/prisma/client.js';
 import { readExport } from '../src/modules/data-portability/infrastructure/export-data.js';
 import type { FinancialTransaction } from '../src/shared/infrastructure/financial-write.js';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { DataService } from '../dist/modules/data-portability/application/data.service.js';
+import { FinancialClock } from '../dist/shared/application/financial-clock.js';
+import { readEnvironment } from '../dist/shared/environment.js';
 import {
   DATA_FORMAT,
   DATA_VERSION,
@@ -49,6 +52,34 @@ function emptyDocument(): FinancialDocument {
 }
 
 describe('Financial JSON file contract', () => {
+  it('binds confirmation to the reviewed JSON while still accepting a legacy file', async () => {
+    const current = emptyDocument();
+    const legacy = JSON.parse(JSON.stringify(current));
+    delete legacy.data.expenses;
+    const store = {
+      previewReplacement: vi.fn().mockResolvedValue('confirmation'),
+      import: vi.fn(),
+      export: vi.fn(),
+      clear: vi.fn(),
+      deletionVersion: vi.fn(),
+    };
+    const clock = new FinancialClock(
+      readEnvironment({ NODE_ENV: 'test', DATABASE_URL: 'postgresql://unused@127.0.0.1:1/unused' }),
+    );
+    const service = new DataService(store, clock);
+    const preview = await service.preview('owner', legacy);
+    await expect(
+      service.import('owner', current, preview.fingerprint, 'confirmation'),
+    ).rejects.toThrow('IMPORT_PREVIEW_CHANGED');
+    expect(store.import).not.toHaveBeenCalled();
+    await service.import('owner', legacy, preview.fingerprint, 'confirmation');
+    expect(store.import).toHaveBeenCalledWith(
+      'owner',
+      current,
+      preview.fingerprint,
+      'confirmation',
+    );
+  });
   it('accepts earlier exports and remaps expense history without changing recorded spending', () => {
     const doc = emptyDocument();
     const legacy = JSON.parse(JSON.stringify(doc));

@@ -3,10 +3,9 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../lib/api';
 import { requireData } from '../../lib/api-error';
-import { formatMoney } from '../finance/presentation';
+import { formatMoney, formatMoneyShare } from '../finance/presentation';
 import type { Money } from '../finance/presentation';
 import { monthLabel } from '../../i18n/dates';
-import { numberLocale } from '../../i18n/preferences';
 import { sortByLabel } from '../../i18n/options';
 import { Button } from '../../components/ui/button';
 import { LoadingState } from '../../components/ui/feedback';
@@ -173,10 +172,6 @@ export function BudgetChart({
       : []),
     { key: 'availability', amount: availableAmount, color: 'var(--primary)' },
   ];
-  const percent = new Intl.NumberFormat(numberLocale(), {
-    style: 'percent',
-    maximumFractionDigits: 1,
-  });
   let offset = 0n;
   const slices = values.map((value) => {
     const cents = BigInt(value.amount.minorUnits);
@@ -186,7 +181,17 @@ export function BudgetChart({
     const share = canChart ? Number(cents) / Number(income) : 0;
     const label = t(value.key);
     const amount = formatMoney(value.amount);
-    return { ...value, start, end, share, label, amount, description: `${label}: ${amount}` };
+    const percentage = canChart ? formatMoneyShare(value.amount, summary.spendableIncome) : null;
+    return {
+      ...value,
+      start,
+      end,
+      share,
+      label,
+      amount,
+      percentage,
+      description: `${label}: ${amount}`,
+    };
   });
   return (
     <section
@@ -245,7 +250,7 @@ export function BudgetChart({
               {slice.label}
             </dt>
             <dd>
-              {canChart && <span className="budget-share">{percent.format(slice.share)}</span>}
+              {slice.percentage && <span className="budget-share">{slice.percentage}</span>}
               {slice.amount}
             </dd>
             {canChart && view === 'bars' && (

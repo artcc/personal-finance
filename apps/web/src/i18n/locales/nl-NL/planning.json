@@ -3,6 +3,7 @@
   "recordedExpensesForMonth": "Vastgelegde uitgaven van de maand",
   "expensesByCategory": "Uitgaven: {{categories}}",
   "otherExpensesInList": "andere",
+  "moreExpenseCategories": "meer categorieën",
   "shareOfIncome": "{{share}} van je inkomen",
   "weeklyPayments": "Betalingen deze week",
   "paymentCount_one": "{{count}} betaling",

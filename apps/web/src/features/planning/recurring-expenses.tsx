@@ -21,15 +21,17 @@ export function RecurringExpenses({
 }) {
   const { t, i18n } = useTranslation(['planning', 'expenses']);
   const [expanded, setExpanded] = useState(false);
-  const labels = sortByLabel(
-    categories.map((category) => ({ label: t(`expenses:categories.${category}`) })),
+  const preview = sortByLabel(
+    categories.map((category) => ({ category, label: t(`expenses:categories.${category}`) })),
     i18n.language,
-  )
-    .slice(0, 2)
-    .map(({ label }) =>
-      i18n.language === 'es-ES' ? label.toLocaleLowerCase(i18n.language) : label,
-    );
-  if (categories.length > 2) labels.push(t('otherExpensesInList'));
+  ).slice(0, 2);
+  const labels = preview.map(({ label }) =>
+    i18n.language === 'es-ES' ? label.toLocaleLowerCase(i18n.language) : label,
+  );
+  if (categories.length > preview.length) {
+    const includesOther = preview.some(({ category }) => category === 'other');
+    labels.push(t(includesOther ? 'moreExpenseCategories' : 'otherExpensesInList'));
+  }
   const categoryList = new Intl.ListFormat(i18n.language).format(labels);
   return (
     <section className="planning-panel" aria-labelledby="recurring-expenses-title">

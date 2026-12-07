@@ -24,7 +24,7 @@ export class DataService {
     const document = parseDocument(value);
     validateDocument(document, this.clock.context().today);
     const counts = documentCounts(document);
-    const digest = fingerprint(document);
+    const digest = fingerprint(value);
     const replacementToken = await this.store.previewReplacement(userId, digest);
     return {
       formatVersion: document.formatVersion,
@@ -44,7 +44,7 @@ export class DataService {
   ) {
     const document = parseDocument(value);
     validateDocument(document, this.clock.context().today);
-    const digest = fingerprint(document);
+    const digest = fingerprint(value);
     if (digest !== expectedFingerprint) throw new DataFileError('IMPORT_PREVIEW_CHANGED');
     await this.store.import(userId, document, digest, replacementToken);
     return {

@@ -36,7 +36,7 @@ Personal Finance answers two questions: **How much is available this month?** an
 ## A simple monthly routine
 
 1. **Set up your workspace.** Add accounts and spaces, income, recurring payments and annual bills. Link financing instalments and planned investment contributions where applicable.
-2. **Open a month.** The overview starts with spendable income and subtracts monthly payments, the month's share of annual bills, and planned investment contributions. An annual bill is not deducted again when it falls due.
+2. **Open a month.** The overview starts with spendable income and subtracts monthly payments, the month's share of annual bills, recorded expenses and planned investment contributions. An annual bill is not deducted again when it falls due.
 3. **Check where the money goes.** Expand a transfer to see the payments, provisions, contributions or tax reserves behind it. Each space has its own total, separate from amounts going directly to its parent account.
 
 ## Features
@@ -44,7 +44,7 @@ Personal Finance answers two questions: **How much is available this month?** an
 ### Monthly planning
 
 - Compare total spendable income, monthly expenses and planned investment beneath **Available this month**.
-- Switch between a ring and horizontal bars to explore the breakdown. When the month has a shortfall or no positive spendable income, the overview shows exact amounts instead.
+- Switch between a pie chart and horizontal bars to explore the breakdown. When the month has a shortfall or no positive spendable income, the overview shows exact amounts instead.
 - In the current month, expand **Payments this week** above availability to see what is scheduled from Monday to Sunday. The weekly total does not reduce availability again.
 - Open **Versions** for a month with saved revisions to inspect its sources, scheduled due dates and history. Viewing an overview does not create or overwrite a plan.
 

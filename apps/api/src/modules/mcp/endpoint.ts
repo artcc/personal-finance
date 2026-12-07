@@ -51,7 +51,7 @@ export function registerMcp(
   const tools = [
     tool(
       'list_expenses',
-      'Read a page of recorded expenses and total spent across the whole month.',
+      'Read a page of recorded expenses by spending date, newest first and undated last, and the total spent across the whole month.',
       'read',
       listExpenses,
       (user, args) => expenses.list(user, args),

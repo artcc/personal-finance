@@ -38,6 +38,12 @@ describe('Recorded monthly spending', () => {
     expect(store.edit).not.toHaveBeenCalled();
   });
 
+  it('accepts Unicode names only when the original text can be stored in PostgreSQL', () => {
+    expect(createExpense.safeParse({ ...record, name: 'Café ☕ 🥐' }).success).toBe(true);
+    for (const name of ['A\0B', 'A\ud800B', 'A\udfffB'])
+      expect(createExpense.safeParse({ ...record, name }).success).toBe(false);
+  });
+
   it('accepts a calendar date in the selected month and rejects future or mismatched dates', () => {
     vi.spyOn(clock, 'context').mockReturnValueOnce({ month: '2025-03', today: '2025-03-07' });
     expect(() => expenses.create('owner', { ...record, date: '2025-03-08' })).toThrow(

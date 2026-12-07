@@ -8,7 +8,7 @@ An expense records money the user has already spent in the selected month. For e
 
 - Each entry belongs to one workspace and one planning month (`YYYY-MM`). Opening another month shows only that month's entries. A new month starts empty; nothing repeats or carries forward automatically.
 - Users can browse future months but can record spending only in the current planning-zone month or earlier.
-- The form requires a free-text label, one expense category and a positive amount in the workspace currency, stored in exact minor units under the [money rules](architecture.md#money-and-calendar). Reject blank labels, unknown or missing categories and invalid amounts. No account or space is required.
+- The form requires a free-text label, one expense category and a positive amount in the workspace currency, stored in exact minor units under the [money rules](architecture.md#money-and-calendar). Labels must be nonblank Unicode text without a null character or unpaired surrogate, including on restore. Reject unknown or missing categories and invalid amounts. No account or space is required.
 - New web entries require a calendar date in the selected month, no later than today in the planning time zone. The default is today for the current month. In an earlier month the form suggests the same day number, clamped to month end. Editing starts with the stored date and can correct it within the original month. Earlier undated records stay undated unless explicitly dated.
 - A user can add, edit and delete entries. Using the same label or category in another month creates no relationship between the entries.
 
@@ -40,7 +40,7 @@ Use the shared category selector pattern and icon component. Show the icon along
 
 Add **Expenses** (“Gastos”) under **Plan setup** in the sidebar and mobile drawer. Sort all links within the group alphabetically by their visible translated labels using the active interface locale. Apply the same order on desktop and mobile, and update it when the language changes. Preserve the selected planning month on navigation and reload; when none is selected, use the workspace's current planning month.
 
-Show the month picker, an **Add expense** action, the entries ordered by label and the month's total recorded expenses. The form identifies the month of spending and asks for the **Amount spent**. Each entry shows its label and amount spent, with edit and delete actions. Deletion requires confirmation identifying the entry and month. An empty month shows a zero total and invites the user to add the first expense; a loading or failed request must not appear as an empty month.
+Show the month picker, an **Add expense** action, the entries ordered by spending date from newest to oldest, and the month's total recorded expenses. Undated entries come last. For equal dates (including unknown dates), sort by name and then ID ascending before pagination. The form identifies the month of spending and asks for the **Amount spent**. Each entry shows its label and amount spent, with edit and delete actions. Deletion requires confirmation identifying the entry and month. An empty month shows a zero total and invites the user to add the first expense; a loading or failed request must not appear as an empty month.
 
 ### Design and component reuse
 

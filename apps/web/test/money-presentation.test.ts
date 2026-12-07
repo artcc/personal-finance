@@ -1,4 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { BudgetChart } from '../src/features/planning/planning-charts';
+import { RecurringExpenses } from '../src/features/planning/recurring-expenses';
 import * as preferences from '../src/i18n/preferences';
 import {
   formatCalendarDate,
@@ -52,6 +56,43 @@ describe('Exact Spanish financial input and presentation', () => {
     expect(decimalInput('0.215', true)).toBe('21,5');
     expect(parseDecimalInput(decimalInput('0.00000001', true), true)).toBe('0.00000001');
     expect(parseDecimalInput(decimalInput('1.00000000', true), true)).toBe('1.00');
+  });
+  it('displays the exact recorded spending share even just below a rounding boundary', async () => {
+    await import('../src/i18n');
+    const eur = (minorUnits: string) => ({ currency: 'EUR' as const, minorUnits });
+    const markup = renderToStaticMarkup(
+      createElement(BudgetChart, {
+        summary: {
+          spendableIncome: eur('999999999999998'),
+          plannedAvailability: eur('999999999999998'),
+          monthlyCosts: eur('0'),
+          annualProvisions: eur('0'),
+          plannedInvestment: eur('0'),
+        },
+        recordedExpenses: eur('475499999999999'),
+        availableAmount: eur('524499999999999'),
+      }),
+    );
+    expect(markup).toMatch(/47,5\s*%/);
+    expect(markup).not.toMatch(/47,6\s*%/);
+  });
+  it('distinguishes the Other category from additional recorded expense categories', async () => {
+    const { default: i18n } = await import('../src/i18n');
+    const previous = i18n.language;
+    await i18n.changeLanguage('es-ES');
+    try {
+      const markup = renderToStaticMarkup(
+        createElement(RecurringExpenses, {
+          userId: 'owner',
+          month: '2026-03',
+          total: { currency: 'EUR', minorUnits: '300' },
+          categories: ['travel', 'other', 'fuel'],
+        }),
+      );
+      expect(markup).toContain('Gastos de combustible, otros y más categorías');
+    } finally {
+      await i18n.changeLanguage(previous);
+    }
   });
 });
 

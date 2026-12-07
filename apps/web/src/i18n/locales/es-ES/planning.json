@@ -82,6 +82,7 @@
   "recordedExpensesForMonth": "Gastos registrados del mes",
   "expensesByCategory": "Gastos de {{categories}}",
   "otherExpensesInList": "otros",
+  "moreExpenseCategories": "más categorías",
   "shortfallChartHint": "El disponible previsto es negativo. El desglose muestra los importes en lugar de porcentajes.",
   "zeroIncomeChartHint": "No hay ingresos disponibles por encima de cero. El desglose muestra importes en lugar de porcentajes.",
   "createdOn": "Creada: {{date}}",

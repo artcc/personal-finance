@@ -3,6 +3,7 @@
   "recordedExpensesForMonth": "Recorded expenses for the month",
   "expensesByCategory": "Spending on {{categories}}",
   "otherExpensesInList": "others",
+  "moreExpenseCategories": "more categories",
   "shareOfIncome": "{{share}} of your income",
   "weeklyPayments": "Payments this week",
   "paymentCount_one": "{{count}} payment",

@@ -22,7 +22,7 @@ export class PrismaExpensesStore implements ExpensesStore {
       [
         this.database.client.expense.findMany({
           where: { userId, month },
-          orderBy: [{ name: 'asc' }, { id: 'asc' }],
+          orderBy: [{ date: { sort: 'desc', nulls: 'last' } }, { name: 'asc' }, { id: 'asc' }],
           skip: (page - 1) * pageSize,
           take: pageSize,
           select: {

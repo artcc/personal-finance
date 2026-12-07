@@ -200,6 +200,31 @@ describe('User-scoped financial configuration and transactions', () => {
       recordedExpenseCategories: [],
     });
   });
+  it('orders the whole month by spending date before pagination, with undated expenses last', async () => {
+    const month = '2025-01';
+    for (const [name, date] of [
+      ['A receipt without a date', null],
+      ['Earlier receipt', '2025-01-03'],
+      ['Zoo', '2025-01-17'],
+      ['Books', '2025-01-17'],
+    ] as const) {
+      const created = await request('POST', 'expenses', {
+        month,
+        name,
+        category: 'other',
+        amount: money(100n),
+        ...(date && { date }),
+      });
+      expect(created.statusCode).toBe(201);
+    }
+    const list = `expenses?month=${month}&pageSize=2`;
+    expect((await request('GET', list)).json()).toMatchObject({
+      items: [{ name: 'Books' }, { name: 'Zoo' }],
+    });
+    expect((await request('GET', `${list}&page=2`)).json()).toMatchObject({
+      items: [{ name: 'Earlier receipt' }, { name: 'A receipt without a date' }],
+    });
+  });
   it('issues one stable MCP token and isolates its reads, writes and revocation', async () => {
     const enable = () => request('POST', 'integrations/mcp', { write: true });
     const attempts = await Promise.all([enable(), enable()]);

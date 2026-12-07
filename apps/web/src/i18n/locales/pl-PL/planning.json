@@ -3,6 +3,7 @@
   "recordedExpensesForMonth": "Wydatki zarejestrowane w wybranym miesiącu",
   "expensesByCategory": "Wydatki: {{categories}}",
   "otherExpensesInList": "inne",
+  "moreExpenseCategories": "inne kategorie",
   "shareOfIncome": "{{share}} Twoich dochodów",
   "weeklyPayments": "Płatności w tym tygodniu",
   "paymentCount_one": "{{count}} płatność",

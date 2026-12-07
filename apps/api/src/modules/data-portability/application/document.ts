@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
-import { expenseCategory } from '../../expenses/expense.js';
+import { expenseCategory, expenseName, positiveExpenseCents } from '../../expenses/expense.js';
 import { thumbnailSchema } from '../../../shared/application/thumbnail.js';
 import { isCurrency, workspaceCurrency } from '../../../shared/domain/currency.js';
 import {
@@ -53,10 +53,10 @@ const tables = {
     z.strictObject({
       id,
       month,
-      name: name.trim().min(1),
+      name: expenseName,
       category: expenseCategory,
       date: date.nullable().optional(),
-      amountCents: z.string().regex(/^[1-9]\d{0,14}$/),
+      amountCents: z.string().regex(positiveExpenseCents),
       version,
     }),
   ),
@@ -278,7 +278,8 @@ export function canonical(value: unknown): string {
         : item;
   return JSON.stringify(order(value)) ?? 'null';
 }
-export function fingerprint(document: FinancialDocument): string {
+// Hash the reviewed JSON before compatibility defaults erase differences between file versions.
+export function fingerprint(document: unknown): string {
   return createHash('sha256').update(canonical(document)).digest('hex');
 }
 export function parseDocument(value: unknown): FinancialDocument {
