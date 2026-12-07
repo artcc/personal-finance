@@ -35,6 +35,7 @@
   "spendableIncome": "Rendimentos disponíveis",
   "costs": "Pagamentos mensais",
   "provisions": "Provisão do mês para pagamentos anuais",
+  "annualPaymentProvision": "Provisão para pagamentos anuais",
   "investment": "Investimento previsto",
   "revisionLabel": "Revisão {{revision}}",
   "incomeBreakdown": "Rendimentos mensais",

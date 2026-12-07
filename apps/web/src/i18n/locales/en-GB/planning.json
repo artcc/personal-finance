@@ -35,6 +35,7 @@
   "spendableIncome": "Available income",
   "costs": "Monthly payments",
   "provisions": "This month’s provision for annual payments",
+  "annualPaymentProvision": "Provision for annual payments",
   "investment": "Planned investment",
   "revisionLabel": "Revision {{revision}}",
   "incomeBreakdown": "Monthly income",

@@ -30,6 +30,7 @@
   "spendableIncome": "Ingresos disponibles",
   "costs": "Pagos mensuales",
   "provisions": "Provisión del mes para pagos anuales",
+  "annualPaymentProvision": "Provisión para pagos anuales",
   "investment": "Inversión prevista",
   "revisionLabel": "Versión {{revision}}",
   "incomeBreakdown": "Ingresos del mes",

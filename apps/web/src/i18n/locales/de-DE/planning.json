@@ -35,6 +35,7 @@
   "spendableIncome": "Verfügbares Einkommen",
   "costs": "Monatliche Zahlungen",
   "provisions": "Monatliche Rücklage für jährliche Zahlungen",
+  "annualPaymentProvision": "Rücklage für jährliche Zahlungen",
   "investment": "Geplante Anlage",
   "revisionLabel": "Version {{revision}}",
   "incomeBreakdown": "Monatliche Einnahmen",

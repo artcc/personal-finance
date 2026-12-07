@@ -35,6 +35,7 @@
   "spendableIncome": "Besteedbaar inkomen",
   "costs": "Maandelijkse betalingen",
   "provisions": "Reservering deze maand voor jaarlijkse betalingen",
+  "annualPaymentProvision": "Reservering voor jaarlijkse betalingen",
   "investment": "Geplande belegging",
   "revisionLabel": "Versie {{revision}}",
   "incomeBreakdown": "Maandinkomsten",

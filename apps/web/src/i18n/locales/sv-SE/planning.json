@@ -35,6 +35,7 @@
   "spendableIncome": "Disponibel inkomst",
   "costs": "Månadsbetalningar",
   "provisions": "Månadens avsättning för årliga betalningar",
+  "annualPaymentProvision": "Avsättning för årliga betalningar",
   "investment": "Planerad investering",
   "revisionLabel": "Version {{revision}}",
   "incomeBreakdown": "Månadens inkomster",

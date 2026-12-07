@@ -4,6 +4,12 @@ All notable changes to this project are documented here, following [Keep a Chang
 
 ## [Unreleased]
 
+## [0.1.30] - 2026-12-07
+
+### Changed
+
+- The monthly breakdown uses a shorter label for annual payment provisions in every interface language.
+
 ## [0.1.25] - 2026-12-07
 
 ### Added

@@ -37,6 +37,7 @@
   "spendableIncome": "Dochód do dyspozycji",
   "costs": "Płatności miesięczne",
   "provisions": "Miesięczna rezerwa na płatności roczne",
+  "annualPaymentProvision": "Rezerwa na płatności roczne",
   "investment": "Planowana inwestycja",
   "revisionLabel": "Wersja {{revision}}",
   "incomeBreakdown": "Dochody miesięczne",

@@ -159,7 +159,11 @@ export function BudgetChart({
   const canChart = income > 0n && available >= 0n;
   const values: Array<{ key: string; amount: Money; color: string }> = [
     { key: 'costs', amount: summary.monthlyCosts, color: 'var(--chart-costs)' },
-    { key: 'provisions', amount: summary.annualProvisions, color: 'var(--chart-provisions)' },
+    {
+      key: 'annualPaymentProvision',
+      amount: summary.annualProvisions,
+      color: 'var(--chart-provisions)',
+    },
     { key: 'totalInvestment', amount: summary.plannedInvestment, color: 'var(--chart-investment)' },
     ...(recordedExpenses && recordedExpenses.minorUnits !== '0'
       ? [
