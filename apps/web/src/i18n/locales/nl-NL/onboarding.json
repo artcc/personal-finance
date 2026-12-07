@@ -1,0 +1,19 @@
+{
+  "progress": "{{step}} van {{total}}",
+  "start": "Bekijk de uitleg",
+  "skip": "Uitleg overslaan",
+  "finish": "Naar het overzicht",
+  "example": "Voorbeeld",
+  "welcomeTitle": "Welkom bij Persoonlijke financiën",
+  "welcomeBody": "Plan je maand: bekijk wat er binnenkomt, hoeveel je opzij moet zetten en wat je kunt uitgeven.",
+  "overviewTitle": "Wat houd je deze maand over?",
+  "overviewBody": "Het maandoverzicht trekt betalingen, reserveringen voor jaarrekeningen en geplande beleggingen af van je besteedbaar inkomen.",
+  "setupTitle": "Stel je plan op",
+  "setupBody": "Maak je rekeningen aan en voeg je inkomsten en betalingen toe. Voor een jaarlijkse uitgave zoals je woonverzekering zie je hoeveel je per maand opzij moet zetten.",
+  "destinationsTitle": "Waar zet je het geld opzij?",
+  "destinationsBody": "Wijs de verzekering toe aan het potje Verzekeringen op je hoofdrekening. De reservering verschijnt daar in het overzicht. Klap de bestemming uit voor de details. Je maakt het geld zelf over.",
+  "insuranceSpace": "Hoofdrekening › Verzekeringen",
+  "trackingTitle": "Houd planning en werkelijkheid uit elkaar",
+  "trackingBody": "Bij Financieringen kun je de restschuld van een lening vastleggen. Bij Beleggingen registreer je inleg en waarderingen. Geplande inleg wordt niet automatisch als betaald geboekt.",
+  "recordedContribution": "Geregistreerde inleg"
+}

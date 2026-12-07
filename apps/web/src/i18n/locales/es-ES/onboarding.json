@@ -1,0 +1,19 @@
+{
+  "progress": "{{step}} de {{total}}",
+  "start": "Ver la guía",
+  "skip": "Saltar guía",
+  "finish": "Ir al resumen",
+  "example": "Ejemplo",
+  "welcomeTitle": "Te damos la bienvenida a Finanzas personales",
+  "welcomeBody": "Aquí puedes planificar tu mes: ver con qué dinero cuentas, cuánto necesitas apartar y cuánto te queda disponible.",
+  "overviewTitle": "¿Cuánto te queda este mes?",
+  "overviewBody": "El resumen mensual descuenta de tus ingresos los pagos, las reservas para recibos anuales y lo que tienes previsto invertir.",
+  "setupTitle": "Prepara tu plan",
+  "setupBody": "Crea tus cuentas y añade tus ingresos y pagos. Para un recibo anual, como el seguro del hogar, el plan te muestra cuánto reservar cada mes.",
+  "destinationsTitle": "Mira dónde apartar el dinero",
+  "destinationsBody": "Si asignas el seguro al espacio Seguros de tu cuenta principal, su reserva aparece ahí en el resumen. Despliega el destino para ver el detalle. Tú haces la transferencia.",
+  "insuranceSpace": "Cuenta principal › Seguros",
+  "trackingTitle": "Distingue lo previsto de lo real",
+  "trackingBody": "En Financiaciones puedes anotar lo que te queda por pagar de un préstamo. En Inversiones puedes registrar aportaciones y valoraciones. Una aportación prevista no se registra automáticamente.",
+  "recordedContribution": "Aportación registrada"
+}

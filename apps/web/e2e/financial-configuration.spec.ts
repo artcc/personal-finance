@@ -30,6 +30,8 @@ test('a user configures an account, salary, and annual commitment without a prev
   await page.getByLabel(auth.confirmation, { exact: true }).fill('A configuration password 42');
   await page.getByRole('button', { name: auth.registerAction, exact: true }).click();
   await expect(page).toHaveURL('/');
+  await page.getByRole('dialog').press('Escape');
+  await expect(page.getByRole('main')).toBeFocused();
 
   await page.goto('/accounts');
   await expect(page.getByRole('heading', { name: accounts.firstAccountTitle })).toBeVisible();

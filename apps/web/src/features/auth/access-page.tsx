@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -17,6 +17,7 @@ import { replaceSession, useSession } from './session';
 export function AccessPage({ mode }: { mode: 'login' | 'register' }) {
   const { t } = useTranslation(['auth', 'common']);
   const session = useSession();
+  const [welcomeSessionId, setWelcomeSessionId] = useState<string>();
   const schema = useMemo(
     () =>
       z
@@ -55,6 +56,7 @@ export function AccessPage({ mode }: { mode: 'login' | 'register' }) {
           })
         : login({ email: values.email, password: values.password }),
     onSuccess: async (data) => {
+      setWelcomeSessionId(data.sessionId);
       await replaceSession(data);
       form.reset();
     },
@@ -65,7 +67,7 @@ export function AccessPage({ mode }: { mode: 'login' | 'register' }) {
     return (
       <>
         <LoadingState />
-        <Navigate to="/" replace />
+        <Navigate to="/" replace state={welcomeSessionId ? { welcomeSessionId } : null} />
       </>
     );
   if (session.isError) return <ConnectionError retry={() => void session.refetch()} />;

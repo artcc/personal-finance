@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { Page } from '@playwright/test';
 import type { components } from '@personal-finance/api-client';
-import { test, expect } from './fixtures';
+import { test, expect, skipWelcomeGuide } from './fixtures';
 import auth from '../src/i18n/locales/es-ES/auth.json' with { type: 'json' };
 import finance from '../src/i18n/locales/es-ES/finance.json' with { type: 'json' };
 import assets from '../src/i18n/locales/es-ES/assets.json' with { type: 'json' };
@@ -14,6 +14,7 @@ async function registerWithAccount(page: Page, baseURL: string | undefined) {
   await page.getByLabel(auth.password, { exact: true }).fill('An asset browser password 42');
   await page.getByLabel(auth.confirmation, { exact: true }).fill('An asset browser password 42');
   await page.getByRole('button', { name: auth.registerAction, exact: true }).click();
+  await skipWelcomeGuide(page);
   await expect(page.getByRole('heading', { name: planning.emptyTitle })).toBeVisible();
   if (!baseURL) throw new Error('Missing base URL');
   const sessionResponse = await page.request.get(`${baseURL}/api/v1/auth/session`);

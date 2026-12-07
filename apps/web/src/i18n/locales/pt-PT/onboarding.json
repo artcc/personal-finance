@@ -1,0 +1,19 @@
+{
+  "progress": "{{step}} de {{total}}",
+  "start": "Ver o guia",
+  "skip": "Saltar guia",
+  "finish": "Ir para o resumo",
+  "example": "Exemplo",
+  "welcomeTitle": "Boas-vindas à aplicação Finanças pessoais",
+  "welcomeBody": "Planeie o seu mês: veja quanto vai receber, quanto deve pôr de lado e quanto lhe resta para gastar.",
+  "overviewTitle": "Quanto lhe resta este mês?",
+  "overviewBody": "O resumo mensal deduz do rendimento disponível os pagamentos, as reservas para despesas anuais e os investimentos previstos.",
+  "setupTitle": "Prepare o seu plano",
+  "setupBody": "Crie as suas contas e adicione rendimentos e pagamentos. Para uma despesa anual, como o seguro da casa, o plano mostra quanto reservar por mês.",
+  "destinationsTitle": "Veja onde pôr o dinheiro de lado",
+  "destinationsBody": "Associe o seguro ao espaço Seguros da conta principal. A reserva aparece nesse espaço no resumo. Expanda o destino para ver os detalhes. A transferência fica a seu cargo.",
+  "insuranceSpace": "Conta principal › Seguros",
+  "trackingTitle": "Distinga o previsto do realizado",
+  "trackingBody": "Em Financiamentos, registe quanto falta pagar de um empréstimo. Em Investimentos, registe contribuições e avaliações. Uma contribuição prevista não é registada automaticamente como realizada.",
+  "recordedContribution": "Contribuição registada"
+}

@@ -1,0 +1,19 @@
+{
+  "progress": "{{step}} of {{total}}",
+  "start": "View guide",
+  "skip": "Skip guide",
+  "finish": "Go to overview",
+  "example": "Example",
+  "welcomeTitle": "Welcome to Personal Finance",
+  "welcomeBody": "Plan your month: see what’s coming in, how much to set aside and what’s left to spend.",
+  "overviewTitle": "What’s left this month?",
+  "overviewBody": "The monthly overview deducts payments, reserves for annual bills and planned investments from your spendable income.",
+  "setupTitle": "Set up your plan",
+  "setupBody": "Create your accounts, then add your income and payments. For an annual bill such as home insurance, the plan shows how much to set aside each month.",
+  "destinationsTitle": "See where to set money aside",
+  "destinationsBody": "Assign the bill to the Insurance space in your main account and its reserve appears there in the overview. Expand the destination to see the breakdown. You make the transfer yourself.",
+  "insuranceSpace": "Main account › Insurance",
+  "trackingTitle": "Keep plans and actuals separate",
+  "trackingBody": "In Financing, record how much you still owe on a loan. In Investments, record contributions and valuations. Planning a contribution doesn’t record it as paid.",
+  "recordedContribution": "Recorded contribution"
+}

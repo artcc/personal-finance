@@ -1,0 +1,19 @@
+{
+  "progress": "{{step}} z {{total}}",
+  "start": "Zobacz przewodnik",
+  "skip": "Pomiń przewodnik",
+  "finish": "Przejdź do podsumowania",
+  "example": "Przykład",
+  "welcomeTitle": "Witamy w aplikacji Finanse osobiste",
+  "welcomeBody": "Zaplanuj swój miesiąc: sprawdź, ile pieniędzy wpłynie, ile odłożyć i ile zostanie do wydania.",
+  "overviewTitle": "Ile zostanie w tym miesiącu?",
+  "overviewBody": "Podsumowanie miesiąca odejmuje od dochodu do dyspozycji płatności, rezerwy na roczne rachunki i planowane inwestycje.",
+  "setupTitle": "Przygotuj swój plan",
+  "setupBody": "Utwórz konta, a następnie dodaj dochody i płatności. Przy rocznym wydatku, takim jak ubezpieczenie mieszkania, plan pokaże, ile odkładać co miesiąc.",
+  "destinationsTitle": "Sprawdź, gdzie odłożyć pieniądze",
+  "destinationsBody": "Przypisz polisę do przestrzeni Ubezpieczenia na koncie głównym. W podsumowaniu zobaczysz tam rezerwę. Rozwiń tę pozycję, aby poznać szczegóły. Przelew wykonujesz samodzielnie.",
+  "insuranceSpace": "Konto główne › Ubezpieczenia",
+  "trackingTitle": "Odróżniaj plan od rzeczywistych kwot",
+  "trackingBody": "W sekcji finansowania możesz zapisać pozostałą kwotę kredytu, a w inwestycjach wpłaty i wyceny. Planowana wpłata nie jest automatycznie rejestrowana jako dokonana.",
+  "recordedContribution": "Zarejestrowana wpłata"
+}

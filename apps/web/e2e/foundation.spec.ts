@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures';
+import { expect, skipWelcomeGuide, test } from './fixtures';
 import type { Page } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import project from '../../../package.json' with { type: 'json' };
@@ -6,6 +6,7 @@ import common from '../src/i18n/locales/es-ES/common.json' with { type: 'json' }
 import auth from '../src/i18n/locales/es-ES/auth.json' with { type: 'json' };
 import shell from '../src/i18n/locales/es-ES/shell.json' with { type: 'json' };
 import planning from '../src/i18n/locales/es-ES/planning.json' with { type: 'json' };
+import guide from '../src/i18n/locales/es-ES/onboarding.json' with { type: 'json' };
 import accounts from '../src/i18n/locales/es-ES/accounts.json' with { type: 'json' };
 import security from '../src/i18n/locales/es-ES/security.json' with { type: 'json' };
 import finance from '../src/i18n/locales/es-ES/finance.json' with { type: 'json' };
@@ -70,6 +71,7 @@ async function registerUser(page: Page) {
   await page.getByLabel(auth.confirmation, { exact: true }).fill(password);
   await page.getByRole('button', { name: auth.registerAction, exact: true }).click();
   await expect(page).toHaveURL('/');
+  await skipWelcomeGuide(page);
   await expect(page.getByRole('heading', { name: planning.emptyTitle })).toBeVisible();
   return email;
 }
@@ -375,6 +377,7 @@ test('registration, session persistence, mobile navigation, and logout protect t
 
 test('login rejects invalid credentials and session loading recovers from a network error', async ({
   page,
+  isMobile,
 }) => {
   const email = await registerUser(page);
   await page.goto('/settings/security');
@@ -386,6 +389,27 @@ test('login rejects invalid credentials and session loading recovers from a netw
   await page.getByLabel(auth.password, { exact: true }).fill(password);
   await page.getByRole('button', { name: auth.loginAction, exact: true }).click();
   await expect(page).toHaveURL('/');
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toHaveAccessibleName(guide.welcomeTitle);
+  await dialog.getByRole('button', { name: guide.start }).click();
+  await expect(dialog.getByRole('heading', { name: guide.overviewTitle })).toBeFocused();
+  const bounds = await dialog.boundingBox();
+  expect(bounds!.width).toBeLessThanOrEqual(725);
+  expect(bounds!.height).toBeLessThanOrEqual(525);
+  if (!isMobile) {
+    const content = dialog.locator('.guide-content');
+    expect(await content.evaluate((el) => el.scrollHeight <= el.clientHeight)).toBe(true);
+  }
+  await dialog.getByRole('button', { name: finance.previous }).click();
+  await expect(dialog).toHaveAccessibleName(guide.welcomeTitle);
+  await dialog.getByRole('button', { name: guide.start }).click();
+  for (const title of [guide.setupTitle, guide.destinationsTitle, guide.trackingTitle]) {
+    await dialog.getByRole('button', { name: finance.next }).click();
+    await expect(dialog.getByRole('heading', { name: title })).toBeFocused();
+  }
+  await dialog.getByRole('button', { name: guide.finish }).click();
+  await expect(page.getByRole('main')).toBeFocused();
+  await page.reload();
   await expect(page.getByRole('heading', { name: planning.emptyTitle })).toBeVisible();
   await page.route('**/api/v1/auth/session', (route) => route.fulfill({ status: 503, body: '{}' }));
   await page.evaluate(() => {

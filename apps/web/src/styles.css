@@ -2016,7 +2016,8 @@ dialog::backdrop {
   flex-direction: column;
   align-items: flex-start;
 }
-.resource-dialog {
+.resource-dialog,
+.onboarding-dialog {
   width: min(620px, calc(100% - 32px));
   max-width: none;
   max-height: calc(100dvh - 48px);
@@ -2055,8 +2056,69 @@ dialog::backdrop {
 .resource-dialog select {
   scroll-margin-block: 80px;
 }
-body:has(.resource-dialog[open], .mobile-drawer[open]) {
+body:has(.resource-dialog[open], .mobile-drawer[open], .onboarding-dialog[open]) {
   overflow: hidden;
+}
+.onboarding-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  width: min(725px, calc(100% - 32px));
+  height: fit-content;
+  max-height: min(525px, calc(100dvh - 48px));
+  padding: 0;
+  overflow: hidden;
+}
+.onboarding-dialog::backdrop {
+  backdrop-filter: blur(6px);
+}
+.guide-content,
+.guide-actions {
+  padding: clamp(16px, 4vw, 28px);
+}
+.guide-content {
+  overflow-y: auto;
+  min-height: 0;
+  flex: 1 1 auto;
+}
+.guide-content h2 {
+  font: 600 clamp(24px, 4vw, 32px) / 1.15 var(--display-font);
+  margin: 20px 0 12px;
+}
+.guide-header,
+.guide-actions,
+.guide-example dl div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.guide-header,
+.guide-example figcaption {
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+.guide-example {
+  margin-top: 20px;
+  padding: 16px;
+  background: var(--accent-surface);
+  border-radius: 12px;
+}
+.guide-example dl div {
+  margin-top: 6px;
+}
+.guide-example dd {
+  color: var(--accent-ink);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.guide-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  border-top: 1px solid var(--border);
+  gap: 8px;
+}
+.guide-skip {
+  margin-inline-end: auto;
 }
 .form-intro {
   color: var(--muted-foreground);

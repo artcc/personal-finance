@@ -1,0 +1,19 @@
+{
+  "progress": "{{step}} di {{total}}",
+  "start": "Apri la guida",
+  "skip": "Salta la guida",
+  "finish": "Vai al riepilogo",
+  "example": "Esempio",
+  "welcomeTitle": "Ti diamo il benvenuto in Finanze personali",
+  "welcomeBody": "Pianifica il tuo mese: scopri quanto incasserai, quanto mettere da parte e quanto ti resterà da spendere.",
+  "overviewTitle": "Quanto ti resta questo mese?",
+  "overviewBody": "Il riepilogo mensile sottrae dal reddito disponibile i pagamenti, gli accantonamenti per le spese annuali e gli investimenti previsti.",
+  "setupTitle": "Prepara il tuo piano",
+  "setupBody": "Crea i tuoi conti, poi aggiungi entrate e pagamenti. Per una spesa annuale come l’assicurazione sulla casa, il piano indica quanto accantonare ogni mese.",
+  "destinationsTitle": "Scopri dove mettere da parte il denaro",
+  "destinationsBody": "Assegna la polizza allo spazio Assicurazioni del conto principale. Nel riepilogo troverai lì la somma da accantonare. Espandi la destinazione per vedere il dettaglio. Il bonifico lo fai tu.",
+  "insuranceSpace": "Conto principale › Assicurazioni",
+  "trackingTitle": "Distingui le previsioni dai dati effettivi",
+  "trackingBody": "In Finanziamenti puoi annotare il debito residuo di un prestito. In Investimenti puoi registrare versamenti e valutazioni. Un versamento previsto non viene registrato automaticamente come effettuato.",
+  "recordedContribution": "Versamento registrato"
+}

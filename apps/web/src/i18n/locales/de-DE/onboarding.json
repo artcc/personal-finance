@@ -1,0 +1,19 @@
+{
+  "progress": "{{step}} von {{total}}",
+  "start": "Einführung ansehen",
+  "skip": "Überspringen",
+  "finish": "Zur Übersicht",
+  "example": "Beispiel",
+  "welcomeTitle": "Willkommen bei „Persönliche Finanzen“",
+  "welcomeBody": "Planen Sie Ihren Monat: Wie viel Geld geht ein, wie viel sollten Sie zurücklegen und was bleibt Ihnen zum Ausgeben?",
+  "overviewTitle": "Was bleibt diesen Monat übrig?",
+  "overviewBody": "Die Monatsübersicht zieht Zahlungen, Rücklagen für jährliche Rechnungen und geplante Investitionen von Ihrem verfügbaren Einkommen ab.",
+  "setupTitle": "Erstellen Sie Ihren Plan",
+  "setupBody": "Legen Sie Ihre Konten an und tragen Sie Einnahmen und Zahlungen ein. Bei einer jährlichen Rechnung wie der Hausratversicherung zeigt Ihnen der Plan die monatliche Rücklage.",
+  "destinationsTitle": "Wohin mit der Rücklage?",
+  "destinationsBody": "Ordnen Sie die Versicherung dem Bereich Versicherungen Ihres Hauptkontos zu. In der Übersicht können Sie diesen Bereich aufklappen und die Rücklage sehen. Die Überweisung führen Sie selbst aus.",
+  "insuranceSpace": "Hauptkonto › Versicherungen",
+  "trackingTitle": "Planung und tatsächliche Beträge unterscheiden",
+  "trackingBody": "Unter Finanzierungen können Sie Ihre Restschuld eintragen, unter Anlagen Ihre Einzahlungen und Bewertungen. Eine geplante Einzahlung wird nicht automatisch als geleistet erfasst.",
+  "recordedContribution": "Erfasste Einzahlung"
+}

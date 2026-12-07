@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { test, expect } from './fixtures';
+import { test, expect, skipWelcomeGuide } from './fixtures';
 import type { components } from '@personal-finance/api-client';
 import auth from '../src/i18n/locales/es-ES/auth.json' with { type: 'json' };
 import planning from '../src/i18n/locales/es-ES/planning.json' with { type: 'json' };
@@ -15,6 +15,7 @@ test('the overview reads configured income and payments without saving a monthly
   await page.getByLabel(auth.password, { exact: true }).fill('A monthly planning password 42');
   await page.getByLabel(auth.confirmation, { exact: true }).fill('A monthly planning password 42');
   await page.getByRole('button', { name: auth.registerAction, exact: true }).click();
+  await skipWelcomeGuide(page);
   await expect(page.getByRole('heading', { name: planning.emptyTitle })).toBeVisible();
   const agenda = page
     .locator('details')

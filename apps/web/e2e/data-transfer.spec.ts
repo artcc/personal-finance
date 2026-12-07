@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { accountThumbnail } from '../../api/test/fixtures/account-thumbnail';
 import type { components } from '@personal-finance/api-client';
-import { test, expect } from './fixtures';
+import { test, expect, skipWelcomeGuide } from './fixtures';
 import auth from '../src/i18n/locales/es-ES/auth.json' with { type: 'json' };
 import planning from '../src/i18n/locales/es-ES/planning.json' with { type: 'json' };
 import data from '../src/i18n/locales/es-ES/data.json' with { type: 'json' };
@@ -19,6 +19,7 @@ test('a user downloads a ZIP and confirms replacement of a private workspace', a
     await page.getByLabel(auth.password, { exact: true }).fill('A JSON browser password 42');
     await page.getByLabel(auth.confirmation, { exact: true }).fill('A JSON browser password 42');
     await page.getByRole('button', { name: auth.registerAction, exact: true }).click();
+    await skipWelcomeGuide(page);
     await expect(page.getByRole('heading', { name: planning.emptyTitle })).toBeVisible();
   };
   await register();

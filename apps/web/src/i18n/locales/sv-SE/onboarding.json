@@ -1,0 +1,19 @@
+{
+  "progress": "{{step}} av {{total}}",
+  "start": "Visa guiden",
+  "skip": "Hoppa över guiden",
+  "finish": "Till översikten",
+  "example": "Exempel",
+  "welcomeTitle": "Välkommen till Privatekonomi",
+  "welcomeBody": "Planera din månad: se vad som kommer in, hur mycket du behöver lägga undan och vad du har kvar att använda.",
+  "overviewTitle": "Vad blir kvar den här månaden?",
+  "overviewBody": "Månadsöversikten drar av betalningar, avsättningar för årsräkningar och planerade investeringar från din disponibla inkomst.",
+  "setupTitle": "Lägg upp din plan",
+  "setupBody": "Skapa dina konton och lägg till inkomster och betalningar. För en årsutgift som hemförsäkringen visar planen hur mycket du behöver lägga undan varje månad.",
+  "destinationsTitle": "Se var du ska lägga undan pengarna",
+  "destinationsBody": "Koppla försäkringen till utrymmet Försäkringar på ditt huvudkonto. Då visas avsättningen där i översikten. Fäll ut raden för att se detaljerna. Du gör själv överföringen.",
+  "insuranceSpace": "Huvudkonto › Försäkringar",
+  "trackingTitle": "Skilj på planerade och faktiska belopp",
+  "trackingBody": "Under Finansiering kan du ange hur mycket du har kvar att betala på ett lån. Under Investeringar kan du registrera insättningar och värderingar. En planerad insättning registreras inte automatiskt som genomförd.",
+  "recordedContribution": "Registrerad insättning"
+}

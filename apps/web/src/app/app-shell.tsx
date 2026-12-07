@@ -1,6 +1,14 @@
 import { useEffect, useRef } from 'react';
 import { useMutation } from '@tanstack/react-query';
-import { Link, NavLink, Navigate, Outlet, useLocation, useMatch } from 'react-router-dom';
+import {
+  Link,
+  NavLink,
+  Navigate,
+  Outlet,
+  useLocation,
+  useMatch,
+  useNavigate,
+} from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../components/ui/button';
 import { Brand } from '../components/ui/brand';
@@ -8,6 +16,7 @@ import { Icon } from '../components/ui/icon';
 import { ConnectionError, LoadingState } from '../components/ui/feedback';
 import { logout } from '../features/auth/auth-api';
 import { useSession } from '../features/auth/session';
+import { OnboardingGuide } from './onboarding-guide';
 import { version } from '../../../../package.json';
 import { monthPattern, useWorkspaceMonth, withMonth } from '../features/finance/workspace-month';
 
@@ -24,7 +33,10 @@ export function AppShell() {
   const drawer = useRef<HTMLDialogElement>(null);
   const drawerOpenedOn = useRef('');
   const main = useRef<HTMLElement>(null);
-  const { pathname } = useLocation();
+  const { pathname, state } = useLocation();
+  const navigate = useNavigate();
+  const showGuide =
+    pathname === '/' && !!session.data && state?.welcomeSessionId === session.data.sessionId;
   const { month } = useWorkspaceMonth();
   const planRoute = useMatch('/planning/:month/*');
   const allocationRoute = useMatch('/allocation');
@@ -33,8 +45,8 @@ export function AppShell() {
   const inMonthlyPlan = pathname === '/' || Boolean(planRoute || allocationRoute);
   const overviewPath = planningMonth ? `/planning/${planningMonth}` : '/';
   useEffect(() => {
-    main.current?.focus();
-  }, [pathname, session.data?.user.id]);
+    if (!showGuide) main.current?.focus();
+  }, [pathname, session.data?.user.id, showGuide]);
   useEffect(() => {
     const narrowScreen = window.matchMedia('(max-width: 1000px)');
     function dismissOnDesktop() {
@@ -194,6 +206,13 @@ export function AppShell() {
           />
         </main>
       </div>
+      {showGuide && (
+        <OnboardingGuide
+          key={session.data.sessionId}
+          currency={session.data.user.currency}
+          onDismiss={() => void navigate('/', { replace: true, state: null })}
+        />
+      )}
     </div>
   );
 }

@@ -15,6 +15,10 @@ The [web app](../apps/web/src) follows the system light or dark appearance by de
 | Preferences | Theme, language, number format and date format are independent browser preferences; currency belongs to the workspace. The three preference sections are sorted by their translated titles and reorder immediately when the language changes. Dates can follow the language or use day/month/year, month/day/year or ISO year-month-day. Native input controls use the browser's presentation. |
 | Data | Review the file before confirming import in a modal. If financial records already exist, explicitly warn that restoring the file permanently replaces them. Confirm standalone deletion in a separate modal explaining that the sign-in account is kept. |
 
+After successful registration or sign-in, the initiating tab opens a five-page guide over the blurred monthly overview: welcome, monthly availability, plan setup, transfer destinations, and planned versus recorded amounts. Examples use the workspace currency and never create records. Users can move backwards and forwards, skip from any page, press Escape, or finish at the overview. Focus stays in the modal until dismissal. Dismissal survives navigation, reloads and opening another tab; a new sign-in starts again at the welcome page. Restoring an existing session does not trigger a new guide.
+
+The welcome heading uses the application name in the active language. The guide fits each page's content up to 725 px wide and 525 px tall, leaving at least 16 px on either side and 24 px above and below. When space is limited, only the content scrolls; navigation remains visible.
+
 Without a photo, the avatar preserves the display name's first grapheme, including combining accents and emoji sequences. Browsers without `Intl.Segmenter` show the profile icon instead. Profile keeps unsaved edits when another tab updates the account. After a successful save, the form shows the stored name (with surrounding spaces removed) and photo, with Save disabled until the next edit.
 
 Password fields are masked by default. Each has a keyboard-accessible eye button to show or hide only that field without submitting the form.

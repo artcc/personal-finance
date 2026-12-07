@@ -4,6 +4,10 @@ All notable changes to this project are documented here, following [Keep a Chang
 
 ## [Unreleased]
 
+### Added
+
+- A skippable five-page welcome guide introduces monthly planning after registration and each new sign-in.
+
 ## [0.1.10] - 2026-12-06
 
 ### Added

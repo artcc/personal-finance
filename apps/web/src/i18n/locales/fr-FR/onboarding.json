@@ -1,0 +1,19 @@
+{
+  "progress": "{{step}} sur {{total}}",
+  "start": "Voir le guide",
+  "skip": "Passer le guide",
+  "finish": "Voir la synthèse",
+  "example": "Exemple",
+  "welcomeTitle": "Bienvenue dans Finances personnelles",
+  "welcomeBody": "Préparez votre mois : voyez combien vous allez recevoir, quelle somme mettre de côté et combien vous pourrez dépenser.",
+  "overviewTitle": "Combien vous reste-t-il ce mois-ci ?",
+  "overviewBody": "La synthèse mensuelle déduit de votre revenu disponible les paiements, les provisions pour les factures annuelles et les investissements prévus.",
+  "setupTitle": "Préparez votre plan",
+  "setupBody": "Créez vos comptes, puis ajoutez vos revenus et vos paiements. Pour une facture annuelle comme l’assurance habitation, le plan indique la somme à réserver chaque mois.",
+  "destinationsTitle": "Où mettre l’argent de côté ?",
+  "destinationsBody": "Affectez l’assurance à l’espace Assurances de votre compte principal. La provision y apparaît dans la synthèse. Dépliez la destination pour en voir le détail. Vous effectuez vous-même le virement.",
+  "insuranceSpace": "Compte principal › Assurances",
+  "trackingTitle": "Distinguez le prévu du réel",
+  "trackingBody": "Dans Financements, indiquez le solde de vos emprunts. Dans Investissements, enregistrez vos versements et vos valorisations. Un versement prévu n’est pas automatiquement enregistré comme effectué.",
+  "recordedContribution": "Versement enregistré"
+}
