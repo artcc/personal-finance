@@ -4,6 +4,12 @@ All notable changes to this project are documented here, following [Keep a Chang
 
 ## [Unreleased]
 
+## [0.1.35] - 2026-12-08
+
+### Changed
+
+- The project website introduces the Monthly overview through its actual sections, explaining recorded spending and planned transfers without a simulated dashboard.
+
 ## [0.1.30] - 2026-12-07
 
 ### Changed
