@@ -32,7 +32,10 @@
         </nav>
         <a class="repo-link" href="https://github.com/artcc/personal-finance">
           <picture>
-            <source media="(prefers-color-scheme: dark)" srcset="./assets/github/github-mark-white.svg" />
+            <source
+              media="(prefers-color-scheme: dark)"
+              srcset="./assets/github/github-mark-white.svg"
+            />
             <img src="./assets/github/github-mark-black.svg" width="19" height="19" alt="" />
           </picture>
           GitHub
@@ -55,7 +58,9 @@
             <a class="button" href="https://github.com/artcc/personal-finance#getting-started">
               Set up your planner <span aria-hidden="true">↗</span>
             </a>
-            <a class="text-link" href="#features">Explore the monthly overview <span aria-hidden="true">↓</span></a>
+            <a class="text-link" href="#features"
+              >Explore the monthly overview <span aria-hidden="true">↓</span></a
+            >
           </div>
         </div>
       </section>
@@ -67,8 +72,8 @@
             <h2 id="overview-title">Monthly overview</h2>
             <p>
               Start in <strong>Plan setup</strong>: add your accounts and spaces, income and
-              payments. Then choose a month in the overview. There’s no need to create or close
-              a plan to see the figures.
+              payments. Then choose a month in the overview. There’s no need to create or close a
+              plan to see the figures.
             </p>
             <p>
               In the current month, if a bill is due this week, <strong>Payments this week</strong>
@@ -79,24 +84,34 @@
           <dl class="overview-guide">
             <div>
               <dt>Available this month</dt>
-              <dd>Start with spendable income after tax reserves. Subtract monthly payments, annual
-                provisions, recorded expenses and planned investment contributions. A negative result
-                appears as <strong>Expected shortfall</strong>.</dd>
+              <dd>
+                Start with spendable income after tax reserves. Subtract monthly payments, annual
+                provisions, recorded expenses and planned investment contributions. A negative
+                result appears as <strong>Expected shortfall</strong>.
+              </dd>
             </div>
             <div>
               <dt>Monthly breakdown</dt>
-              <dd>Compare amounts in a pie chart or horizontal bars. When there’s a shortfall or no
-                positive spendable income, the overview shows exact amounts without percentages.</dd>
+              <dd>
+                Compare amounts in a pie chart or horizontal bars. When there’s a shortfall or no
+                positive spendable income, the overview shows exact amounts without percentages.
+              </dd>
             </div>
             <div>
               <dt>Recorded expenses for the month</dt>
-              <dd>After you enter spending in <strong>Expenses</strong>, expand this section to see
-                what went into the total. These amounts reduce availability without creating transfers.</dd>
+              <dd>
+                After you enter spending in <strong>Expenses</strong>, expand this section to see
+                what went into the total. These amounts reduce availability without creating
+                transfers.
+              </dd>
             </div>
             <div>
               <dt>Transfers to each account or space</dt>
-              <dd>Expand a destination to see its payments, provisions, contributions and tax
-                reserves. Each space is separate from its parent account. You move the money yourself.</dd>
+              <dd>
+                Expand a destination to see its payments, provisions, contributions and tax
+                reserves. Each space is separate from its parent account. You move the money
+                yourself.
+              </dd>
             </div>
           </dl>
         </div>
@@ -108,21 +123,27 @@
         <div class="columns">
           <article>
             <h3>Payments &amp; expenses</h3>
-            <p>Filter <strong>Payments</strong> to compare monthly bills, annual bills or both on a
-              monthly basis. Use <strong>Expenses</strong> for money already spent, with a label
-              and category for each entry.</p>
+            <p>
+              Filter <strong>Payments</strong> to compare monthly bills, annual bills or both on a
+              monthly basis. Use <strong>Expenses</strong> for money already spent, with a label and
+              category for each entry.
+            </p>
           </article>
           <article>
             <h3>Financing</h3>
-            <p>An instalment belongs in the plan. The outstanding debt is the amount you last
+            <p>
+              An instalment belongs in the plan. The outstanding debt is the amount you last
               reported, with its date. Filtering the list totals the matching agreements without
-              treating scheduled instalments as repayments.</p>
+              treating scheduled instalments as repayments.
+            </p>
           </article>
           <article>
             <h3>Investments</h3>
-            <p>Compare planned contributions with recorded inflows and outflows for the whole
+            <p>
+              Compare planned contributions with recorded inflows and outflows for the whole
               portfolio or one instrument type. A dated valuation tells you what an investment was
-              worth; net cash flow tells you how much money went in or out.</p>
+              worth; net cash flow tells you how much money went in or out.
+            </p>
           </article>
         </div>
       </section>
@@ -132,40 +153,57 @@
           <div>
             <p class="eyebrow">03 / Self-hosting</p>
             <h2 id="hosting-title">One server.<br />A workspace per person.</h2>
-            <p>Run Personal Finance on your private network with Docker Compose and HTTPS.
-              Each person registers a private account and plans in EUR, GBP, PLN, SEK or USD.
-              You enter the figures yourself; the planner does not connect to your bank.</p>
+            <p>
+              Run Personal Finance on your private network with Docker Compose and HTTPS. Each
+              person registers a private account and plans in EUR, GBP, PLN, SEK or USD. You enter
+              the figures yourself; the planner does not connect to your bank.
+            </p>
             <div class="actions">
-              <a class="button" href="https://github.com/artcc/personal-finance#getting-started">Installation guide</a>
-              <a class="text-link" href="https://github.com/artcc/personal-finance/releases/latest">Latest release <span aria-hidden="true">↗</span></a>
+              <a class="button" href="https://github.com/artcc/personal-finance#getting-started"
+                >Installation guide</a
+              >
+              <a class="text-link" href="https://github.com/artcc/personal-finance/releases/latest"
+                >Latest release <span aria-hidden="true">↗</span></a
+              >
             </div>
           </div>
           <div class="workspace-guide">
             <h3>Your workspace</h3>
             <details open>
               <summary>What can I take with me?</summary>
-              <p>Export a ZIP of your financial records and saved account and income images. Preview
-                that ZIP or an earlier application JSON export in a workspace with the same currency.
-                Replacing existing records, including closed plans and history, requires explicit
-                confirmation. A user export is not a server backup.</p>
+              <p>
+                Export a ZIP of your financial records and saved account and income images. Preview
+                that ZIP or an earlier application JSON export in a workspace with the same
+                currency. Replacing existing records, including closed plans and history, requires
+                explicit confirmation. A user export is not a server backup.
+              </p>
             </details>
             <details>
               <summary>Can I start over?</summary>
-              <p>Clearing financial data keeps your sign-in account. Deleting your account instead
-                requires your current password and removes its financial records and sessions.</p>
+              <p>
+                Clearing financial data keeps your sign-in account. Deleting your account instead
+                requires your current password and removes its financial records and sessions.
+              </p>
             </details>
             <details>
               <summary>Can I use a personal AI client?</summary>
-              <p>Optional MCP access starts disabled. Enable read-only access in Integrations to ask
+              <p>
+                Optional MCP access starts disabled. Enable read-only access in Integrations to ask
                 about a month, or explicitly allow writes. Your client’s AI provider may receive the
-                data it reads. <a href="https://github.com/artcc/personal-finance#agent-access-mcp">See client setup</a>.</p>
+                data it reads.
+                <a href="https://github.com/artcc/personal-finance#agent-access-mcp"
+                  >See client setup</a
+                >.
+              </p>
             </details>
           </div>
         </div>
       </section>
     </main>
     <footer class="wrap footer">
-      <a class="brand" href="#top"><img src="./assets/favicon.svg" width="28" height="28" alt="" /> Personal Finance</a>
+      <a class="brand" href="#top"
+        ><img src="./assets/favicon.svg" width="28" height="28" alt="" /> Personal Finance</a
+      >
       <p>© 2026 Arturo Carretero Calvo</p>
       <a href="https://github.com/artcc/personal-finance/blob/main/LICENSE">MIT license</a>
     </footer>
