@@ -6,6 +6,7 @@ Implementation: [investments module](../apps/api/src/modules/investments), parti
 
 An instrument has a name, optional platform/ticker, kind (fund, pension, cryptocurrency, or other), and accounting mode chosen at creation:
 
+- For cryptocurrency, the existing ticker field is labelled as the CoinMarketCap symbol and accepts a manually entered symbol such as ADA or BTC. It is stored as `ticker`; the symbol is not currently validated or sent to CoinMarketCap. The quote integration will use this value.
 - **Contributions:** explicitly recorded contributions and withdrawals; no inferred unit balance.
 - **Units:** explicitly recorded purchases and sales with exact quantities and total paid/received in the workspace currency.
 

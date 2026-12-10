@@ -290,7 +290,11 @@ export function AssetEditor({
                     ]}
                   />
                 </Field>
-                <Field id="asset-ticker" label={t('ticker')}>
+                <Field
+                  id="asset-ticker"
+                  label={t(watched.kind === 'crypto' ? 'cryptoSymbol' : 'ticker')}
+                  hint={watched.kind === 'crypto' ? t('cryptoSymbolHint') : undefined}
+                >
                   <Input id="asset-ticker" maxLength={30} {...form.register('ticker')} />
                 </Field>
               </div>

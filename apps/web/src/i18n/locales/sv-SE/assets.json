@@ -15,6 +15,8 @@
   "optional": "Lämna fältet tomt om du inte känner till beloppet.",
   "kind": "Investeringstyp",
   "ticker": "Kortnamn eller referens",
+  "cryptoSymbol": "CoinMarketCap-symbol",
+  "cryptoSymbolHint": "Ange symbolen, till exempel ADA eller BTC.",
   "allInvestments": "Alla",
   "kinds": {
     "fund": "Fond",

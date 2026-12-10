@@ -15,6 +15,8 @@
   "optional": "Leave blank if you don’t know the amount.",
   "kind": "Investment type",
   "ticker": "Ticker or reference",
+  "cryptoSymbol": "CoinMarketCap symbol",
+  "cryptoSymbolHint": "Enter the symbol, such as ADA or BTC.",
   "allInvestments": "All",
   "kinds": {
     "fund": "Fund",

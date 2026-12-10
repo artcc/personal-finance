@@ -15,6 +15,8 @@
   "optional": "Laat dit leeg als je het bedrag niet weet.",
   "kind": "Soort belegging",
   "ticker": "Beurssymbool of referentie",
+  "cryptoSymbol": "CoinMarketCap-symbool",
+  "cryptoSymbolHint": "Vul het symbool in, zoals ADA of BTC.",
   "allInvestments": "Alle",
   "kinds": {
     "fund": "Fonds",

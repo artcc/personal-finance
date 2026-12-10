@@ -15,6 +15,8 @@
   "optional": "Zostaw to pole puste, jeśli nie znasz kwoty.",
   "kind": "Rodzaj inwestycji",
   "ticker": "Symbol lub oznaczenie",
+  "cryptoSymbol": "Symbol CoinMarketCap",
+  "cryptoSymbolHint": "Wpisz symbol, na przykład ADA lub BTC.",
   "allInvestments": "Wszystkie",
   "kinds": {
     "fund": "Fundusz",

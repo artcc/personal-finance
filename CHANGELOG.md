@@ -12,6 +12,7 @@ All notable changes to this project are documented here, following [Keep a Chang
 
 - The local development launcher now loads the PostgreSQL password and optional CoinMarketCap API key from macOS Keychain, falling back to shell environment values.
 - Browser detection selects `en-GB` only when no supported locale matches; missing interface keys no longer silently fall back to English.
+- Crypto investments label the existing ticker field as the CoinMarketCap symbol and provide ADA/BTC examples in every supported locale.
 
 ## [0.1.35] - 2026-12-08
 
