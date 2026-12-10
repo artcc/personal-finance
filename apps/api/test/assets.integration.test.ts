@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createApplication } from '../dist/bootstrap.js';
 import { readEnvironment } from '../dist/shared/environment.js';
 import { DatabaseService } from '../dist/shared/database.service.js';
@@ -66,7 +66,12 @@ async function register(): Promise<Actor> {
 }
 beforeAll(async () => {
   running = await createApplication(
-    readEnvironment({ NODE_ENV: 'test', DATABASE_URL: url, APP_ORIGIN: origin }),
+    readEnvironment({
+      NODE_ENV: 'test',
+      DATABASE_URL: url,
+      APP_ORIGIN: origin,
+      COINMARKETCAP_API_KEY: 'test-api-key',
+    }),
   );
   first = await register();
   second = await register();
@@ -100,6 +105,106 @@ afterAll(async () => {
 });
 
 describe('Financing and investment integrity', () => {
+  it('returns batched crypto quotes only for the current user’s investments', async () => {
+    const createCrypto = async (name: string, ticker: string) => {
+      const response = await request('POST', 'investments', {
+        name,
+        kind: 'crypto',
+        ticker,
+        platform: null,
+        mode: 'units',
+        planning: null,
+      });
+      expect(response.statusCode).toBe(201);
+      return response.json<InvestmentDto>();
+    };
+    const ada = await createCrypto('Cardano', 'ADA');
+    const adaAgain = await createCrypto('Cardano wallet', 'ADA');
+    const bitcoin = await createCrypto('Bitcoin', 'BTC');
+    const purchase = await request('POST', `investments/${ada.id}/entries`, {
+      expectedVersion: ada.version,
+      input: {
+        date: '2026-01-02',
+        kind: 'buy',
+        quantity: '2',
+        amount: money(100n),
+        note: null,
+      },
+    });
+    expect(purchase.statusCode).toBe(201);
+    const upstream = {
+      data: [
+        {
+          id: 2010,
+          name: 'Cardano',
+          symbol: 'ADA',
+          slug: 'cardano',
+          quotes: [{ symbol: 'EUR', price: 0.42, last_updated: '2026-12-10T12:00:00.000Z' }],
+        },
+        {
+          id: 1,
+          name: 'Bitcoin',
+          symbol: 'BTC',
+          slug: 'bitcoin',
+          quotes: [
+            { symbol: 'EUR', price: 50000.25, last_updated: '2026-12-10T12:00:00.000Z' },
+          ],
+        },
+      ],
+      status: { error_code: 0 },
+    };
+    const fetchMock = vi.fn(
+      async (..._args: Parameters<typeof fetch>) =>
+        new Response(JSON.stringify(upstream), { status: 200 }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    try {
+      const ids = [ada.id, adaAgain.id, bitcoin.id];
+      const response = await request(
+        'GET',
+        `investments/crypto-quotes?investmentIds=${ids.join(',')}`,
+      );
+      expect(response.statusCode).toBe(200);
+      const result = response.json<{
+        configured: boolean;
+        items: Array<{
+          investmentId: string;
+          ticker: string | null;
+          quote: {
+            unitPrice: string;
+            currency: string;
+            coinMarketCapId: number;
+            estimatedValue: { currency: string; minorUnits: string } | null;
+          } | null;
+        }>;
+      }>();
+      expect(result.configured).toBe(true);
+      expect(result.items.map((item) => item.investmentId)).toEqual(ids);
+      expect(result.items.map((item) => item.quote?.unitPrice)).toEqual(['0.42', '0.42', '50000.25']);
+      expect(result.items.every((item) => item.quote?.currency === 'EUR')).toBe(true);
+      expect(result.items[0]?.quote?.estimatedValue).toEqual({ currency: 'EUR', minorUnits: '84' });
+      expect(result.items[1]?.quote?.estimatedValue).toBeNull();
+      expect(response.body).not.toContain('test-api-key');
+
+      const [input, init] = fetchMock.mock.calls[0] ?? [];
+      const url = new URL(String(input));
+      expect(url.searchParams.get('symbol')).toBe('ADA,BTC');
+      expect(url.searchParams.get('convert')).toBe('EUR');
+      expect(new Headers(init?.headers).get('X-CMC_PRO_API_KEY')).toBe('test-api-key');
+
+      const foreign = await request(
+        'GET',
+        `investments/crypto-quotes?investmentIds=${ada.id}`,
+        null,
+        second,
+      );
+      expect(foreign.statusCode).toBe(404);
+      expect(fetchMock).toHaveBeenCalledOnce();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('records a retried MCP contribution exactly once at the original version', async () => {
     const owner = await register();
     const created = await request(

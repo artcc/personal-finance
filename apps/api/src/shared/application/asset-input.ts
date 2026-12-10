@@ -52,6 +52,18 @@ export const investmentListSchema = listSchema.extend({
   kind: investmentMetadataSchema.shape.kind.optional(),
 });
 export type InvestmentListInput = z.output<typeof investmentListSchema>;
+export const cryptoQuotesQuerySchema = z
+  .object({
+    investmentIds: z
+      .string()
+      .trim()
+      .min(1)
+      .max(924)
+      .transform((value) => value.split(',').map((id) => id.trim()))
+      .pipe(z.array(z.uuid()).min(1).max(25))
+      .refine((ids) => new Set(ids).size === ids.length),
+  })
+  .strict();
 export const movementSchema = z
   .object({
     date: z.iso.date(),

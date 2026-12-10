@@ -45,6 +45,9 @@ describe('Exact Spanish financial input and presentation', () => {
     expect(formatUnitPrice('0.000000000001', 'EUR')).toContain('0,000000000001');
     expect(formatUnitPrice('9007199254740993.25', 'EUR')).toContain('9.007.199.254.740.993,25');
   });
+  it('limits live crypto unit-price presentation to four fractional digits', () => {
+    expect(formatUnitPrice('0.1191265025667746', 'EUR', 4)).toContain('0,1191');
+  });
   it('rounds income shares to one decimal, including shortfalls, and omits undefined shares', () => {
     const eur = (minorUnits: string) => ({ currency: 'EUR' as const, minorUnits });
     expect(formatMoneyShare(eur('116000'), eur('200000'))).toMatch(/^58\s*%$/);

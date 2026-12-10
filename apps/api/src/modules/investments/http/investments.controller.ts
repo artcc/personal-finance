@@ -1,9 +1,23 @@
-import { Body, Controller, Get, HttpCode, Inject, Param, Patch, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Inject,
+  Param,
+  Patch,
+  Post,
+  Query,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import {
   ApiBody,
   ApiCreatedResponse,
   ApiExtraModels,
+  ApiOperation,
   ApiOkResponse,
+  ApiQuery,
+  ApiServiceUnavailableResponse,
   ApiTags,
 } from '@nestjs/swagger';
 import { CurrentSession } from '../../identity/http/access.js';
@@ -16,12 +30,14 @@ import {
   MoneyDto,
 } from '../../../shared/http/financial.dto.js';
 import { ReportAmountDto, ReportsPageDto, AssetReasonDto } from '../../../shared/http/asset.dto.js';
+import { HttpErrorDto } from '../../../shared/http-error.dto.js';
 import {
   assetReasonSchema,
   investmentCreateSchema,
   openingEstimateSchema,
   investmentListSchema,
   investmentMetadataSchema,
+  cryptoQuotesQuerySchema,
   planningLinkSchema,
   movementWriteSchema,
   movementCorrectionSchema,
@@ -40,10 +56,12 @@ import {
   InvestmentDto,
   InvestmentUpdateDto,
   InvestmentsPageDto,
+  CryptoQuotesDto,
   MovementWriteDto,
   MovementCorrectionDto,
   MovementsPageDto,
 } from './investments.dto.js';
+import { CryptoQuotesUnavailable } from '../application/investments.port.js';
 
 @FinancialApi()
 @ApiTags('investments')
@@ -69,6 +87,32 @@ export class InvestmentsController {
     @Query() query: InvestmentListQueryDto,
   ): Promise<InvestmentsPageDto> {
     return this.investments.list(session.user.id, parseFinancial(investmentListSchema, query));
+  }
+  @Get('crypto-quotes')
+  @ApiOperation({ operationId: 'getInvestmentCryptoQuotes' })
+  @ApiQuery({
+    name: 'investmentIds',
+    type: String,
+    description: 'Comma-separated IDs of up to 25 crypto investments on the current page.',
+  })
+  @ApiOkResponse({ type: CryptoQuotesDto })
+  @ApiServiceUnavailableResponse({ type: HttpErrorDto })
+  async cryptoQuotes(
+    @CurrentSession() session: SessionRecord,
+    @Query() query: unknown,
+  ): Promise<CryptoQuotesDto> {
+    const input = parseFinancial(cryptoQuotesQuerySchema, query);
+    try {
+      return await this.investments.cryptoQuotes(
+        session.user.id,
+        input.investmentIds,
+        session.user.currency,
+      );
+    } catch (error) {
+      if (error instanceof CryptoQuotesUnavailable)
+        throw new ServiceUnavailableException({ code: 'CRYPTO_QUOTES_UNAVAILABLE' });
+      throw error;
+    }
   }
   @Get(':id')
   @ApiOkResponse({ type: InvestmentDto })

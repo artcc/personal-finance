@@ -4,7 +4,7 @@ My account → Integrations (`/settings/integrations`) manages one personal cred
 
 ## CoinMarketCap server configuration
 
-The Integrations page also reports whether the API server has a CoinMarketCap API key configured. This is installation-wide configuration, shared by all accounts; users cannot enter, retrieve or replace the key in the web interface. Set the optional `COINMARKETCAP_API_KEY` variable in the operator's environment and recreate the API service. Keep the key out of source control and browser configuration. At this stage the setting is only reported; it does not fetch prices.
+The Integrations page reports whether the API server has a CoinMarketCap API key configured. This is installation-wide configuration, shared by all accounts; users cannot enter, retrieve or replace the key in the web interface. Set the optional `COINMARKETCAP_API_KEY` variable in the operator's environment and recreate the API service. Keep the key out of source control and browser configuration. This status only reports whether a value is present; it does not validate the key. Read-only quote requests are exposed separately through the Investments API. See the [market-data specification](market-data.md) for the quote contract.
 
 `GET /api/v1/integrations/coinmarketcap` is session-authenticated and returns only `{ "configured": boolean }`. It reports whether the environment variable is non-empty; it does not validate the key with CoinMarketCap or make an upstream request. See [deployment configuration](release-images.md) for the variable.
 

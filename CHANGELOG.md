@@ -4,9 +4,13 @@ All notable changes to this project are documented here, following [Keep a Chang
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-10
+
 ### Added
 
 - Integrations reports whether the API server has a CoinMarketCap API key configured. The optional key is supplied through the operator's environment and is never returned to the browser.
+- The Investments API exposes a session-scoped, batched endpoint for CoinMarketCap crypto unit quotes. It does not write or replace manual valuations.
+- With CoinMarketCap configured, the Investments list loads batched crypto quotes, shows current estimates for positions with recorded units and offers refresh actions. Manual valuations remain the fallback and history.
 
 ### Changed
 

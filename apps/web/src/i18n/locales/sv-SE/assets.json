@@ -120,5 +120,11 @@
   "openingHint": "Beloppet registreras som ingående saldo när du sparar. Kontrollera eller ändra det, eller lämna fältet tomt.",
   "useEstimate": "Använd planerat belopp till och med idag",
   "addContribution": "Lägg till insättning",
-  "plannedThroughMonth": "Planerade insättningar till slutet av {{month}}"
+  "plannedThroughMonth": "Planerade insättningar till slutet av {{month}}",
+  "estimatedCurrentValue": "Beräknat aktuellt värde",
+  "currentQuoteAsOf": "CoinMarketCap · {{date}}",
+  "cryptoUnitPrice": "Pris per enhet: {{amount}}",
+  "loadingCurrentQuote": "Hämtar aktuell kurs…",
+  "refreshCurrentValue": "Uppdatera aktuellt värde",
+  "refreshCryptoQuote": "Uppdatera kryptopris"
 }

@@ -37,6 +37,7 @@ import type {
   InvestmentMetadata,
   InvestmentCreate,
   InvestmentRecord,
+  CryptoInvestmentReference,
   InvestmentsStore,
 } from '../application/investments.port.js';
 
@@ -128,6 +129,37 @@ async function record(
 @Injectable()
 export class PrismaInvestmentsStore implements InvestmentsStore {
   constructor(@Inject(DatabaseService) private readonly database: DatabaseService) {}
+  async cryptoInvestments(userId: string, ids: string[]): Promise<CryptoInvestmentReference[]> {
+    const rows = await this.database.client.investment.findMany({
+      where: { userId, id: { in: ids }, kind: 'crypto' },
+      select: { id: true, ticker: true, mode: true },
+    });
+    if (rows.length !== ids.length) throw new FinancialError('INVESTMENT_NOT_FOUND');
+    const byId = new Map(rows.map((row) => [row.id, row]));
+    const entries = await this.database.client.investmentEntry.findMany({
+      where: { userId, investmentId: { in: ids }, voidedAt: null },
+    });
+    const entriesByInvestment = new Map<string, InvestmentEntry[]>();
+    for (const entry of entries) {
+      const current = entriesByInvestment.get(entry.investmentId) ?? [];
+      current.push(entry);
+      entriesByInvestment.set(entry.investmentId, current);
+    }
+    return ids.map((id) => {
+      const row = byId.get(id);
+      if (!row) throw new FinancialError('INVESTMENT_NOT_FOUND');
+      const mode = row.mode === 'units' ? 'units' : 'contributions';
+      const summary = summarizeMovements(
+        mode,
+        (entriesByInvestment.get(id) ?? []).map(movement),
+      );
+      return {
+        id: row.id,
+        ticker: row.ticker,
+        units: summary.lastMovementDate ? summary.units : null,
+      };
+    });
+  }
   async list(userId: string, query: InvestmentListInput, month: string) {
     const portfolio = {
       userId,

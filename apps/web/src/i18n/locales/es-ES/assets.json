@@ -120,5 +120,11 @@
   "openingHint": "Al guardar, este importe se registra como saldo de apertura. Confírmalo o corrígelo; déjalo vacío para no registrar nada.",
   "useEstimate": "Usar el importe previsto hasta hoy",
   "addContribution": "Añadir aportación",
-  "plannedThroughMonth": "Aportación prevista acumulada hasta fin de {{month}}"
+  "plannedThroughMonth": "Aportación prevista acumulada hasta fin de {{month}}",
+  "estimatedCurrentValue": "Valor actual estimado",
+  "currentQuoteAsOf": "CoinMarketCap · {{date}}",
+  "cryptoUnitPrice": "Precio por unidad: {{amount}}",
+  "loadingCurrentQuote": "Consultando la cotización actual…",
+  "refreshCurrentValue": "Recargar valor actual",
+  "refreshCryptoQuote": "Actualizar precio cripto"
 }

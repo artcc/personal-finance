@@ -6,7 +6,7 @@ Implementation: [investments module](../apps/api/src/modules/investments), parti
 
 An instrument has a name, optional platform/ticker, kind (fund, pension, cryptocurrency, or other), and accounting mode chosen at creation:
 
-- For cryptocurrency, the existing ticker field is labelled as the CoinMarketCap symbol and accepts a manually entered symbol such as ADA or BTC. It is stored as `ticker`; the symbol is not currently validated or sent to CoinMarketCap. The quote integration will use this value.
+- For cryptocurrency, the existing ticker field is labelled as the CoinMarketCap symbol and accepts a manually entered symbol such as ADA or BTC. It is stored as `ticker`; it is not validated when saved and is sent only by the read-only quote endpoint described in the [market-data specification](market-data.md).
 - **Contributions:** explicitly recorded contributions and withdrawals; no inferred unit balance.
 - **Units:** explicitly recorded purchases and sales with exact quantities and total paid/received in the workspace currency.
 
@@ -32,7 +32,7 @@ Corrections retain the original operation's ordering position for same-day balan
 
 ## Valuations and presentation
 
-Record total value in the workspace currency explicitly with an as-of date. Display the latest valuation and its date, never a live price. Warn when subsequent movements may make it stale. Do not sum valuations from different dates into an apparently current portfolio balance.
+Record total value in the workspace currency explicitly with an as-of date. Display the latest saved valuation and its date. If a live crypto quote is shown, keep it separate from that valuation and never overwrite manual valuation history on page load. Warn when subsequent movements may make the saved valuation stale. Do not sum valuations from different dates into an apparently current portfolio balance. See the [crypto market-data contract](market-data.md).
 
 Display recorded inflows, recorded outflows, net recorded cash flow, and (for unit instruments) recorded units. Clearly label partial opening information. Neither net cash flow nor a manual valuation is labeled realized profit. Do not infer missing purchases, sales, contributions, fees, or exchange rates.
 
@@ -55,8 +55,9 @@ The list's `totals` cover all matching instruments before pagination, for the se
 - The list accepts an optional `kind` filter before pagination. `availableKinds` contains the distinct kinds in the user's portfolio for the selected month and archive setting, independent of the selected kind, search text and page.
 - `GET/POST /api/v1/investments/{id}/entries`, plus explicit `.../entries/{entryId}/correct` and `.../entries/{entryId}/void` actions.
 - `GET/POST /api/v1/investments/{id}/valuations` for dated manual reports.
+- `GET /api/v1/investments/crypto-quotes?investmentIds=...` returns batched, read-only CoinMarketCap unit quotes for owned crypto investments.
 - `/investments` lists the instruments; `/investments/:id` shows movements and valuation history. Tables adapt to stacked labeled records on mobile.
 - Kind/platform/ticker are descriptive metadata. Recording mode and an established planning-source link cannot be reinterpreted by a metadata edit. A previously unplanned instrument can acquire one contribution-plan link.
-- All quantities and reports reuse exact primitives and the current user's financial write lock. No dependency, external price service, or tax/cost-basis subsystem is added.
+- All quantities and reports reuse exact primitives and the current user's financial write lock. Crypto quote reads use the optional CoinMarketCap provider and never write valuation history. No tax/cost-basis subsystem is added.
 
 Archive from a selected month to hide the instrument and end any linked contribution together. Historical movements and valuations remain readable. Delete only instruments without movements (including voided entries) or valuations. Any linked planned payment remains.

@@ -5,6 +5,7 @@ import {
   MoneyInputDto,
   PageDto,
 } from '../../../shared/http/financial.dto.js';
+import { currencies, type Currency } from '../../../shared/domain/currency.js';
 import { investmentMetadataSchema } from '../../../shared/application/asset-input.js';
 import {
   DatedAmountDto,
@@ -34,6 +35,26 @@ export class InvestmentUpdateDto extends InvestmentMetadataDto {
   @ApiProperty({ type: Number }) expectedVersion!: number;
   @ApiProperty({ type: () => PlanningLinkInputDto, nullable: true })
   planning!: PlanningLinkInputDto | null;
+}
+export class CoinMarketCapQuoteDto {
+  @ApiProperty({ type: Number, minimum: 1 }) coinMarketCapId!: number;
+  @ApiProperty({ type: String }) assetName!: string;
+  @ApiProperty({ type: String }) symbol!: string;
+  @ApiProperty({ type: String, enum: [...currencies] }) currency!: Currency;
+  @ApiProperty({ type: String, example: '0.42' }) unitPrice!: string;
+  @ApiProperty({ type: String, format: 'date-time' }) asOf!: string;
+  @ApiProperty({ type: () => MoneyDto, nullable: true })
+  estimatedValue!: MoneyDto | null;
+}
+export class CryptoQuoteItemDto {
+  @ApiProperty({ type: String, format: 'uuid' }) investmentId!: string;
+  @ApiProperty({ type: String, nullable: true }) ticker!: string | null;
+  @ApiProperty({ type: () => CoinMarketCapQuoteDto, nullable: true })
+  quote!: CoinMarketCapQuoteDto | null;
+}
+export class CryptoQuotesDto {
+  @ApiProperty({ type: Boolean }) configured!: boolean;
+  @ApiProperty({ type: CryptoQuoteItemDto, isArray: true }) items!: CryptoQuoteItemDto[];
 }
 export class MovementSummaryDto {
   @ApiProperty({ type: String, nullable: true }) units!: string | null;

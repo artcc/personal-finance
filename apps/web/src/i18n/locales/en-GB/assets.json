@@ -120,5 +120,11 @@
   "openingHint": "Saving records this amount as your opening position. Check or edit it, or leave it blank to skip.",
   "useEstimate": "Use the planned amount through today",
   "addContribution": "Add contribution",
-  "plannedThroughMonth": "Planned contributions through the end of {{month}}"
+  "plannedThroughMonth": "Planned contributions through the end of {{month}}",
+  "estimatedCurrentValue": "Estimated current value",
+  "currentQuoteAsOf": "CoinMarketCap · {{date}}",
+  "cryptoUnitPrice": "Price per unit: {{amount}}",
+  "loadingCurrentQuote": "Checking current value…",
+  "refreshCurrentValue": "Refresh current value",
+  "refreshCryptoQuote": "Refresh crypto price"
 }

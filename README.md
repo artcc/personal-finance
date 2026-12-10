@@ -73,7 +73,7 @@ Income, Financing, Payments and Investments calculate totals across all records 
 - Keep each user's accounts, plans, and financial records private to that user.
 - Open **My account → Profile** or select your avatar to change your display name and photo.
 - Under **My account → Security**, review active sessions or sign out on other devices. You can also permanently delete your account, financial records and sessions by confirming with your current password.
-- Verify your email in **Security** to enable self-service password recovery when the operator has configured SMTP. See [email setup and operator recovery](specs/development.md#account-recovery).
+- Verify your email in **Security** to enable self-service password recovery when the operator has configured SMTP.
 - Under **My account → Data**, download a ZIP containing `data.json` and the saved account and income thumbnails as PNG files.
 - Preview a ZIP or an earlier application JSON export in a workspace with the same currency. Confirming replacement permanently replaces your financial records and their images, including closed plans and history. Cancelling or a failed import keeps your current data intact.
 - To start over, confirm **Delete all financial data** in **Data**. This clears even closed plans and history, but keeps your sign-in account. Export a copy first if you want to keep those records.
@@ -89,7 +89,7 @@ OpenCode, Codex, Claude Code (Anthropic) and other compatible Model Context Prot
 
 One token serves all clients connected to your account. It does not expire or rotate on a schedule. Disabling MCP revokes it for all clients; resetting your password also revokes it. The client's AI provider may receive the data the agent reads. Exports, restores and workspace erasure remain in the web interface.
 
-See the [tool catalog and client examples](specs/integrations.md). MCP access requires Personal Finance 0.1.15 or later.
+MCP access requires Personal Finance 0.1.15 or later.
 
 ## Getting started
 
@@ -102,7 +102,7 @@ See the [tool catalog and client examples](specs/integrations.md). MCP access re
 
 1. **Open [Releases](https://github.com/artcc/personal-finance/releases/latest).** In a new installation directory, download the release assets `docker-compose.yaml` and `env.example`. Save `env.example` as `.env`. Git, Node.js and the source tree are not required.
 
-2. **Set two values in `.env`:** `POSTGRES_PASSWORD` to a unique password and `APP_ORIGIN` to the exact HTTPS origin you use in your browser (for example `https://finance.home.arpa`, without a trailing slash). To configure CoinMarketCap, you can also set `COINMARKETCAP_API_KEY`; it is passed only to the API container. The Integrations page reports whether the value is present, but does not validate the key or fetch prices yet. The release template sets `IMAGE_TAG` to the release tag for both the API and web. Keep it to run that version, or set `IMAGE_TAG=latest` to follow stable releases. Compose also uses `latest` if `IMAGE_TAG` is unset or empty. PostgreSQL uses a separate, fixed image tag.
+2. **Set two values in `.env`:** `POSTGRES_PASSWORD` to a unique password and `APP_ORIGIN` to the exact HTTPS origin you use in your browser (for example `https://finance.home.arpa`, without a trailing slash). To enable CoinMarketCap quotes, also set `COINMARKETCAP_API_KEY`; it is passed only to the API container. The Integrations page reports whether a value is present but does not validate the key. The Investments page shows estimated crypto totals when recorded units are available; saved manual valuations remain separate. The release template sets `IMAGE_TAG` to the release tag for both the API and web. Keep it to run that version, or set `IMAGE_TAG=latest` to follow stable releases. Compose also uses `latest` if `IMAGE_TAG` is unset or empty. PostgreSQL uses a separate, fixed image tag.
 
 3. **Start in that directory:**
 
@@ -114,8 +114,6 @@ See the [tool catalog and client examples](specs/integrations.md). MCP access re
 4. **Connect your reverse proxy and register.** Terminate HTTPS at the proxy and forward requests to `http://127.0.0.1:8080` from the host, or `http://web:8080` from a container on a shared network with `web`. From your private network, open the URL set in `APP_ORIGIN` and register. PostgreSQL stores data in a persistent volume; the API applies pending migrations at startup.
 
 **To update:** keep your existing `.env`, Compose project name and database volume. Take a database backup before a schema upgrade; a user's financial ZIP does not include credentials and cannot restore the installation. Download the new release’s Compose file and compare its environment template with your `.env`. If you pin versions, set `IMAGE_TAG` to the new release tag; if you use `latest`, leave it unchanged. Run the two commands in step 3 again to pull the images and recreate the containers.
-
-See the [Docker Compose and image delivery guide](specs/release-images.md) for registry access, migrations, and Portainer usage.
 
 ### Container images
 
@@ -154,11 +152,8 @@ apps/api/             API, domain rules, persistence, and migrations
 apps/web/             React application and interface translations
 packages/api-client/  Generated API client package
 infra/docker/         Container build and web-server configuration
-specs/                Engineering documentation and feature specifications
 docs/                 Static English project website
 ```
-
-See the [architecture guide](specs/architecture.md) for module boundaries, data relationships, and transaction design.
 
 ## Development
 
@@ -169,7 +164,7 @@ security add-generic-password -U -a postgres -s personal-finance-dev -w
 security add-generic-password -U -a coinmarketcap -s personal-finance-dev -w
 ```
 
-Each command prompts for its value. `run-dev.sh` prefers a Keychain entry and falls back to the corresponding shell environment variable if it is absent. The database password is required; the CoinMarketCap key is optional. Then run `./run-dev.sh` and open `http://localhost:5173`. The development stack has its own database volume, separate from a release installation. See [local development with OrbStack](specs/development.md#local-development-with-orbstack) for details.
+Each command prompts for its value. `run-dev.sh` prefers a Keychain entry and falls back to the corresponding shell environment variable if it is absent. The database password is required; the CoinMarketCap key is optional. Then run `./run-dev.sh` and open `http://localhost:5173`. The development stack has its own database volume, separate from a release installation.
 
 **For a native source checkout**, use Node.js **26.8.2 or newer within 26.x** and pnpm **12.4.1**. The project-local helper keeps caches inside the repository. Installing and linting need no running database:
 
@@ -178,27 +173,11 @@ node scripts/pnpm-local.mjs install --ignore-scripts
 node scripts/pnpm-local.mjs lint
 ```
 
-This installs dependencies without running lifecycle scripts. Prisma and API-client artifacts are generated by the build pipeline. See the [development guide](specs/development.md) for the database setup, generation order, development server, and available build/test commands.
+This installs dependencies without running lifecycle scripts. Prisma and API-client artifacts are generated by the build pipeline.
 
 Code and documentation are written in English. Application text lives in i18n resources with English semantic keys; user-entered names retain their original language.
 
-## Documentation
-
-| Guide | Contents |
-| --- | --- |
-| [Agent integrations](specs/integrations.md) | MCP tools, permissions, token lifecycle and client configuration |
-| [Application interface](specs/interface.md) | Design language, interaction, and accessibility |
-| [Architecture](specs/architecture.md) | Modules, layers, persistence, and consistency |
-| [Changelog](CHANGELOG.md) | Notable changes by version |
-| [Changelog management](specs/changelog.md) | Unreleased entries, categories and release notes |
-| [Data portability](specs/data-portability.md) | ZIP layout, import behavior, and JSON compatibility |
-| [Development](specs/development.md) | Local setup, scripts, generation, and CI |
-| [Docker deployment](specs/release-images.md) | Image delivery, Compose configuration, and migrations |
-| [Monthly planning](specs/monthly-planning.md) | Availability, transfers by destination and saved revisions |
-| [Payments](specs/commitments.md), [financing](specs/financing.md) and [investments](specs/investments.md) | Payment schedules, reported debt, movements and section totals |
-| [Product overview](specs/product.md) | Purpose, capabilities, and financial workflow |
-| [Project versioning](specs/versioning.md) | Release checklist and API and file compatibility versions |
-| [Specification index](AGENTS.md#specifications) | Current specifications by subject |
+## Project website
 
 The standalone project website lives in [`docs/`](docs/). Open `docs/index.html` directly in a browser to view it; its HTML, CSS, JavaScript, and assets require no build step.
 
@@ -206,7 +185,7 @@ The standalone project website lives in [`docs/`](docs/). Open `docs/index.html`
 
 Contributions are welcome. Use [GitHub Issues](https://github.com/artcc/personal-finance/issues) to report a bug or discuss a feature, and open a pull request for focused changes.
 
-Before working on the code, read the [project guidelines](AGENTS.md), [architecture](specs/architecture.md), and the relevant [specification](AGENTS.md#specifications). Keep the spec and implementation in sync, preserve exact calculations, user isolation and historical records, and include meaningful tests for changes to financial behavior. Please use synthetic data when sharing examples or reproductions.
+Before working on the code, read the [project guidelines](AGENTS.md). Keep the implementation aligned with project requirements, preserve exact calculations, user isolation and historical records, and include meaningful tests for changes to financial behavior. Please use synthetic data when sharing examples or reproductions.
 
 ## License
 

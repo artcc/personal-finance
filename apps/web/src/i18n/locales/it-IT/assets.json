@@ -120,5 +120,11 @@
   "openingHint": "Al salvataggio questo importo diventa il saldo iniziale. Verificalo, correggilo o lascia il campo vuoto.",
   "useEstimate": "Usa l’importo previsto fino a oggi",
   "addContribution": "Aggiungi versamento",
-  "plannedThroughMonth": "Versamenti previsti fino alla fine di {{month}}"
+  "plannedThroughMonth": "Versamenti previsti fino alla fine di {{month}}",
+  "estimatedCurrentValue": "Valore attuale stimato",
+  "currentQuoteAsOf": "CoinMarketCap · {{date}}",
+  "cryptoUnitPrice": "Prezzo per unità: {{amount}}",
+  "loadingCurrentQuote": "Recupero della quotazione attuale…",
+  "refreshCurrentValue": "Aggiorna il valore attuale",
+  "refreshCryptoQuote": "Aggiorna il prezzo crypto"
 }

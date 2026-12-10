@@ -120,5 +120,11 @@
   "openingHint": "Dit bedrag wordt bij het opslaan als beginstand geboekt. Controleer of wijzig het, of laat het veld leeg.",
   "useEstimate": "Gepland bedrag tot vandaag gebruiken",
   "addContribution": "Inleg toevoegen",
-  "plannedThroughMonth": "Geplande inleg tot en met eind {{month}}"
+  "plannedThroughMonth": "Geplande inleg tot en met eind {{month}}",
+  "estimatedCurrentValue": "Geschatte huidige waarde",
+  "currentQuoteAsOf": "CoinMarketCap · {{date}}",
+  "cryptoUnitPrice": "Prijs per eenheid: {{amount}}",
+  "loadingCurrentQuote": "Huidige koers ophalen…",
+  "refreshCurrentValue": "Huidige waarde vernieuwen",
+  "refreshCryptoQuote": "Cryptoprijs vernieuwen"
 }

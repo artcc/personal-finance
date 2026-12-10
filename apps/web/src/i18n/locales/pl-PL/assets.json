@@ -120,5 +120,11 @@
   "openingHint": "Po zapisaniu kwota zostanie ujęta jako saldo początkowe. Sprawdź ją, popraw lub pozostaw pole puste.",
   "useEstimate": "Użyj kwoty planowanej do dziś",
   "addContribution": "Dodaj wpłatę",
-  "plannedThroughMonth": "Planowane wpłaty do końca miesiąca {{month}}"
+  "plannedThroughMonth": "Planowane wpłaty do końca miesiąca {{month}}",
+  "estimatedCurrentValue": "Szacowana bieżąca wartość",
+  "currentQuoteAsOf": "CoinMarketCap · {{date}}",
+  "cryptoUnitPrice": "Cena za jednostkę: {{amount}}",
+  "loadingCurrentQuote": "Pobieranie aktualnego kursu…",
+  "refreshCurrentValue": "Odśwież bieżącą wartość",
+  "refreshCryptoQuote": "Odśwież cenę kryptowaluty"
 }

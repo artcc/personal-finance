@@ -176,6 +176,13 @@
   font-size: 13px;
   color: var(--muted-foreground);
 }
+.reported-value dd .crypto-quote-source,
+.reported-value dd .crypto-unit-price {
+  display: block;
+}
+.reported-value dd .crypto-unit-price {
+  margin-top: 2px;
+}
 .reported-value dd strong {
   display: block;
   font-variant-numeric: tabular-nums;
@@ -185,6 +192,20 @@
 .reported-value small {
   display: block;
   color: var(--warning);
+}
+.reported-value .crypto-quote-loading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 0;
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+.reported-value .crypto-quote-loading .loading-indicator {
+  width: 14px;
+  height: 14px;
+  border-width: 2px;
+  flex: 0 0 auto;
 }
 .asset-values > div {
   display: flex;

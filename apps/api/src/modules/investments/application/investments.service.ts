@@ -1,6 +1,12 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { INVESTMENTS_STORE } from './investments.port.js';
-import type { InvestmentsStore, InvestmentCreate, InvestmentMetadata } from './investments.port.js';
+import { CRYPTO_QUOTES_PROVIDER, INVESTMENTS_STORE } from './investments.port.js';
+import type {
+  CoinMarketCapQuote,
+  CryptoQuotesProvider,
+  InvestmentsStore,
+  InvestmentCreate,
+  InvestmentMetadata,
+} from './investments.port.js';
 import type { MovementInput } from '../domain/movements.js';
 import { openingEstimate, type MonthlySchedule } from '../domain/contribution-schedule.js';
 import type { PlanningLinkInput } from '../../../shared/application/planning-link.js';
@@ -10,11 +16,13 @@ import type { Money } from '../../../shared/domain/money.js';
 import { cents } from '../../../shared/domain/money.js';
 import { reportedDate, validMonth } from '../../../shared/domain/calendar.js';
 import { FinancialClock } from '../../../shared/application/financial-clock.js';
+import { cryptoPositionValue } from '../domain/crypto-position-value.js';
 
 @Injectable()
 export class InvestmentsService {
   constructor(
     @Inject(INVESTMENTS_STORE) private readonly store: InvestmentsStore,
+    @Inject(CRYPTO_QUOTES_PROVIDER) private readonly cryptoQuotesProvider: CryptoQuotesProvider,
     @Inject(FinancialClock) private readonly clock: FinancialClock,
   ) {}
   async list(userId: string, query: InvestmentListInput) {
@@ -24,6 +32,35 @@ export class InvestmentsService {
       page: query.page,
       pageSize: query.pageSize,
       month,
+    };
+  }
+  async cryptoQuotes(userId: string, investmentIds: string[], currency: Money['currency']) {
+    const investments = await this.store.cryptoInvestments(userId, investmentIds);
+    const configured = this.cryptoQuotesProvider.isConfigured();
+    const symbols = [...new Set(investments.flatMap(({ ticker }) => (ticker ? [ticker] : [])))];
+    const quotes: Map<string, CoinMarketCapQuote> =
+      configured && symbols.length
+        ? await this.cryptoQuotesProvider.latest(symbols, currency)
+        : new Map();
+    return {
+      configured,
+      items: investments.map((investment) => ({
+        investmentId: investment.id,
+        ticker: investment.ticker,
+        quote: (() => {
+          const quote = investment.ticker
+            ? (quotes.get(investment.ticker.trim().toUpperCase()) ?? null)
+            : null;
+          if (!quote) return null;
+          return {
+            ...quote,
+            estimatedValue:
+              investment.units === null
+                ? null
+                : cryptoPositionValue(investment.units, quote.unitPrice, currency),
+          };
+        })(),
+      })),
     };
   }
   detail(userId: string, id: string) {

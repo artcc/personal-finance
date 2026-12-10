@@ -16,7 +16,7 @@ Keep one Markdown file per subject directly under `specs/`. Link every spec here
 | Identity and workspace | [Authentication and recovery](specs/authentication.md), [accounts, spaces and currency](specs/accounts.md) |
 | Agent integrations | [Personal MCP access and tools](specs/integrations.md) |
 | Planning | [Income](specs/income.md), [commitments](specs/commitments.md), [monthly expenses](specs/monthly-expenses.md), [monthly plans, allocation and history](specs/monthly-planning.md) |
-| Assets and data | [Financing](specs/financing.md), [investments](specs/investments.md), [JSON portability](specs/data-portability.md) |
+| Assets and data | [Financing](specs/financing.md), [investments](specs/investments.md), [CoinMarketCap market data](specs/market-data.md), [JSON portability](specs/data-portability.md) |
 | Presentation | [Application interface](specs/interface.md), [adding an interface language](specs/languages.md), [public website](specs/project-website.md) |
 | Engineering and delivery | [Development and verification](specs/development.md), [deployment and images](specs/release-images.md), [versioning](specs/versioning.md), [changelog management](specs/changelog.md) |
 

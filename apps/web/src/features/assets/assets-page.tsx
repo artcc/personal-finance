@@ -1,7 +1,7 @@
 import { RecordActions } from '../finance/record-actions';
 import { RecordViewSwitch } from '../finance/record-display';
 import { useRecordFilter, useRecordView } from '../finance/use-record-view';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { components } from '@personal-finance/api-client';
 import { Link, useOutletContext } from 'react-router-dom';
@@ -22,7 +22,7 @@ import { MovementEditor } from './investment-movements';
 import { ReportDialog } from './record-dialogs';
 import type { AssetKind, Financing, Investment } from './asset-api';
 import { investmentKinds } from './asset-api';
-import { formatCalendarDate, monthLabel } from '../../i18n/dates';
+import { formatCalendarDate, formatTimestamp, monthLabel } from '../../i18n/dates';
 import { sortByLabel } from '../../i18n/options';
 import { useWorkspaceMonth, withMonth } from '../finance/workspace-month';
 import { MonthPicker } from '../finance/month-picker';
@@ -82,6 +82,66 @@ export function AssetsPage({ kind }: { kind: AssetKind }) {
           );
     },
   });
+  const coinMarketCap = useQuery({
+    queryKey: ['integrations', 'coinmarketcap'],
+    queryFn: async ({ signal }) =>
+      requireData(await api.GET('/api/v1/integrations/coinmarketcap', { signal })),
+    enabled: kind === 'investments',
+    staleTime: 60_000,
+  });
+  const cryptoInvestmentsForQuotes = useMemo(() => {
+    if (
+      kind !== 'investments' ||
+      !records.data ||
+      !('availableKinds' in records.data) ||
+      records.isPlaceholderData ||
+      records.isFetching
+    )
+      return [];
+    return records.data.items
+      .filter((record) => record.kind === 'crypto' && Boolean(record.ticker?.trim()))
+      .map((record) => ({
+        id: record.id,
+        ticker: record.ticker?.trim() ?? '',
+        version: record.version,
+      }));
+  }, [kind, records.data, records.isFetching, records.isPlaceholderData]);
+  const cryptoInvestmentIds = useMemo(
+    () => cryptoInvestmentsForQuotes.map(({ id }) => id),
+    [cryptoInvestmentsForQuotes],
+  );
+  const cryptoQuotes = useQuery<components['schemas']['CryptoQuotesDto']>({
+    queryKey: [
+      'investment-crypto-quotes',
+      session.user.id,
+      session.user.currency,
+      cryptoInvestmentsForQuotes,
+    ],
+    queryFn: async ({ signal }) =>
+      requireData(
+        await api.GET('/api/v1/investments/crypto-quotes', {
+          signal,
+          params: { query: { investmentIds: cryptoInvestmentIds.join(',') } },
+        }),
+      ),
+    enabled:
+      kind === 'investments' &&
+      coinMarketCap.data?.configured === true &&
+      cryptoInvestmentIds.length > 0,
+    staleTime: 15_000,
+    retry: false,
+  });
+  const cryptoQuotesByInvestment = useMemo<
+    Map<string, components['schemas']['CryptoQuoteItemDto']>
+  >(() => {
+    if (
+      coinMarketCap.data?.configured !== true ||
+      cryptoQuotes.isError ||
+      !cryptoQuotes.data?.configured
+    )
+      return new Map();
+    return new Map(cryptoQuotes.data.items.map((item) => [item.investmentId, item]));
+  }, [coinMarketCap.data?.configured, cryptoQuotes.data, cryptoQuotes.isError]);
   const availableKinds =
     records.data && 'availableKinds' in records.data ? records.data.availableKinds : undefined;
   if (
@@ -98,12 +158,34 @@ export function AssetsPage({ kind }: { kind: AssetKind }) {
   function renderRecordActions(record: Financing | Investment) {
     const editable = Boolean(context.data) && !record.archivedFromMonth;
     const financing = 'lender' in record;
-    const reportAction = financing ? 'reportDebt' : 'reportValuation';
+    const investment = financing ? null : record;
+    const cryptoQuoteEnabled =
+      investment?.kind === 'crypto' &&
+      Boolean(investment.ticker?.trim()) &&
+      cryptoInvestmentIds.includes(investment.id) &&
+      coinMarketCap.data?.configured === true;
+    const hasCurrentUnits =
+      cryptoQuoteEnabled &&
+      investment?.mode === 'units' &&
+      investment.summary.lastMovementDate !== null;
+    const reportAction = financing
+      ? 'reportDebt'
+      : cryptoQuoteEnabled
+        ? hasCurrentUnits
+          ? 'refreshCurrentValue'
+          : 'refreshCryptoQuote'
+        : 'reportValuation';
     const menuActions: MenuAction[] = [
       {
         id: reportAction,
         label: t(reportAction),
-        run: editable ? () => setReporting(record) : undefined,
+        run: !editable
+          ? undefined
+          : cryptoQuoteEnabled
+            ? cryptoQuotes.isFetching
+              ? undefined
+              : () => void cryptoQuotes.refetch()
+            : () => setReporting(record),
       },
     ];
     const plan = record.planning;
@@ -317,7 +399,11 @@ export function AssetsPage({ kind }: { kind: AssetKind }) {
                   </p>
                 )}
               </div>
-              <ReportedValue record={record} />
+              <ReportedValue
+                record={record}
+                cryptoQuote={cryptoQuotesByInvestment.get(record.id)}
+                quoteLoading={coinMarketCap.data?.configured === true && cryptoQuotes.isFetching}
+              />
               <div className="record-actions">
                 {renderRecordActions(record)}
                 {'summary' in record && (
@@ -426,24 +512,66 @@ function AssetTotals({
   );
 }
 
-function ReportedValue({ record }: { record: Financing | Investment }) {
+function ReportedValue({
+  record,
+  cryptoQuote,
+  quoteLoading,
+}: {
+  record: Financing | Investment;
+  cryptoQuote?: components['schemas']['CryptoQuoteItemDto'] | undefined;
+  quoteLoading: boolean;
+}) {
   const { t, i18n } = useTranslation('assets');
   const financing = 'lender' in record;
+  const investment = financing ? null : record;
+  const quote = investment?.kind === 'crypto' ? (cryptoQuote?.quote ?? null) : null;
   const report = financing ? record.latestDebt : record.latestValuation;
+  const estimatedValue = quote?.estimatedValue ?? null;
+  const useEstimatedValue = estimatedValue !== null;
+  const amount = useEstimatedValue ? estimatedValue : (report?.amount ?? null);
   return (
     <dl className="reported-value">
-      <dt>{t(financing ? 'reportedDebt' : 'manualValuation')}</dt>
+      <dt>
+        {t(
+          financing
+            ? 'reportedDebt'
+            : useEstimatedValue
+              ? 'estimatedCurrentValue'
+              : 'manualValuation',
+        )}
+      </dt>
       <dd>
-        <strong>{report ? formatMoney(report.amount) : t('unknown')}</strong>
-        {report && (
-          <span>
-            {t(financing ? 'debtDate' : 'valuationAsOf')} ·{' '}
-            <time dateTime={report.asOf}>
-              {formatCalendarDate(report.asOf, i18n.resolvedLanguage)}
-            </time>
+        <strong>{amount ? formatMoney(amount) : t('unknown')}</strong>
+        {useEstimatedValue && quote ? (
+          <span className="crypto-quote-source">
+            {t('currentQuoteAsOf', { date: formatTimestamp(quote.asOf, true) })}
+          </span>
+        ) : (
+          report && (
+            <span>
+              {t(financing ? 'debtDate' : 'valuationAsOf')} ·{' '}
+              <time dateTime={report.asOf}>
+                {formatCalendarDate(report.asOf, i18n.resolvedLanguage)}
+              </time>
+            </span>
+          )
+        )}
+        {quote && (
+          <span className="crypto-unit-price">
+            {t('cryptoUnitPrice', {
+              amount: formatUnitPrice(quote.unitPrice, quote.currency, 4),
+            })}
           </span>
         )}
-        {!financing && record.valuationStale && <small>{t('staleValuation')}</small>}
+        {quoteLoading && investment?.kind === 'crypto' && investment.ticker && (
+          <p className="crypto-quote-loading" role="status">
+            <span className="loading-indicator" aria-hidden="true" />
+            {t('loadingCurrentQuote')}
+          </p>
+        )}
+        {!financing && !useEstimatedValue && record.valuationStale && (
+          <small>{t('staleValuation')}</small>
+        )}
       </dd>
     </dl>
   );

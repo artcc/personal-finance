@@ -11,5 +11,11 @@
   "plannedMonthly": "Installment planned for {{month}}",
   "debtHint": "Enter how much you still owed on that date. The plan doesn’t calculate the debt from planned installments.",
   "cryptoSymbol": "CoinMarketCap symbol",
-  "cryptoSymbolHint": "Enter the symbol, such as ADA or BTC."
+  "cryptoSymbolHint": "Enter the symbol, such as ADA or BTC.",
+  "estimatedCurrentValue": "Estimated current value",
+  "currentQuoteAsOf": "CoinMarketCap · {{date}}",
+  "cryptoUnitPrice": "Price per unit: {{amount}}",
+  "loadingCurrentQuote": "Checking current value…",
+  "refreshCurrentValue": "Refresh current value",
+  "refreshCryptoQuote": "Refresh crypto price"
 }

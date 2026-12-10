@@ -120,5 +120,11 @@
   "openingHint": "Beim Speichern wird dieser Betrag als Anfangsbestand erfasst. Prüfe oder ändere ihn oder lass das Feld leer.",
   "useEstimate": "Bis heute geplanten Betrag übernehmen",
   "addContribution": "Einzahlung hinzufügen",
-  "plannedThroughMonth": "Geplante Einzahlungen bis Ende {{month}}"
+  "plannedThroughMonth": "Geplante Einzahlungen bis Ende {{month}}",
+  "estimatedCurrentValue": "Geschätzter aktueller Wert",
+  "currentQuoteAsOf": "CoinMarketCap · {{date}}",
+  "cryptoUnitPrice": "Preis pro Einheit: {{amount}}",
+  "loadingCurrentQuote": "Aktueller Kurs wird geladen…",
+  "refreshCurrentValue": "Aktuellen Wert aktualisieren",
+  "refreshCryptoQuote": "Kryptokurs aktualisieren"
 }

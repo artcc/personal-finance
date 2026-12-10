@@ -12,6 +12,33 @@ import type {
 import type { DatedAmount } from '../../../shared/application/reported-amount.js';
 
 export const INVESTMENTS_STORE = Symbol('INVESTMENTS_STORE');
+export const CRYPTO_QUOTES_PROVIDER = Symbol('CRYPTO_QUOTES_PROVIDER');
+export interface CryptoInvestmentReference {
+  id: string;
+  ticker: string | null;
+  units: string | null;
+}
+export interface CoinMarketCapQuote {
+  coinMarketCapId: number;
+  assetName: string;
+  symbol: string;
+  currency: Money['currency'];
+  unitPrice: string;
+  asOf: string;
+}
+export interface CryptoQuotesProvider {
+  isConfigured(): boolean;
+  latest(
+    symbols: string[],
+    currency: Money['currency'],
+  ): Promise<Map<string, CoinMarketCapQuote>>;
+}
+export class CryptoQuotesUnavailable extends Error {
+  constructor() {
+    super('CRYPTO_QUOTES_UNAVAILABLE');
+    this.name = 'CryptoQuotesUnavailable';
+  }
+}
 export interface InvestmentMetadata {
   name: string;
   platform: string | null;
@@ -40,6 +67,7 @@ export interface InvestmentsStore {
     availableKinds: InvestmentMetadata['kind'][];
     totals: ReturnType<typeof investmentTotals>;
   }>;
+  cryptoInvestments(userId: string, ids: string[]): Promise<CryptoInvestmentReference[]>;
   detail(userId: string, id: string, month: string): Promise<InvestmentRecord>;
   create(
     userId: string,

@@ -120,5 +120,11 @@
   "openingHint": "Ce montant sera enregistré comme solde initial. Vérifiez-le, corrigez-le ou laissez le champ vide.",
   "useEstimate": "Utiliser le montant prévu à ce jour",
   "addContribution": "Ajouter un versement",
-  "plannedThroughMonth": "Versements prévus cumulés à fin {{month}}"
+  "plannedThroughMonth": "Versements prévus cumulés à fin {{month}}",
+  "estimatedCurrentValue": "Valeur actuelle estimée",
+  "currentQuoteAsOf": "CoinMarketCap · {{date}}",
+  "cryptoUnitPrice": "Prix par unité : {{amount}}",
+  "loadingCurrentQuote": "Récupération du cours actuel…",
+  "refreshCurrentValue": "Actualiser la valeur actuelle",
+  "refreshCryptoQuote": "Actualiser le cours crypto"
 }
