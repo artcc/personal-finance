@@ -16,5 +16,10 @@
   "example": "Essayez de demander : combien dois-je mettre de côté sur chaque compte ce mois-ci ?",
   "copy": "Copier",
   "copied": "Copié",
-  "copyManually": "Sélectionnez le texte et copiez-le manuellement."
+  "copyManually": "Sélectionnez le texte et copiez-le manuellement.",
+  "coinMarketCapTitle": "API CoinMarketCap",
+  "coinMarketCapExplanation": "La configuration de CoinMarketCap est partagée par tous les utilisateurs de cette installation.",
+  "coinMarketCapPurpose": "Elle sert à consulter les cours actuels des cryptomonnaies et à estimer la valeur de vos investissements.",
+  "coinMarketCapConfigured": "Une clé API est configurée sur le serveur.",
+  "coinMarketCapMissing": "Aucune clé API n’est configurée sur le serveur."
 }

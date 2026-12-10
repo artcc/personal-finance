@@ -15,10 +15,11 @@ import { AuthGuard } from './http/auth.guard.js';
 import { RecoveryService } from './application/recovery.service.js';
 import { RecoveryMailer } from './infrastructure/recovery-mailer.js';
 import { IntegrationsController } from './http/integrations.controller.js';
+import { CoinMarketCapIntegrationController } from './http/coinmarketcap-integration.controller.js';
 import { McpAccess } from './infrastructure/mcp-access.js';
 
 @Module({
-  controllers: [AuthController, IntegrationsController],
+  controllers: [AuthController, IntegrationsController, CoinMarketCapIntegrationController],
   providers: [
     McpAccess,
     IdentityService,

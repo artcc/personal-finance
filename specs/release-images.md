@@ -14,6 +14,7 @@ Use the [README installation steps](../README.md#getting-started). Deployment ne
 | `WEB_PORT` | Host loopback port for Nginx, default `8080`. |
 | `TRUST_PROXY` | Defaults to `false`. Configure only the known proxy IPs/CIDRs in the actual forwarding chain so login limits use the client IP. |
 | `PLANNING_TIME_ZONE` | Calendar context, default `Europe/Madrid`. |
+| `COINMARKETCAP_API_KEY` | Optional server-wide CoinMarketCap API key, passed only to the API container. Integrations reports whether a value is present; never commit or expose it to the web client. |
 
 PostgreSQL starts first. Once it is healthy, the API image runs `prisma migrate deploy` against the existing migration history, then starts Node only on success. Nginx starts after the API passes its database readiness check. Restarts check for pending migrations again. No manual migration command or separate migration service is needed. A custom command in the API container bypasses automatic startup (for example, operator recovery commands).
 

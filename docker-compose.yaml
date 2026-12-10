@@ -34,6 +34,7 @@ services:
       SMTP_FROM: ${SMTP_FROM:-}
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      COINMARKETCAP_API_KEY: ${COINMARKETCAP_API_KEY:-}
     depends_on:
       database:
         condition: service_healthy

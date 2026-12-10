@@ -23,7 +23,7 @@ Keep one Markdown file per subject directly under `specs/`. Link every spec here
 ## Language
 
 - Author code, identifiers, comments, filenames, documentation, test names, API codes, and commit messages in English.
-- Keep frontend copy and interpolation keys in sync in `en-GB` and `es-ES` resources. Use English semantic keys and English as the fallback language.
+- Translate all frontend copy into every supported locale listed in `apps/web/src/i18n/preferences.ts`. Keep message keys and interpolation variables in sync across every locale, including regional variants such as `en-US`. The `en-US` bundle is built from `en-GB` plus US-specific overrides; i18next must not fall back for missing keys. Browser language detection selects `en-GB` only when no supported locale matches.
 - The standalone project website under `docs/` uses English HTML copy, as requested by the owner.
 - Do not hardcode visible copy, accessibility labels, validation messages, or toast text in components.
 - Preserve user-entered names and original reference labels in their original language.

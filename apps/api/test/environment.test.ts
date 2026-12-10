@@ -28,6 +28,14 @@ describe('API environment boundary', () => {
       expect(() => readEnvironment({ ...smtp, ...invalid })).toThrow('SMTP');
     }
   });
+  it('keeps the CoinMarketCap API key optional and trims configured values', () => {
+    const base = { DATABASE_URL: 'postgresql://localhost/test' };
+    expect(readEnvironment(base).COINMARKETCAP_API_KEY).toBe('');
+    expect(
+      readEnvironment({ ...base, COINMARKETCAP_API_KEY: '  test-api-key  ' })
+        .COINMARKETCAP_API_KEY,
+    ).toBe('test-api-key');
+  });
   it('rejects insecure production origins and trust-all proxy configuration', () => {
     expect(() =>
       readEnvironment({

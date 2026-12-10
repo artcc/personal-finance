@@ -16,5 +16,10 @@
   "example": "Try asking: How much should I set aside in each account this month?",
   "copy": "Copy",
   "copied": "Copied",
-  "copyManually": "Select the text and copy it manually."
+  "copyManually": "Select the text and copy it manually.",
+  "coinMarketCapTitle": "CoinMarketCap API",
+  "coinMarketCapExplanation": "CoinMarketCap settings are shared by all users of this installation.",
+  "coinMarketCapPurpose": "It is used to check current cryptocurrency prices and estimate the value of your investments.",
+  "coinMarketCapConfigured": "An API key is present in the server configuration.",
+  "coinMarketCapMissing": "No API key is configured on the server."
 }

@@ -4,6 +4,15 @@ All notable changes to this project are documented here, following [Keep a Chang
 
 ## [Unreleased]
 
+### Added
+
+- Integrations reports whether the API server has a CoinMarketCap API key configured. The optional key is supplied through the operator's environment and is never returned to the browser.
+
+### Changed
+
+- The local development launcher now loads the PostgreSQL password and optional CoinMarketCap API key from macOS Keychain, falling back to shell environment values.
+- Browser detection selects `en-GB` only when no supported locale matches; missing interface keys no longer silently fall back to English.
+
 ## [0.1.35] - 2026-12-08
 
 ### Changed

@@ -16,5 +16,10 @@
   "example": "Probeer te vragen: hoeveel moet ik deze maand op elke rekening opzijzetten?",
   "copy": "Kopiëren",
   "copied": "Gekopieerd",
-  "copyManually": "Selecteer de tekst en kopieer deze handmatig."
+  "copyManually": "Selecteer de tekst en kopieer deze handmatig.",
+  "coinMarketCapTitle": "CoinMarketCap API",
+  "coinMarketCapExplanation": "De CoinMarketCap-configuratie wordt gedeeld door alle gebruikers van deze installatie.",
+  "coinMarketCapPurpose": "Deze wordt gebruikt om actuele cryptoprijzen op te vragen en de waarde van je beleggingen te schatten.",
+  "coinMarketCapConfigured": "Er is een API-sleutel ingesteld op de server.",
+  "coinMarketCapMissing": "Er is geen API-sleutel ingesteld op de server."
 }

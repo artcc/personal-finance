@@ -30,6 +30,7 @@ services:
     environment:
       <<: *postgres
       APP_ORIGIN: http://localhost:5173
+      COINMARKETCAP_API_KEY: ${COINMARKETCAP_API_KEY:-}
       DEV_WEB_HOST: 0.0.0.0
     command: ['sh', 'infra/docker/database-env.sh', 'sh', '-ec', 'pnpm db:migrate && exec pnpm dev']
     ports:

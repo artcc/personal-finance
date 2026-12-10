@@ -62,7 +62,12 @@ async function request(
 
 beforeAll(async () => {
   running = await createApplication(
-    readEnvironment({ NODE_ENV: 'test', DATABASE_URL: url, APP_ORIGIN: origin }),
+    readEnvironment({
+      NODE_ENV: 'test',
+      DATABASE_URL: url,
+      APP_ORIGIN: origin,
+      COINMARKETCAP_API_KEY: 'test-api-key',
+    }),
   );
   const register = async (): Promise<Actor> => {
     const response = await running.app.inject({
@@ -140,6 +145,13 @@ afterAll(async () => {
 });
 
 describe('User-scoped financial configuration and transactions', () => {
+  it('reports server-level CoinMarketCap configuration without exposing the key', async () => {
+    const response = await request('GET', 'integrations/coinmarketcap');
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toEqual({ configured: true });
+    expect(response.body).not.toContain('test-api-key');
+  });
+
   it('updates the live overview only for the month and owner of the recorded spending', async () => {
     const month = '2025-03';
     const overviewPath = `monthly-plans/overview?month=${month}`;

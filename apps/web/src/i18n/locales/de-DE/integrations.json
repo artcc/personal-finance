@@ -16,5 +16,10 @@
   "example": "Beispielfrage: Wie viel soll ich diesen Monat auf jedem Konto zurücklegen?",
   "copy": "Kopieren",
   "copied": "Kopiert",
-  "copyManually": "Markiere den Text und kopiere ihn manuell."
+  "copyManually": "Markiere den Text und kopiere ihn manuell.",
+  "coinMarketCapTitle": "CoinMarketCap API",
+  "coinMarketCapExplanation": "Die CoinMarketCap-Konfiguration wird von allen Nutzern dieser Installation gemeinsam verwendet.",
+  "coinMarketCapPurpose": "Damit lassen sich aktuelle Kryptowährungskurse abrufen und der Wert deiner Anlagen schätzen.",
+  "coinMarketCapConfigured": "Ein API-Schlüssel ist auf dem Server konfiguriert.",
+  "coinMarketCapMissing": "Auf dem Server ist kein API-Schlüssel konfiguriert."
 }

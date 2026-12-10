@@ -12,10 +12,11 @@ For source development in a provisioned environment, set `DATABASE_URL` to a ded
 
 On macOS, start OrbStack with its `orbstack` Docker context and Docker Compose 2.22 or newer (for Compose Watch). Node and PostgreSQL run inside containers. From the repository root:
 
-1. Store a password for the development database in macOS Keychain once. Enter it at the prompt:
+1. Store the development database password in macOS Keychain. Optionally store a CoinMarketCap API key the same way. Enter each value at its prompt:
 
    ```sh
    security add-generic-password -U -a postgres -s personal-finance-dev -w
+   security add-generic-password -U -a coinmarketcap -s personal-finance-dev -w
    ```
 
 2. Start the stack and leave the terminal open:
@@ -25,6 +26,8 @@ On macOS, start OrbStack with its `orbstack` Docker context and Docker Compose 2
    ```
 
 3. When Vite is ready and the API is listening, open its **Local** URL, **<http://localhost:5173>**, and register a local account. This is the browser origin accepted by the development stack. Using `127.0.0.1` or Vite's container **Network** URL changes the origin and prevents sign-in.
+
+`run-dev.sh` prefers the Keychain entries above and falls back to `POSTGRES_PASSWORD` and `COINMARKETCAP_API_KEY` from the shell environment when an entry is absent. The database password is required; the CoinMarketCap key is optional. Do not add a real key to the committed `.env.dev.example`.
 
 OrbStack shows the two development containers as `personal-finance-dev-app` and `personal-finance-dev-database`. The script uses the development Compose project, independently of the release `.env`. PostgreSQL keeps its data in a separate named volume. Only Vite publishes a host port, bound to loopback; `/api` requests go through Vite. At startup the app applies migrations and generates the Prisma client, the OpenAPI contract and the web client inside the container.
 

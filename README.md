@@ -102,7 +102,7 @@ See the [tool catalog and client examples](specs/integrations.md). MCP access re
 
 1. **Open [Releases](https://github.com/artcc/personal-finance/releases/latest).** In a new installation directory, download the release assets `docker-compose.yaml` and `env.example`. Save `env.example` as `.env`. Git, Node.js and the source tree are not required.
 
-2. **Set two values in `.env`:** `POSTGRES_PASSWORD` to a unique password and `APP_ORIGIN` to the exact HTTPS origin you use in your browser (for example `https://finance.home.arpa`, without a trailing slash). The release template sets `IMAGE_TAG` to the release tag for both the API and web. Keep it to run that version, or set `IMAGE_TAG=latest` to follow stable releases. Compose also uses `latest` if `IMAGE_TAG` is unset or empty. PostgreSQL uses a separate, fixed image tag.
+2. **Set two values in `.env`:** `POSTGRES_PASSWORD` to a unique password and `APP_ORIGIN` to the exact HTTPS origin you use in your browser (for example `https://finance.home.arpa`, without a trailing slash). To configure CoinMarketCap, you can also set `COINMARKETCAP_API_KEY`; it is passed only to the API container. The Integrations page reports whether the value is present, but does not validate the key or fetch prices yet. The release template sets `IMAGE_TAG` to the release tag for both the API and web. Keep it to run that version, or set `IMAGE_TAG=latest` to follow stable releases. Compose also uses `latest` if `IMAGE_TAG` is unset or empty. PostgreSQL uses a separate, fixed image tag.
 
 3. **Start in that directory:**
 
@@ -162,7 +162,14 @@ See the [architecture guide](specs/architecture.md) for module boundaries, data 
 
 ## Development
 
-**On macOS with OrbStack**, follow [local development with OrbStack](specs/development.md#local-development-with-orbstack) for the one-time Keychain setup, then run `./run-dev.sh` and open `http://localhost:5173`. The development stack has its own database volume, separate from a release installation.
+**On macOS with OrbStack**, save the development database password in Keychain, and optionally the CoinMarketCap API key:
+
+```sh
+security add-generic-password -U -a postgres -s personal-finance-dev -w
+security add-generic-password -U -a coinmarketcap -s personal-finance-dev -w
+```
+
+Each command prompts for its value. `run-dev.sh` prefers a Keychain entry and falls back to the corresponding shell environment variable if it is absent. The database password is required; the CoinMarketCap key is optional. Then run `./run-dev.sh` and open `http://localhost:5173`. The development stack has its own database volume, separate from a release installation. See [local development with OrbStack](specs/development.md#local-development-with-orbstack) for details.
 
 **For a native source checkout**, use Node.js **26.8.2 or newer within 26.x** and pnpm **12.4.1**. The project-local helper keeps caches inside the repository. Installing and linting need no running database:
 

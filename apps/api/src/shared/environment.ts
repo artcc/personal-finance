@@ -27,6 +27,7 @@ const schema = z
     SMTP_FROM: z.string().trim().default(''),
     SMTP_USER: z.string().default(''),
     SMTP_PASSWORD: z.string().default(''),
+    COINMARKETCAP_API_KEY: z.string().trim().default(''),
     TRUST_PROXY: z
       .string()
       .default('')

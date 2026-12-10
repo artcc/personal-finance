@@ -2,6 +2,12 @@
 
 My account → Integrations (`/settings/integrations`) manages one personal credential per user. Access starts disabled. Activation defaults to read-only; opting into writes grants the financial tools listed below. All clients using that token share the same access. A model provider may receive the data its client reads.
 
+## CoinMarketCap server configuration
+
+The Integrations page also reports whether the API server has a CoinMarketCap API key configured. This is installation-wide configuration, shared by all accounts; users cannot enter, retrieve or replace the key in the web interface. Set the optional `COINMARKETCAP_API_KEY` variable in the operator's environment and recreate the API service. Keep the key out of source control and browser configuration. At this stage the setting is only reported; it does not fetch prices.
+
+`GET /api/v1/integrations/coinmarketcap` is session-authenticated and returns only `{ "configured": boolean }`. It reports whether the environment variable is non-empty; it does not validate the key with CoinMarketCap or make an upstream request. See [deployment configuration](release-images.md) for the variable.
+
 ## How a tool call works
 
 The [MCP endpoint](../apps/api/src/modules/mcp/endpoint.ts) runs inside the existing API process and uses the same port. The web interface manages the token; the agent sends MCP requests directly to `/api/v1/mcp`.

@@ -16,5 +16,10 @@
   "example": "Prova att fråga: hur mycket ska jag lägga undan på varje konto den här månaden?",
   "copy": "Kopiera",
   "copied": "Kopierat",
-  "copyManually": "Markera texten och kopiera den manuellt."
+  "copyManually": "Markera texten och kopiera den manuellt.",
+  "coinMarketCapTitle": "CoinMarketCap API",
+  "coinMarketCapExplanation": "CoinMarketCap-konfigurationen delas av alla användare av den här installationen.",
+  "coinMarketCapPurpose": "Den används för att hämta aktuella kryptopriser och uppskatta värdet på dina investeringar.",
+  "coinMarketCapConfigured": "En API-nyckel är konfigurerad på servern.",
+  "coinMarketCapMissing": "Ingen API-nyckel är konfigurerad på servern."
 }

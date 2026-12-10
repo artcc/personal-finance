@@ -16,5 +16,10 @@
   "example": "Przykładowe pytanie: ile odłożyć na każdym koncie w tym miesiącu?",
   "copy": "Kopiuj",
   "copied": "Skopiowano",
-  "copyManually": "Zaznacz tekst i skopiuj go ręcznie."
+  "copyManually": "Zaznacz tekst i skopiuj go ręcznie.",
+  "coinMarketCapTitle": "API CoinMarketCap",
+  "coinMarketCapExplanation": "Konfiguracja CoinMarketCap jest wspólna dla wszystkich użytkowników tej instalacji.",
+  "coinMarketCapPurpose": "Służy do sprawdzania aktualnych cen kryptowalut i szacowania wartości Twoich inwestycji.",
+  "coinMarketCapConfigured": "Klucz API jest skonfigurowany na serwerze.",
+  "coinMarketCapMissing": "Na serwerze nie skonfigurowano klucza API."
 }

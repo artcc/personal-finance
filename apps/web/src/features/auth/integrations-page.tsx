@@ -54,7 +54,39 @@ function CopyField({
 
 export function IntegrationsPage() {
   const session = useOutletContext<Session>();
-  return <McpSettings key={session.sessionId} session={session} />;
+  return (
+    <>
+      <McpSettings key={session.sessionId} session={session} />
+      <CoinMarketCapSettings />
+    </>
+  );
+}
+
+function CoinMarketCapSettings() {
+  const { t } = useTranslation('integrations');
+  const status = useQuery({
+    queryKey: ['integrations', 'coinmarketcap'],
+    queryFn: async ({ signal }) =>
+      requireData(await api.GET('/api/v1/integrations/coinmarketcap', { signal })),
+    staleTime: 60_000,
+  });
+
+  return (
+    <section className="planning-panel settings-panel integration-settings-panel">
+      <h2>{t('coinMarketCapTitle')}</h2>
+      <p>{t('coinMarketCapExplanation')}</p>
+      <p>{t('coinMarketCapPurpose')}</p>
+      {status.isPending && <LoadingState />}
+      {status.isError && <ConnectionError inline retry={() => void status.refetch()} />}
+      {status.data && (
+        <p>
+          <strong>
+            {t(status.data.configured ? 'coinMarketCapConfigured' : 'coinMarketCapMissing')}
+          </strong>
+        </p>
+      )}
+    </section>
+  );
 }
 
 function McpSettings({ session }: { session: Session }) {
@@ -129,7 +161,7 @@ function McpSettings({ session }: { session: Session }) {
       <header className="private-page-heading">
         <h1>{t('title')}</h1>
       </header>
-      <section className="planning-panel settings-panel mcp-settings">
+      <section className="planning-panel settings-panel integration-settings-panel">
         <h2>{t('agentAccess')}</h2>
         <p>{t('explanation')}</p>
         {status.isPending && <LoadingState />}

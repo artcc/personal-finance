@@ -2828,16 +2828,16 @@ body:has(.resource-dialog[open], .mobile-drawer[open], .onboarding-dialog[open])
     width: 100%;
   }
 }
-.mcp-settings {
+.integration-settings-panel {
   display: grid;
   gap: 1rem;
   justify-items: start;
 }
-.mcp-settings :is(details, .form-field, .form-field label, textarea) {
+.integration-settings-panel :is(details, .form-field, .form-field label, textarea) {
   width: 100%;
   min-width: 0;
 }
-.mcp-settings textarea {
+.integration-settings-panel textarea {
   display: block;
   font-family: monospace;
   overflow-wrap: anywhere;

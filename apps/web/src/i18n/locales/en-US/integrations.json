@@ -1,0 +1,7 @@
+{
+  "coinMarketCapTitle": "CoinMarketCap API",
+  "coinMarketCapExplanation": "CoinMarketCap settings are shared by all users of this installation.",
+  "coinMarketCapPurpose": "It is used to check current cryptocurrency prices and estimate the value of your investments.",
+  "coinMarketCapConfigured": "An API key is configured on the server.",
+  "coinMarketCapMissing": "No API key is configured on the server."
+}
