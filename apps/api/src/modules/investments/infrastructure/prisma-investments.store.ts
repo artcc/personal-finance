@@ -149,10 +149,7 @@ export class PrismaInvestmentsStore implements InvestmentsStore {
       const row = byId.get(id);
       if (!row) throw new FinancialError('INVESTMENT_NOT_FOUND');
       const mode = row.mode === 'units' ? 'units' : 'contributions';
-      const summary = summarizeMovements(
-        mode,
-        (entriesByInvestment.get(id) ?? []).map(movement),
-      );
+      const summary = summarizeMovements(mode, (entriesByInvestment.get(id) ?? []).map(movement));
       return {
         id: row.id,
         ticker: row.ticker,

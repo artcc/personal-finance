@@ -146,9 +146,7 @@ describe('Financing and investment integrity', () => {
           name: 'Bitcoin',
           symbol: 'BTC',
           slug: 'bitcoin',
-          quotes: [
-            { symbol: 'EUR', price: 50000.25, last_updated: '2026-12-10T12:00:00.000Z' },
-          ],
+          quotes: [{ symbol: 'EUR', price: 50000.25, last_updated: '2026-12-10T12:00:00.000Z' }],
         },
       ],
       status: { error_code: 0 },
@@ -180,7 +178,11 @@ describe('Financing and investment integrity', () => {
       }>();
       expect(result.configured).toBe(true);
       expect(result.items.map((item) => item.investmentId)).toEqual(ids);
-      expect(result.items.map((item) => item.quote?.unitPrice)).toEqual(['0.42', '0.42', '50000.25']);
+      expect(result.items.map((item) => item.quote?.unitPrice)).toEqual([
+        '0.42',
+        '0.42',
+        '50000.25',
+      ]);
       expect(result.items.every((item) => item.quote?.currency === 'EUR')).toBe(true);
       expect(result.items[0]?.quote?.estimatedValue).toEqual({ currency: 'EUR', minorUnits: '84' });
       expect(result.items[1]?.quote?.estimatedValue).toBeNull();

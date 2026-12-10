@@ -28,10 +28,7 @@ export interface CoinMarketCapQuote {
 }
 export interface CryptoQuotesProvider {
   isConfigured(): boolean;
-  latest(
-    symbols: string[],
-    currency: Money['currency'],
-  ): Promise<Map<string, CoinMarketCapQuote>>;
+  latest(symbols: string[], currency: Money['currency']): Promise<Map<string, CoinMarketCapQuote>>;
 }
 export class CryptoQuotesUnavailable extends Error {
   constructor() {

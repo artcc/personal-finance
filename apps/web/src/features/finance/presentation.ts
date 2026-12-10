@@ -88,8 +88,7 @@ export function formatUnitPrice(
     currency,
     currencyDisplay: currency === 'USD' ? 'code' : 'symbol',
     useGrouping: 'always',
-    maximumFractionDigits:
-      maximumFractionDigits ?? Math.max(2, price.split('.')[1]?.length ?? 0),
+    maximumFractionDigits: maximumFractionDigits ?? Math.max(2, price.split('.')[1]?.length ?? 0),
   }).format(price as `${number}`);
 }
 

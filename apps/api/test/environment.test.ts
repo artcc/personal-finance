@@ -32,8 +32,7 @@ describe('API environment boundary', () => {
     const base = { DATABASE_URL: 'postgresql://localhost/test' };
     expect(readEnvironment(base).COINMARKETCAP_API_KEY).toBe('');
     expect(
-      readEnvironment({ ...base, COINMARKETCAP_API_KEY: '  test-api-key  ' })
-        .COINMARKETCAP_API_KEY,
+      readEnvironment({ ...base, COINMARKETCAP_API_KEY: '  test-api-key  ' }).COINMARKETCAP_API_KEY,
     ).toBe('test-api-key');
   });
   it('rejects insecure production origins and trust-all proxy configuration', () => {

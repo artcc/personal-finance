@@ -97,7 +97,10 @@ describe('CoinMarketCap quote provider', () => {
   });
 
   it('returns a generic provider error for upstream failures', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => new Response('private provider response', { status: 429 })));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('private provider response', { status: 429 })),
+    );
     const provider = new CoinMarketCapQuoteProvider(environment());
 
     await expect(provider.latest(['ADA'], 'EUR')).rejects.toBeInstanceOf(CryptoQuotesUnavailable);
