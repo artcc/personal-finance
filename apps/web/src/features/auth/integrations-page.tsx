@@ -161,7 +161,7 @@ function McpSettings({ session }: { session: Session }) {
       <header className="private-page-heading">
         <h1>{t('title')}</h1>
       </header>
-      <section className="planning-panel settings-panel integration-settings-panel">
+      <section className="planning-panel settings-panel mcp-settings integration-settings-panel">
         <h2>{t('agentAccess')}</h2>
         <p>{t('explanation')}</p>
         {status.isPending && <LoadingState />}
