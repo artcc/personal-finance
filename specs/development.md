@@ -2,6 +2,8 @@
 
 The [root scripts](../package.json), [workspace policy](../pnpm-workspace.yaml) and [CI workflow](../.github/workflows/ci.yml) define the supported commands and runtime versions. For authorized local pnpm operations use `node scripts/pnpm-local.mjs <command>`; install with `install --ignore-scripts`. This keeps caches in the project and skips dependency lifecycle scripts. Follow the local execution limits in [AGENTS.md](../AGENTS.md#dependencies-and-validation).
 
+CI and both Node stages in the [Dockerfile](../infra/docker/Dockerfile) use the minimum Node.js version declared in `engines.node`. CI, the Docker build and the local helper use the exact pnpm version pinned in `packageManager`. The workspace enforces strict peer dependencies and applies pnpm's minimum release age without package exceptions.
+
 ## Source build and database
 
 `build` generates the Prisma client, compiles the API, exports OpenAPI, generates and builds the API client, then type-checks and builds the web app. No running database is required to generate those artifacts. `contract:check` regenerates and compares the contract and client artifacts after a build.

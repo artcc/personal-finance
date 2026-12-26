@@ -166,7 +166,7 @@ security add-generic-password -U -a coinmarketcap -s personal-finance-dev -w
 
 Each command prompts for its value. `run-dev.sh` prefers a Keychain entry and falls back to the corresponding shell environment variable if it is absent. The database password is required; the CoinMarketCap key is optional. Then run `./run-dev.sh` and open `http://localhost:5173`. The development stack has its own database volume, separate from a release installation.
 
-**For a native source checkout**, use Node.js **26.8.2 or newer within 26.x** and pnpm **12.4.1**. The project-local helper keeps caches inside the repository. Installing and linting need no running database:
+**For a native source checkout**, use Node.js **26.15.1 or newer within 26.x** and pnpm **12.30.1**. The project-local helper keeps caches inside the repository. Installing and linting need no running database:
 
 ```sh
 node scripts/pnpm-local.mjs install --ignore-scripts

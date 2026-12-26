@@ -13,6 +13,7 @@ All notable changes to this project are documented here, following [Keep a Chang
 ### Changed
 
 - After you create an income, the list switches to the saved frequency so you can see one-off entries added from the recurring list and vice versa.
+- Updated application and development dependencies. Native development now requires Node.js 26.15.1 or newer within 26.x and pnpm 12.30.1. CI and Docker builds use the same versions.
 
 ## [0.2.0] - 2026-12-10
 

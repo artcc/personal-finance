@@ -1,8 +1,8 @@
 # syntax=docker/dockerfile:1
-FROM node:26.8.2-bookworm-slim AS development
+FROM node:26.15.1-bookworm-slim AS development
 RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates \
     && rm -rf /var/lib/apt/lists/* \
-    && npm install --global pnpm@12.4.1
+    && npm install --global pnpm@12.30.1
 WORKDIR /workspace
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 COPY apps/api/package.json apps/api/package.json
@@ -22,7 +22,7 @@ RUN pnpm api:generate \
     && pnpm --filter @personal-finance/api-client build \
     && pnpm --filter @personal-finance/web build
 
-FROM node:26.8.2-bookworm-slim AS api
+FROM node:26.15.1-bookworm-slim AS api
 RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
