@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional, PickType } from '@nestjs/swagger';
 import { DestinationDto, MoneyDto, MoneyInputDto } from '../../../shared/http/financial.dto.js';
 import { expenseCategories } from '../../expenses/expense.js';
+import { incomeKinds, type IncomeKind } from '../../income/domain/income.js';
 
 export class PlanningMonthDto {
   @ApiProperty({ type: String, example: '2026-10' }) month!: string;
@@ -30,7 +31,7 @@ export class PlanSourceDto {
   @ApiProperty({ type: () => PlanDestinationDto }) destination!: PlanDestinationDto;
 }
 export class PlanIncomeDto extends PlanSourceDto {
-  @ApiProperty({ type: String, enum: ['salary', 'professional'] }) kind!: 'salary' | 'professional';
+  @ApiProperty({ type: String, enum: [...incomeKinds] }) kind!: IncomeKind;
   @ApiProperty({ type: () => MoneyDto }) expectedCash!: MoneyDto;
   @ApiProperty({ type: () => MoneyDto }) taxReserve!: MoneyDto;
   @ApiProperty({ type: () => MoneyDto }) spendableIncome!: MoneyDto;

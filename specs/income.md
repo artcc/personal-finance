@@ -6,6 +6,9 @@ An income source belongs to one user and has a name, destination, a monthly, ann
 | --- | --- | --- | --- |
 | Salary | Entered net salary | Zero | Net salary |
 | Professional | Base + VAT − withholding − commission | VAT | Expected cash − VAT |
+| Other | Entered net amount | Zero | Net amount |
+
+Other income (`kind: "other"`) requires `netAmount` in the workspace currency, for example a refund of EUR 125.37 (`minorUnits: "12537"`). It supports all three frequencies. Set `netSalary`, `base`, `hourlyRate` and `hours` to null, set the three rates to zero and omit salary terms. The calculated base, expected cash and spendable income all equal the net amount. Salary and professional definitions must omit `netAmount`.
 
 Salary does not accept a professional base, hours, hourly rate or nonzero tax/commission rates. Professional income accepts either a fixed base or hourly rate × hours. For hourly input, round the product to cents first. Calculate VAT, withholding and commission separately on that base, rounding each to cents. Reject a negative expected receipt; spendable income can be negative.
 

@@ -86,6 +86,38 @@ describe('MCP transport and financial tools', () => {
         expect.arrayContaining(['get_investment', 'list_investments']),
       );
       await expect(client.callTool({ name: 'create_expense' })).rejects.toThrow();
+      const refund = {
+        kind: 'other',
+        name: 'Refund',
+        effectiveFromMonth: '2026-02',
+        startsOn: '2026-02-01',
+        endsOn: null,
+        destination: { accountId: '3114b7f5-e7b4-4a2d-b3c8-7b6fc11fa2bb', spaceId: null },
+        netAmount: { currency: 'PLN', minorUnits: '12537' },
+        netSalary: null,
+        base: null,
+        hourlyRate: null,
+        hours: null,
+        vatRate: '0',
+        withholdingRate: '0',
+        commissionRate: '0',
+      };
+      expect(
+        (await client.callTool({ name: 'preview_income', arguments: { input: refund } })).content,
+      ).toEqual([
+        {
+          type: 'text',
+          text: expect.stringContaining(
+            '"spendableIncome":{"currency":"PLN","minorUnits":"12537"}',
+          ),
+        },
+      ]);
+      await expect(
+        client.callTool({
+          name: 'create_income',
+          arguments: { input: refund, recurrence: 'once' },
+        }),
+      ).rejects.toThrow();
       expect((await client.callTool({ name: 'get_workspace_context' })).content).toEqual([
         { type: 'text', text: expect.stringContaining('"currency":"PLN"') },
       ]);
@@ -100,7 +132,13 @@ describe('MCP transport and financial tools', () => {
       expect(new Set(writable.map((tool) => tool.name)).size).toBe(writable.length);
       expect(writable.map((tool) => tool.name)).toContain('record_movement');
       expect(writable.map((tool) => tool.name)).toEqual(
-        expect.arrayContaining(['create_expense', 'edit_expense', 'delete_expense']),
+        expect.arrayContaining([
+          'create_expense',
+          'edit_expense',
+          'delete_expense',
+          'create_income',
+          'revise_income',
+        ]),
       );
       const create = vi
         .spyOn(running.app.get(ExpensesService), 'create')

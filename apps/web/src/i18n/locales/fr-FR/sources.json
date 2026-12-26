@@ -25,6 +25,7 @@
   "once": "Un seul mois",
   "frequency": "Fréquence",
   "netSalary": "Salaire net",
+  "netAmount": "Montant net",
   "annualGrossSalary": "Salaire fixe brut annuel (facultatif)",
   "maximumBonusRate": "Part variable maximale (% du fixe, facultatif)",
   "maximumBonus": "Montant variable annuel maximal",
@@ -69,6 +70,7 @@
   "kinds": {
     "salary": "Salaire",
     "professionalIncome": "Revenu professionnel",
+    "other": "Autre revenu",
     "fixed": "Dépense fixe",
     "subscription": "Abonnement",
     "professional": "Frais professionnels",

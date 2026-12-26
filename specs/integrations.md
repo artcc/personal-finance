@@ -86,4 +86,6 @@ Money uses exact integer-string minor units. Dates and months use the planning c
 | Investments | Positions with the weighted average price per unit of recorded purchases, opening estimates, movement and valuation history | Create, edit, record/correct/void dated movements, record valuations and archive |
 | Record lifecycle | — | Delete one eligible unused financial record under existing relationship and version checks |
 
+`list_income` accepts `kind: "other"`. Use the [other income definition](income.md) with `netAmount` in `preview_income`, `create_income` and `revise_income`. For writes use `recurrence: "once"` for a single receipt or `"monthly"` for recurring income, adding `input.annualReceiptMonth` for annual receipts. Preview and list require only read access.
+
 Try “How much should I set aside in each space this month?” or “Compare my last two reported debt balances.” Writes record facts or plans; they do not execute bank transfers. Identity, grant administration, bulk export/import, workspace replacement and erasure remain web operations.

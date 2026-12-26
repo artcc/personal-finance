@@ -24,6 +24,7 @@ import { Field, FinanceError, Pagination, ResourceDialog } from './shared';
 import { useFinancialContext } from './use-financial-context';
 import { refreshAssets } from '../assets/asset-api';
 import { SourceEditor } from './source-editor';
+import { incomeKinds, incomeKindLabels } from './income-kinds';
 import type { CommitmentRecord, IncomeRecord, SourceKind } from './source-editor';
 import { formatMoney } from './presentation';
 import { z } from 'zod';
@@ -40,16 +41,16 @@ import {
 const paymentFrequencies = ['monthly', 'annual', 'all'] as const satisfies readonly (
   PaymentFrequency | 'all'
 )[];
-const filterKindSchema = z.enum([
-  'all',
-  'salary',
-  'professional',
+const paymentKinds = [
   'fixed',
   'subscription',
+  'professional',
   'shared',
   'financing',
   'investment',
-]);
+] as const;
+const paymentKindFilter = z.enum(['all', ...paymentKinds]);
+const filterKindSchema = z.union([z.enum(incomeKinds), paymentKindFilter]);
 
 export function SourcesPage({ kind }: { kind: SourceKind }) {
   const { t, i18n } = useTranslation(['sources', 'finance']);
@@ -124,6 +125,7 @@ export function SourcesPage({ kind }: { kind: SourceKind }) {
           params: {
             query: {
               ...query,
+              kind: paymentKindFilter.parse(filterKind),
               ...(frequency !== 'all' && { frequency }),
               ...(category && { category }),
             },
@@ -281,14 +283,8 @@ export function SourcesPage({ kind }: { kind: SourceKind }) {
               options={[
                 { value: 'all', label: t('allTypes') },
                 ...(kind === 'income'
-                  ? ['salary', 'professional']
-                  : ['fixed', 'subscription', 'professional', 'shared', 'financing', 'investment']
-                ).map((value) => ({
-                  value,
-                  label: t(
-                    `kinds.${kind === 'income' && value === 'professional' ? 'professionalIncome' : value}`,
-                  ),
-                })),
+                  ? incomeKinds.map((value) => ({ value, label: t(incomeKindLabels[value]) }))
+                  : paymentKinds.map((value) => ({ value, label: t(`kinds.${value}`) }))),
               ]}
             />
           </Field>
@@ -402,11 +398,7 @@ export function SourcesPage({ kind }: { kind: SourceKind }) {
             const amount = income ? row.calculation.spendableIncome : row.projection.monthlyCharge;
             const archived = row.archivedFromMonth !== null && row.archivedFromMonth <= activeMonth;
             const label = income
-              ? t(
-                  row.revision.input.kind === 'salary'
-                    ? 'kinds.salary'
-                    : 'kinds.professionalIncome',
-                )
+              ? t(incomeKindLabels[row.revision.input.kind])
               : t(`categories.${row.revision.input.category ?? 'other'}`);
             const startLabel =
               order === 'dateAsc' || order === 'dateDesc'
@@ -525,6 +517,12 @@ export function SourcesPage({ kind }: { kind: SourceKind }) {
           kind={kind}
           id={editing.id}
           recurrence={recurrence}
+          onIncomeCreated={(savedRecurrence) => {
+            if (savedRecurrence !== recurrence) {
+              setRecurrence(savedRecurrence);
+              setPage(1);
+            }
+          }}
           paymentDefaults={{
             frequency: frequency === 'all' ? 'monthly' : frequency,
             category: category || 'other',

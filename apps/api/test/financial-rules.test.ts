@@ -107,6 +107,42 @@ describe('Approved financial calculation policies', () => {
     expect(result.expectedCash.minorUnits).toBe('15844');
     expect(result.spendableIncome.minorUnits).toBe('12378');
   });
+  it('counts other income in full and rejects mixed income definitions', () => {
+    const netAmount = money(12345n);
+    const other: IncomeDefinition = {
+      ...professional,
+      kind: 'other',
+      netAmount,
+      base: null,
+      vatRate: '0',
+      withholdingRate: '0',
+      commissionRate: '0',
+    };
+    expect(calculateIncome(other)).toEqual({
+      base: netAmount,
+      expectedCash: netAmount,
+      spendableIncome: netAmount,
+      taxReserve: money(0n),
+      vat: money(0n),
+      withholding: money(0n),
+      commission: money(0n),
+    });
+    for (const invalid of [
+      { netAmount: undefined },
+      { netAmount: money(-1n) },
+      { netSalary: netAmount },
+      { annualGrossSalary: netAmount },
+      { maximumBonusRate: '0' },
+      { base: netAmount },
+      { hourlyRate: '10', hours: '2' },
+      { vatRate: '0.21' },
+      { withholdingRate: '0.15' },
+      { commissionRate: '0.01' },
+    ])
+      expect(() => calculateIncome({ ...other, ...invalid })).toThrow();
+    expect(() => calculateIncome({ ...professional, netAmount })).toThrow();
+    expect(() => calculateIncome({ ...other, kind: 'salary', netSalary: netAmount })).toThrow();
+  });
   it('uses an explicit net salary without gross-pay inference', () => {
     const salary: IncomeDefinition = {
       ...professional,

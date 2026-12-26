@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { money } from '../src/shared/domain/money.js';
+import { snapshotSchema } from '../src/modules/planning/application/planning.schemas.js';
 import { planningWeek, weeklyPayments } from '../src/modules/planning/domain/weekly-payments.js';
 import {
   assertClosable,
@@ -84,6 +85,30 @@ function discretionary(
 }
 
 describe('Monthly plan financial invariants', () => {
+  it('preserves other income in a saved month without creating a tax transfer', () => {
+    const account = { ...destination, accountId: '3114b7f5-e7b4-4a2d-b3c8-7b6fc11fa2bb' };
+    const data = inputs();
+    const netAmount = money(12537n);
+    const snapshot = makeSnapshot('2026-10', {
+      ...data,
+      destinations: [account],
+      charges: [],
+      incomes: [
+        {
+          ...data.incomes[0]!,
+          kind: 'other',
+          sourceInput: { kind: 'other', netAmount },
+          destination: account,
+          base: netAmount,
+          expectedCash: netAmount,
+        },
+      ],
+    });
+    const restored = snapshotSchema.parse(snapshot);
+    expect(restored.incomes[0]?.sourceInput.netAmount).toEqual(netAmount);
+    expect(calculatePlan(restored).summary.plannedAvailability).toEqual(netAmount);
+    expect(monthlyOverview(restored).transfers).toEqual([]);
+  });
   it('uses the entire Monday–Sunday week across a year boundary, including both endpoints', () => {
     const week = planningWeek('2027-01-01');
     expect(week).toEqual({ today: '2027-01-01', start: '2026-12-28', end: '2027-01-03' });

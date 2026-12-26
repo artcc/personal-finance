@@ -52,7 +52,7 @@ Personal Finance answers two questions: **How much is available this month?** an
 
 - Organize accounts and spaces as destinations for income and payments.
 - Switch between list and card views. Accounts and income sources can have an optional thumbnail.
-- Set up monthly, annual or one-off income, including net salary and professional income. Salary entries can also show gross annual pay and a maximum bonus; only net pay contributes to the plan.
+- Set up monthly, annual or one-off income. Choose **Other income** for a known net amount such as a refund. Salary entries can also show gross annual pay and a maximum bonus; only net pay contributes to the plan.
 - Record professional-income tax and commission components. In either income list, **Total income** shows the spendable income for the selected month and filters.
 - Manage fixed costs, subscriptions, installment schedules, and annual provisions.
 - Filter payments by frequency and category. **Monthly** totals the month's payments; **Annual** separates the configured annual total from this month's provision; **All** combines monthly payments and provisions on the same monthly basis.

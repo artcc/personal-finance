@@ -25,6 +25,7 @@
   "once": "Endast en månad",
   "frequency": "Frekvens",
   "netSalary": "Nettolön",
+  "netAmount": "Nettobelopp",
   "annualGrossSalary": "Fast bruttoårslön (valfritt)",
   "maximumBonusRate": "Högsta bonus (% av fast lön, valfritt)",
   "maximumBonus": "Högsta årsbonus",
@@ -69,6 +70,7 @@
   "kinds": {
     "salary": "Lön",
     "professionalIncome": "Inkomst från verksamhet",
+    "other": "Övrig inkomst",
     "fixed": "Fast utgift",
     "subscription": "Abonnemang",
     "professional": "Verksamhetsutgift",

@@ -19,6 +19,7 @@
   "once": "Puntual",
   "frequency": "Frecuencia",
   "netSalary": "Salario neto",
+  "netAmount": "Importe neto",
   "annualGrossSalary": "Salario bruto fijo anual (opcional)",
   "maximumBonusRate": "Variable máximo sobre el fijo (%, opcional)",
   "maximumBonus": "Importe variable máximo anual",
@@ -63,6 +64,7 @@
   "kinds": {
     "salary": "Nómina",
     "professionalIncome": "Ingreso profesional",
+    "other": "Otro ingreso",
     "fixed": "Gasto fijo",
     "subscription": "Suscripción",
     "professional": "Gasto profesional",

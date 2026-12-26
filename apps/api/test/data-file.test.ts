@@ -379,12 +379,12 @@ describe('Financial JSON file contract', () => {
     snapshot.allocations[0]!.destination.accountId = randomUUID();
     expect(() => validateDocument(document, '2026-09-14')).toThrow('INVALID_DATA_FILE');
   });
-  it('rejects a space that outlives its archived account and a one-off income outside its month', () => {
+  it.each(['salary', 'other'] as const)('validates one-off %s income and archives', (kind) => {
     const document = emptyDocument();
     const accountId = randomUUID();
     const sourceId = randomUUID();
     const period = {
-      name: 'One-off salary',
+      name: 'One-off income',
       effectiveFromMonth: '2026-08',
       startsOn: '2026-08-31',
       endsOn: null,
@@ -418,8 +418,9 @@ describe('Financial JSON file contract', () => {
     const input = {
       ...period,
       destination: { accountId, spaceId: null },
-      kind: 'salary' as const,
-      netSalary: money(100n),
+      kind,
+      netSalary: kind === 'salary' ? money(100n) : null,
+      ...(kind === 'other' && { netAmount: money(100n) }),
       base: null,
       hours: null,
       hourlyRate: null,
@@ -453,6 +454,14 @@ describe('Financial JSON file contract', () => {
     document.data.incomeRevisions.push(revision);
     const validate = () => validateDocument(parseDocument(document), '2026-09-14');
     expect(validate).not.toThrow();
+    const restored = remapData(parseDocument(document).data);
+    expect(restored.incomeRevisions[0]?.input).toEqual({
+      ...input,
+      destination: { accountId: restored.accounts[0]?.id, spaceId: null },
+    });
+    revision.spendableCents = '99';
+    expect(validate).toThrow('INVALID_DATA_FILE');
+    revision.spendableCents = '100';
     space.archivedFromMonth = '2026-10';
     expect.soft(validate, 'space outlives its account').toThrow('INVALID_DATA_FILE');
     space.archivedFromMonth = '2026-09';

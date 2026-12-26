@@ -2,6 +2,7 @@ import { aggregateMoney, cents, money } from '../../../shared/domain/money.js';
 import type { Money } from '../../../shared/domain/money.js';
 import type { Destination } from '../../../shared/domain/calendar.js';
 import { validMonth } from '../../../shared/domain/calendar.js';
+import type { IncomeKind } from '../../income/domain/income.js';
 
 export type PlanErrorCode =
   | 'PLAN_NOT_FOUND'
@@ -36,7 +37,7 @@ export interface SourceLine {
   destination: PlanDestination;
 }
 export interface IncomeLine extends SourceLine {
-  kind: 'salary' | 'professional';
+  kind: IncomeKind;
   expectedCash: Money;
   taxReserve: Money;
   base: Money;

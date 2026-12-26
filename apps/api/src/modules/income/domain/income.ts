@@ -11,11 +11,15 @@ import {
 import type { Money } from '../../../shared/domain/money.js';
 import { FinancialError } from '../../../shared/domain/financial-error.js';
 
+export const incomeKinds = ['salary', 'professional', 'other'] as const;
+export type IncomeKind = (typeof incomeKinds)[number];
+
 export interface IncomeDefinition extends EffectivePeriod {
   name: string;
   destination: Destination;
-  kind: 'salary' | 'professional';
+  kind: IncomeKind;
   annualReceiptMonth?: number | undefined;
+  netAmount?: Money | undefined;
   netSalary: Money | null;
   annualGrossSalary?: Money | undefined;
   maximumBonusRate?: string | undefined;
@@ -70,9 +74,13 @@ export function calculateIncome(input: IncomeDefinition): IncomeCalculation {
       throw new FinancialError('INVALID_FINANCIAL_INPUT');
     salaryMaximum(input.annualGrossSalary, input.maximumBonusRate);
   }
-  if (input.kind === 'salary') {
+  if (input.kind !== 'other' && input.netAmount !== undefined)
+    throw new FinancialError('INVALID_FINANCIAL_INPUT');
+  if (input.kind === 'salary' || input.kind === 'other') {
+    const amount = input.kind === 'salary' ? input.netSalary : input.netAmount;
     if (
-      !input.netSalary ||
+      !amount ||
+      (input.kind === 'other' && input.netSalary !== null) ||
       input.base !== null ||
       input.hourlyRate !== null ||
       input.hours !== null ||
@@ -81,7 +89,7 @@ export function calculateIncome(input: IncomeDefinition): IncomeCalculation {
       )
     )
       throw new FinancialError('INVALID_FINANCIAL_INPUT');
-    const net = money(cents(input.netSalary));
+    const net = money(cents(amount));
     return {
       base: net,
       vat: money(0n),

@@ -25,6 +25,7 @@ import { ConnectionError, LoadingState } from '../../components/ui/feedback';
 import { Field, FinanceError, Pagination, ResourceDialog } from './shared';
 import { DestinationPicker } from './destination-picker';
 import { RecordImageField } from './record-image';
+import { incomeKinds, incomeKindLabels } from './income-kinds';
 import { refreshAssets } from '../assets/asset-api';
 import {
   decimalInput,
@@ -55,8 +56,9 @@ const baseSchema = z.object({
   spaceId: z.string(),
   recurrence: z.enum(['monthly', 'annual', 'once']),
   receiptMonth: z.string().regex(/^(?:[1-9]|1[0-2])$/),
-  incomeKind: z.enum(['salary', 'professional']),
+  incomeKind: z.enum(incomeKinds),
   incomeMethod: z.enum(['fixed', 'hourly']),
+  netAmount: z.string(),
   netSalary: z.string(),
   annualGrossSalary: z.string(),
   maximumBonusRate: z.string(),
@@ -95,6 +97,8 @@ function requestFrom(values: Values, kind: SourceKind): SourceRequest {
   };
   if (kind === 'income') {
     const salary = values.incomeKind === 'salary';
+    const professional = values.incomeKind === 'professional';
+    const hourly = professional && values.incomeMethod === 'hourly';
     return {
       kind,
       recurrence: values.recurrence === 'once' ? 'once' : 'monthly',
@@ -102,6 +106,7 @@ function requestFrom(values: Values, kind: SourceKind): SourceRequest {
         ...shared,
         kind: values.incomeKind,
         ...(values.recurrence === 'annual' && { annualReceiptMonth: Number(values.receiptMonth) }),
+        ...(values.incomeKind === 'other' && { netAmount: parseMoneyInput(values.netAmount) }),
         netSalary: salary ? parseMoneyInput(values.netSalary) : null,
         ...(salary &&
           values.annualGrossSalary && {
@@ -111,13 +116,12 @@ function requestFrom(values: Values, kind: SourceKind): SourceRequest {
           values.maximumBonusRate && {
             maximumBonusRate: parseDecimalInput(values.maximumBonusRate, true),
           }),
-        base: !salary && values.incomeMethod === 'fixed' ? parseMoneyInput(values.base) : null,
-        hourlyRate:
-          !salary && values.incomeMethod === 'hourly' ? parseDecimalInput(values.hourlyRate) : null,
-        hours: !salary && values.incomeMethod === 'hourly' ? parseDecimalInput(values.hours) : null,
-        vatRate: salary ? '0' : parseDecimalInput(values.vatRate, true),
-        withholdingRate: salary ? '0' : parseDecimalInput(values.withholdingRate, true),
-        commissionRate: salary ? '0' : parseDecimalInput(values.commissionRate, true),
+        base: professional && !hourly ? parseMoneyInput(values.base) : null,
+        hourlyRate: hourly ? parseDecimalInput(values.hourlyRate) : null,
+        hours: hourly ? parseDecimalInput(values.hours) : null,
+        vatRate: professional ? parseDecimalInput(values.vatRate, true) : '0',
+        withholdingRate: professional ? parseDecimalInput(values.withholdingRate, true) : '0',
+        commissionRate: professional ? parseDecimalInput(values.commissionRate, true) : '0',
       },
     };
   }
@@ -159,6 +163,7 @@ function defaults(
     receiptMonth: String(Number(context.month.slice(5))),
     incomeKind: 'salary',
     incomeMethod: 'fixed',
+    netAmount: '',
     netSalary: '0',
     annualGrossSalary: '',
     maximumBonusRate: '',
@@ -199,6 +204,7 @@ function defaults(
       receiptMonth: String(income.annualReceiptMonth ?? Number(context.month.slice(5))),
       incomeKind: income.kind,
       incomeMethod: income.hourlyRate === null ? 'fixed' : 'hourly',
+      netAmount: moneyInput(income.netAmount ?? null),
       netSalary: moneyInput(income.netSalary),
       annualGrossSalary: moneyInput(income.annualGrossSalary ?? null),
       maximumBonusRate: decimalInput(income.maximumBonusRate ?? null, true),
@@ -284,6 +290,7 @@ export function SourceEditor({
   context,
   recurrence = 'monthly',
   paymentDefaults,
+  onIncomeCreated,
   onPaymentSaved,
   onClose,
 }: {
@@ -293,6 +300,7 @@ export function SourceEditor({
   context: { month: string; today: string };
   recurrence?: 'monthly' | 'once';
   paymentDefaults?: PaymentDefaults;
+  onIncomeCreated?: (recurrence: 'monthly' | 'once') => void;
   onPaymentSaved?: (frequency: PaymentFrequency) => void;
   onClose: () => void;
 }) {
@@ -340,6 +348,7 @@ export function SourceEditor({
       existing={detail.data?.current ?? null}
       recurrence={recurrence}
       paymentDefaults={paymentDefaults}
+      onIncomeCreated={onIncomeCreated}
       onPaymentSaved={onPaymentSaved}
       onClose={onClose}
     />
@@ -353,6 +362,7 @@ function SourceForm({
   existing,
   recurrence,
   paymentDefaults,
+  onIncomeCreated,
   onPaymentSaved,
   onClose,
 }: {
@@ -362,6 +372,7 @@ function SourceForm({
   existing: IncomeRecord | CommitmentRecord | null;
   recurrence: 'monthly' | 'once';
   paymentDefaults: PaymentDefaults | undefined;
+  onIncomeCreated: ((recurrence: 'monthly' | 'once') => void) | undefined;
   onPaymentSaved: ((frequency: PaymentFrequency) => void) | undefined;
   onClose: () => void;
 }) {
@@ -396,7 +407,9 @@ function SourceForm({
         if (kind === 'income') {
           if (value.recurrence === 'once' && value.startsOn.slice(0, 7) > value.effectiveFromMonth)
             fail(['startsOn'], 'invalidDate');
-          if (value.incomeKind === 'salary') {
+          if (value.incomeKind === 'other') {
+            parse('netAmount', true);
+          } else if (value.incomeKind === 'salary') {
             parse('netSalary', true);
             if (value.annualGrossSalary) parse('annualGrossSalary', true);
             if (value.maximumBonusRate) {
@@ -485,6 +498,7 @@ function SourceForm({
     },
     onSuccess: async (_, request) => {
       onClose();
+      if (!existing && request.kind === 'income') onIncomeCreated?.(request.recurrence);
       if (request.kind === 'commitments') onPaymentSaved?.(request.input.frequency);
       if (kind === 'commitments') await refreshAssets(userId);
       else await queryClient.invalidateQueries({ queryKey: [kind, userId] });
@@ -492,6 +506,7 @@ function SourceForm({
   });
   const numeric = (
     name:
+      | 'netAmount'
       | 'netSalary'
       | 'annualGrossSalary'
       | 'maximumBonusRate'
@@ -558,10 +573,10 @@ function SourceForm({
                     <Select
                       id="income-kind"
                       {...form.register('incomeKind')}
-                      options={[
-                        { value: 'salary', label: t('sources:kinds.salary') },
-                        { value: 'professional', label: t('sources:kinds.professionalIncome') },
-                      ]}
+                      options={incomeKinds.map((value) => ({
+                        value,
+                        label: t(`sources:${incomeKindLabels[value]}`),
+                      }))}
                     />
                   </Field>
                   <fieldset disabled={existing !== null}>
@@ -588,7 +603,9 @@ function SourceForm({
                     />
                   </Field>
                 )}
-                {values.incomeKind === 'salary' ? (
+                {values.incomeKind === 'other' ? (
+                  numeric('netAmount')
+                ) : values.incomeKind === 'salary' ? (
                   <>
                     {numeric('netSalary')}
                     <div className="field-grid">

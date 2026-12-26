@@ -4,6 +4,16 @@ All notable changes to this project are documented here, following [Keep a Chang
 
 ## [Unreleased]
 
+## [0.2.5] - 2026-12-26
+
+### Added
+
+- Choose **Other income** for a one-off, monthly or annual receipt such as a refund. The full net amount counts towards available income in each applicable month. You can filter both income lists by this type and manage it through MCP. Restoring exports containing other income requires version 0.2.5 or later.
+
+### Changed
+
+- After you create an income, the list switches to the saved frequency so you can see one-off entries added from the recurring list and vice versa.
+
 ## [0.2.0] - 2026-12-10
 
 ### Added

@@ -25,6 +25,7 @@
   "once": "Tylko jeden miesiąc",
   "frequency": "Częstotliwość",
   "netSalary": "Wynagrodzenie netto",
+  "netAmount": "Kwota netto",
   "annualGrossSalary": "Stałe roczne wynagrodzenie brutto (opcjonalne)",
   "maximumBonusRate": "Maksymalna premia (% stałego wynagrodzenia, opcjonalnie)",
   "maximumBonus": "Maksymalna premia roczna",
@@ -69,6 +70,7 @@
   "kinds": {
     "salary": "Wynagrodzenie",
     "professionalIncome": "Dochód z działalności",
+    "other": "Inny dochód",
     "fixed": "Wydatek stały",
     "subscription": "Abonament",
     "professional": "Wydatek firmowy",

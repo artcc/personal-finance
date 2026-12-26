@@ -1,4 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { paymentFilterKinds } from '../../../shared/application/financial-input.js';
 import {
   DefinitionDto,
   MoneyDto,
@@ -10,6 +11,8 @@ import type { CommitmentDefinition } from '../domain/commitment.js';
 import { paymentCategories } from '../domain/commitment.js';
 
 export class PaymentListQueryDto extends SourceListQueryDto {
+  @ApiPropertyOptional({ type: String, enum: paymentFilterKinds })
+  declare kind?: string;
   @ApiPropertyOptional({
     type: String,
     enum: ['monthly', 'annual'],

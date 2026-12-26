@@ -25,6 +25,7 @@
   "once": "Apenas um mês",
   "frequency": "Frequência",
   "netSalary": "Salário líquido",
+  "netAmount": "Montante líquido",
   "annualGrossSalary": "Salário bruto anual fixo (opcional)",
   "maximumBonusRate": "Prémio máximo (% do salário fixo, opcional)",
   "maximumBonus": "Prémio anual máximo",
@@ -69,6 +70,7 @@
   "kinds": {
     "salary": "Salário",
     "professionalIncome": "Rendimento profissional",
+    "other": "Outro rendimento",
     "fixed": "Despesa fixa",
     "subscription": "Subscrição",
     "professional": "Despesa profissional",

@@ -25,6 +25,7 @@
   "once": "Eenmalig",
   "frequency": "Frequentie",
   "netSalary": "Nettoloon",
+  "netAmount": "Nettobedrag",
   "annualGrossSalary": "Vast brutojaarsalaris (optioneel)",
   "maximumBonusRate": "Maximale bonus (% van het vaste salaris, optioneel)",
   "maximumBonus": "Maximale jaarbonus",
@@ -69,6 +70,7 @@
   "kinds": {
     "salary": "Salaris",
     "professionalIncome": "Zakelijke inkomsten",
+    "other": "Overige inkomsten",
     "fixed": "Vaste uitgave",
     "subscription": "Abonnement",
     "professional": "Zakelijke uitgave",

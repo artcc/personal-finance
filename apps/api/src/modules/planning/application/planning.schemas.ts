@@ -7,6 +7,7 @@ import {
 } from '../../../shared/application/financial-input.js';
 import type { PlanSnapshot, PlanSummary } from '../domain/plan.js';
 import { PlanError } from '../domain/plan.js';
+import { incomeKinds } from '../../income/domain/income.js';
 
 const outputMoney = z
   .object({
@@ -31,7 +32,7 @@ const source = {
 };
 const income = z.object({
   ...source,
-  kind: z.enum(['salary', 'professional']),
+  kind: z.enum(incomeKinds),
   expectedCash: moneySchema,
   taxReserve: moneySchema,
   base: moneySchema,

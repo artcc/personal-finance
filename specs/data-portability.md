@@ -69,6 +69,8 @@ Files are limited to 32 MiB and 50,000 total financial rows. Oversized data is r
 
 Asset archive months and annual income receipt months are preserved on export and import. Files without these fields retain their original unarchived or monthly behavior.
 
+Other income preserves `kind: "other"` and `netAmount` in revisions and saved plan inputs. Import checks the full net amount against the stored calculation. Existing salary and professional inputs remain unchanged.
+
 Payment categories are optional in version 1. Import preserves the category on each revision and keeps the field absent in older documents, including saved plan inputs.
 
 An expense's optional `date` is a calendar date within its recorded month and cannot be in the future. Import preserves it; missing or null dates remain unknown.

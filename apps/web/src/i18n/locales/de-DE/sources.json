@@ -25,6 +25,7 @@
   "once": "Nur einen Monat",
   "frequency": "Häufigkeit",
   "netSalary": "Nettogehalt",
+  "netAmount": "Nettobetrag",
   "annualGrossSalary": "Festes Bruttojahresgehalt (optional)",
   "maximumBonusRate": "Maximaler Bonus (% des Festgehalts, optional)",
   "maximumBonus": "Maximaler Jahresbonus",
@@ -69,6 +70,7 @@
   "kinds": {
     "salary": "Gehalt",
     "professionalIncome": "Berufseinkünfte",
+    "other": "Sonstige Einnahmen",
     "fixed": "Fixausgabe",
     "subscription": "Abonnement",
     "professional": "Berufsausgabe",

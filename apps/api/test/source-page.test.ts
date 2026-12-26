@@ -3,6 +3,7 @@ import {
   accountListSchema,
   commitmentDefinitionSchema,
   paymentListSchema,
+  sourceListSchema,
   sourceOrders,
 } from '../src/shared/application/financial-input.js';
 import { sourcePage } from '../src/shared/application/source-page.js';
@@ -18,6 +19,11 @@ const row = (id: string, name: string, startsOn: string, amount: string) => ({
 });
 
 describe('Payment frequencies and categories', () => {
+  it('accepts other as an income kind and only as a category for payments', () => {
+    expect(sourceListSchema.parse({ kind: 'other' }).kind).toBe('other');
+    expect(paymentListSchema.safeParse({ kind: 'other' }).success).toBe(false);
+    expect(paymentListSchema.parse({ category: 'other' }).category).toBe('other');
+  });
   const legacy = {
     name: 'Annual cover',
     kind: 'fixed',

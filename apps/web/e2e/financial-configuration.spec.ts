@@ -308,6 +308,33 @@ test('a user configures an account, salary, and annual commitment without a prev
   await dialog.locator('#destination-account').selectOption({ label: 'Planning account' });
   await dialog.getByRole('button', { name: finance.save, exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Single February payment' })).toBeVisible();
+  await page.locator('#income-recurrence-filter').selectOption('monthly');
+  await page.getByRole('button', { name: sources.createIncome, exact: true }).first().click();
+  await dialog.locator('#source-name').fill('Tax refund');
+  await dialog.locator('#netSalary').fill('900,00');
+  await dialog.locator('#income-kind').selectOption('professional');
+  await dialog.locator('#vatRate').fill('21');
+  await dialog.locator('#income-kind').selectOption({ label: sources.kinds.other });
+  await dialog.locator('#recurrence').selectOption('once');
+  await expect(dialog.locator('#netSalary, #annualGrossSalary, #base, #vatRate')).toHaveCount(0);
+  await dialog.getByLabel(sources.netAmount, { exact: true }).fill('125,37');
+  await dialog.locator('#destination-account').selectOption({ label: 'Planning account' });
+  await dialog.getByRole('button', { name: finance.save, exact: true }).click();
+  await expect(page.locator('#income-recurrence-filter')).toHaveValue('once');
+  await expect(totals.locator('strong')).toContainText('425,37');
+  await page.locator('.source-filters summary').click();
+  await page.locator('#source-kind-filter').selectOption('other');
+  await expect(totals.locator('strong')).toContainText('125,37');
+  const refund = page.getByRole('article').filter({ hasText: 'Tax refund' });
+  await expect(refund).toContainText(sources.kinds.other);
+  await refund
+    .getByRole('button', { name: finance.optionsFor.replace('{{name}}', 'Tax refund') })
+    .click();
+  await menu.getByRole('menuitem', { name: finance.edit, exact: true }).click();
+  await expect(dialog.locator('#netAmount')).toHaveValue('125,37');
+  await dialog.locator('#netAmount').fill('135,37');
+  await dialog.getByRole('button', { name: finance.save, exact: true }).click();
+  await expect(totals.locator('strong')).toContainText('135,37');
   if (testInfo.project.name === 'mobile-chromium')
     await page.getByRole('button', { name: shell.openNavigation }).click();
   await page.getByRole('link', { name: planning.title, exact: true }).click();

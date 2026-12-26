@@ -25,6 +25,7 @@
   "once": "Un solo mese",
   "frequency": "Frequenza",
   "netSalary": "Stipendio netto",
+  "netAmount": "Importo netto",
   "annualGrossSalary": "Retribuzione annua lorda fissa (facoltativa)",
   "maximumBonusRate": "Bonus massimo (% della parte fissa, facoltativo)",
   "maximumBonus": "Bonus annuo massimo",
@@ -69,6 +70,7 @@
   "kinds": {
     "salary": "Stipendio",
     "professionalIncome": "Reddito professionale",
+    "other": "Altro reddito",
     "fixed": "Spesa fissa",
     "subscription": "Abbonamento",
     "professional": "Spesa professionale",

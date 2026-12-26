@@ -5,13 +5,18 @@ import {
   MoneyInputDto,
   PageDto,
 } from '../../../shared/http/financial.dto.js';
-import type { IncomeDefinition } from '../domain/income.js';
+import { incomeKinds, type IncomeDefinition, type IncomeKind } from '../domain/income.js';
 import { ThumbnailDto } from '../../../shared/http/thumbnail.dto.js';
 
 export class IncomeDefinitionDto extends DefinitionDto implements IncomeDefinition {
-  @ApiProperty({ type: String, enum: ['salary', 'professional'] }) kind!: 'salary' | 'professional';
+  @ApiProperty({ type: String, enum: [...incomeKinds] }) kind!: IncomeKind;
   @ApiPropertyOptional({ type: Number, minimum: 1, maximum: 12 }) annualReceiptMonth?:
     number | undefined;
+  @ApiPropertyOptional({
+    type: () => MoneyInputDto,
+    description: 'Required only for other income. The full net amount is spendable.',
+  })
+  netAmount?: MoneyInputDto | undefined;
   @ApiProperty({ type: () => MoneyInputDto, nullable: true }) netSalary!: MoneyInputDto | null;
   @ApiPropertyOptional({
     type: () => MoneyInputDto,

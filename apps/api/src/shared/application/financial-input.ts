@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { thumbnailSchema } from './thumbnail.js';
 import { paymentCategories } from '../../modules/commitments/domain/commitment.js';
+import { incomeKinds } from '../../modules/income/domain/income.js';
 import { currencies, workspaceCurrency } from '../domain/currency.js';
 import { FinancialError } from '../domain/financial-error.js';
 
@@ -28,7 +29,12 @@ export const incomeDefinitionSchema = z
   .object({
     ...period,
     annualReceiptMonth: z.number().int().min(1).max(12).optional(),
-    kind: z.enum(['salary', 'professional']),
+    kind: z.enum(incomeKinds),
+    netAmount: moneySchema
+      .optional()
+      .describe(
+        'Required for kind "other" only. Set netSalary, base, hourlyRate and hours to null and vatRate, withholdingRate and commissionRate to "0".',
+      ),
     netSalary: moneySchema.nullable(),
     annualGrossSalary: moneySchema.optional(),
     maximumBonusRate: exactDecimal.optional(),
@@ -104,24 +110,24 @@ export const sourceOrders = [
 ] as const;
 export const accountListSchema = listSchema.extend({ order: z.enum(titleOrders).optional() });
 export type AccountListInput = z.output<typeof accountListSchema>;
+export const sourceKinds = [
+  'all',
+  ...incomeKinds,
+  'fixed',
+  'subscription',
+  'shared',
+  'financing',
+  'investment',
+] as const;
 export const sourceListSchema = listSchema.extend({
   order: z.enum(sourceOrders).optional(),
-  kind: z
-    .enum([
-      'all',
-      'salary',
-      'professional',
-      'fixed',
-      'subscription',
-      'shared',
-      'financing',
-      'investment',
-    ])
-    .default('all'),
+  kind: z.enum(sourceKinds).default('all'),
   accountId: z.union([z.uuid(), z.literal('')]).default(''),
 });
 export type SourceListInput = z.output<typeof sourceListSchema>;
+export const paymentFilterKinds = sourceKinds.filter((kind) => kind !== 'other');
 export const paymentListSchema = sourceListSchema.extend({
+  kind: z.enum(paymentFilterKinds).default('all'),
   frequency: z.enum(['monthly', 'annual']).optional(),
   category: z.enum(paymentCategories).optional(),
 });

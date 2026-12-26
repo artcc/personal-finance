@@ -25,6 +25,7 @@
   "once": "One month only",
   "frequency": "Frequency",
   "netSalary": "Net salary",
+  "netAmount": "Net amount",
   "annualGrossSalary": "Fixed gross annual salary (optional)",
   "maximumBonusRate": "Maximum bonus (% of fixed salary, optional)",
   "maximumBonus": "Maximum annual bonus",
@@ -69,6 +70,7 @@
   "kinds": {
     "salary": "Salary",
     "professionalIncome": "Professional income",
+    "other": "Other income",
     "fixed": "Fixed expense",
     "subscription": "Subscription",
     "professional": "Professional expense",
